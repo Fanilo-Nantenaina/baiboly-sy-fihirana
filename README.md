@@ -37,7 +37,6 @@ marina indrindra ary tsy mila ireo "fanavaozana" ankehitriny:
 - `crates/fihirana-import`: fitaovana manadio ny loharano sy mamoaka ny lahatsoratra madio miaraka
   amin'ny tatitra (izay voahitsy sy izay mila jerena).
 - `docs/DONNEES.md`: ny fitsipika fanadiovana (amin'ny teny frantsay).
-- `ROADMAP.md`: ny dingana arahina (amin'ny teny frantsay).
 
 ```
 cargo run --release -p fihirana-import -- <lahatahiry-loharano> content
