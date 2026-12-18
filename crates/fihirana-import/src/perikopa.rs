@@ -4,15 +4,19 @@ use serde::Serialize;
 #[derive(Serialize, Default, Debug, PartialEq)]
 pub struct Reading {
     pub reference: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
     pub hymns: Vec<u32>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hymn_ranges: Vec<[u32; 2]>,
 }
 
 #[derive(Serialize, Debug, PartialEq)]
 pub struct Series {
     pub series: Vec<u8>,
     pub epistle: Reading,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub gospel: Option<Reading>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub gospels: Vec<Reading>,
 }
 
 #[derive(Serialize, Default, Debug, PartialEq)]
@@ -41,12 +45,23 @@ fn reading(col: &str, loc: &str, report: &mut Report) -> Option<Reading> {
     if uncertain(col) {
         report.review("Perikopa : à vérifier dans le livre", loc, col.trim());
     }
-    let hymns = hymns
-        .split_whitespace()
-        .filter(|t| !uncertain(t))
-        .filter_map(|t| t.parse().ok())
-        .collect();
-    Some(Reading { reference, hymns })
+    let mut out = Reading {
+        reference,
+        ..Default::default()
+    };
+    for token in hymns.split_whitespace().filter(|t| !uncertain(t)) {
+        let token = token.trim_end_matches([',', ';', '.']);
+        if let Some(label) = token.strip_prefix('(').and_then(|t| t.strip_suffix(')')) {
+            out.label = Some(label.to_owned());
+        } else if let Some((a, b)) = token.split_once(['-', '–'])
+            && let (Ok(a), Ok(b)) = (a.parse(), b.parse())
+        {
+            out.hymn_ranges.push([a, b]);
+        } else if let Ok(n) = token.parse() {
+            out.hymns.push(n);
+        }
+    }
+    Some(out)
 }
 
 fn series_of(label: &str) -> Option<Vec<u8>> {
@@ -102,6 +117,12 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
                 report.review("Perikopa : à vérifier dans le livre", &loc, note.trim());
             }
             sunday.notes.push(note.trim().to_owned());
+        } else if let Some(more) = line.strip_prefix('|') {
+            let loc = format!("{loc} (suite)");
+            match (sunday.readings.last_mut(), reading(more, &loc, report)) {
+                (Some(series), Some(r)) => series.gospels.push(r),
+                _ => report.review("Perikopa : ligne illisible", &loc, line),
+            }
         } else if let Some((label, rest)) = line.split_once(' ')
             && let Some(series) = series_of(label)
         {
@@ -111,7 +132,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
                 Some(epistle) => sunday.readings.push(Series {
                     series,
                     epistle,
-                    gospel: reading(gospel, &loc, report),
+                    gospels: reading(gospel, &loc, report).into_iter().collect(),
                 }),
                 None => report.review("Perikopa : ligne illisible", &loc, line),
             }
@@ -135,11 +156,24 @@ mod tests {
         );
         assert_eq!(s[0].old_testament.as_deref(), Some("Jer. 33.14-18"));
         assert_eq!(s[0].readings[0].epistle.hymns, vec![378, 42, 50, 37]);
-        assert_eq!(
-            s[0].readings[0].gospel.as_ref().unwrap().hymns,
-            vec![44, 38, 39]
-        );
+        assert_eq!(s[0].readings[0].gospels[0].hymns, vec![44, 38, 39]);
         assert_eq!(r.review_count(), 1);
+    }
+
+    #[test]
+    fn second_gospel_with_label_and_range() {
+        let mut r = Report::default();
+        let s = parse(
+            "== Andro Noely I\nI-III. Heb. 1.1-5 ; 3 231 | Jao. 3.16 ; hira 53-82 (Filazantsara), 173\n | Lio. 2.1-14 ; 701 14 (Toriteny) 67\n",
+            &mut r,
+        );
+        let g = &s[0].readings[0].gospels;
+        assert_eq!(g[0].label.as_deref(), Some("Filazantsara"));
+        assert_eq!(g[0].hymn_ranges, vec![[53, 82]]);
+        assert_eq!(g[0].hymns, vec![173]);
+        assert_eq!(g[1].label.as_deref(), Some("Toriteny"));
+        assert_eq!(g[1].hymns, vec![701, 14, 67]);
+        assert_eq!(r.review_count(), 0);
     }
 
     #[test]
