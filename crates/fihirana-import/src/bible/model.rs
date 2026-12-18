@@ -24,7 +24,7 @@ pub struct Book {
     pub order: usize,
     pub testament: &'static str,
     pub name: &'static str,
-    /// Titre complet tel qu'imprimé dans la 1865.
+    /// Titre complet (usage actuel, pas celui de la 1865).
     pub title: String,
     pub abbrev: &'static str,
     pub aliases: &'static [&'static str],

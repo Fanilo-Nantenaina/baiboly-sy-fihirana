@@ -87,3 +87,61 @@ pub const BOOKS: [BookMeta; 66] = [
 pub fn by_mybible(n: u32) -> Option<&'static BookMeta> {
     BOOKS.iter().find(|b| b.mybible == n)
 }
+
+/// Titre complet affiché en tête de livre. Les noms de la 1865 (« Epistola voalohan'i Paoly… »)
+/// ne sont pas l'usage actuel : on suit l'intitulé « Epistily … nosoratan'i … ».
+pub fn title(meta: &BookMeta) -> String {
+    let paoly = |n: &str, to: &str| match n {
+        "" => format!("Epistily nosoratan’i Paoly ho an’{to}"),
+        n => format!("Epistily {n} nosoratan’i Paoly ho an’{to}"),
+    };
+    let by = |n: &str, who: &str| match n {
+        "" => format!("Epistily nosoratan’i {who}"),
+        n => format!("Epistily {n} nosoratan’i {who}"),
+    };
+    match meta.osis {
+        "MAT" => "Filazantsara nosoratan’i Matio".into(),
+        "MRK" => "Filazantsara nosoratan’i Marka".into(),
+        "LUK" => "Filazantsara nosoratan’i Lioka".into(),
+        "JHN" => "Filazantsara nosoratan’i Jaona".into(),
+        "ROM" => paoly("", "ny Romana"),
+        "1CO" => paoly("voalohany", "ny Korintiana"),
+        "2CO" => paoly("faharoa", "ny Korintiana"),
+        "GAL" => paoly("", "ny Galatiana"),
+        "EPH" => paoly("", "ny Efesiana"),
+        "PHP" => paoly("", "ny Filipiana"),
+        "COL" => paoly("", "ny Kolosiana"),
+        "1TH" => paoly("voalohany", "ny Tesaloniana"),
+        "2TH" => paoly("faharoa", "ny Tesaloniana"),
+        "1TI" => paoly("voalohany", "i Timoty"),
+        "2TI" => paoly("faharoa", "i Timoty"),
+        "TIT" => paoly("", "i Titosy"),
+        "PHM" => paoly("", "i Filemona"),
+        "HEB" => "Epistily ho an’ny Hebreo".into(),
+        "JAS" => by("", "Jakoba"),
+        "1PE" => by("voalohany", "Petera"),
+        "2PE" => by("faharoa", "Petera"),
+        "1JN" => by("voalohany", "Jaona"),
+        "2JN" => by("faharoa", "Jaona"),
+        "3JN" => by("fahatelo", "Jaona"),
+        "JUD" => by("", "Joda"),
+        _ => meta.name.into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn epistle_titles_follow_current_usage() {
+        let t = |o: &str| title(BOOKS.iter().find(|b| b.osis == o).unwrap());
+        assert_eq!(
+            t("1CO"),
+            "Epistily voalohany nosoratan’i Paoly ho an’ny Korintiana"
+        );
+        assert_eq!(t("TIT"), "Epistily nosoratan’i Paoly ho an’i Titosy");
+        assert_eq!(t("3JN"), "Epistily fahatelo nosoratan’i Jaona");
+        assert_eq!(t("GEN"), "Genesisy");
+    }
+}

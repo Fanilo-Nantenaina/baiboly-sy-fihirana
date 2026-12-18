@@ -117,7 +117,7 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
             order: order + 1,
             testament: if raw.number < 470 { "OT" } else { "NT" },
             name: meta.name,
-            title: crate::text::clean_inline(&raw.long_name),
+            title: books::title(meta),
             abbrev: meta.abbrev,
             aliases: meta.aliases,
             chapters,
