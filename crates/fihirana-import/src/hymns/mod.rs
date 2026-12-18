@@ -6,16 +6,18 @@ use crate::text::clean_lines;
 use model::{Hymn, Hymnal, RawHymn, Stanza};
 use std::collections::{BTreeMap, HashSet};
 
-const REFRAIN_LABELS: [&str; 4] = ["fiverenany", "fiv.", "fiv :", "fiv:"];
-
 fn strip_refrain_label(lines: &mut [String]) {
-    if let Some(first) = lines.first_mut() {
-        let lower = first.to_lowercase();
-        if let Some(label) = REFRAIN_LABELS.iter().find(|l| lower.starts_with(*l)) {
-            *first = first[label.len()..]
-                .trim_start_matches([' ', ':', '.', '\u{A0}'])
-                .to_owned();
-        }
+    let Some(first) = lines.first_mut() else {
+        return;
+    };
+    let lower = first.to_lowercase();
+    let label = ["fiverenany", "fiv"]
+        .into_iter()
+        .find(|l| lower.starts_with(l) && !lower[l.len()..].starts_with(char::is_alphabetic));
+    if let Some(l) = label {
+        *first = first[l.len()..]
+            .trim_start_matches([' ', ':', '.', '\u{A0}', '\u{202F}'])
+            .to_owned();
     }
 }
 
@@ -85,7 +87,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &str, report: &mut Report) -> Opt
         report.review("Fihirana : « sns » restant", &loc, "rappel non traité");
     }
     let first_line = stanzas[0].lines[0]
-        .trim_end_matches([',', ';', ':', '.', ' ', '\u{A0}'])
+        .trim_end_matches([',', ';', ':', '.', '!', '?', ' ', '\u{A0}', '\u{202F}'])
         .to_owned();
     Some(Hymn {
         number,

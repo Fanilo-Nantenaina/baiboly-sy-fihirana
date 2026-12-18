@@ -1,5 +1,7 @@
 # Baiboly sy Fihirana
 
+**Malagasy** · [Français](README.fr.md)
+
 Rindrankajy Android hamakiana ny Baiboly sy hihirana ny Fihirana, **tsy mila Internet mihitsy**.
 
 ## Nahoana no natao ity?

@@ -140,7 +140,7 @@ mod tests {
             "<n>[Ny Mpiandry Tsara]</n> Jehovah no Mpiandry ahy. <n>[Na: tsy hanan-java-mahory]</n>",
         );
         assert_eq!(p.lead_heading.as_deref(), Some("Ny Mpiandry Tsara"));
-        assert_eq!(p.notes, vec!["Na: tsy hanan-java-mahory"]);
+        assert_eq!(p.notes, vec!["Na\u{A0}: tsy hanan-java-mahory"]);
         assert_eq!(p.text, "Jehovah no Mpiandry ahy.");
         assert!(!p.malformed);
     }

@@ -32,8 +32,9 @@ et ce qu'il faut relire à la main.
 
 ## Règles communes (texte)
 
-Tirets conditionnels supprimés, apostrophes unifiées (’), espaces fusionnées, espace insécable devant
-`; : ! ?` pour que la ponctuation ne parte jamais seule à la ligne.
+Tirets conditionnels supprimés, apostrophes unifiées (’), espaces fusionnées. Ponctuation à la
+française : espace insécable avant `:` et espace fine insécable avant `; ! ?`, espace après. Sont
+exclus les références (`3:16`) et les marques de reprise `:,:`.
 
 ## Format canonique
 
