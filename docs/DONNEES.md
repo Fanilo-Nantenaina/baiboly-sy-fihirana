@@ -41,5 +41,4 @@ Tirets conditionnels supprimés, apostrophes unifiées (’), espaces fusionnée
 - `baiboly/<OSIS>.json` : `chapters[].verses[] = { n, text, heading?, notes? }`.
 - `fihirana/<recueil>.json` : `hymns[] = { number, first_line, stanzas[] = { n, lines, refrain_after }, refrain? }`.
 
-Les noms courts, abréviations et alias des livres (`bible/books.rs`) sont provisoires, à valider
-selon l'usage FLM.
+Les noms, titres, abréviations et alias des livres sont définis dans `bible/books.rs`.
