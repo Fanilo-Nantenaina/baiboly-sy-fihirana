@@ -1,5 +1,5 @@
 use fihirana_import::hymns::model::RawHymn;
-use fihirana_import::{bible, hymns, report::Report};
+use fihirana_import::{bible, hymns, perikopa, report::Report};
 use serde::Serialize;
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -61,8 +61,16 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
         write_json(&out.join(format!("fihirana/{id}.json")), &hymnal)?;
     }
 
+    let perikopa_file = sources.join("corrections/perikopa-flm.txt");
+    let mut sundays = 0;
+    if perikopa_file.exists() {
+        let parsed = perikopa::parse(&fs::read_to_string(perikopa_file)?, &mut report);
+        sundays = parsed.len();
+        write_json(&out.join("perikopa/flm.json"), &parsed)?;
+    }
+
     let title = format!(
-        "Rapport d’import — Baiboly : {} livres, {verses} versets ; {}",
+        "Rapport d’import — Baiboly : {} livres, {verses} versets ; {} ; Perikopa : {sundays}",
         books.len(),
         hymn_counts.join(", ")
     );

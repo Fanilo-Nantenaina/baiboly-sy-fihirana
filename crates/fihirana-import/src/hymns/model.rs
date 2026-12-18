@@ -3,6 +3,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize)]
 pub struct RawHymn {
     pub laharana: String,
+    #[serde(default)]
+    pub lohateny: String,
+    #[serde(default)]
+    pub fanamarihana: Option<String>,
     pub hira: Vec<RawStanza>,
 }
 
@@ -23,6 +27,10 @@ pub struct Stanza {
 #[derive(Serialize)]
 pub struct Hymn {
     pub number: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
     pub first_line: String,
     pub stanzas: Vec<Stanza>,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -2,7 +2,7 @@ pub mod model;
 pub mod refrain;
 
 use crate::report::Report;
-use crate::text::clean_lines;
+use crate::text::{clean_inline, clean_lines};
 use model::{Hymn, Hymnal, RawHymn, Stanza};
 use std::collections::{BTreeMap, HashSet};
 
@@ -89,8 +89,12 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &str, report: &mut Report) -> Opt
     let first_line = stanzas[0].lines[0]
         .trim_end_matches([',', ';', ':', '.', '!', '?', ' ', '\u{A0}', '\u{202F}'])
         .to_owned();
+    let title = Some(clean_inline(&raw.lohateny)).filter(|t| !t.is_empty());
+    let note = raw.fanamarihana.as_deref().map(clean_inline);
     Some(Hymn {
         number,
+        title,
+        note,
         first_line,
         stanzas,
         refrain,

@@ -38,10 +38,26 @@ Tirets conditionnels supprimés, apostrophes unifiées (’), espaces fusionnée
 française : espace insécable avant `:` et espace fine insécable avant `; ! ?`, espace après. Sont
 exclus les références (`3:16`) et les marques de reprise `:,:`.
 
+## Périkopa
+
+`corrections/perikopa-flm.txt`, saisi depuis le livre :
+
+```
+== Alahady I amin’ny Advento
+T.T. Jer. 33.14-18
+I.   Rom. 13.11-14 ; 378 42 50 37 | Mat. 21.1-9 ; 44 38 39 173
+I-III. <même lecture pour les trois séries>
+= <dimanche dont on reprend les lectures>
+> note
+```
+
+Tout élément suivi de `?` est écarté de la sortie et listé dans le rapport.
+
 ## Format canonique
 
 - `baiboly/livres.json` : index (id OSIS, ordre, nom, titre 1865, abréviation, alias, nb de chapitres).
 - `baiboly/<OSIS>.json` : `chapters[].verses[] = { n, text, heading?, notes? }`.
+- `perikopa/flm.json` : `[{ name, old_testament?, same_as?, readings[] = { series, epistle, gospel? }, notes? }]`.
 - `fihirana/<recueil>.json` : `hymns[] = { number, first_line, stanzas[] = { n, lines, refrain_after }, refrain? }`.
 
 Les noms, titres, abréviations et alias des livres sont définis dans `bible/books.rs`.
