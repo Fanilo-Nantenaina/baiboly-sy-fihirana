@@ -1,4 +1,5 @@
-use fihirana_core::{query, store::Store};
+use fihirana_core::query;
+use fihirana_store::SqliteRepository;
 use std::path::Path;
 
 fn main() {
@@ -6,7 +7,7 @@ fn main() {
     let pack = args
         .next()
         .expect("usage : ask <fihirana.sqlite> <requête>");
-    let store = Store::open(Path::new(&pack)).expect("pack illisible");
+    let store = SqliteRepository::open(Path::new(&pack)).expect("pack illisible");
     let input: Vec<String> = args.collect();
     let answer = query::answer(&store, &input.join(" ")).expect("requête");
     println!("{}", serde_json::to_string_pretty(&answer).expect("json"));

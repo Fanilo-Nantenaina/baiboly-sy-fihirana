@@ -1,0 +1,26 @@
+use crate::model::{Book, Hit, Hymn, Passage};
+use crate::reference::{BookIndex, Range};
+use std::fmt;
+
+#[derive(Debug)]
+pub struct RepositoryError(pub String);
+
+impl fmt::Display for RepositoryError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for RepositoryError {}
+
+pub type RepositoryResult<T> = Result<T, RepositoryError>;
+
+pub trait ContentRepository {
+    fn books(&self) -> &[Book];
+    fn book_index(&self) -> &BookIndex;
+    fn hymnals(&self) -> RepositoryResult<Vec<(String, String)>>;
+    fn hymn(&self, hymnal: &str, number: u32) -> RepositoryResult<Option<Hymn>>;
+    fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>>;
+    fn search(&self, query: &str, limit: u32) -> RepositoryResult<Vec<Hit>>;
+    fn document(&self, id: &str) -> RepositoryResult<Option<String>>;
+}

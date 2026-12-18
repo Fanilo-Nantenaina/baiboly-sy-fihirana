@@ -2,19 +2,26 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
 pub struct RawHymn {
-    pub laharana: String,
+    #[serde(rename = "laharana")]
+    pub number: String,
     #[serde(default)]
-    pub lohateny: String,
+    #[serde(rename = "lohateny")]
+    pub title: String,
     #[serde(default)]
-    pub fanamarihana: Option<String>,
-    pub hira: Vec<RawStanza>,
+    #[serde(rename = "fanamarihana")]
+    pub note: Option<String>,
+    #[serde(rename = "hira")]
+    pub stanzas: Vec<RawStanza>,
 }
 
 #[derive(Deserialize, Clone)]
 pub struct RawStanza {
-    pub andininy: u32,
-    pub tononkira: String,
-    pub fiverenany: bool,
+    #[serde(rename = "andininy")]
+    pub number: u32,
+    #[serde(rename = "tononkira")]
+    pub text: String,
+    #[serde(rename = "fiverenany")]
+    pub is_refrain: bool,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]

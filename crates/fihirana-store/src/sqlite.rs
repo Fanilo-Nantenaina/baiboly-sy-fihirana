@@ -1,10 +1,11 @@
-use crate::model::{Book, Hit, Hymn, Passage, PassageVerse, Stanza, Verse};
-use crate::reference::{BookIndex, Range};
-use crate::text::fold;
+use fihirana_core::model::{Book, Hit, Hymn, Passage, PassageVerse, Stanza, Verse};
+use fihirana_core::reference::{BookIndex, Range};
+use fihirana_core::repository::{ContentRepository, RepositoryError, RepositoryResult};
+use fihirana_core::text::fold;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use std::path::Path;
 
-pub struct Store {
+pub struct SqliteRepository {
     db: Connection,
     books: Vec<Book>,
     index: BookIndex,
@@ -19,7 +20,7 @@ fn json<T: serde::de::DeserializeOwned>(s: Option<String>) -> rusqlite::Result<O
     .transpose()
 }
 
-impl Store {
+impl SqliteRepository {
     pub fn open(path: &Path) -> rusqlite::Result<Self> {
         let db = Connection::open_with_flags(
             path,
@@ -43,23 +44,21 @@ impl Store {
         let index = BookIndex::new(&books);
         Ok(Self { db, books, index })
     }
+}
 
-    pub fn books(&self) -> &[Book] {
-        &self.books
-    }
+fn failure(e: rusqlite::Error) -> RepositoryError {
+    RepositoryError(e.to_string())
+}
 
-    pub fn index(&self) -> &BookIndex {
-        &self.index
-    }
-
-    pub fn hymnals(&self) -> rusqlite::Result<Vec<(String, String)>> {
+impl SqliteRepository {
+    fn load_hymnals(&self) -> rusqlite::Result<Vec<(String, String)>> {
         self.db
             .prepare("SELECT id, name FROM hymnals ORDER BY ord")?
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect()
     }
 
-    pub fn hymn(&self, hymnal: &str, number: u32) -> rusqlite::Result<Option<Hymn>> {
+    fn load_hymn(&self, hymnal: &str, number: u32) -> rusqlite::Result<Option<Hymn>> {
         self.db
             .query_row(
                 "SELECT h.hymnal, l.name, h.number, h.title, h.note, h.first_line, h.stanzas, h.refrain
@@ -81,7 +80,7 @@ impl Store {
             .optional()
     }
 
-    pub fn passage(&self, range: &Range) -> rusqlite::Result<Option<Passage>> {
+    fn load_passage(&self, range: &Range) -> rusqlite::Result<Option<Passage>> {
         let Some(book) = self.books.iter().find(|b| b.id == range.book) else {
             return Ok(None);
         };
@@ -117,7 +116,7 @@ impl Store {
         }))
     }
 
-    pub fn search(&self, query: &str, limit: u32) -> rusqlite::Result<Vec<Hit>> {
+    fn load_search(&self, query: &str, limit: u32) -> rusqlite::Result<Vec<Hit>> {
         let terms: Vec<String> = fold(query)
             .split(' ')
             .filter(|t| !t.is_empty())
@@ -142,12 +141,42 @@ impl Store {
             .collect()
     }
 
-    pub fn document(&self, id: &str) -> rusqlite::Result<Option<String>> {
+    fn load_document(&self, id: &str) -> rusqlite::Result<Option<String>> {
         self.db
             .query_row("SELECT json FROM documents WHERE id = ?1", [id], |r| {
                 r.get(0)
             })
             .optional()
+    }
+}
+
+impl ContentRepository for SqliteRepository {
+    fn books(&self) -> &[Book] {
+        &self.books
+    }
+
+    fn book_index(&self) -> &BookIndex {
+        &self.index
+    }
+
+    fn hymnals(&self) -> RepositoryResult<Vec<(String, String)>> {
+        self.load_hymnals().map_err(failure)
+    }
+
+    fn hymn(&self, hymnal: &str, number: u32) -> RepositoryResult<Option<Hymn>> {
+        self.load_hymn(hymnal, number).map_err(failure)
+    }
+
+    fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>> {
+        self.load_passage(range).map_err(failure)
+    }
+
+    fn search(&self, query: &str, limit: u32) -> RepositoryResult<Vec<Hit>> {
+        self.load_search(query, limit).map_err(failure)
+    }
+
+    fn document(&self, id: &str) -> RepositoryResult<Option<String>> {
+        self.load_document(id).map_err(failure)
     }
 }
 

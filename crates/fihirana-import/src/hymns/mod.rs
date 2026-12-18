@@ -26,13 +26,13 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &str, report: &mut Report) -> Opt
     let mut stanzas = Vec::new();
     let mut refrain: Option<Vec<String>> = None;
     let mut seen = HashSet::new();
-    for s in &raw.hira {
-        let mut lines = clean_lines(&s.tononkira);
+    for s in &raw.stanzas {
+        let mut lines = clean_lines(&s.text);
         if lines.is_empty() {
             report.fixed("Fihirana : strophe vide supprimée");
             continue;
         }
-        if s.fiverenany {
+        if s.is_refrain {
             strip_refrain_label(&mut lines);
             if refrain.is_some() {
                 report.review(
@@ -45,15 +45,15 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &str, report: &mut Report) -> Opt
             }
             continue;
         }
-        if !seen.insert(s.andininy) {
+        if !seen.insert(s.number) {
             report.review(
                 "Fihirana : numéro de strophe en double",
                 &loc,
-                format!("strophe {}", s.andininy),
+                format!("strophe {}", s.number),
             );
         }
         stanzas.push(Stanza {
-            n: s.andininy,
+            n: s.number,
             lines,
             refrain_after: false,
         });
@@ -89,8 +89,8 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &str, report: &mut Report) -> Opt
     let first_line = stanzas[0].lines[0]
         .trim_end_matches([',', ';', ':', '.', '!', '?', ' ', '\u{A0}', '\u{202F}'])
         .to_owned();
-    let title = Some(clean_inline(&raw.lohateny)).filter(|t| !t.is_empty());
-    let note = raw.fanamarihana.as_deref().map(clean_inline);
+    let title = Some(clean_inline(&raw.title)).filter(|t| !t.is_empty());
+    let note = raw.note.as_deref().map(clean_inline);
     Some(Hymn {
         number,
         title,
@@ -109,14 +109,14 @@ pub fn build(
 ) -> Hymnal {
     let mut by_number = BTreeMap::new();
     for (key, h) in raw {
-        match h.laharana.trim().parse::<u32>() {
+        match h.number.trim().parse::<u32>() {
             Ok(n) if by_number.contains_key(&n) => {
                 report.review("Fihirana : numéro en double", format!("{id} {n}"), key)
             }
             Ok(n) => {
                 by_number.insert(n, h);
             }
-            Err(_) => report.review("Fihirana : numéro illisible", key, h.laharana.clone()),
+            Err(_) => report.review("Fihirana : numéro illisible", key, h.number.clone()),
         }
     }
     if let Some(&max) = by_number.keys().last() {

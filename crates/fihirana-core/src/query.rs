@@ -1,6 +1,6 @@
 use crate::model::Answer;
 use crate::reference;
-use crate::store::Store;
+use crate::repository::{ContentRepository, RepositoryResult};
 use crate::text::fold;
 
 const DEFAULT_HYMNAL: &str = "ffpm";
@@ -28,7 +28,7 @@ fn hymn_request(input: &str, hymnals: &[(String, String)]) -> Option<(String, u3
     Some((hymnal_for(prefix, hymnals)?, number))
 }
 
-pub fn answer(store: &Store, input: &str) -> rusqlite::Result<Answer> {
+pub fn answer(store: &dyn ContentRepository, input: &str) -> RepositoryResult<Answer> {
     let input = input.trim();
     if input.is_empty() {
         return Ok(Answer::Nothing);
@@ -39,7 +39,7 @@ pub fn answer(store: &Store, input: &str) -> rusqlite::Result<Answer> {
     {
         return Ok(Answer::Hymn(hymn));
     }
-    if let Some(ranges) = reference::parse(input, store.index()) {
+    if let Some(ranges) = reference::parse(input, store.book_index()) {
         let passages: Vec<_> = ranges
             .iter()
             .map(|r| store.passage(r))

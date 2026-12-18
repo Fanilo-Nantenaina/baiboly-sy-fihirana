@@ -1,6 +1,6 @@
 use crate::bible::model::Book;
 use crate::hymns::model::Hymnal;
-use fihirana_core::schema;
+use fihirana_store::schema;
 use rusqlite::{Connection, params};
 use std::fs;
 use std::path::Path;
