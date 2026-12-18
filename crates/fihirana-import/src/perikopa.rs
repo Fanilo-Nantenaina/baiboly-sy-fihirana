@@ -1,36 +1,5 @@
 use crate::report::Report;
-use serde::Serialize;
-
-#[derive(Serialize, Default, Debug, PartialEq)]
-pub struct Reading {
-    pub reference: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub label: Option<String>,
-    pub hymns: Vec<u32>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub hymn_ranges: Vec<[u32; 2]>,
-}
-
-#[derive(Serialize, Debug, PartialEq)]
-pub struct Series {
-    pub series: Vec<u8>,
-    pub epistle: Reading,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub gospels: Vec<Reading>,
-}
-
-#[derive(Serialize, Default, Debug, PartialEq)]
-pub struct Sunday {
-    pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub old_testament: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub same_as: Option<String>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub readings: Vec<Series>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub notes: Vec<String>,
-}
+pub use fihirana_core::lectionary::{Reading, Series, Sunday};
 
 fn uncertain(s: &str) -> bool {
     s.contains('?')

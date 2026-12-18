@@ -42,6 +42,12 @@ pub struct Hymn {
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct HymnSummary {
+    pub number: u32,
+    pub first_line: String,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Passage {
     pub book: String,
     pub book_name: String,

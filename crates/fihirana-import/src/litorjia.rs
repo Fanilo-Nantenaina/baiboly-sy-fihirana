@@ -1,37 +1,5 @@
 use crate::report::Report;
-use serde::Serialize;
-
-#[derive(Serialize, Debug, PartialEq)]
-#[serde(rename_all = "snake_case")]
-pub enum Voice {
-    Rubric,
-    Pastor,
-    Assembly,
-    All,
-    Leader,
-    Hymn,
-}
-
-#[derive(Serialize, Debug, PartialEq)]
-pub struct Step {
-    pub voice: Voice,
-    pub sung: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub key: Option<String>,
-    pub lines: Vec<String>,
-}
-
-#[derive(Serialize, Default, Debug, PartialEq)]
-pub struct Section {
-    pub title: String,
-    pub steps: Vec<Step>,
-}
-
-#[derive(Serialize, Default, Debug, PartialEq)]
-pub struct Service {
-    pub title: String,
-    pub sections: Vec<Section>,
-}
+pub use fihirana_core::liturgy::{Section, Service, Step, Voice};
 
 fn voice(code: &str) -> Option<Voice> {
     match code {

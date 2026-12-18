@@ -1,4 +1,4 @@
-use fihirana_core::model::{Book, Hit, Hymn, Passage, PassageVerse, Stanza, Verse};
+use fihirana_core::model::{Book, Hit, Hymn, HymnSummary, Passage, PassageVerse, Stanza, Verse};
 use fihirana_core::reference::{BookIndex, Range};
 use fihirana_core::repository::{ContentRepository, RepositoryError, RepositoryResult};
 use fihirana_core::text::fold;
@@ -55,6 +55,18 @@ impl SqliteRepository {
         self.db
             .prepare("SELECT id, name FROM hymnals ORDER BY ord")?
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect()
+    }
+
+    fn load_hymn_index(&self, hymnal: &str) -> rusqlite::Result<Vec<HymnSummary>> {
+        self.db
+            .prepare("SELECT number, first_line FROM hymns WHERE hymnal = ?1 ORDER BY number")?
+            .query_map([hymnal], |r| {
+                Ok(HymnSummary {
+                    number: r.get(0)?,
+                    first_line: r.get(1)?,
+                })
+            })?
             .collect()
     }
 
@@ -161,6 +173,10 @@ impl ContentRepository for SqliteRepository {
 
     fn hymnals(&self) -> RepositoryResult<Vec<(String, String)>> {
         self.load_hymnals().map_err(failure)
+    }
+
+    fn hymn_index(&self, hymnal: &str) -> RepositoryResult<Vec<HymnSummary>> {
+        self.load_hymn_index(hymnal).map_err(failure)
     }
 
     fn hymn(&self, hymnal: &str, number: u32) -> RepositoryResult<Option<Hymn>> {
