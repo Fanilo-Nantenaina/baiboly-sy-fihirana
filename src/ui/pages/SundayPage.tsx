@@ -10,7 +10,7 @@ import { Message } from "../atoms/Message";
 import { OptionGroup } from "../molecules/OptionGroup";
 import { SundayCard } from "../organisms/SundayCard";
 import { Screen } from "../templates/Screen";
-import { SettingsButton } from "./SettingsButton";
+import { SettingsButton } from "../molecules/SettingsButton";
 
 const UNKNOWN_SERIES: SeriesSetting = { liturgical_year: 0, series: 1 };
 

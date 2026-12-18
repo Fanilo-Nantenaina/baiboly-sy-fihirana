@@ -3,7 +3,7 @@ import { api } from "../../infrastructure/api";
 import { Heading } from "../atoms/Heading";
 import { LiturgyStepBlock } from "../molecules/LiturgyStepBlock";
 import { Screen } from "../templates/Screen";
-import { SettingsButton } from "./SettingsButton";
+import { SettingsButton } from "../molecules/SettingsButton";
 
 export function LiturgyPage() {
   const services = useAsync(api.liturgy, []);

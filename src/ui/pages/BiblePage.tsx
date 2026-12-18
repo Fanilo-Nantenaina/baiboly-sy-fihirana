@@ -8,7 +8,7 @@ import { ListRow } from "../molecules/ListRow";
 import { NumberGrid } from "../molecules/NumberGrid";
 import { PassageView } from "../organisms/PassageView";
 import { Screen } from "../templates/Screen";
-import { SettingsButton } from "./SettingsButton";
+import { SettingsButton } from "../molecules/SettingsButton";
 
 const TESTAMENTS = [
   { id: "OT", label: "Testamenta Taloha" },

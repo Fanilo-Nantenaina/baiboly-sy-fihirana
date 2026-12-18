@@ -6,7 +6,7 @@ import { Message } from "../atoms/Message";
 import { SearchBar } from "../molecules/SearchBar";
 import { AnswerView } from "../organisms/AnswerView";
 import { Screen } from "../templates/Screen";
-import { SettingsButton } from "./SettingsButton";
+import { SettingsButton } from "../molecules/SettingsButton";
 
 const NOTHING: Answer = { type: "nothing" };
 

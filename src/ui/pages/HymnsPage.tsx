@@ -6,7 +6,7 @@ import { TextInput } from "../atoms/TextInput";
 import { ListRow } from "../molecules/ListRow";
 import { HymnView } from "../organisms/HymnView";
 import { Screen } from "../templates/Screen";
-import { SettingsButton } from "./SettingsButton";
+import { SettingsButton } from "../molecules/SettingsButton";
 
 function HymnReader({ hymnal, number }: { hymnal: string; number: number }) {
   const hymn = useAsync(() => api.hymn(hymnal, number), [hymnal, number]);
