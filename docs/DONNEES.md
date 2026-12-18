@@ -70,6 +70,21 @@ F: Amena.
 Voix : `P` pastora, `F` fiangonana, `PF` ensemble, `K` katekista ou loholona, `♪:` chant ; `♪` après la
 voix : chanté, avec la tonalité de la ligne `♪` qui précède.
 
+## Pack de l’application
+
+`content/fihirana.sqlite` regroupe tout le contenu pour l’app, hors ligne : livres et versets, recueils et
+chants, documents (`perikopa/flm`, `litorjia/flm`) et un index plein texte FTS5 insensible aux accents.
+Le schéma est dans `crates/fihirana-core/src/schema.rs`.
+
+Essai en ligne de commande :
+
+```
+cargo run --release -p fihirana-core --example ask -- content/fihirana.sqlite "Jao 3:16-21; Sal 23"
+```
+
+Une seule saisie suffit : un numéro (`452`, `fan 12`, `a 3`) ouvre le chant, une ou plusieurs références
+séparées par `;` ouvrent les passages ensemble, tout autre texte lance la recherche.
+
 ## Format canonique
 
 - `baiboly/livres.json` : index (id OSIS, ordre, nom, titre 1865, abréviation, alias, nb de chapitres).

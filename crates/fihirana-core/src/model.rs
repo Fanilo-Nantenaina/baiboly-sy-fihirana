@@ -1,0 +1,75 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Book {
+    pub id: String,
+    pub order: u32,
+    pub testament: String,
+    pub name: String,
+    pub title: String,
+    pub abbrev: String,
+    pub aliases: Vec<String>,
+    pub chapters: u32,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Verse {
+    pub n: u32,
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub heading: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Stanza {
+    pub n: u32,
+    pub lines: Vec<String>,
+    pub refrain_after: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Hymn {
+    pub hymnal: String,
+    pub hymnal_name: String,
+    pub number: u32,
+    pub title: Option<String>,
+    pub note: Option<String>,
+    pub first_line: String,
+    pub stanzas: Vec<Stanza>,
+    pub refrain: Option<Vec<String>>,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Passage {
+    pub book: String,
+    pub book_name: String,
+    pub label: String,
+    pub chapter: u32,
+    pub verses: Vec<PassageVerse>,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct PassageVerse {
+    pub chapter: u32,
+    #[serde(flatten)]
+    pub verse: Verse,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Hit {
+    pub kind: String,
+    pub target: String,
+    pub label: String,
+    pub snippet: String,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(tag = "type", content = "value", rename_all = "snake_case")]
+pub enum Answer {
+    Nothing,
+    Hymn(Hymn),
+    Passages(Vec<Passage>),
+    Search(Vec<Hit>),
+}

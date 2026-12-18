@@ -1,0 +1,166 @@
+use crate::model::{Book, Hit, Hymn, Passage, PassageVerse, Stanza, Verse};
+use crate::reference::{BookIndex, Range};
+use crate::text::fold;
+use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
+use std::path::Path;
+
+pub struct Store {
+    db: Connection,
+    books: Vec<Book>,
+    index: BookIndex,
+}
+
+fn json<T: serde::de::DeserializeOwned>(s: Option<String>) -> rusqlite::Result<Option<T>> {
+    s.map(|s| {
+        serde_json::from_str(&s).map_err(|e| {
+            rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, Box::new(e))
+        })
+    })
+    .transpose()
+}
+
+impl Store {
+    pub fn open(path: &Path) -> rusqlite::Result<Self> {
+        let db = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )?;
+        let books = db
+            .prepare("SELECT id, ord, testament, name, title, abbrev, aliases, chapters FROM books ORDER BY ord")?
+            .query_map([], |r| {
+                Ok(Book {
+                    id: r.get(0)?,
+                    order: r.get(1)?,
+                    testament: r.get(2)?,
+                    name: r.get(3)?,
+                    title: r.get(4)?,
+                    abbrev: r.get(5)?,
+                    aliases: json(r.get(6)?)?.unwrap_or_default(),
+                    chapters: r.get(7)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        let index = BookIndex::new(&books);
+        Ok(Self { db, books, index })
+    }
+
+    pub fn books(&self) -> &[Book] {
+        &self.books
+    }
+
+    pub fn index(&self) -> &BookIndex {
+        &self.index
+    }
+
+    pub fn hymnals(&self) -> rusqlite::Result<Vec<(String, String)>> {
+        self.db
+            .prepare("SELECT id, name FROM hymnals ORDER BY ord")?
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect()
+    }
+
+    pub fn hymn(&self, hymnal: &str, number: u32) -> rusqlite::Result<Option<Hymn>> {
+        self.db
+            .query_row(
+                "SELECT h.hymnal, l.name, h.number, h.title, h.note, h.first_line, h.stanzas, h.refrain
+                 FROM hymns h JOIN hymnals l ON l.id = h.hymnal WHERE h.hymnal = ?1 AND h.number = ?2",
+                params![hymnal, number],
+                |r| {
+                    Ok(Hymn {
+                        hymnal: r.get(0)?,
+                        hymnal_name: r.get(1)?,
+                        number: r.get(2)?,
+                        title: r.get(3)?,
+                        note: r.get(4)?,
+                        first_line: r.get(5)?,
+                        stanzas: json::<Vec<Stanza>>(r.get(6)?)?.unwrap_or_default(),
+                        refrain: json(r.get(7)?)?,
+                    })
+                },
+            )
+            .optional()
+    }
+
+    pub fn passage(&self, range: &Range) -> rusqlite::Result<Option<Passage>> {
+        let Some(book) = self.books.iter().find(|b| b.id == range.book) else {
+            return Ok(None);
+        };
+        let from = range.from.0 * 1000 + range.from.1.unwrap_or(0);
+        let to = range.to.0 * 1000 + range.to.1.unwrap_or(999);
+        let verses = self
+            .db
+            .prepare(
+                "SELECT chapter, verse, text, heading, notes FROM verses
+                 WHERE book = ?1 AND chapter * 1000 + verse BETWEEN ?2 AND ?3 ORDER BY chapter, verse",
+            )?
+            .query_map(params![range.book, from, to], |r| {
+                Ok(PassageVerse {
+                    chapter: r.get(0)?,
+                    verse: Verse {
+                        n: r.get(1)?,
+                        text: r.get(2)?,
+                        heading: r.get(3)?,
+                        notes: json(r.get(4)?)?.unwrap_or_default(),
+                    },
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        if verses.is_empty() {
+            return Ok(None);
+        }
+        Ok(Some(Passage {
+            book: book.id.clone(),
+            book_name: book.name.clone(),
+            label: label(&book.name, range),
+            chapter: range.from.0,
+            verses,
+        }))
+    }
+
+    pub fn search(&self, query: &str, limit: u32) -> rusqlite::Result<Vec<Hit>> {
+        let terms: Vec<String> = fold(query)
+            .split(' ')
+            .filter(|t| !t.is_empty())
+            .map(|t| format!("\"{t}\"*"))
+            .collect();
+        if terms.is_empty() {
+            return Ok(Vec::new());
+        }
+        self.db
+            .prepare(
+                "SELECT kind, target, label, snippet(search, 3, '[', ']', '…', 12)
+                 FROM search WHERE search MATCH ?1 ORDER BY kind, rank LIMIT ?2",
+            )?
+            .query_map(params![terms.join(" "), limit], |r| {
+                Ok(Hit {
+                    kind: r.get(0)?,
+                    target: r.get(1)?,
+                    label: r.get(2)?,
+                    snippet: r.get(3)?,
+                })
+            })?
+            .collect()
+    }
+
+    pub fn document(&self, id: &str) -> rusqlite::Result<Option<String>> {
+        self.db
+            .query_row("SELECT json FROM documents WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })
+            .optional()
+    }
+}
+
+fn label(name: &str, r: &Range) -> String {
+    match (r.from, r.to) {
+        ((c, None), (c2, None)) if c == c2 => format!("{name} {c}"),
+        ((c, None), (c2, None)) => format!("{name} {c}-{c2}"),
+        ((c, Some(v)), (c2, Some(v2))) if c == c2 && v == v2 => format!("{name} {c}:{v}"),
+        ((c, Some(v)), (c2, Some(v2))) if c == c2 => format!("{name} {c}:{v}-{v2}"),
+        ((c, v), (c2, v2)) => format!(
+            "{name} {c}:{}-{c2}:{}",
+            v.unwrap_or(1),
+            v2.map_or("…".into(), |v| v.to_string())
+        ),
+    }
+}

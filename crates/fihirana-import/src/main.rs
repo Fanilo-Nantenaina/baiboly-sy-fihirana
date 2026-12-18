@@ -1,5 +1,5 @@
 use fihirana_import::hymns::model::RawHymn;
-use fihirana_import::{bible, hymns, litorjia, perikopa, report::Report};
+use fihirana_import::{bible, hymns, litorjia, pack, perikopa, report::Report};
 use serde::Serialize;
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -43,6 +43,7 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
         .sum();
 
     let mut hymn_counts = Vec::new();
+    let mut hymnals = Vec::new();
     for (id, name, file) in HYMNALS {
         let mut raw: BTreeMap<String, RawHymn> = serde_json::from_str(&fs::read_to_string(
             sources.join("Fihirana-FFPM").join(file),
@@ -59,21 +60,27 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
         let hymnal = hymns::build(id, name, raw, &mut report);
         hymn_counts.push(format!("{name} : {}", hymnal.hymns.len()));
         write_json(&out.join(format!("fihirana/{id}.json")), &hymnal)?;
+        hymnals.push(hymnal);
     }
 
     let perikopa_file = sources.join("corrections/perikopa-flm.txt");
     let mut sundays = 0;
+    let mut documents = Vec::new();
     if perikopa_file.exists() {
         let parsed = perikopa::parse(&fs::read_to_string(perikopa_file)?, &mut report);
         sundays = parsed.len();
         write_json(&out.join("perikopa/flm.json"), &parsed)?;
+        documents.push(("perikopa/flm", serde_json::to_string(&parsed)?));
     }
 
     let litorjia_file = sources.join("corrections/litorjia-flm.txt");
     if litorjia_file.exists() {
         let parsed = litorjia::parse(&fs::read_to_string(litorjia_file)?, &mut report);
         write_json(&out.join("litorjia/flm.json"), &parsed)?;
+        documents.push(("litorjia/flm", serde_json::to_string(&parsed)?));
     }
+
+    pack::write(&out.join("fihirana.sqlite"), &books, &hymnals, &documents)?;
 
     let title = format!(
         "Rapport d’import — Baiboly : {} livres, {verses} versets ; {} ; Perikopa : {sundays}",

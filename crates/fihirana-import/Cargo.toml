@@ -5,6 +5,7 @@ version.workspace = true
 description = "Assainit les sources (Baiboly 1865, Fihirana FFPM) et produit le contenu canonique."
 
 [dependencies]
+fihirana-core = { path = "../fihirana-core" }
 regex = "1"
 rusqlite = { version = "0.37", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }

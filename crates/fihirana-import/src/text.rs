@@ -74,23 +74,7 @@ pub fn clean_lines(block: &str) -> Vec<String> {
     lines[start..end].to_vec()
 }
 
-pub fn fold(s: &str) -> String {
-    let mapped: String = s
-        .to_lowercase()
-        .chars()
-        .map(|c| match c {
-            'à' | 'á' | 'â' | 'ä' => 'a',
-            'è' | 'é' | 'ê' | 'ë' => 'e',
-            'ì' | 'í' | 'î' | 'ï' => 'i',
-            'ò' | 'ó' | 'ô' | 'ö' => 'o',
-            'ù' | 'ú' | 'û' | 'ü' => 'u',
-            'ỳ' | 'ý' => 'y',
-            c if c.is_alphanumeric() => c,
-            _ => ' ',
-        })
-        .collect();
-    mapped.split_whitespace().collect::<Vec<_>>().join(" ")
-}
+pub use fihirana_core::text::fold;
 
 #[cfg(test)]
 mod tests {
