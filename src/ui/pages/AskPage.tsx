@@ -10,8 +10,8 @@ import { SettingsButton } from "../molecules/SettingsButton";
 
 const NOTHING: Answer = { type: "nothing" };
 
-export function AskPage({ query }: { query: string }) {
-  const { open } = useNavigation();
+export function AskPage() {
+  const { open, query } = useNavigation();
   const answer = useAsync(() => (query ? api.ask(query) : Promise.resolve(NOTHING)), [query]);
   return (
     <Screen

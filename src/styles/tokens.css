@@ -1,0 +1,64 @@
+:root {
+  --hue: 350;
+  --accent-light: #7a1f2b;
+  --accent-dark: #e0a46b;
+  --font-scale: 1;
+  --line-height: 1.6;
+  --text-align: start;
+  --font: "Noto Serif", Georgia, serif;
+  --tracking: normal;
+  --radius: 12px;
+  --tap: 48px;
+  --ease: cubic-bezier(0.3, 1.2, 0.4, 1);
+
+  --bg: hsl(var(--hue) 35% 97%);
+  --surface: hsl(var(--hue) 30% 99.5%);
+  --surface-2: hsl(var(--hue) 22% 92%);
+  --text: hsl(var(--hue) 20% 11%);
+  --muted: hsl(var(--hue) 10% 38%);
+  --border: hsl(var(--hue) 20% 87%);
+  --accent: var(--accent-light);
+  --accent-text: #ffffff;
+  --mark: hsl(48 90% 78%);
+  color-scheme: light;
+}
+
+:root[data-mode="dark"] {
+  --bg: hsl(var(--hue) 14% 8%);
+  --surface: hsl(var(--hue) 12% 12%);
+  --surface-2: hsl(var(--hue) 10% 18%);
+  --text: hsl(var(--hue) 20% 92%);
+  --muted: hsl(var(--hue) 10% 65%);
+  --border: hsl(var(--hue) 10% 22%);
+  --accent: var(--accent-dark);
+  --accent-text: hsl(var(--hue) 14% 8%);
+  --mark: hsl(48 60% 30%);
+  color-scheme: dark;
+}
+
+:root[data-mode="dark"][data-black="true"] {
+  --bg: #000000;
+  --surface: hsl(var(--hue) 10% 6%);
+  --surface-2: hsl(var(--hue) 8% 12%);
+}
+
+:root[data-contrast="high"] {
+  --text: #000000;
+  --muted: hsl(var(--hue) 15% 20%);
+  --border: hsl(var(--hue) 15% 55%);
+}
+
+:root[data-contrast="high"][data-mode="dark"] {
+  --text: #ffffff;
+  --muted: hsl(var(--hue) 15% 85%);
+  --border: hsl(var(--hue) 10% 50%);
+}
+
+:root[data-font="sans"] {
+  --font: system-ui, Roboto, "Noto Sans", sans-serif;
+}
+
+:root[data-font="readable"] {
+  --font: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif;
+  --tracking: 0.02em;
+}

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { today } from "../../application/calendar";
 import { useNavigation } from "../../application/navigation";
-import type { Settings } from "../../application/settings";
+import { useSettings } from "../../application/settings/store";
 import { useAsync } from "../../application/useAsync";
 import { api } from "../../infrastructure/api";
 import type { CalendarDate, SeriesSetting } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";
-import { OptionGroup } from "../molecules/OptionGroup";
+import { SeriesPicker } from "../organisms/SeriesPicker";
 import { SundayCard } from "../organisms/SundayCard";
 import { Screen } from "../templates/Screen";
 import { SettingsButton } from "../molecules/SettingsButton";
@@ -19,12 +19,8 @@ function shift(date: CalendarDate, weeks: number): CalendarDate {
   return { year: moved.getFullYear(), month: moved.getMonth() + 1, day: moved.getDate() };
 }
 
-interface SundayPageProps {
-  settings: Settings;
-  onSeries: (series: SeriesSetting) => void;
-}
-
-export function SundayPage({ settings, onSeries }: SundayPageProps) {
+export function SundayPage() {
+  const { settings, update } = useSettings();
   const { open } = useNavigation();
   const [weeks, setWeeks] = useState(0);
   const setting = settings.series ?? UNKNOWN_SERIES;
@@ -49,13 +45,10 @@ export function SundayPage({ settings, onSeries }: SundayPageProps) {
           <Message>
             Andiany fahafiry no ampiasain’ny fiangonanao amin’ity taona litorjika ity ?
           </Message>
-          <OptionGroup
-            label="Andiany"
-            options={[1, 2, 3].map((n) => ({ value: n, label: ["I", "II", "III"][n - 1] }))}
-            value={0}
-            onChange={(series) =>
-              onSeries({ liturgical_year: sunday.data!.celebration.liturgical_year, series })
-            }
+          <SeriesPicker
+            liturgicalYear={sunday.data.celebration.liturgical_year}
+            value={null}
+            onChange={(series) => update({ series })}
           />
         </>
       )}

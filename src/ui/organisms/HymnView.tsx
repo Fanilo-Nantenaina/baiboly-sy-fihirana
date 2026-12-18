@@ -1,8 +1,11 @@
+import { useSettings } from "../../application/settings/store";
 import type { Hymn } from "../../domain/types";
 import { Heading } from "../atoms/Heading";
 import { StanzaBlock } from "../molecules/StanzaBlock";
 
 export function HymnView({ hymn }: { hymn: Hymn }) {
+  const { refrainEveryStanza } = useSettings().settings.reading;
+  const firstRefrain = hymn.stanzas.find((stanza) => stanza.refrain_after)?.n;
   return (
     <article className="hymn">
       <Heading
@@ -14,9 +17,11 @@ export function HymnView({ hymn }: { hymn: Hymn }) {
       {hymn.stanzas.map((stanza) => (
         <div key={stanza.n}>
           <StanzaBlock label={String(stanza.n)} lines={stanza.lines} />
-          {stanza.refrain_after && hymn.refrain && (
-            <StanzaBlock label="Fiv." lines={hymn.refrain} refrain />
-          )}
+          {stanza.refrain_after &&
+            hymn.refrain &&
+            (refrainEveryStanza || stanza.n === firstRefrain) && (
+              <StanzaBlock label="Fiv." lines={hymn.refrain} refrain />
+            )}
         </div>
       ))}
     </article>

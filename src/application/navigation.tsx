@@ -4,6 +4,7 @@ export type Tab = "ask" | "bible" | "hymns" | "sunday" | "liturgy" | "settings";
 
 export interface Navigation {
   tab: Tab;
+  query: string;
   show: (tab: Tab) => void;
   open: (query: string) => void;
 }

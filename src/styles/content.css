@@ -1,0 +1,146 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+
+.list-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.list-row__lead {
+  min-width: 2.5em;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.list-row__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.number-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+}
+
+.passage,
+.hymn,
+.liturgy,
+.text-preview {
+  text-align: var(--text-align);
+  hyphens: auto;
+}
+
+.verse {
+  margin: 0 0 6px;
+}
+
+.passage--flowing .verse {
+  margin: 0;
+}
+
+.verse__number {
+  margin-inline-end: 4px;
+  color: var(--accent);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.verse__note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.verse-heading {
+  margin: 14px 0 4px;
+  font-size: 0.95rem;
+}
+
+.passage--flowing .verse-heading {
+  display: block;
+}
+
+.passage + .passage {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 2px solid var(--border);
+}
+
+.stanza {
+  display: grid;
+  grid-template-columns: 2.2em 1fr;
+  margin-bottom: 14px;
+}
+
+.stanza__line {
+  grid-column: 2;
+  margin: 0;
+}
+
+.stanza--refrain {
+  font-style: italic;
+}
+
+.reading-row {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.reading-row__reference {
+  justify-self: start;
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.reading-row__hymns,
+.option-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sunday > .button {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.rubric {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.liturgy-step {
+  margin: 8px 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--border);
+}
+
+.liturgy-step p {
+  margin: 0;
+}
+
+.liturgy-step--assembly,
+.liturgy-step--all {
+  border-inline-start-color: var(--accent);
+  font-weight: 600;
+}

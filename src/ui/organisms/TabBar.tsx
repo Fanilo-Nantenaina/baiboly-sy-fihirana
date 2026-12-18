@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Tab } from "../../application/navigation";
 import { Icon, type IconName } from "../atoms/Icon";
 
@@ -10,8 +11,11 @@ const TABS: { tab: Tab; label: string; icon: IconName }[] = [
 ];
 
 export function TabBar({ current, onSelect }: { current: Tab; onSelect: (tab: Tab) => void }) {
+  const index = TABS.findIndex(({ tab }) => tab === current);
+  const style = { "--count": TABS.length, "--index": Math.max(index, 0) } as CSSProperties;
   return (
-    <nav className="tab-bar" aria-label="Fizarana">
+    <nav className="tab-bar" aria-label="Fizarana" style={style}>
+      {index >= 0 && <i className="tab-bar__indicator" />}
       {TABS.map(({ tab, label, icon }) => (
         <button
           key={tab}

@@ -1,0 +1,52 @@
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+
+:root[data-transition="reveal"]::view-transition-old(root),
+:root[data-transition="reveal"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-transition="page"]::view-transition-new(root) {
+  animation-name: page-in;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.button,
+.list-row,
+.tab-bar__item,
+.swatch {
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.button:active,
+.list-row:active,
+.swatch:active {
+  transform: scale(0.97);
+}
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] ::view-transition-group(*) {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

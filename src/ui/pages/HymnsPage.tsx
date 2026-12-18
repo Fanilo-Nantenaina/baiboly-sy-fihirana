@@ -29,7 +29,7 @@ export function HymnsPage() {
   const name = hymnals.data?.find(([id]) => id === hymnal)?.[1] ?? "Fihirana";
   const toolbar = number === null && (
     <div className="toolbar">
-      <div className="option-group__options">
+      <div className="option-row">
         {hymnals.data?.map(([id, label]) => (
           <Button key={id} variant="chip" active={id === hymnal} onClick={() => setHymnal(id)}>
             {label}

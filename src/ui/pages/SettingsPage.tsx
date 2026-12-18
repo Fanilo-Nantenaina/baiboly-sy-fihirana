@@ -1,52 +1,40 @@
-import type { Settings, Theme } from "../../application/settings";
 import { useNavigation } from "../../application/navigation";
+import { DEFAULT_SETTINGS } from "../../application/settings/model";
+import { useSettings } from "../../application/settings/store";
 import { Button } from "../atoms/Button";
+import { Heading } from "../atoms/Heading";
 import { Message } from "../atoms/Message";
-import { OptionGroup } from "../molecules/OptionGroup";
+import { AppearanceSettings } from "../organisms/AppearanceSettings";
+import { ReadingSettings } from "../organisms/ReadingSettings";
+import { TextSettings } from "../organisms/TextSettings";
 import { Screen } from "../templates/Screen";
 
-const SCALES = [0.9, 1, 1.2, 1.4, 1.7].map((value) => ({
-  value,
-  label: `${Math.round(value * 100)} %`,
-}));
-const THEMES: { value: Theme; label: string }[] = [
-  { value: "system", label: "Araka ny finday" },
-  { value: "light", label: "Mazava" },
-  { value: "dark", label: "Maizina" },
-];
-
-interface SettingsPageProps {
-  settings: Settings;
-  onChange: (patch: Partial<Settings>) => void;
-}
-
-export function SettingsPage({ settings, onChange }: SettingsPageProps) {
+export function SettingsPage() {
   const { show } = useNavigation();
+  const { settings, update } = useSettings();
+  const { series } = settings;
   return (
     <Screen title="Fikirana" onBack={() => show("ask")}>
-      <OptionGroup
-        label="Haben’ny soratra"
-        options={SCALES}
-        value={settings.fontScale}
-        onChange={(fontScale) => onChange({ fontScale })}
-      />
-      <OptionGroup
-        label="Loko"
-        options={THEMES}
-        value={settings.theme}
-        onChange={(theme) => onChange({ theme })}
-      />
-      <fieldset className="option-group">
-        <legend>Andiany perikopa</legend>
+      <AppearanceSettings />
+      <TextSettings />
+      <ReadingSettings />
+      <section className="settings-group">
+        <Heading level={3}>Perikopa</Heading>
         <Message>
-          {settings.series
-            ? `Andiany ${settings.series.series} tamin’ny taona litorjika ${settings.series.liturgical_year}.`
-            : "Tsy mbola voafidy."}
+          {series
+            ? `Andiany ${series.series} tamin’ny taona litorjika ${series.liturgical_year}.`
+            : "Tsy mbola voafidy ny andiany."}
         </Message>
-        <Button variant="ghost" onClick={() => onChange({ series: null })}>
+        <Button variant="ghost" onClick={() => update({ series: null })}>
           Ovay ny andiany
         </Button>
-      </fieldset>
+      </section>
+      <Button
+        variant="ghost"
+        onClick={() => update({ ...DEFAULT_SETTINGS, series: settings.series })}
+      >
+        Averina amin’ny fikirana voalohany
+      </Button>
     </Screen>
   );
 }
