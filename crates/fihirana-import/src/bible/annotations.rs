@@ -1,13 +1,8 @@
-//! Séparation des balises `<n>[…]</n>` du module 1865 : intertitres d'un côté, notes de traduction
-//! de l'autre. Tolère les balises imbriquées, non fermées ou orphelines, et les signale.
-
 use crate::text::clean_inline;
 
 use regex::Regex;
 use std::sync::LazyLock;
 
-/// Notes : renvoi à l'original (« Na: », « Gr. », « Heb. »…), glose en minuscule, sens d'un nom
-/// propre (« Naomy = Mahafinaritra »), explication (« Ny dikan'ny teny… »).
 static NOTE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?:(?i:na|gr|heb|ar|aram|lat|ampio|izahao)\b|\p{Ll}|Ny dikan|.* = )")
         .expect("regex valide")
@@ -16,11 +11,8 @@ static NOTE: LazyLock<Regex> = LazyLock::new(|| {
 #[derive(Debug, Default, PartialEq)]
 pub struct Parsed {
     pub text: String,
-    /// Intertitre en tête de verset.
     pub lead_heading: Option<String>,
-    /// Intertitre en fin de verset : il annonce le verset suivant.
     pub trail_heading: Option<String>,
-    /// Intertitre au milieu du texte.
     pub mid_heading: Option<String>,
     pub notes: Vec<String>,
     pub malformed: bool,
@@ -38,7 +30,6 @@ enum Position {
     Trail,
 }
 
-/// Un intertitre est en tête de verset ; ailleurs, seul un « Ny … » annonce une section.
 fn is_heading(content: &str, pos: &Position) -> bool {
     !NOTE.is_match(content) && (*pos == Position::Lead || content.starts_with("Ny "))
 }
@@ -90,7 +81,7 @@ pub fn parse(raw: &str) -> Parsed {
         ..Default::default()
     };
     if !has_text(&pieces) {
-        // Verset entièrement entre crochets (passage absent de certains manuscrits) : c'est du texte.
+        // Passage entre crochets (absent de certains manuscrits) : c’est du texte.
         let anns: Vec<&str> = pieces
             .iter()
             .filter_map(|p| {

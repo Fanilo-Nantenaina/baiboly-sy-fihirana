@@ -1,5 +1,3 @@
-//! Fihirana : lecture du JSON source, assainissement, sortie canonique.
-
 pub mod model;
 pub mod refrain;
 

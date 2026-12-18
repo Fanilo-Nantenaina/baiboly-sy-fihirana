@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-/// Format source du dépôt Fihirana-FFPM.
 #[derive(Deserialize)]
 pub struct RawHymn {
     pub laharana: String,
@@ -18,7 +17,6 @@ pub struct RawStanza {
 pub struct Stanza {
     pub n: u32,
     pub lines: Vec<String>,
-    /// Le refrain se chante après cette strophe.
     pub refrain_after: bool,
 }
 

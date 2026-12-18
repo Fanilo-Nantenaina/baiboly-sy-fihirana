@@ -1,10 +1,7 @@
-//! Lecture d'un module MyBible (SQLite : tables `books` et `verses`).
-
 use rusqlite::Connection;
 use std::collections::BTreeMap;
 use std::path::Path;
 
-/// Chapitre brut : numéro de verset → texte source.
 pub type RawChapter = BTreeMap<u32, String>;
 
 pub struct RawBook {

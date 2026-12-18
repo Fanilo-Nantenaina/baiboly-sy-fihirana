@@ -1,5 +1,3 @@
-//! Baiboly 1865 : lecture du module MyBible, assainissement, sortie canonique.
-
 pub mod annotations;
 pub mod books;
 pub mod model;
@@ -14,8 +12,7 @@ use std::sync::LazyLock;
 static MISSING_SPACE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(\p{Ll})([.!?;:])(\p{Lu})").expect("regex valide"));
 
-/// Le module source recopie le dernier verset de chaque chapitre à la fin de l'avant-dernier.
-/// Retire cette copie quand elle est exacte. Renvoie le nombre de versets corrigés.
+/// La source recopie le dernier verset de chaque chapitre à la fin de l’avant-dernier.
 pub fn strip_duplicated_tail(chapter: &mut RawChapter) -> usize {
     let keys: Vec<u32> = chapter.keys().copied().collect();
     let mut fixed = 0;

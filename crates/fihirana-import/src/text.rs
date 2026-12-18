@@ -1,11 +1,7 @@
-//! Normalisation typographique commune à la Baiboly et au Fihirana.
-
 const SOFT_HYPHEN: char = '\u{00AD}';
 const NBSP: char = '\u{00A0}';
 const NARROW_NBSP: char = '\u{202F}';
 
-/// Nettoie une ligne : tirets conditionnels supprimés, apostrophes unifiées, espaces fusionnées,
-/// espace insécable devant `; : ! ?` pour qu'ils ne partent jamais seuls à la ligne.
 pub fn clean_inline(s: &str) -> String {
     let unified: String = s
         .chars()
@@ -27,7 +23,6 @@ pub fn clean_inline(s: &str) -> String {
     out
 }
 
-/// Découpe un bloc en lignes nettoyées, sans lignes vides en tête ni en fin.
 pub fn clean_lines(block: &str) -> Vec<String> {
     let lines: Vec<String> = block.lines().map(clean_inline).collect();
     let start = lines
@@ -41,7 +36,6 @@ pub fn clean_lines(block: &str) -> Vec<String> {
     lines[start..end].to_vec()
 }
 
-/// Forme de comparaison : minuscules, sans accents ni ponctuation, espaces simples.
 pub fn fold(s: &str) -> String {
     let mapped: String = s
         .to_lowercase()

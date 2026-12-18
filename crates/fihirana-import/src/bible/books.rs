@@ -1,6 +1,3 @@
-//! Métadonnées des 66 livres : identifiant OSIS, nom court (usage 1865), abréviation, alias de saisie.
-//! Les abréviations et alias sont provisoires : à valider selon l'usage FLM.
-
 pub struct BookMeta {
     pub mybible: u32,
     pub osis: &'static str,
@@ -88,8 +85,6 @@ pub fn by_mybible(n: u32) -> Option<&'static BookMeta> {
     BOOKS.iter().find(|b| b.mybible == n)
 }
 
-/// Titre complet affiché en tête de livre. Les noms de la 1865 (« Epistola voalohan'i Paoly… »)
-/// ne sont pas l'usage actuel : on suit l'intitulé « Epistily … nosoratan'i … ».
 pub fn title(meta: &BookMeta) -> String {
     let paoly = |n: &str, to: &str| match n {
         "" => format!("Epistily nosoratan’i Paoly ho an’{to}"),

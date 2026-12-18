@@ -1,5 +1,4 @@
-//! Reconstitution des refrains abrégés. Le recueil imprime le refrain en entier à la fin de la
-//! première strophe, puis le rappelle par son début suivi de « ..sns. » dans les suivantes.
+//! Le livre imprime le refrain une fois, puis l’abrège en « début ..sns. ».
 
 use super::model::Stanza;
 use crate::text::fold;
@@ -12,28 +11,22 @@ static SNS: LazyLock<Regex> = LazyLock::new(|| {
 
 #[derive(Debug, PartialEq)]
 pub enum Outcome {
-    /// Aucun rappel « sns » dans le chant.
     None,
-    /// Rappels retirés ; refrain extrait de la strophe donnée si besoin.
     Resolved { refrain: Option<Vec<String>> },
-    /// Le début rappelé ne correspond à aucune fin de strophe : à relire.
     Unresolved(String),
 }
 
-/// `line` commence par les mots entiers de `prefix` (« paradisa » ne prend pas « paradisako »).
 fn starts_with_words(line: &str, prefix: &str) -> bool {
     line.strip_prefix(prefix)
         .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
 }
 
-/// Début de refrain rappelé par une ligne « … ..sns. », sous forme comparable.
 pub fn sns_prefix(line: &str) -> Option<String> {
     let caps = SNS.captures(line)?;
     let prefix = fold(caps.get(1)?.as_str());
     (!prefix.is_empty()).then_some(prefix)
 }
 
-/// Applique la reconstitution. `has_refrain` : le refrain existe déjà comme bloc à part.
 pub fn resolve(stanzas: &mut [Stanza], has_refrain: bool) -> Outcome {
     let prefixes: Vec<(usize, String)> = stanzas
         .iter()

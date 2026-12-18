@@ -1,8 +1,3 @@
-//! `fihirana-import <dossier-sources> <dossier-sortie>`
-//!
-//! Le dossier sources contient `MG-Bible-65/MG65.SQLite3` et `Fihirana-FFPM/*.json`.
-//! Sortie : `baiboly/<livre>.json`, `baiboly/livres.json`, `fihirana/<recueil>.json`, `RAPPORT.md`.
-
 use fihirana_import::{bible, hymns, report::Report};
 use serde::Serialize;
 use serde_json::json;
