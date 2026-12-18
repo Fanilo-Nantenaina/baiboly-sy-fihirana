@@ -1,0 +1,82 @@
+//! `fihirana-import <dossier-sources> <dossier-sortie>`
+//!
+//! Le dossier sources contient `MG-Bible-65/MG65.SQLite3` et `Fihirana-FFPM/*.json`.
+//! Sortie : `baiboly/<livre>.json`, `baiboly/livres.json`, `fihirana/<recueil>.json`, `RAPPORT.md`.
+
+use fihirana_import::{bible, hymns, report::Report};
+use serde::Serialize;
+use serde_json::json;
+use std::path::{Path, PathBuf};
+use std::{env, fs, process};
+
+type Res<T> = Result<T, Box<dyn std::error::Error>>;
+
+const HYMNALS: [(&str, &str, &str); 3] = [
+    ("ffpm", "Fihirana FFPM", "01_fihirana_ffpm.json"),
+    (
+        "fanampiny",
+        "Fihirana Fanampiny",
+        "02_fihirana_fanampiny.json",
+    ),
+    ("antema", "Antema", "03_antema.json"),
+];
+
+fn write_json(path: &Path, value: &impl Serialize) -> Res<()> {
+    fs::create_dir_all(path.parent().expect("chemin avec parent"))?;
+    fs::write(path, serde_json::to_string_pretty(value)?)?;
+    Ok(())
+}
+
+fn run(sources: &Path, out: &Path) -> Res<()> {
+    let mut report = Report::default();
+
+    let raw_books = bible::mybible::read(&sources.join("MG-Bible-65/MG65.SQLite3"))?;
+    let books = bible::build(raw_books, &mut report);
+    let mut index = Vec::new();
+    for b in &books {
+        write_json(&out.join(format!("baiboly/{}.json", b.id)), b)?;
+        index.push(json!({ "id": b.id, "order": b.order, "testament": b.testament, "name": b.name,
+            "title": b.title, "abbrev": b.abbrev, "aliases": b.aliases, "chapters": b.chapters.len() }));
+    }
+    write_json(&out.join("baiboly/livres.json"), &index)?;
+    let verses: usize = books
+        .iter()
+        .flat_map(|b| &b.chapters)
+        .map(|c| c.verses.len())
+        .sum();
+
+    let mut hymn_counts = Vec::new();
+    for (id, name, file) in HYMNALS {
+        let raw = serde_json::from_str(&fs::read_to_string(
+            sources.join("Fihirana-FFPM").join(file),
+        )?)?;
+        let hymnal = hymns::build(id, name, raw, &mut report);
+        hymn_counts.push(format!("{name} : {}", hymnal.hymns.len()));
+        write_json(&out.join(format!("fihirana/{id}.json")), &hymnal)?;
+    }
+
+    let title = format!(
+        "Rapport d’import — Baiboly : {} livres, {verses} versets ; {}",
+        books.len(),
+        hymn_counts.join(", ")
+    );
+    fs::write(out.join("RAPPORT.md"), report.to_markdown(&title))?;
+    println!(
+        "{title}\n{} point(s) à relire → {}",
+        report.review_count(),
+        out.join("RAPPORT.md").display()
+    );
+    Ok(())
+}
+
+fn main() {
+    let args: Vec<PathBuf> = env::args_os().skip(1).map(PathBuf::from).collect();
+    let [sources, out] = args.as_slice() else {
+        eprintln!("usage : fihirana-import <dossier-sources> <dossier-sortie>");
+        process::exit(2);
+    };
+    if let Err(e) = run(sources, out) {
+        eprintln!("erreur : {e}");
+        process::exit(1);
+    }
+}
