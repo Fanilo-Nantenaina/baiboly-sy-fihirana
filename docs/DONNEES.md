@@ -6,7 +6,9 @@
 cargo run --release -p fihirana-import -- <dossier-sources> content
 ```
 
-`<dossier-sources>` contient `MG-Bible-65/MG65.SQLite3` et `Fihirana-FFPM/*.json`. La sortie
+`<dossier-sources>` contient `MG-Bible-65/MG65.SQLite3`, `Fihirana-FFPM/*.json` et, facultatif,
+`corrections/*.json` : chants saisis depuis le livre, au format de la source, qui remplacent ou
+complètent ceux du même numéro. La sortie
 `content/` (hors Git) contient le contenu canonique et `RAPPORT.md` : ce que l'outil a corrigé seul,
 et ce qu'il faut relire à la main.
 

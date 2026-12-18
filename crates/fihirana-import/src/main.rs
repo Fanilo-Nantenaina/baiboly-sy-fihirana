@@ -1,6 +1,8 @@
+use fihirana_import::hymns::model::RawHymn;
 use fihirana_import::{bible, hymns, report::Report};
 use serde::Serialize;
 use serde_json::json;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::{env, fs, process};
 
@@ -42,9 +44,18 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
 
     let mut hymn_counts = Vec::new();
     for (id, name, file) in HYMNALS {
-        let raw = serde_json::from_str(&fs::read_to_string(
+        let mut raw: BTreeMap<String, RawHymn> = serde_json::from_str(&fs::read_to_string(
             sources.join("Fihirana-FFPM").join(file),
         )?)?;
+        let corrections = sources.join("corrections").join(file);
+        if corrections.exists() {
+            let fixes: BTreeMap<String, RawHymn> =
+                serde_json::from_str(&fs::read_to_string(corrections)?)?;
+            for _ in &fixes {
+                report.fixed("Fihirana : chant saisi depuis le livre");
+            }
+            raw.extend(fixes);
+        }
         let hymnal = hymns::build(id, name, raw, &mut report);
         hymn_counts.push(format!("{name} : {}", hymnal.hymns.len()));
         write_json(&out.join(format!("fihirana/{id}.json")), &hymnal)?;
