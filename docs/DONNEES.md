@@ -54,11 +54,28 @@ I-III. <même lecture pour les trois séries>
 
 Tout élément suivi de `?` est écarté de la sortie et listé dans le rapport.
 
+## Litorjia
+
+`corrections/litorjia-flm.txt`, saisi depuis le livre :
+
+```
+=== FANAO AMIN’NY ALAHADY MARAINA
+== 4. FANKALAZANA (Gloria)
+! rubrique
+♪ Dô dia Ab. 4/4
+P♪: ligne chantée / ligne suivante
+F: Amena.
+```
+
+Voix : `P` pastora, `F` fiangonana, `PF` ensemble, `K` katekista ou loholona, `♪:` chant ; `♪` après la
+voix : chanté, avec la tonalité de la ligne `♪` qui précède.
+
 ## Format canonique
 
 - `baiboly/livres.json` : index (id OSIS, ordre, nom, titre 1865, abréviation, alias, nb de chapitres).
 - `baiboly/<OSIS>.json` : `chapters[].verses[] = { n, text, heading?, notes? }`.
 - `perikopa/flm.json` : `[{ name, old_testament?, same_as?, readings[] = { series, epistle, gospels[] }, notes? }]` ; une lecture : `{ reference, label?, hymns, hymn_ranges? }`.
+- `litorjia/flm.json` : `[{ title, sections[] = { title, steps[] = { voice, sung, key?, lines } } }]`.
 - `fihirana/<recueil>.json` : `hymns[] = { number, first_line, stanzas[] = { n, lines, refrain_after }, refrain? }`.
 
 Les noms, titres, abréviations et alias des livres sont définis dans `bible/books.rs`.

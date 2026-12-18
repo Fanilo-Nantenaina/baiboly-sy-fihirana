@@ -1,5 +1,5 @@
 use fihirana_import::hymns::model::RawHymn;
-use fihirana_import::{bible, hymns, perikopa, report::Report};
+use fihirana_import::{bible, hymns, litorjia, perikopa, report::Report};
 use serde::Serialize;
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -67,6 +67,12 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
         let parsed = perikopa::parse(&fs::read_to_string(perikopa_file)?, &mut report);
         sundays = parsed.len();
         write_json(&out.join("perikopa/flm.json"), &parsed)?;
+    }
+
+    let litorjia_file = sources.join("corrections/litorjia-flm.txt");
+    if litorjia_file.exists() {
+        let parsed = litorjia::parse(&fs::read_to_string(litorjia_file)?, &mut report);
+        write_json(&out.join("litorjia/flm.json"), &parsed)?;
     }
 
     let title = format!(
