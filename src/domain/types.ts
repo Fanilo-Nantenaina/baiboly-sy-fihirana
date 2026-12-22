@@ -40,6 +40,7 @@ export interface Passage {
 }
 
 export interface Stanza {
+  /** 0 : strophe sans numéro. */
   n: number;
   heading?: string;
   lines: string[];
@@ -55,6 +56,8 @@ export interface Hymn {
   hymnal: string;
   hymnal_name: string;
   number: number;
+  /** « 123 », ou « 123b » pour le second chant d’une page. */
+  mark: string;
   section: HymnSection | null;
   title: string | null;
   subtitle: string | null;
@@ -62,10 +65,13 @@ export interface Hymn {
   first_line: string;
   stanzas: Stanza[];
   refrain: string[] | null;
+  /** Le refrain est chanté avant la première strophe. */
+  refrain_first: boolean;
 }
 
 export interface HymnSummary {
   number: number;
+  mark: string;
   first_line: string;
   section: HymnSection | null;
 }
@@ -156,10 +162,23 @@ export interface BackupInfo {
   settings: string;
 }
 
+export type Cycle = "series" | "dated" | "roman";
+
 export interface Profile {
   id: string;
   name: string;
-  hymnal: string;
+  short: string;
+  hymnals: string[];
+  lectionary: { cycle: Cycle; title: string };
+  /** Absent : l’app n’a pas la liturgie de cette Église. */
+  liturgy?: { pastor: string; assembly: string; leader: string };
+}
+
+/** État d’un perikopa publié au fil du temps. */
+export interface Freshness {
+  until: CalendarDate | null;
+  checked: CalendarDate | null;
+  due: boolean;
 }
 
 export interface CalendarDate {
@@ -175,6 +194,14 @@ export interface Reading {
   label?: string;
   hymns: number[];
   hymn_ranges?: [number, number][];
+}
+
+export interface NamedReading extends Reading {
+  kind: string;
+  /** Livre que cette Baiboly ne contient pas. */
+  absent?: boolean;
+  /** Lue seulement dans la série choisie. */
+  in_series?: boolean;
 }
 
 export interface Celebration {
@@ -195,13 +222,13 @@ export interface Suggestion {
   entries: Entry[];
 }
 
-export interface SundayReadings {
+export interface DayReadings {
   celebration: Celebration;
+  theme: string | null;
   series: number;
-  old_testament: string | null;
-  epistle: Reading | null;
-  gospels: Reading[];
+  readings: NamedReading[];
   notes: string[];
+  /** Vide si l’Église n’a pas de séries. */
   groups: number[][];
 }
 
@@ -237,6 +264,8 @@ export interface Hymnal {
   id: string;
   name: string;
   abbrev: string;
+  /** Les chants y sont repérés par leur page. */
+  paged: boolean;
 }
 
 export type PlanScope =

@@ -31,6 +31,8 @@ interface Navigation {
   show: (tab: Tab) => void;
   open: (query: string, sequence?: Sequence) => void;
   up: () => void;
+  /** Oublie les pages laissées dans les autres onglets. */
+  forget: () => void;
   /** Tant qu’une surcouche est ouverte, « retour » la ferme au lieu de changer de page. */
   guard: (close: () => void) => () => void;
 }
@@ -90,6 +92,11 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
         const detour = isRoot(current) || current.date !== undefined;
         if (previous && (previous.tab === current.tab || detour)) history.back();
         else crossfade(() => replace(isRoot(current) ? HOME : parentOf(current)));
+      },
+      forget: () => {
+        const { current } = latest.current;
+        latest.current = move(INITIAL, current);
+        setState(latest.current);
       },
       guard: (close) => {
         guards.current.push(close);

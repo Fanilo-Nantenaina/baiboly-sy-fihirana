@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
+import { useChurch } from "../../application/church/store";
 import { useAsync } from "../../application/useAsync";
 import { useQueue } from "../../application/useQueue";
-import { hymnTyped, PAD_DIGITS, reachableDigits } from "../../domain/hymnPad";
+import { hymnsTyped, PAD_DIGITS, reachableDigits } from "../../domain/hymnPad";
 import type { Hymnal } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { ChosenChips } from "../molecules/ChosenChips";
+import { SegmentedControl } from "../molecules/SegmentedControl";
 
 interface HymnPadProps {
   hymnal: Hymnal;
@@ -15,13 +17,16 @@ interface HymnPadProps {
 
 /** Pavé d’une main : un chant, ou tous ceux du tableau ajoutés un à un. */
 export function HymnPad({ hymnal, onOpen }: HymnPadProps) {
+  const [main] = useChurch().profile.hymnals;
   const index = useAsync(() => api.hymnIndex(hymnal.id), [hymnal.id]).data ?? [];
   const [digits, setDigits] = useState("");
+  const [picked, setPicked] = useState<string>();
   const board = useQueue();
   useEffect(() => setDigits(""), [hymnal.id]);
-  const hymn = hymnTyped(index, digits);
+  const onPage = hymnsTyped(index, digits);
+  const hymn = onPage.find(({ mark }) => mark === picked) ?? onPage[0];
   const reachable = reachableDigits(index, digits);
-  const typed = hymn && `${hymnal.id} ${hymn.number}`;
+  const typed = hymn && `${hymnal.id} ${hymn.mark}`;
   const waiting = board.items.length;
   const add = () => {
     if (typed) board.add(typed);
@@ -35,7 +40,7 @@ export function HymnPad({ hymnal, onOpen }: HymnPadProps) {
     <section className="hymn-pad">
       <ChosenChips
         label="Hira voafidy"
-        items={board.items.map((query) => query.replace(/^ffpm /, ""))}
+        items={board.items.map((query) => query.replace(`${main} `, ""))}
         onRemove={board.remove}
       />
       <button
@@ -52,6 +57,14 @@ export function HymnPad({ hymnal, onOpen }: HymnPadProps) {
           Sokafana <Icon name="forward" />
         </span>
       </button>
+      {hymn && onPage.length > 1 && (
+        <SegmentedControl
+          label="Hira ao amin’ity pejy ity"
+          segments={onPage.map(({ mark }) => ({ value: mark, label: mark }))}
+          value={hymn.mark}
+          onChange={setPicked}
+        />
+      )}
       <div className="hymn-pad__keys">
         {PAD_DIGITS.slice(0, 9).map((digit) => (
           <Button

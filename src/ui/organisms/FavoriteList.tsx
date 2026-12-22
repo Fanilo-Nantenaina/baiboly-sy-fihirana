@@ -15,8 +15,8 @@ function describe(entry: Entry): { title: string; detail?: string } {
   const ref = hymnRefOf(entry);
   if (!ref || !entry.detail) return { title: entry.label, detail: entry.detail };
   return {
-    title: `${ref.number}. ${entry.detail}`,
-    detail: entry.label.replace(` ${ref.number}`, ""),
+    title: `${ref.mark}. ${entry.detail}`,
+    detail: entry.label.replace(` ${ref.mark}`, ""),
   };
 }
 

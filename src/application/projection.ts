@@ -7,14 +7,14 @@ export interface Slide {
 
 export function slidesOf(answer: Answer): Slide[] {
   if (answer.type === "hymn") {
-    const { hymnal_name, number, stanzas, refrain } = answer.value;
-    const title = `${hymnal_name} ${number}`;
-    return stanzas.flatMap((stanza) => {
-      const slide = { caption: `${title} · ${stanza.n}/${stanzas.length}`, lines: stanza.lines };
-      return stanza.refrain_after && refrain
-        ? [slide, { caption: `${title} · Fiverenana`, lines: refrain }]
-        : [slide];
-    });
+    const { hymnal_name, mark, stanzas, refrain, refrain_first } = answer.value;
+    const title = `${hymnal_name} ${mark}`;
+    const chorus = refrain ? [{ caption: `${title} · Fiverenana`, lines: refrain }] : [];
+    const verses = stanzas.flatMap(({ lines, refrain_after }, index) => [
+      { caption: `${title} · ${index + 1}/${stanzas.length}`, lines },
+      ...(refrain_after ? chorus : []),
+    ]);
+    return refrain_first ? [...chorus, ...verses] : verses;
   }
   if (answer.type === "passages") {
     return answer.value.flatMap(({ book_name, verses }) =>

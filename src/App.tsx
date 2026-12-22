@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { AnnotationsProvider } from "./application/annotations/store";
+import { ChurchProvider, useChurch } from "./application/church/store";
 import type { Tab } from "./application/navigation/model";
 import { NavigationProvider, useNavigation } from "./application/navigation/store";
 import { PlanProvider } from "./application/plan/store";
@@ -27,7 +28,9 @@ const PAGES: Record<Tab, () => ReactElement> = {
 };
 
 function Shell() {
-  const { state, show } = useNavigation();
+  const { state, show, forget } = useNavigation();
+  const { profile } = useChurch();
+  const church = useRef(profile.id);
   const { settings } = useSettings();
   const { tab, query } = state.current;
   const [visited, setVisited] = useState<Tab[]>([tab]);
@@ -36,6 +39,12 @@ function Shell() {
   const awake = settings.reading.keepAwake && reading;
   useEffect(() => keepAwake(awake), [awake]);
   useWidget();
+  useEffect(() => {
+    if (church.current === profile.id) return;
+    church.current = profile.id;
+    setVisited([tab]);
+    forget();
+  }, [profile.id]);
   return (
     <div className="app">
       {visited.map((page) => (
@@ -53,15 +62,17 @@ export function App() {
     <ToastProvider>
       <RestartProvider>
         <SettingsProvider>
-          <ShelfProvider>
-            <PlanProvider>
-              <AnnotationsProvider>
-                <NavigationProvider>
-                  <Shell />
-                </NavigationProvider>
-              </AnnotationsProvider>
-            </PlanProvider>
-          </ShelfProvider>
+          <ChurchProvider>
+            <ShelfProvider>
+              <PlanProvider>
+                <AnnotationsProvider>
+                  <NavigationProvider>
+                    <Shell />
+                  </NavigationProvider>
+                </AnnotationsProvider>
+              </PlanProvider>
+            </ShelfProvider>
+          </ChurchProvider>
         </SettingsProvider>
       </RestartProvider>
     </ToastProvider>

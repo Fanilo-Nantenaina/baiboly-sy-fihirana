@@ -1,6 +1,6 @@
 import type { LiturgySection, Occasion } from "./types";
 
-export const isSaid = (section: LiturgySection, occasion: Occasion) =>
+export const isSaid = (section: LiturgySection, occasion: Occasion | null) =>
   !section.occasion || section.occasion === occasion;
 
 /** Premier et dernier numéros des parties passées sous silence, « 15 » et « 20 ». */

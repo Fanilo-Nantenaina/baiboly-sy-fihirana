@@ -8,8 +8,8 @@ import { Icon } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
 import { RecentChips } from "../molecules/RecentChips";
 import { SearchBar } from "../molecules/SearchBar";
-import { SegmentedControl } from "../molecules/SegmentedControl";
 import { SettingsButton } from "../molecules/SettingsButton";
+import { HymnalPicker } from "../molecules/HymnalPicker";
 import { FavoriteList } from "../organisms/FavoriteList";
 import { HymnPad } from "../organisms/HymnPad";
 import { Screen } from "../templates/Screen";
@@ -27,13 +27,13 @@ export function HymnsPage() {
   const { query } = location;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
   const listed = hymnals.find(({ id }) => id === location.hymnal);
-  if (listed) return <HymnListPage hymnal={listed.id} name={listed.name} />;
+  if (listed) return <HymnListPage hymnal={listed} />;
 
   const hymnal = hymnals.find(({ id }) => id === chosen) ?? hymnals[0];
   const liked = favorites.filter(hymnRefOf);
   const recent = history.flatMap((entry) => {
     const ref = hymnRefOf(entry);
-    return ref && ref.hymnal === hymnal?.id ? [{ entry, label: String(ref.number) }] : [];
+    return ref && ref.hymnal === hymnal?.id ? [{ entry, label: ref.mark }] : [];
   });
   const read = (input: string) => input && go({ tab: "hymns", query: input });
   return (
@@ -50,15 +50,7 @@ export function HymnsPage() {
     >
       {hymnal && (
         <>
-          <SegmentedControl
-            label="Fihirana"
-            segments={hymnals.map(({ id, name }) => ({
-              value: id,
-              label: name.replace("Fihirana ", ""),
-            }))}
-            value={hymnal.id}
-            onChange={setChosen}
-          />
+          <HymnalPicker hymnals={hymnals} value={hymnal.id} onChange={setChosen} />
           <HymnPad hymnal={hymnal} onOpen={read} />
           <RecentChips
             caption="Nohiraina farany"

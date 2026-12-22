@@ -1,7 +1,7 @@
 import { ContentCard } from "../atoms/ContentCard";
 
 interface StanzaBlockProps {
-  label: string;
+  label?: string;
   lines: string[];
   refrain?: boolean;
 }
@@ -14,7 +14,7 @@ export function StanzaBlock({ label, lines, refrain = false }: StanzaBlockProps)
   ));
   if (!refrain) {
     return (
-      <ContentCard label={label} name={`Andininy ${label}`}>
+      <ContentCard label={label} name={label && `Andininy ${label}`}>
         {text}
       </ContentCard>
     );

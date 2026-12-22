@@ -1,25 +1,31 @@
-import type { Reading } from "../../domain/types";
+import type { NamedReading } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { ContentCard } from "../atoms/ContentCard";
 import { Icon } from "../atoms/Icon";
 
 interface ReadingCardProps {
-  kind: string;
-  reading: Reading;
+  reading: NamedReading;
   onOpen: () => void;
   /** Rang du chant touché. */
   onOpenHymn: (position: number) => void;
   onOpenRange: (first: number, last: number) => void;
 }
 
-export function ReadingCard({ kind, reading, onOpen, onOpenHymn, onOpenRange }: ReadingCardProps) {
-  const { label, reference, hymns, hymn_ranges: ranges = [] } = reading;
+export function ReadingCard({ reading, onOpen, onOpenHymn, onOpenRange }: ReadingCardProps) {
+  const { kind, label, reference, absent, hymns, hymn_ranges: ranges = [] } = reading;
   return (
     <ContentCard label={label ?? kind}>
-      <button type="button" className="reading-card__reference" onClick={onOpen}>
-        {reference}
-        <Icon name="forward" />
-      </button>
+      {absent ? (
+        <p className="reading-card__reference">
+          {reference}
+          <small>Tsy ao amin’ity Baiboly ity</small>
+        </p>
+      ) : (
+        <button type="button" className="reading-card__reference" onClick={onOpen}>
+          {reference}
+          <Icon name="forward" />
+        </button>
+      )}
       {hymns.length + ranges.length > 0 && (
         <div className="reading-card__hymns" role="group" aria-label="Hira">
           <Icon name="music" />

@@ -7,7 +7,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { isIn } from "../../domain/hymnEntry";
 import { api } from "../../infrastructure/api";
+import { useChurch } from "../church/store";
 import type { Collection, Entry, Shelf } from "../../domain/types";
 
 interface ShelfStore extends Shelf {
@@ -25,6 +27,7 @@ const EMPTY: Shelf = { favorites: [], history: [], collections: [] };
 const ShelfContext = createContext<ShelfStore | null>(null);
 
 export function ShelfProvider({ children }: { children: ReactNode }) {
+  const { hymnals } = useChurch().profile;
   const [shelf, setShelf] = useState(EMPTY);
   const refresh = useCallback(() => api.shelf().then(setShelf), []);
 
@@ -39,8 +42,13 @@ export function ShelfProvider({ children }: { children: ReactNode }) {
       return result;
     };
     const isFavorite = (entry: Entry) => shelf.favorites.some((f) => f.query === entry.query);
+    const known = (entry: Entry) => isIn(hymnals, entry);
     return {
-      ...shelf,
+      favorites: shelf.favorites.filter(known),
+      history: shelf.history.filter(known),
+      collections: shelf.collections.filter(
+        ({ entries }) => entries.length === 0 || entries.some(known),
+      ),
       isFavorite,
       toggleFavorite: (entry) => change(api.setFavorite(entry, !isFavorite(entry))),
       record: (entry) => change(api.record(entry)),
@@ -49,7 +57,7 @@ export function ShelfProvider({ children }: { children: ReactNode }) {
       saveCollection: (collection) => change(api.saveCollection(collection)),
       deleteCollection: (id) => change(api.deleteCollection(id)),
     };
-  }, [shelf, refresh]);
+  }, [shelf, refresh, hymnals]);
 
   return <ShelfContext.Provider value={store}>{children}</ShelfContext.Provider>;
 }

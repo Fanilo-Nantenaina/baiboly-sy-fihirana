@@ -10,7 +10,7 @@ export function entryCard(
 ): LinkCardProps & { id: string } {
   const ref = hymnRefOf({ query, label });
   const text = ref
-    ? { mark: ref.number, title: detail }
+    ? { mark: ref.mark, title: detail }
     : { mark: <Icon name="book" />, title: label, detail };
   return { id: query, ...text, onSelect };
 }

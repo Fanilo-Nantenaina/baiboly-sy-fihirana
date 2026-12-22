@@ -6,8 +6,10 @@ import type {
   CalendarDate,
   Celebration,
   Collection,
+  DayReadings,
   Direction,
   Entry,
+  Freshness,
   Hymnal,
   HymnSummary,
   PlanPreview,
@@ -23,12 +25,15 @@ import type {
   Service,
   Shelf,
   Suggestion,
-  SundayReadings,
   VerseId,
 } from "../domain/types";
 
 export const api = {
-  profile: () => invoke<Profile>("profile"),
+  profiles: () => invoke<Profile[]>("profiles"),
+  chooseProfile: (id: string) => invoke<Profile>("choose_profile", { id }),
+  readingsFreshness: (today: CalendarDate) =>
+    invoke<Freshness | null>("readings_freshness", { today }),
+  updateReadings: (today: CalendarDate) => invoke<Freshness | null>("update_readings", { today }),
   ask: (input: string, scope: Scope = "all") => invoke<Reply>("ask", { input, scope }),
   related: (input: string) => invoke<Related[]>("related", { input }),
   celebrations: (input: string, from: CalendarDate, setting: SeriesSetting) =>
@@ -41,7 +46,7 @@ export const api = {
   hymnals: () => invoke<Hymnal[]>("hymnals"),
   hymnIndex: (hymnal: string) => invoke<HymnSummary[]>("hymn_index", { hymnal }),
   sunday: (from: CalendarDate, direction: Direction, setting: SeriesSetting) =>
-    invoke<SundayReadings>("sunday", { from, direction, setting }),
+    invoke<DayReadings>("sunday", { from, direction, setting }),
   liturgy: () => invoke<Service[]>("liturgy"),
   shelf: () => invoke<Shelf>("shelf"),
   setFavorite: (entry: Entry, favorite: boolean) =>

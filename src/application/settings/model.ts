@@ -29,6 +29,8 @@ export interface ReadingSettings {
 
 export interface Settings {
   version: 2;
+  /** Église dont l’app suit les recueils et les lectures. */
+  profile: string;
   appearance: AppearanceSettings;
   text: TextSettings;
   reading: ReadingSettings;
@@ -38,6 +40,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   version: 2,
+  profile: "flm",
   appearance: { mode: "system", palette: "lova", highContrast: false, trueBlack: false },
   text: { scale: 1, family: "serif", lineHeight: 1.6, align: "start" },
   reading: {
@@ -60,7 +63,7 @@ export const TEXT_LIMITS = {
 
 type Section = "appearance" | "text" | "reading";
 
-export type SettingsPatch = Partial<Pick<Settings, "reducedMotion" | "series">> & {
+export type SettingsPatch = Partial<Pick<Settings, "profile" | "reducedMotion" | "series">> & {
   [K in Section]?: Partial<Settings[K]>;
 };
 

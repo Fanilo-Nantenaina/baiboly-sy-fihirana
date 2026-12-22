@@ -1,5 +1,6 @@
 import { useAnnotations } from "../../application/annotations/store";
 import { formatDate, today } from "../../application/calendar";
+import { useChurch } from "../../application/church/store";
 import { useNavigation } from "../../application/navigation/store";
 import { readingOf } from "../../application/plan/model";
 import { usePlan } from "../../application/plan/store";
@@ -7,6 +8,7 @@ import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
+import { knownReadings } from "../../domain/sunday";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Heading } from "../atoms/Heading";
@@ -27,13 +29,12 @@ export function HomePage() {
   const { verses: annotated } = useAnnotations();
   const noteCount = annotated.filter(({ note }) => note).length;
   const { settings } = useSettings();
+  const { revision } = useChurch();
   const series = settings.series ?? UNKNOWN_SERIES;
-  const sunday = useAsync(() => api.sunday(today(), "forward", series), [series]);
+  const sunday = useAsync(() => api.sunday(today(), "forward", series), [series, revision]);
   const celebration = sunday.data?.celebration;
-  const references =
-    settings.series || sunday.data?.groups.length === 1
-      ? [sunday.data?.epistle, ...(sunday.data?.gospels ?? [])].map((r) => r?.reference).join(" · ")
-      : null;
+  const readings = sunday.data ? knownReadings(sunday.data, settings.series !== null) : [];
+  const references = readings.map(({ reference }) => reference).join(" · ");
   const { plan } = usePlan();
   const isNew = favorites.length + history.length + collections.length === 0;
   return (
@@ -49,8 +50,8 @@ export function HomePage() {
     >
       {isNew && (
         <Message>
-          Soraty ny laharan’ny hira (452, ff 12, a 3) na ny hira rehetra eo amin’ny solaitrabe (452
-          37 210), andinin-teny iray na maromaro (Jao 3:16 ; Sal 23), na teny hotadiavina.
+          Soraty ny laharan’ny hira (452) na ny hira rehetra eo amin’ny solaitrabe (452 37 210),
+          andinin-teny iray na maromaro (Jao 3:16 ; Sal 23), na teny hotadiavina.
         </Message>
       )}
       {celebration && (

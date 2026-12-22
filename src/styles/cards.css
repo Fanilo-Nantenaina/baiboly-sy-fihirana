@@ -165,6 +165,18 @@ article:first-of-type > .title-badge .title-badge__mark,
   cursor: pointer;
 }
 
+p.reading-card__reference {
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 0;
+  cursor: auto;
+}
+
+.reading-card__reference small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .reading-card__reference .icon,
 .reading-card__hymns .icon {
   flex: none;

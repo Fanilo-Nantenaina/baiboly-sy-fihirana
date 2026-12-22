@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useChurch } from "../../application/church/store";
 import type { Tab } from "../../application/navigation/model";
 import { Icon, type IconName } from "../atoms/Icon";
 
@@ -11,12 +12,14 @@ const TABS: { tab: Tab; label: string; icon: IconName }[] = [
 ];
 
 export function TabBar({ current, onSelect }: { current: Tab; onSelect: (tab: Tab) => void }) {
-  const index = TABS.findIndex(({ tab }) => tab === current);
-  const style = { "--count": TABS.length, "--index": Math.max(index, 0) } as CSSProperties;
+  const { liturgy } = useChurch().profile;
+  const tabs = TABS.filter(({ tab }) => tab !== "liturgy" || liturgy);
+  const index = tabs.findIndex(({ tab }) => tab === current);
+  const style = { "--count": tabs.length, "--index": Math.max(index, 0) } as CSSProperties;
   return (
     <nav className="tab-bar" aria-label="Fizarana" style={style}>
       {index >= 0 && <i className="tab-bar__indicator" />}
-      {TABS.map(({ tab, label, icon }) => (
+      {tabs.map(({ tab, label, icon }) => (
         <button
           key={tab}
           type="button"

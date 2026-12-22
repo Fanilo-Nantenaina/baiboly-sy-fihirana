@@ -1,22 +1,22 @@
 import { formatDate } from "../../application/calendar";
 import type { Sequence } from "../../application/navigation/model";
 import { seriesLabel } from "../../domain/series";
-import { dayEntries, dayPosition, hymnEntry, readingsOf } from "../../domain/sunday";
-import type { Entry, SundayReadings } from "../../domain/types";
+import { dayEntries, dayPosition, hymnEntry } from "../../domain/sunday";
+import type { DayReadings, Entry } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { ReadingCard } from "../molecules/ReadingCard";
 import { TitleBadge } from "../molecules/TitleBadge";
 
 interface SundayCardProps {
-  sunday: SundayReadings;
+  sunday: DayReadings;
   onOpen: (query: string, sequence?: Sequence) => void;
   onCollect: (name: string, hymns: number[]) => void;
 }
 
 export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
-  const { celebration, notes, groups } = sunday;
-  const readings = readingsOf(sunday);
-  const hymns = [...new Set(readings.flatMap(({ reading }) => reading.hymns))];
+  const { celebration, theme, readings, notes, groups } = sunday;
+  const present = readings.filter(({ absent }) => !absent);
+  const hymns = [...new Set(readings.flatMap(({ hymns }) => hymns))];
   const openAt = (entries: Entry[], position: number) =>
     onOpen(entries[position].query, { entries, position, title: celebration.name });
   const openDay = (reading: number, hymn?: number) =>
@@ -36,10 +36,10 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
             : formatDate(celebration.date)
         }
       />
-      {readings.map(({ kind, reading }, index) => (
+      {theme && <p className="summary summary--centered">{theme}</p>}
+      {readings.map((reading, index) => (
         <ReadingCard
-          key={`${kind} ${reading.reference}`}
-          kind={kind}
+          key={`${reading.kind} ${reading.reference}`}
           reading={reading}
           onOpen={() => openDay(index)}
           onOpenHymn={(hymn) => openDay(index, hymn)}
@@ -51,10 +51,10 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
           {note}
         </p>
       ))}
-      {readings.length > 0 && (
+      {present.length > 0 && (
         <Button
           className="button--wide"
-          onClick={() => onOpen(readings.map(({ reading }) => reading.reference).join(" ; "))}
+          onClick={() => onOpen(present.map(({ reference }) => reference).join(" ; "))}
         >
           Vakio miaraka ireo andinin-teny
         </Button>

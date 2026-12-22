@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { fromInputDate, plusDays, toInputDate, today } from "../../application/calendar";
+import { useChurch } from "../../application/church/store";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
 import { api } from "../../infrastructure/api";
+import { needsSeries } from "../../domain/sunday";
 import type { CalendarDate, Direction, Entry } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -31,6 +33,7 @@ export function SundayPage() {
   const { settings, update } = useSettings();
   const { go, up } = useNavigation();
   const { createCollection } = useShelf();
+  const { profile, revision } = useChurch();
   const location = useTabLocation("sunday");
   const [anchor, setAnchor] = useState<Anchor>({ from: today(), direction: "forward" });
   useEffect(() => {
@@ -40,12 +43,12 @@ export function SundayPage() {
   const setting = settings.series ?? UNKNOWN_SERIES;
   const sunday = useAsync(
     () => api.sunday(anchor.from, anchor.direction, setting),
-    [anchor, setting],
+    [anchor, setting, revision],
   );
   const { query } = location;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
   const date = sunday.data?.celebration.date;
-  const shared = sunday.data?.groups.length === 1;
+  const shared = sunday.data && !needsSeries(sunday.data);
   const walk = (days: -1 | 1) =>
     date && setAnchor({ from: plusDays(date, days), direction: days > 0 ? "forward" : "backward" });
   const collect = async (name: string, hymns: number[]) => {
@@ -75,7 +78,7 @@ export function SundayPage() {
   );
   return (
     <Screen
-      title="Perikopa"
+      title={profile.lectionary.title}
       onBack={location.date ? up : undefined}
       actions={<SettingsButton />}
       toolbar={toolbar}

@@ -4,6 +4,7 @@ import type { HymnSummary } from "./types";
 
 const hymn = (number: number, part?: string, title: string | null = null): HymnSummary => ({
   number,
+  mark: String(number),
   first_line: "",
   section: part ? { part, title } : null,
 });

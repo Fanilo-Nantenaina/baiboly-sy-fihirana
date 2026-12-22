@@ -38,10 +38,10 @@ async function load(location: Location, answer: Answer): Promise<Neighborhood | 
     return {
       title: hymnal_name,
       items: index.map((hymn) => ({
-        label: String(hymn.number),
-        name: `${hymn.number}. ${hymn.first_line}`,
+        label: hymn.mark,
+        name: `${hymn.mark}. ${hymn.first_line}`,
         current: hymn.number === number,
-        target: { ...page, query: `${hymnal} ${hymn.number}` },
+        target: { ...page, query: `${hymnal} ${hymn.mark}` },
       })),
     };
   }

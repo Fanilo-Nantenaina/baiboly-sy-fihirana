@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { hymnTyped, reachableDigits } from "./hymnPad";
+import { hymnsTyped, reachableDigits } from "./hymnPad";
 
-const index = [1, 2, 10, 24, 240].map((number) => ({ number, first_line: "", section: null }));
+const index = ["1", "2", "10", "24", "240", "240b"].map((mark, number) => ({
+  number,
+  mark,
+  first_line: "",
+  section: null,
+}));
 
 describe("hymn pad", () => {
   it("only offers digits that lead to a hymn", () => {
@@ -11,7 +16,11 @@ describe("hymn pad", () => {
   });
 
   it("recognises the typed hymn", () => {
-    expect(hymnTyped(index, "24")?.number).toBe(24);
-    expect(hymnTyped(index, "")).toBeUndefined();
+    expect(hymnsTyped(index, "24").map(({ mark }) => mark)).toEqual(["24"]);
+    expect(hymnsTyped(index, "")).toEqual([]);
+  });
+
+  it("offers every hymn of a page", () => {
+    expect(hymnsTyped(index, "240").map(({ mark }) => mark)).toEqual(["240", "240b"]);
   });
 });
