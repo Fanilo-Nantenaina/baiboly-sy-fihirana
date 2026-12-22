@@ -1,8 +1,13 @@
+mod church;
 mod commands;
+mod document;
 mod library;
 mod pack;
+mod published;
 
-use fihirana_store::{SqliteAnnotations, SqlitePlans, SqliteRepository, SqliteShelf};
+use fihirana_store::{
+    SqliteAnnotations, SqlitePlans, SqliteRepository, SqliteShelf, SqliteUpdates,
+};
 use library::Library;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -14,7 +19,7 @@ fn open_services(app: &tauri::App) -> Result<Services, Box<dyn std::error::Error
     let repository = SqliteRepository::open(&pack::install(&data)?)?;
     let user = data.join("user.sqlite");
     Ok((
-        Library::new(Box::new(repository))?,
+        Library::new(Box::new(repository), Box::new(SqliteUpdates::open(&user)?))?,
         SqliteShelf::open(&user)?,
         SqlitePlans::open(&user)?,
         SqliteAnnotations::open(&user)?,
@@ -34,7 +39,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            commands::content::profile,
+            commands::church::profiles,
+            commands::church::choose_profile,
+            commands::church::readings_freshness,
+            commands::church::update_readings,
             commands::content::ask,
             commands::content::related,
             commands::content::celebrations,

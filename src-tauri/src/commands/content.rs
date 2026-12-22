@@ -1,11 +1,10 @@
 use super::{CommandResult, with};
 use crate::library::Library;
 use fihirana_core::calendar::{Celebration, Date};
-use fihirana_core::lectionary::{Direction, SeriesSetting, SundayReadings};
+use fihirana_core::lectionary::{DayReadings, Direction, SeriesSetting};
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::moments::Suggestion;
-use fihirana_core::profile::Profile;
 use fihirana_core::query::{Reply, Scope};
 use fihirana_core::quote::{Quote, VerseId};
 use fihirana_core::related::Related;
@@ -13,11 +12,6 @@ use std::sync::Mutex;
 use tauri::State;
 
 type Shared<'a> = State<'a, Mutex<Library>>;
-
-#[tauri::command]
-pub fn profile(state: Shared<'_>) -> CommandResult<Profile> {
-    with(&state, |l| Ok(l.profile().clone()))
-}
 
 #[tauri::command]
 pub fn ask(state: Shared<'_>, input: String, scope: Option<Scope>) -> CommandResult<Reply> {
@@ -75,7 +69,7 @@ pub fn sunday(
     from: Date,
     direction: Direction,
     setting: SeriesSetting,
-) -> CommandResult<SundayReadings> {
+) -> CommandResult<DayReadings> {
     with(&state, |l| Ok(l.sunday(from, direction, setting)))
 }
 
