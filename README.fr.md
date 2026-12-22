@@ -15,8 +15,12 @@ L'objectif est la simplicité et la rapidité :
 - **Une seule barre de saisie** : `452` ouvre le cantique, `Jao 3:16` ouvre le verset, `fitiavana`
   lance la recherche.
 - **Plusieurs passages à la suite** : `Jao 3:16-21; Sal 23; 1 Kor 13:4-7` se lit d'un seul tenant.
-- **Lisible** : texte agrandissable, contrastes nets, thème clair ou sombre.
-- **Perikopa** : les lectures du dimanche, ouvertes en un geste.
+- **Balayage** : un geste passe au chapitre ou au chant voisin.
+- **Versets choisis** : toucher des versets, puis les copier, les partager ou les garder.
+- **Listes** : les chants d'un culte, préparés à l'avance et parcourus dans l'ordre.
+- **Lisible** : texte agrandissable, contrastes nets, thème clair ou sombre, compatible TalkBack.
+- **Perikopa et Litorjia** : les lectures et les chants du dimanche, et l'ordre du culte.
+- **Grand écran** : chants et versets affichés en plein écran, strophe par strophe.
 
 ## La FLM d'abord
 
@@ -38,6 +42,8 @@ juge les plus exacts et qui n'ont pas besoin des « améliorations » d'aujourd'
 
 - `crates/fihirana-import` : outil qui nettoie les sources et produit les textes propres, avec un
   rapport (ce qui a été corrigé, ce qui doit être relu).
+- `crates/fihirana-core`, `crates/fihirana-store`, `src-tauri`, `src` : l'application
+  (voir `docs/APP.md`).
 - `docs/DONNEES.md` : les règles de nettoyage.
 
 ```

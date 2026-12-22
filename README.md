@@ -15,8 +15,13 @@ Ny tanjona dia ny ho tsotra sy haingana:
 - **Toerana iray hanoratana ny zavatra rehetra**: `452` dia manokatra ny hira, `Jao 3:16` dia
   manokatra ny andininy, `fitiavana` dia mitady.
 - **Andininy maromaro miaraka**: `Jao 3:16-21; Sal 23; 1 Kor 13:4-7` dia vakiana misesy.
-- **Mora vakiana**: soratra azo halehibeazina, loko mazava tsara, maizina na mazava.
-- **Perikopa**: ny vakiteny amin'ny Alahady, sokafana indray mitsindry.
+- **Kosehina ny efijery**: mifindra amin'ny toko na hira manaraka.
+- **Andininy voafidy**: tsindrio ny andininy, dia adikao, zarao na tehirizo.
+- **Lisitra**: ny hiran'ny fotoam-pivavahana, omanina mialoha ary arahina araka ny filaharany.
+- **Mora vakiana**: soratra azo halehibeazina, loko mazava tsara, maizina na mazava, mandeha
+  amin'ny TalkBack.
+- **Perikopa sy Litorjia**: ny vakiteny sy ny hiran'ny Alahady, ary ny filaharan'ny fotoana.
+- **Efijery lehibe**: hira sy andininy aseho manerana ny efijery, isaky ny andininy.
 
 ## FLM aloha
 
@@ -38,6 +43,7 @@ marina indrindra ary tsy mila ireo "fanavaozana" ankehitriny:
 
 - `crates/fihirana-import`: fitaovana manadio ny loharano sy mamoaka ny lahatsoratra madio miaraka
   amin'ny tatitra (izay voahitsy sy izay mila jerena).
+- `crates/fihirana-core`, `crates/fihirana-store`, `src-tauri`, `src`: ny rindrankajy (`docs/APP.md`).
 - `docs/DONNEES.md`: ny fitsipika fanadiovana (amin'ny teny frantsay).
 
 ```
