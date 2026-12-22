@@ -1,5 +1,6 @@
 import { useSettings } from "../../application/settings/store";
 import type { Hymn } from "../../domain/types";
+import { HymnSectionTitle } from "../molecules/HymnSectionTitle";
 import { HymnBadge } from "../molecules/HymnBadge";
 import { StanzaBlock } from "../molecules/StanzaBlock";
 
@@ -11,6 +12,7 @@ export function HymnView({ hymn }: { hymn: Hymn }) {
       <h2 className="visually-hidden">
         {hymn.number}. {hymn.first_line}
       </h2>
+      {hymn.section && <HymnSectionTitle section={hymn.section} />}
       {hymn.title && <p className="hymn__title">{hymn.title}</p>}
       <HymnBadge hymnal={hymn.hymnal_name} number={hymn.number} subtitle={hymn.subtitle} />
       {hymn.note && <p className="hymn__note">{hymn.note}</p>}

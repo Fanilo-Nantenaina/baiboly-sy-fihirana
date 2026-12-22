@@ -112,6 +112,32 @@
   font-size: 0.85rem;
 }
 
+.hymn-section {
+  margin-top: 12px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.hymn-section p {
+  margin: 0;
+}
+
+.hymn-section__part {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.hymn-section__title,
+.hymn-index__title {
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.hymn-index__title {
+  margin: 20px 0 4px;
+}
+
 .hymn-badge {
   width: fit-content;
   margin: 12px auto 8px;

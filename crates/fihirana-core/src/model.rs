@@ -49,10 +49,17 @@ pub struct Stanza {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Section {
+    pub part: String,
+    pub title: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Hymn {
     pub hymnal: String,
     pub hymnal_name: String,
     pub number: u32,
+    pub section: Option<Section>,
     pub title: Option<String>,
     pub subtitle: Option<String>,
     pub note: Option<String>,
@@ -71,6 +78,7 @@ impl Hymn {
 pub struct HymnSummary {
     pub number: u32,
     pub first_line: String,
+    pub section: Option<Section>,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]

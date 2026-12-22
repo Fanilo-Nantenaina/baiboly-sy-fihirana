@@ -2,6 +2,7 @@ mod corrections_table;
 pub mod layout;
 pub mod model;
 pub mod refrain;
+pub mod sections;
 pub mod typography;
 
 use crate::corrections;
@@ -145,6 +146,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
     let title = Some(clean_inline(&raw.title)).filter(|t| !t.is_empty());
     Some(Hymn {
         number,
+        section: None,
         title,
         subtitle,
         note,

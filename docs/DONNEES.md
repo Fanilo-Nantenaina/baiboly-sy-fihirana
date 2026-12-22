@@ -31,6 +31,7 @@ et ce qu'il faut relire à la main.
 
 | Règle | Pourquoi |
 |---|---|
+| Titres de partie lus dans `corrections/fizarana-<recueil>.txt` : chiffre romain pour une partie, `titre (premier-dernier)` pour une section | Le livre les imprime au-dessus des chants ; la source n’en garde que quelques-uns, collés au chant précédent |
 | Refrain : bloc `fiverenany`, ou fin de la strophe 1 rappelée par « … ..sns. » | Le livre imprime le refrain une fois, puis l'abrège |
 | `refrain_after` sur chaque strophe concernée | L'app peut réafficher le refrain en entier |
 | Refrain imprimé comme strophe numérotée : la strophe garde son numéro et sert de refrain aux strophes qui la rappellent | Numérotation du livre conservée |

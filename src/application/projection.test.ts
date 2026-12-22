@@ -7,6 +7,7 @@ const hymn: Hymn = {
   hymnal_name: "Fihirana FFPM",
   number: 7,
   title: null,
+  section: null,
   subtitle: null,
   note: null,
   first_line: "a",

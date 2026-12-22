@@ -1,3 +1,4 @@
+use fihirana_core::model::Section;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -36,6 +37,8 @@ pub struct Stanza {
 #[derive(Serialize)]
 pub struct Hymn {
     pub number: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub section: Option<Section>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -3,7 +3,7 @@ import { useNavigation } from "../../application/navigation/store";
 import { useAsync } from "../../application/useAsync";
 import { api } from "../../infrastructure/api";
 import { TextInput } from "../atoms/TextInput";
-import { ListRow } from "../molecules/ListRow";
+import { HymnIndex } from "../organisms/HymnIndex";
 import { Screen } from "../templates/Screen";
 
 export function HymnListPage({ hymnal, name }: { hymnal: string; name: string }) {
@@ -35,16 +35,10 @@ export function HymnListPage({ hymnal, name }: { hymnal: string; name: string })
       }
       error={index.error}
     >
-      <ul className="list">
-        {visible.map((h) => (
-          <ListRow
-            key={h.number}
-            lead={h.number}
-            title={h.first_line}
-            onSelect={() => go({ tab: "hymns", hymnal, query: `${hymnal} ${h.number}` })}
-          />
-        ))}
-      </ul>
+      <HymnIndex
+        hymns={visible}
+        onSelect={(number) => go({ tab: "hymns", hymnal, query: `${hymnal} ${number}` })}
+      />
     </Screen>
   );
 }

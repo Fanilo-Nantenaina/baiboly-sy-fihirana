@@ -38,10 +38,16 @@ export interface Stanza {
   refrain_after: boolean;
 }
 
+export interface HymnSection {
+  part: string;
+  title: string | null;
+}
+
 export interface Hymn {
   hymnal: string;
   hymnal_name: string;
   number: number;
+  section: HymnSection | null;
   title: string | null;
   subtitle: string | null;
   note: string | null;
@@ -53,6 +59,7 @@ export interface Hymn {
 export interface HymnSummary {
   number: number;
   first_line: string;
+  section: HymnSection | null;
 }
 
 export interface Hit {

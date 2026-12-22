@@ -58,6 +58,7 @@ fn summary(r: &Row<'_>) -> rusqlite::Result<HymnSummary> {
     Ok(HymnSummary {
         number: r.get(0)?,
         first_line: r.get(1)?,
+        section: json(r.get(2)?)?,
     })
 }
 
@@ -75,7 +76,9 @@ impl SqliteRepository {
 
     fn load_hymn_index(&self, hymnal: &str) -> rusqlite::Result<Vec<HymnSummary>> {
         self.db
-            .prepare("SELECT number, first_line FROM hymns WHERE hymnal = ?1 ORDER BY number")?
+            .prepare(
+                "SELECT number, first_line, section FROM hymns WHERE hymnal = ?1 ORDER BY number",
+            )?
             .query_map([hymnal], summary)?
             .collect()
     }
@@ -83,7 +86,8 @@ impl SqliteRepository {
     fn load_hymn(&self, hymnal: &str, number: u32) -> rusqlite::Result<Option<Hymn>> {
         self.db
             .query_row(
-                "SELECT h.hymnal, l.name, h.number, h.title, h.subtitle, h.note, h.first_line, h.stanzas, h.refrain
+                "SELECT h.hymnal, l.name, h.number, h.title, h.subtitle, h.note, h.first_line, h.stanzas, h.refrain,
+                        h.section
                  FROM hymns h JOIN hymnals l ON l.id = h.hymnal WHERE h.hymnal = ?1 AND h.number = ?2",
                 params![hymnal, number],
                 |r| {
@@ -97,6 +101,7 @@ impl SqliteRepository {
                         first_line: r.get(6)?,
                         stanzas: json::<Vec<Stanza>>(r.get(7)?)?.unwrap_or_default(),
                         refrain: json(r.get(8)?)?,
+                        section: json(r.get(9)?)?,
                     })
                 },
             )
@@ -145,7 +150,7 @@ impl SqliteRepository {
             self.db
                 .query_row(
                     &format!(
-                        "SELECT number, first_line FROM hymns
+                        "SELECT number, first_line, section FROM hymns
                          WHERE hymnal = ?1 AND number {condition} LIMIT 1"
                     ),
                     params![hymnal, number],

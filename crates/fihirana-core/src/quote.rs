@@ -132,6 +132,7 @@ mod tests {
             hymnal_name: "Fihirana FFPM".into(),
             number: 7,
             title: None,
+            section: None,
             subtitle: None,
             note: None,
             first_line: "andininy 1".into(),

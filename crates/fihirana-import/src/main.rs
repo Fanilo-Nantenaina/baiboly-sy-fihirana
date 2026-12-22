@@ -1,6 +1,6 @@
 use fihirana_core::profile::{self, Profile};
 use fihirana_import::bible::page_layout::PageLayout;
-use fihirana_import::hymns::model::RawHymn;
+use fihirana_import::hymns::{model::RawHymn, sections::Sections};
 use fihirana_import::{bible, hymns, litorjia, pack, perikopa, report::Report};
 use serde::Serialize;
 use serde_json::json;
@@ -74,7 +74,12 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
             }
             raw.extend(fixes);
         }
-        let hymnal = hymns::build(id, name, raw, &mut report);
+        let mut hymnal = hymns::build(id, name, raw, &mut report);
+        let sections = sources.join(format!("corrections/fizarana-{id}.txt"));
+        if sections.exists() {
+            Sections::parse(&fs::read_to_string(sections)?, &mut report)
+                .apply(&mut hymnal, &mut report);
+        }
         hymn_counts.push(format!("{name} : {}", hymnal.hymns.len()));
         write_json(&out.join(format!("fihirana/{id}.json")), &hymnal)?;
         hymnals.push(hymnal);

@@ -38,7 +38,7 @@ fn repository() -> SqliteRepository {
     .unwrap();
     for n in [1, 2, 4] {
         db.execute(
-            "INSERT INTO hymns VALUES ('ffpm', ?1, NULL, NULL, NULL, ?2, NULL, '[]')",
+            "INSERT INTO hymns VALUES ('ffpm', ?1, NULL, NULL, NULL, NULL, ?2, NULL, '[]')",
             params![n, format!("Hira {n}")],
         )
         .unwrap();
