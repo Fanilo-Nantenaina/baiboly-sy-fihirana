@@ -4,7 +4,7 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 static NOTE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:(?i:na|gr|heb|ar|aram|lat|ampio|izahao)\b|\p{Ll}|Ny dikan|.* = )")
+    Regex::new(r"^(?:(?i:na|gr|heb|ar|aram|lat|ampio|izahao)\b|\p{Ll}|Ny (?:dikan|teny Grika|darika|amygdala|olonay)|.* = )")
         .expect("regex valide")
 });
 
@@ -148,6 +148,13 @@ mod tests {
             parse("hazo <n>[palma]</n> maro. <n>[Naomy = Mahafinaritra]</n> <n>[Heb; tamara]</n>");
         assert_eq!(p.notes.len(), 3);
         assert!(p.trail_heading.is_none() && p.mid_heading.is_none());
+    }
+
+    #[test]
+    fn a_comment_on_a_word_is_a_note() {
+        let (p, _) = parse("any amin'ny helo.<n>[Ny teny Grika adika hoe manafintohina]</n>");
+        assert_eq!(p.notes.len(), 1);
+        assert!(p.trail_heading.is_none());
     }
 
     #[test]

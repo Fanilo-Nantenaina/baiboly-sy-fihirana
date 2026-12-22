@@ -1,6 +1,7 @@
 pub mod annotations;
 pub mod books;
 mod corrections_table;
+pub mod headings;
 pub mod model;
 pub mod mybible;
 pub mod page_layout;

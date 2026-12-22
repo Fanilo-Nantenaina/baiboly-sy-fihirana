@@ -18,6 +18,18 @@ pub const CORRECTIONS: &[Correction<Place>] = &[
     fix(("2PE", 2, 13), "famitahany]</n>.", "famitahany]</n>"),
     fix(("2PE", 2, 15), "Bosora]</n>.", "Bosora]</n>"),
     fix(("REV", 2, 9), "Mat. 9, 3)", "Mat. 9, 3]</n>"),
+    // Mots laissés en capitales par une lettrine.
+    fix(("EXO", 19, 1), "TAMIN'", "Tamin'"),
+    fix(("LEV", 26, 1), "AZA ", "Aza "),
+    fix(("DEU", 1, 1), "IZAO ", "Izao "),
+    fix(("DEU", 9, 1), "MIHAINOA", "Mihainoa"),
+    fix(("DEU", 12, 1), "IZAO ", "Izao "),
+    fix(("DEU", 18, 9), "REHEFA", "Rehefa"),
+    fix(("DEU", 28, 69), "IZAO ", "Izao "),
+    fix(("DEU", 32, 1), "MIHAINOA", "Mihainoa"),
+    fix(("PSA", 63, 1), "ANDRIAMANITRA", "Andriamanitra"),
+    fix(("PSA", 109, 1), "RY ", "Ry "),
+    fix(("PSA", 122, 1), "FALY", "Faly"),
     // Reconnaissance de caractères.
     fix(("GEN", 1, 7), "habakabakaka", "habakabaka"),
     fix(("GEN", 18, 31), "ArY", "Ary"),
@@ -162,6 +174,11 @@ pub const CORRECTIONS: &[Correction<Place>] = &[
     fix(("REV", 19, 3), "Halelola", "Haleloia"),
     fix(("REV", 19, 6), "Haleloila", "Haleloia"),
     // Relevé dans l’édition imprimée de 1889.
+    fix(
+        ("DAN", 7, 1),
+        "Fahitana niseho tamin'i Daniela ny amin'ny fanjakana efatra lehibe, sy ny hitsaran'Andriamanitra ireo.",
+        "",
+    ),
     fix(("EXO", 2, 5), "nitsangatsangana", "nitsangantsangana"),
     fix(("JOS", 24, 7), "ka naony azy", "ka nasarony azy"),
     fix(("2SA", 19, 43), "Nadany", "Nandany"),
