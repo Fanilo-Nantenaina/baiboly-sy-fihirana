@@ -1,12 +1,18 @@
 pub mod annotations;
 pub mod books;
+mod corrections_table;
 pub mod model;
 pub mod mybible;
+pub mod repairs;
 
+use crate::corrections;
 use crate::report::Report;
+use corrections_table::CORRECTIONS;
 use model::{Book, Chapter, Verse};
 use mybible::{RawBook, RawChapter};
 use regex::Regex;
+use repairs::Tags;
+use std::borrow::Cow;
 use std::sync::LazyLock;
 
 static MISSING_SPACE: LazyLock<Regex> =
@@ -32,6 +38,29 @@ fn join_heading(a: Option<String>, b: Option<String>) -> Option<String> {
         (Some(a), Some(b)) => Some(format!("{a} — {b}")),
         (a, b) => a.or(b),
     }
+}
+
+fn repair_source<'a>(
+    book: &'static str,
+    (chapter, verse): (u32, u32),
+    raw: &'a str,
+    loc: &str,
+    report: &mut Report,
+) -> Cow<'a, str> {
+    let mut text = Cow::Borrowed(raw);
+    match corrections::apply(CORRECTIONS, &(book, chapter, verse), raw) {
+        Ok(Some(corrected)) => {
+            report.fixed("Baiboly : correction ponctuelle de la source");
+            text = Cow::Owned(corrected);
+        }
+        Ok(None) => {}
+        Err(expected) => report.review("Baiboly : correction sans objet", loc, expected),
+    }
+    if let Some(cleaned) = repairs::strip_stray_digits(&text) {
+        report.fixed("Baiboly : chiffre parasite retiré");
+        text = Cow::Owned(cleaned);
+    }
+    text
 }
 
 pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
@@ -62,9 +91,14 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
             let mut verses = Vec::new();
             for (&v, raw_text) in raw_ch.iter() {
                 let loc = format!("{} {c}:{v}", meta.abbrev);
-                let p = annotations::parse(raw_text);
-                if p.malformed {
-                    report.review("Baiboly : balises de note abîmées", &loc, raw_text.clone());
+                let source = repair_source(meta.osis, (c, v), raw_text, &loc, report);
+                let (p, tags) = annotations::parse(&source);
+                match tags {
+                    Tags::Clean => {}
+                    Tags::Repaired => report.fixed("Baiboly : balise de note réparée"),
+                    Tags::Damaged => {
+                        report.review("Baiboly : balises de note abîmées", &loc, raw_text.clone())
+                    }
                 }
                 if let Some(mid) = &p.mid_heading {
                     report.review(

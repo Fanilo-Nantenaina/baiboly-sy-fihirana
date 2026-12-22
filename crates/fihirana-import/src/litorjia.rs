@@ -19,6 +19,11 @@ fn lines(text: &str) -> Vec<String> {
         .collect()
 }
 
+fn is_picture_description(line: &str) -> bool {
+    let body = line.trim_start_matches(['!', ' ']);
+    body.starts_with('[') && body.ends_with(']')
+}
+
 pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
     let mut services: Vec<Service> = Vec::new();
     let mut key: Option<String> = None;
@@ -52,7 +57,9 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
         if line.contains('?') {
             report.review("Litorjia : à vérifier dans le livre", &loc, line);
         }
-        if let Some(k) = line.strip_prefix('♪')
+        if is_picture_description(line) {
+            report.review("Litorjia : description d’image, retirée", &loc, line);
+        } else if let Some(k) = line.strip_prefix('♪')
             && !k.starts_with(':')
         {
             key = Some(k.trim().to_owned());
@@ -83,6 +90,14 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn picture_descriptions_never_reach_the_app() {
+        let mut r = Report::default();
+        let s = parse("=== FANAO\n== 1. HIRA\n! [ornement]\n", &mut r);
+        assert!(s[0].sections[0].steps.is_empty());
+        assert_eq!(r.review_count(), 1);
+    }
 
     #[test]
     fn parses_sections_and_sung_responses() {

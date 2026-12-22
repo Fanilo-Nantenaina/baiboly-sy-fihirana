@@ -21,7 +21,9 @@ et ce qu'il faut relire à la main.
 | Intertitre = en tête de verset, ou « Ny … » en fin de verset (il annonce alors le verset suivant) | Position des sections dans la 1865 |
 | Note = « Na: », « Gr. », « Heb. », « Ampio hoe », glose en minuscule, « Nom = sens » | Notes et gloses de la 1865 |
 | Verset entièrement entre balises = texte, gardé entre crochets | Passages absents de certains manuscrits (Jao 8:1-11…) |
-| Balises imbriquées, non fermées, orphelines : réparées et listées | Saisie abîmée dans la source |
+| Balises imbriquées réunies en une note ; intertitre non fermé arrêté à la fin de sa phrase ; fermeture orpheline rendue à la référence (`(Sal. 95. 11).`) ou supprimée | Saisie abîmée dans la source |
+| Chiffre isolé dans le texte retiré (`an'1 Enoka` → `an’i Enoka`, `Hidina2` → `Hidina`), en-tête de page « Jos 14: » compris | La 1865 écrit les nombres en lettres ; les références entre parenthèses et les notes gardent les leurs |
+| Corrections ponctuelles, verset par verset, dans `bible/corrections_table.rs` | Coquilles et fautes de reconnaissance de caractères certaines (« Harnatita » pour « Hamatita », mots coupés) ; noms propres et variantes d’époque intacts, les autres cas sont listés dans `corrections/baiboly-a-relire.txt` |
 
 ## Règles — Fihirana
 
@@ -29,7 +31,16 @@ et ce qu'il faut relire à la main.
 |---|---|
 | Refrain : bloc `fiverenany`, ou fin de la strophe 1 rappelée par « … ..sns. » | Le livre imprime le refrain une fois, puis l'abrège |
 | `refrain_after` sur chaque strophe concernée | L'app peut réafficher le refrain en entier |
-| Refrain qui est une strophe numérotée entière : non touché, listé | Seul le livre papier peut trancher |
+| Refrain imprimé comme strophe numérotée : la strophe garde son numéro et sert de refrain aux strophes qui la rappellent | Numérotation du livre conservée |
+| Refrain dont les premiers mots ouvrent aussi la strophe 1 : il commence à la reprise de ces mots | « Hoderaiko lalandava… Hoderaiko, hoderaiko… » |
+| Rappel du début de la strophe elle-même : écrit en entier quand une strophe du chant l’imprime en entier | Chant 813 |
+| Strophe ou « Fiv : » collés dans la strophe précédente : séparés | Chants 366 et Fanampiny 16 |
+| Rappel que la source ne permet pas de compléter : laissé tel qu’imprimé, listé | Aucun texte inventé |
+| Titre de section du livre (en capitales) ou filet « ----oOo---- » collé à la fin de la dernière strophe : retiré | Mise en page, pas le chant ; un vers en capitales sans ligne vide avant lui est gardé |
+| Marque de reprise abîmée (`;,:`, `:,;`) rétablie en `:,:` | Une seule marque existe dans le livre |
+| Espace avant une virgule ou un point retirée, espace manquante après une virgule ajoutée | « Kristy ,Tompo », « tsitoha,inty » |
+| Fautes de reconnaissance de caractères corrigées strophe par strophe dans `hymns/corrections_table.rs` | Seulement les certaines, orthographe ancienne gardée ; les autres sont listées dans `corrections/fihirana-a-relire.txt` |
+| Ligne vide dans une strophe gardée comme séparation, ignorée par l’index de recherche | Couplets longs du livre |
 | Strophes vides supprimées, numéros manquants ou en double listés | Contrôle de complétude |
 
 ## Règles communes (texte)
@@ -73,7 +84,7 @@ voix : chanté, avec la tonalité de la ligne `♪` qui précède.
 ## Pack de l’application
 
 `content/fihirana.sqlite` regroupe tout le contenu pour l’app, hors ligne : livres et versets, recueils et
-chants, documents (`perikopa/flm`, `litorjia/flm`) et un index plein texte FTS5 insensible aux accents.
+chants, documents (`profiles`, `perikopa/flm`, `litorjia/flm`) et un index plein texte FTS5 insensible aux accents.
 Le schéma est dans `crates/fihirana-store/src/schema.rs`.
 
 Essai en ligne de commande :
@@ -94,3 +105,9 @@ séparées par `;` ouvrent les passages ensemble, tout autre texte lance la rech
 - `fihirana/<recueil>.json` : `hymns[] = { number, first_line, stanzas[] = { n, lines, refrain_after }, refrain? }`.
 
 Les noms, titres, abréviations et alias des livres sont définis dans `bible/books.rs`.
+
+Une correction ponctuelle dont le texte source n’est plus trouvé est signalée dans `RAPPORT.md`
+(« correction sans objet »).
+
+Le document `profiles` décrit les profils d’église : `[{ id, name, hymnal, lectionary, liturgy }]`, où
+`lectionary` et `liturgy` sont des identifiants de documents.

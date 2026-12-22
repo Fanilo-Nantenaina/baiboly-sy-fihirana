@@ -1,3 +1,4 @@
+use fihirana_core::profile::{self, Profile};
 use fihirana_import::hymns::model::RawHymn;
 use fihirana_import::{bible, hymns, litorjia, pack, perikopa, report::Report};
 use serde::Serialize;
@@ -17,6 +18,16 @@ const HYMNALS: [(&str, &str, &str); 3] = [
     ),
     ("antema", "Antema", "03_antema.json"),
 ];
+
+fn profiles() -> Vec<Profile> {
+    vec![Profile {
+        id: "flm".into(),
+        name: "Fiangonana Loterana Malagasy".into(),
+        hymnal: "ffpm".into(),
+        lectionary: "perikopa/flm".into(),
+        liturgy: "litorjia/flm".into(),
+    }]
+}
 
 fn write_json(path: &Path, value: &impl Serialize) -> Res<()> {
     fs::create_dir_all(path.parent().expect("chemin avec parent"))?;
@@ -65,7 +76,7 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
 
     let perikopa_file = sources.join("corrections/perikopa-flm.txt");
     let mut sundays = 0;
-    let mut documents = Vec::new();
+    let mut documents = vec![(profile::DOCUMENT, serde_json::to_string(&profiles())?)];
     if perikopa_file.exists() {
         let parsed = perikopa::parse(&fs::read_to_string(perikopa_file)?, &mut report);
         sundays = parsed.len();

@@ -76,6 +76,7 @@ pub fn write(
                             .flat_map(|s| s.lines.iter().map(String::as_str)),
                     )
                     .chain(x.refrain.iter().flatten().map(String::as_str))
+                    .filter(|line| !line.is_empty())
                     .collect();
                 search.execute(params![
                     "hymn",

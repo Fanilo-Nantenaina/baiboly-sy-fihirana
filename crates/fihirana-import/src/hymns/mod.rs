@@ -1,60 +1,96 @@
+mod corrections_table;
+pub mod layout;
 pub mod model;
 pub mod refrain;
+pub mod typography;
 
+use crate::corrections;
 use crate::report::Report;
-use crate::text::{clean_inline, clean_lines};
-use model::{Hymn, Hymnal, RawHymn, Stanza};
+use crate::text::clean_inline;
+use corrections_table::CORRECTIONS;
+use model::{Hymn, Hymnal, RawHymn, RawStanza, Stanza};
+use refrain::Outcome;
 use std::collections::{BTreeMap, HashSet};
 
-fn strip_refrain_label(lines: &mut [String]) {
-    let Some(first) = lines.first_mut() else {
-        return;
-    };
-    let lower = first.to_lowercase();
-    let label = ["fiverenany", "fiv"]
-        .into_iter()
-        .find(|l| lower.starts_with(l) && !lower[l.len()..].starts_with(char::is_alphabetic));
-    if let Some(l) = label {
-        *first = first[l.len()..]
-            .trim_start_matches([' ', ':', '.', '\u{A0}', '\u{202F}'])
-            .to_owned();
+const RECALLS: &str = "Fihirana : rappels « sns » remplacés par le refrain";
+
+fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) -> RawStanza {
+    let mut stanza = raw.clone();
+    match corrections::apply(CORRECTIONS, &(tag, number, raw.number), &raw.text) {
+        Ok(Some(corrected)) => {
+            report.fixed("Fihirana : strophe corrigée (reconnaissance de caractères)");
+            stanza.text = corrected;
+        }
+        Ok(None) => {}
+        Err(expected) => report.review(
+            "Fihirana : correction sans objet",
+            format!("{tag} {number}"),
+            expected,
+        ),
     }
+    let mut lines = Vec::new();
+    for line in stanza.text.lines() {
+        let mut line = line.to_owned();
+        if let Some(repaired) = typography::repair_repeat_marks(&line) {
+            report.fixed("Fihirana : marque de reprise rétablie");
+            line = repaired;
+        }
+        if let Some(repaired) = typography::repair_comma_spacing(&line) {
+            report.fixed("Fihirana : espace autour d’une virgule ou d’un point");
+            line = repaired;
+        }
+        lines.push(line);
+    }
+    stanza.text = lines.join("\n");
+    stanza
 }
 
-fn build_hymn(number: u32, raw: &RawHymn, tag: &str, report: &mut Report) -> Option<Hymn> {
+fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report) -> Option<Hymn> {
     let loc = format!("{tag} {number}");
     let mut stanzas = Vec::new();
     let mut refrain: Option<Vec<String>> = None;
     let mut seen = HashSet::new();
-    for s in &raw.stanzas {
-        let mut lines = clean_lines(&s.text);
-        if lines.is_empty() {
+    let mut note = raw.note.as_deref().map(clean_inline);
+    for mut block in raw
+        .stanzas
+        .iter()
+        .map(|s| repair(s, tag, number, report))
+        .collect::<Vec<_>>()
+        .iter()
+        .flat_map(layout::split)
+    {
+        if block.lines.is_empty() {
             report.fixed("Fihirana : strophe vide supprimée");
             continue;
         }
-        if s.is_refrain {
-            strip_refrain_label(&mut lines);
-            if refrain.is_some() {
-                report.review(
-                    "Fihirana : plusieurs refrains",
-                    &loc,
-                    "seul le premier est gardé",
-                );
-            } else {
-                refrain = Some(lines);
+        if block.is_refrain {
+            match &refrain {
+                None => refrain = Some(block.lines),
+                Some(first) => match layout::refrain_recall(&block.lines, first) {
+                    Some(credit) => note = note.or(credit),
+                    None => report.review(
+                        "Fihirana : plusieurs refrains",
+                        &loc,
+                        "seul le premier est gardé",
+                    ),
+                },
             }
             continue;
         }
-        if !seen.insert(s.number) {
+        if !seen.insert(block.number) {
             report.review(
                 "Fihirana : numéro de strophe en double",
                 &loc,
-                format!("strophe {}", s.number),
+                format!("strophe {}", block.number),
             );
         }
+        if layout::strip_page_debris(&mut block.lines) {
+            report.fixed("Fihirana : titre de section ou filet du livre retiré");
+        }
+        note = note.or(layout::take_footnote(&mut block.lines));
         stanzas.push(Stanza {
-            n: s.number,
-            lines,
+            n: block.number,
+            lines: block.lines,
             refrain_after: false,
         });
     }
@@ -63,21 +99,27 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &str, report: &mut Report) -> Opt
         return None;
     }
     let explicit = refrain.is_some();
-    match refrain::resolve(&mut stanzas, explicit) {
-        refrain::Outcome::None if explicit => {
-            stanzas.iter_mut().for_each(|s| s.refrain_after = true)
+    let outcome = refrain::resolve(&mut stanzas, refrain.as_deref());
+    if explicit {
+        stanzas.iter_mut().for_each(|s| s.refrain_after = true);
+    }
+    match outcome {
+        Outcome::None => {}
+        Outcome::Recalled => report.fixed(RECALLS),
+        Outcome::Extracted(lines) => {
+            report.fixed(RECALLS);
+            report.fixed("Fihirana : refrain extrait de la strophe");
+            refrain = Some(lines);
         }
-        refrain::Outcome::None => {}
-        refrain::Outcome::Resolved { refrain: extracted } => {
-            report.fixed("Fihirana : rappels « sns » remplacés par le refrain");
-            if extracted.is_some() {
-                report.fixed("Fihirana : refrain extrait de la strophe");
-                refrain = extracted;
-            }
+        Outcome::Numbered(lines) => {
+            report.fixed(RECALLS);
+            report.fixed("Fihirana : refrain imprimé comme strophe numérotée");
+            refrain = Some(lines);
         }
-        refrain::Outcome::Unresolved(why) => {
-            report.review("Fihirana : refrain à reconstituer", &loc, why)
+        Outcome::Expanded => {
+            report.fixed("Fihirana : reprise du début de strophe écrite en entier")
         }
+        Outcome::Unresolved(why) => report.review("Fihirana : refrain à reconstituer", &loc, why),
     }
     if stanzas
         .iter()
@@ -90,7 +132,6 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &str, report: &mut Report) -> Opt
         .trim_end_matches([',', ';', ':', '.', '!', '?', ' ', '\u{A0}', '\u{202F}'])
         .to_owned();
     let title = Some(clean_inline(&raw.title)).filter(|t| !t.is_empty());
-    let note = raw.note.as_deref().map(clean_inline);
     Some(Hymn {
         number,
         title,

@@ -1,5 +1,5 @@
+use super::repairs::{self, Tags};
 use crate::text::clean_inline;
-
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -15,7 +15,6 @@ pub struct Parsed {
     pub trail_heading: Option<String>,
     pub mid_heading: Option<String>,
     pub notes: Vec<String>,
-    pub malformed: bool,
 }
 
 enum Piece {
@@ -34,52 +33,35 @@ fn is_heading(content: &str, pos: &Position) -> bool {
     !NOTE.is_match(content) && (*pos == Position::Lead || content.starts_with("Ny "))
 }
 
-fn split_pieces(raw: &str) -> (Vec<Piece>, bool) {
+fn split_pieces(tagged: &str) -> Vec<Piece> {
     let mut pieces = Vec::new();
-    let mut malformed = false;
-    let mut rest = raw;
-    while let Some(i) = rest.find("<n>") {
-        pieces.push(Piece::Text(rest[..i].to_owned()));
-        let after = &rest[i + 3..];
-        let (content, next) = match after.find("</n>") {
-            Some(j) => (&after[..j], &after[j + 4..]),
-            None => {
-                malformed = true;
-                (after, "")
-            }
-        };
-        if content.contains("<n>") {
-            malformed = true;
-        }
-        let cleaned = clean_inline(&content.replace("<n>", " ").replace(['[', ']'], " "));
+    let mut rest = tagged;
+    while let Some((text, after)) = rest.split_once("<n>") {
+        pieces.push(Piece::Text(text.to_owned()));
+        let (content, next) = after.split_once("</n>").unwrap_or((after, ""));
+        let cleaned = clean_inline(&content.replace(['[', ']'], " "));
         if !cleaned.is_empty() {
             pieces.push(Piece::Ann(cleaned));
         }
         rest = next;
     }
     pieces.push(Piece::Text(rest.to_owned()));
-    for p in &mut pieces {
-        if let Piece::Text(t) = p
-            && t.contains("</n>")
-        {
-            malformed = true;
-            *t = t.replace("]</n>", "").replace("</n>", "");
-        }
-    }
-    (pieces, malformed)
+    pieces
 }
 
-pub fn parse(raw: &str) -> Parsed {
-    let (pieces, malformed) = split_pieces(raw);
+pub fn parse(raw: &str) -> (Parsed, Tags) {
+    let (tagged, tags) = repairs::normalize(raw);
+    (parse_tagged(&tagged), tags)
+}
+
+fn parse_tagged(tagged: &str) -> Parsed {
+    let pieces = split_pieces(tagged);
     let has_text = |range: &[Piece]| {
         range
             .iter()
             .any(|p| matches!(p, Piece::Text(t) if !t.trim().is_empty()))
     };
-    let mut out = Parsed {
-        malformed,
-        ..Default::default()
-    };
+    let mut out = Parsed::default();
     if !has_text(&pieces) {
         // Passage entre crochets (absent de certains manuscrits) : c’est du texte.
         let anns: Vec<&str> = pieces
@@ -136,33 +118,33 @@ mod tests {
 
     #[test]
     fn heading_and_note() {
-        let p = parse(
+        let (p, _) = parse(
             "<n>[Ny Mpiandry Tsara]</n> Jehovah no Mpiandry ahy. <n>[Na: tsy hanan-java-mahory]</n>",
         );
         assert_eq!(p.lead_heading.as_deref(), Some("Ny Mpiandry Tsara"));
         assert_eq!(p.notes, vec!["Na\u{A0}: tsy hanan-java-mahory"]);
         assert_eq!(p.text, "Jehovah no Mpiandry ahy.");
-        assert!(!p.malformed);
     }
 
     #[test]
     fn trailing_heading_announces_next_verse() {
-        let p = parse("taranak'i Heta.<n>[Ny nahafatesan'i Jakoba]</n>");
+        let (p, _) = parse("taranak'i Heta.<n>[Ny nahafatesan'i Jakoba]</n>");
         assert_eq!(p.trail_heading.as_deref(), Some("Ny nahafatesan’i Jakoba"));
         assert_eq!(p.text, "taranak’i Heta.");
     }
 
     #[test]
-    fn nested_and_unclosed_tags_are_flagged() {
-        let p = parse("ny mati-ila. <n>[Gr. efa maina. Ampio hoe: <n>[miandry ny rano]</n>");
-        assert!(p.malformed);
+    fn nested_tags_make_one_note() {
+        let (p, tags) =
+            parse("ny mati-ila. <n>[Gr. efa maina. Ampio hoe: <n>[miandry ny rano]</n>");
+        assert_eq!(tags, Tags::Repaired);
         assert_eq!(p.notes.len(), 1);
         assert_eq!(p.text, "ny mati-ila.");
     }
 
     #[test]
     fn glosses_are_notes() {
-        let p =
+        let (p, _) =
             parse("hazo <n>[palma]</n> maro. <n>[Naomy = Mahafinaritra]</n> <n>[Heb; tamara]</n>");
         assert_eq!(p.notes.len(), 3);
         assert!(p.trail_heading.is_none() && p.mid_heading.is_none());
@@ -170,15 +152,15 @@ mod tests {
 
     #[test]
     fn bracketed_verse_stays_text() {
-        let p = parse("<n>[fa Jesosy kosa nankany an-tendrombohitra Oliva.]</n>");
+        let (p, _) = parse("<n>[fa Jesosy kosa nankany an-tendrombohitra Oliva.]</n>");
         assert_eq!(p.text, "[fa Jesosy kosa nankany an-tendrombohitra Oliva.]");
         assert!(p.lead_heading.is_none());
     }
 
     #[test]
-    fn orphan_closing_tag_is_removed() {
-        let p = parse("(Sal. 95. 11]</n>.");
-        assert!(p.malformed);
-        assert_eq!(p.text, "(Sal. 95. 11.");
+    fn unclosed_heading_is_recovered() {
+        let (p, _) = parse("<n>[Saotra nataon'i Paoly. Ary faly aho.");
+        assert_eq!(p.lead_heading.as_deref(), Some("Saotra nataon’i Paoly"));
+        assert_eq!(p.text, "Ary faly aho.");
     }
 }
