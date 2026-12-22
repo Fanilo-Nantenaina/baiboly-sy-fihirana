@@ -6,8 +6,9 @@ import { Icon } from "../atoms/Icon";
 interface ReadingCardProps {
   kind: string;
   reading: Reading;
-  onOpen: (query: string) => void;
-  onOpenHymn: (hymn: number) => void;
+  onOpen: () => void;
+  /** Rang du chant touché. */
+  onOpenHymn: (position: number) => void;
   onOpenRange: (first: number, last: number) => void;
 }
 
@@ -15,7 +16,7 @@ export function ReadingCard({ kind, reading, onOpen, onOpenHymn, onOpenRange }: 
   const { label, reference, hymns, hymn_ranges: ranges = [] } = reading;
   return (
     <ContentCard label={label ?? kind}>
-      <button type="button" className="reading-card__reference" onClick={() => onOpen(reference)}>
+      <button type="button" className="reading-card__reference" onClick={onOpen}>
         {reference}
         <Icon name="forward" />
       </button>
@@ -32,8 +33,8 @@ export function ReadingCard({ kind, reading, onOpen, onOpenHymn, onOpenRange }: 
               {first}-{last}
             </Button>
           ))}
-          {hymns.map((hymn) => (
-            <Button key={hymn} variant="chip" onClick={() => onOpenHymn(hymn)}>
+          {hymns.map((hymn, position) => (
+            <Button key={hymn} variant="chip" onClick={() => onOpenHymn(position)}>
               {hymn}
             </Button>
           ))}

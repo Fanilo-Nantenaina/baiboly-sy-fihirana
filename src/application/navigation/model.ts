@@ -6,6 +6,8 @@ export type Tab = "ask" | "bible" | "hymns" | "sunday" | "liturgy" | "settings";
 export interface Sequence {
   entries: Entry[];
   position: number;
+  /** Nom de la suite ; « Lisitra » à défaut. */
+  title?: string;
 }
 
 /** Page où l’on se trouve dans un onglet ; `query` y ouvre une lecture. */

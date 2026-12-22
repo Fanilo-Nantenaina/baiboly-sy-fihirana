@@ -2,13 +2,17 @@ import { useLayoutEffect, useRef } from "react";
 import { prefersStillness } from "../../application/appearance/reveal";
 import type { Location } from "../../application/navigation/model";
 import type { Neighborhood } from "../../application/useNeighbors";
+import { Button } from "../atoms/Button";
+import { Icon } from "../atoms/Icon";
 
 interface NeighborStripProps {
+  /** Flèches fixes de part et d’autre, pour une liste parcourue dans l’ordre. */
+  arrows?: boolean;
   neighborhood: Neighborhood;
   onSelect: (target: Location, step: -1 | 1) => void;
 }
 
-export function NeighborStrip({ neighborhood, onSelect }: NeighborStripProps) {
+export function NeighborStrip({ neighborhood, arrows = false, onSelect }: NeighborStripProps) {
   const strip = useRef<HTMLElement>(null);
   const settled = useRef<string | null>(null);
   const { title, items } = neighborhood;
@@ -31,7 +35,7 @@ export function NeighborStrip({ neighborhood, onSelect }: NeighborStripProps) {
     }
     element.scrollTo({ left, behavior: "smooth" });
   }, [title, current]);
-  return (
+  const chips = (
     <nav className="neighbor-strip" aria-label={title} ref={strip}>
       {items.map((item, index) => (
         <button
@@ -46,5 +50,26 @@ export function NeighborStrip({ neighborhood, onSelect }: NeighborStripProps) {
         </button>
       ))}
     </nav>
+  );
+  if (!arrows) return chips;
+  const arrow = (step: -1 | 1) => {
+    const item = items[current + step];
+    return (
+      <Button
+        variant="ghost"
+        disabled={!item}
+        aria-label={`${step < 0 ? "Teo aloha" : "Manaraka"}${item ? ` : ${item.name}` : ""}`}
+        onClick={() => onSelect(item.target, step)}
+      >
+        <Icon name={step < 0 ? "back" : "forward"} />
+      </Button>
+    );
+  };
+  return (
+    <div className="neighbor-walk">
+      {arrow(-1)}
+      {chips}
+      {arrow(1)}
+    </div>
   );
 }

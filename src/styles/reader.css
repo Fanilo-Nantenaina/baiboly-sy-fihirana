@@ -160,6 +160,25 @@
   scrollbar-width: none;
 }
 
+.neighbor-walk {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.neighbor-walk .neighbor-strip {
+  flex: 1;
+  min-width: 0;
+  border-top: 0;
+}
+
+.neighbor-walk > .button {
+  flex: none;
+  min-width: 52px;
+  border-radius: 0;
+}
+
 .neighbor-strip__item {
   flex: none;
   min-width: 72px;

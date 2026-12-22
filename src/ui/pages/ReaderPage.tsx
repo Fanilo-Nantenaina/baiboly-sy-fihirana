@@ -101,6 +101,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
           {neighborhood && (
             <NeighborStrip
               neighborhood={neighborhood}
+              arrows={sequence !== undefined}
               onSelect={(target, by) => {
                 direction.current = by < 0 ? "previous" : "next";
                 replace(target);
@@ -134,8 +135,12 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
               }}
             />
           )}
-          {answer.type === "passages" && (
-            <Pager book={answer.value[0].book_name} {...around} onMove={step} />
+          {(sequence || answer.type === "passages") && (
+            <Pager
+              book={!sequence && answer.type === "passages" ? answer.value[0].book_name : undefined}
+              {...around}
+              onMove={step}
+            />
           )}
         </div>
       )}

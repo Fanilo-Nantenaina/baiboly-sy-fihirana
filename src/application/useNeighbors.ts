@@ -23,7 +23,7 @@ async function load(location: Location, answer: Answer): Promise<Neighborhood | 
   const { sequence, ...page } = location;
   if (sequence) {
     return {
-      title: "Lisitra",
+      title: sequence.title ?? "Lisitra",
       items: sequence.entries.map((entry, position) => ({
         label: shortLabel(entry),
         name: entry.label,

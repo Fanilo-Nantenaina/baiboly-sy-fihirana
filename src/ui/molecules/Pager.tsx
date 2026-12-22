@@ -3,7 +3,8 @@ import type { Entry } from "../../domain/types";
 import { Icon } from "../atoms/Icon";
 
 interface PagerProps {
-  book: string;
+  /** Livre ouvert : ses chapitres sont nommés sans le répéter. */
+  book?: string;
   previous: Entry | null;
   next: Entry | null;
   onMove: (step: -1 | 1) => void;
@@ -11,17 +12,18 @@ interface PagerProps {
 
 export function Pager({ book, previous, next, onMove }: PagerProps) {
   if (!previous && !next) return null;
+  const title = ({ label }: Entry) => (book ? chapterTitle(label, book) : label);
   return (
     <nav className="pager-cards" aria-label="Teo aloha sy manaraka">
       {previous && (
         <button type="button" className="pager-card" onClick={() => onMove(-1)}>
           <Icon name="back" />
-          <span>{chapterTitle(previous.label, book)}</span>
+          <span>{title(previous)}</span>
         </button>
       )}
       {next && (
         <button type="button" className="pager-card pager-card--next" onClick={() => onMove(1)}>
-          <span>{chapterTitle(next.label, book)}</span>
+          <span>{title(next)}</span>
           <Icon name="forward" />
         </button>
       )}

@@ -1,7 +1,8 @@
 import { formatDate } from "../../application/calendar";
 import type { Sequence } from "../../application/navigation/model";
 import { seriesLabel } from "../../domain/series";
-import type { Reading, SundayReadings } from "../../domain/types";
+import { dayEntries, dayPosition, hymnEntry, readingsOf } from "../../domain/sunday";
+import type { Entry, SundayReadings } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { ReadingCard } from "../molecules/ReadingCard";
 import { TitleBadge } from "../molecules/TitleBadge";
@@ -12,34 +13,18 @@ interface SundayCardProps {
   onCollect: (name: string, hymns: number[]) => void;
 }
 
-interface NamedReading {
-  kind: string;
-  reading: Reading;
-}
-
-function readingsOf({ old_testament, epistle, gospels }: SundayReadings): NamedReading[] {
-  return [
-    ...(old_testament
-      ? [{ kind: "Testamenta Taloha", reading: { reference: old_testament, hymns: [] } }]
-      : []),
-    ...(epistle ? [{ kind: "Epistily", reading: epistle }] : []),
-    ...gospels.map((reading) => ({ kind: "Filazantsara", reading })),
-  ];
-}
-
 export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
   const { celebration, notes, groups } = sunday;
   const readings = readingsOf(sunday);
   const hymns = [...new Set(readings.flatMap(({ reading }) => reading.hymns))];
-  const openAmong = (numbers: number[], hymn: number) =>
-    onOpen(String(hymn), {
-      entries: numbers.map((n) => ({ query: String(n), label: `Hira ${n}` })),
-      position: numbers.indexOf(hymn),
-    });
+  const openAt = (entries: Entry[], position: number) =>
+    onOpen(entries[position].query, { entries, position, title: celebration.name });
+  const openDay = (reading: number, hymn?: number) =>
+    openAt(dayEntries(readings), dayPosition(readings, reading, hymn));
   const openRange = (first: number, last: number) =>
-    openAmong(
-      Array.from({ length: last - first + 1 }, (_, index) => first + index),
-      first,
+    openAt(
+      Array.from({ length: last - first + 1 }, (_, index) => hymnEntry(first + index)),
+      0,
     );
   return (
     <article className="sunday">
@@ -51,13 +36,13 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
             : formatDate(celebration.date)
         }
       />
-      {readings.map(({ kind, reading }) => (
+      {readings.map(({ kind, reading }, index) => (
         <ReadingCard
           key={`${kind} ${reading.reference}`}
           kind={kind}
           reading={reading}
-          onOpen={onOpen}
-          onOpenHymn={(hymn) => openAmong(hymns, hymn)}
+          onOpen={() => openDay(index)}
+          onOpenHymn={(hymn) => openDay(index, hymn)}
           onOpenRange={openRange}
         />
       ))}

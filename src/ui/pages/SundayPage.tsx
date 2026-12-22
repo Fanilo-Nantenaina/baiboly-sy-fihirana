@@ -14,6 +14,7 @@ import { TextInput } from "../atoms/TextInput";
 import { SettingsButton } from "../molecules/SettingsButton";
 import { SeriesPicker } from "../organisms/SeriesPicker";
 import { SundayCard } from "../organisms/SundayCard";
+import { ReaderPage } from "./ReaderPage";
 import { Screen } from "../templates/Screen";
 
 interface Anchor {
@@ -28,7 +29,7 @@ async function hymnEntries(numbers: number[]): Promise<Entry[]> {
 
 export function SundayPage() {
   const { settings, update } = useSettings();
-  const { go, open, up } = useNavigation();
+  const { go, up } = useNavigation();
   const { createCollection } = useShelf();
   const location = useTabLocation("sunday");
   const [anchor, setAnchor] = useState<Anchor>({ from: today(), direction: "forward" });
@@ -41,6 +42,8 @@ export function SundayPage() {
     () => api.sunday(anchor.from, anchor.direction, setting),
     [anchor, setting],
   );
+  const { query } = location;
+  if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
   const date = sunday.data?.celebration.date;
   const shared = sunday.data?.groups.length === 1;
   const walk = (days: -1 | 1) =>
@@ -99,7 +102,11 @@ export function SundayPage() {
           className="reader__page"
           data-from="fade"
         >
-          <SundayCard sunday={sunday.data} onOpen={open} onCollect={collect} />
+          <SundayCard
+            sunday={sunday.data}
+            onOpen={(query, sequence) => go({ ...location, query, sequence })}
+            onCollect={collect}
+          />
         </div>
       )}
     </Screen>
