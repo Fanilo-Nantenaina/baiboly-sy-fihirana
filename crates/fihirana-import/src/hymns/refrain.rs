@@ -53,18 +53,28 @@ fn first_recall(stanza: &Stanza) -> Option<String> {
         .last()
 }
 
-/// Le début rappelé peut aussi ouvrir la strophe : la reprise plus loin est alors le refrain.
+/// Le nombre de vers d’une strophe qui se termine par un rappel, sans ce rappel.
+fn sister_length(stanzas: &[Stanza]) -> Option<usize> {
+    let sister = stanzas.iter().find(|s| first_recall(s).is_some())?;
+    let is_own = |l: &&String| sns_prefix(l).is_none();
+    Some(sister.lines.iter().filter(is_own).count())
+}
+
+/// Le début rappelé peut aussi ouvrir la strophe ou la finir : la longueur des autres strophes tranche.
 fn locate(stanzas: &[Stanza], prefix: &str) -> Option<(usize, usize)> {
+    let sister = sister_length(stanzas);
     stanzas.iter().enumerate().find_map(|(si, s)| {
         if first_recall(s).is_some() {
             return None;
         }
-        let mut starts = (0..s.lines.len()).filter(|&li| starts_with_words(&s.lines[li..], prefix));
-        let first = starts.next()?;
-        let li = if first == 0 {
-            starts.next().unwrap_or(0)
-        } else {
-            first
+        let starts: Vec<usize> = (0..s.lines.len())
+            .filter(|&li| starts_with_words(&s.lines[li..], prefix))
+            .collect();
+        let li = match (starts.as_slice(), sister) {
+            ([], _) => return None,
+            (all, Some(length)) if length > 0 && all.contains(&length) => length,
+            ([0, second, ..], _) => *second,
+            ([first, ..], _) => *first,
         };
         let labelled = li > 1 && VOICE_LABEL.is_match(&s.lines[li - 1]);
         Some((si, li - usize::from(labelled)))
@@ -235,6 +245,32 @@ mod tests {
             Outcome::Extracted(vec!["Hoderaiko, hoderaiko,".into(), "Fa".into()])
         );
         assert_eq!(s[0].lines, vec!["Hoderaiko lalandava", "Jeso"]);
+    }
+
+    #[test]
+    fn last_verse_like_the_refrain_stays_in_the_stanza() {
+        let mut s = vec![
+            st(
+                1,
+                &[
+                    "Hasambarana mandrakizay,",
+                    "Kristy soa no iriko tokoa,",
+                    ":,: Kristy soa, Kristy soa",
+                    "No iriko ho ahy tokoa :,:",
+                ],
+            ),
+            st(
+                2,
+                &[
+                    "Misy tsara ihany atý,",
+                    "Ka iriko tokoa mba ho ao,",
+                    ":,: Kristy soa, ..sns.",
+                ],
+            ),
+        ];
+        resolve(&mut s, None);
+        assert_eq!(s[0].lines.len(), 2);
+        assert_eq!(s[1].lines.len(), 2);
     }
 
     #[test]

@@ -1,14 +1,19 @@
+mod checks;
 mod corrections_table;
+mod credit;
+mod cuts_table;
 pub mod layout;
 pub mod model;
 pub mod refrain;
 pub mod sections;
 pub mod typography;
+mod wrap;
 
 use crate::corrections;
 use crate::report::Report;
 use crate::text::clean_inline;
 use corrections_table::CORRECTIONS;
+use cuts_table::CUTS;
 use model::{Hymn, Hymnal, RawHymn, RawStanza, Stanza};
 use refrain::Outcome;
 use std::collections::{BTreeMap, HashSet};
@@ -28,6 +33,19 @@ fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) 
             format!("{tag} {number}"),
             expected,
         ),
+    }
+    for (.., cut) in CUTS
+        .iter()
+        .filter(|(n, s, _)| tag == "ffpm" && (*n, *s) == (number, raw.number))
+    {
+        if !stanza.text.contains(cut) {
+            report.review(
+                "Fihirana : correction sans objet",
+                format!("{tag} {number}"),
+                *cut,
+            );
+        }
+        stanza.text = stanza.text.replacen(cut, &cut.replace('\n', " "), 1);
     }
     let mut lines = Vec::new();
     for line in stanza.text.lines() {
@@ -103,6 +121,12 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
             refrain_after: false,
         });
     }
+    if let Some(last) = stanzas.last_mut()
+        && let Some(credit) = credit::take(&mut last.lines)
+    {
+        report.fixed("Fihirana : auteur séparé de la dernière strophe");
+        note = note.or(Some(credit));
+    }
     if stanzas.is_empty() {
         report.review("Fihirana : chant sans strophe", &loc, "ignoré");
         return None;
@@ -139,6 +163,15 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
         .any(|l| l.to_lowercase().contains("sns"))
     {
         report.review("Fihirana : « sns » restant", &loc, "rappel non traité");
+    }
+    if wrap::join(&mut stanzas) {
+        report.fixed("Fihirana : vers coupés par la largeur de la page rétablis");
+    }
+    if let Some(lines) = &mut refrain {
+        wrap::join_refrain(lines);
+    }
+    for doubt in checks::doubts(&stanzas) {
+        report.review("Fihirana : strophes à comparer avec le livre", &loc, doubt);
     }
     let first_line = stanzas[0].lines[0]
         .trim_start_matches(":,:")

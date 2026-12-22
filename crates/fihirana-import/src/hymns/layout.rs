@@ -1,5 +1,4 @@
 use super::model::RawStanza;
-use super::refrain::sns_prefix;
 use crate::text::{clean_inline, clean_lines, fold};
 use regex::Regex;
 use std::sync::LazyLock;
@@ -8,6 +7,8 @@ static EMBEDDED_NUMBER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(\d+)\s*-\s*(\S.*)$").expect("regex valide"));
 static CREDIT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\(([^()]*)\)\s*$").expect("regex valide"));
+
+const NEXT_HEADINGS: [&str; 4] = ["(Manaraka ", "Fizarana ", "Vakiteny ", "Vakio "];
 
 #[derive(Debug, PartialEq)]
 pub struct Block {
@@ -114,7 +115,7 @@ pub fn take_next_heading(lines: &mut Vec<String>) -> Option<String> {
     let [.., blank, last] = lines.as_slice() else {
         return None;
     };
-    let is_heading = last.starts_with("(Manaraka ") || last.starts_with("Fizarana ");
+    let is_heading = NEXT_HEADINGS.iter().any(|h| last.starts_with(h));
     if !blank.is_empty() || !is_heading {
         return None;
     }
@@ -124,17 +125,15 @@ pub fn take_next_heading(lines: &mut Vec<String>) -> Option<String> {
     Some(heading)
 }
 
-/// Une note « * … » détachée après le rappel du refrain.
+/// Une note « * … » détachée après la dernière strophe ou après le rappel du refrain.
 pub fn take_footnote(lines: &mut Vec<String>) -> Option<String> {
-    let recall = lines.iter().rposition(|l| sns_prefix(l).is_some())?;
-    let [blank, note] = &lines[recall + 1..] else {
-        return None;
-    };
-    if !blank.is_empty() || !note.starts_with('*') {
+    let blank = lines.iter().rposition(String::is_empty)?;
+    let note = lines[blank + 1..].join(" ");
+    if !note.starts_with('*') {
         return None;
     }
-    let note = note.clone();
-    lines.truncate(recall + 1);
+    lines.truncate(blank);
+    trim_blank_end(lines);
     Some(note)
 }
 
@@ -210,6 +209,11 @@ mod tests {
             Some("Fizarana II")
         );
         assert_eq!(stanza, lines(&["Mihainoa"]));
+        let mut reading = lines(&["Paradisanao !", "", "Vakiteny 3"]);
+        assert_eq!(
+            take_next_heading(&mut reading).as_deref(),
+            Some("Vakiteny 3")
+        );
         assert_eq!(
             take_next_heading(&mut lines(&["Amena", "", "(FEO II)"])),
             None
