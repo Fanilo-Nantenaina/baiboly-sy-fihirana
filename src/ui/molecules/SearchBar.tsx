@@ -6,16 +6,13 @@ import { TextInput } from "../atoms/TextInput";
 interface SearchBarProps {
   value: string;
   onSubmit: (value: string) => void;
-  autoFocus?: boolean;
+  compact?: boolean;
 }
 
-export function SearchBar({ value, onSubmit, autoFocus = false }: SearchBarProps) {
+export function SearchBar({ value, onSubmit, compact = false }: SearchBarProps) {
   const [draft, setDraft] = useState(value);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => setDraft(value), [value]);
-  useEffect(() => {
-    if (autoFocus) input.current?.focus();
-  }, [autoFocus]);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     input.current?.blur();
@@ -33,9 +30,11 @@ export function SearchBar({ value, onSubmit, autoFocus = false }: SearchBarProps
         placeholder="452 · Jao 3:16 ; Sal 23 · teny"
         aria-label="Hira, andinin-teny na teny hotadiavina"
       />
-      <Button type="submit" aria-label="Tadiavo">
-        <Icon name="search" />
-      </Button>
+      {!compact && (
+        <Button type="submit" aria-label="Tadiavo">
+          <Icon name="search" />
+        </Button>
+      )}
     </form>
   );
 }

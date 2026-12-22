@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { INITIAL, move, parentOf, stepInSequence, tabTarget, type Location } from "./model";
+
+const chapter: Location = { tab: "bible", book: "JHN", query: "Jaona 3" };
+
+describe("navigation", () => {
+  it("climbs from the chapter to the book, then to the list", () => {
+    expect(parentOf(chapter)).toEqual({ tab: "bible", book: "JHN" });
+    expect(parentOf(parentOf(chapter))).toEqual({ tab: "bible" });
+  });
+
+  it("resumes a tab where it was left, then returns to its root", () => {
+    const reading = move(INITIAL, chapter);
+    const elsewhere = move(reading, { tab: "sunday" });
+    expect(tabTarget(elsewhere, "bible")).toEqual(chapter);
+    expect(tabTarget(reading, "bible")).toEqual({ tab: "bible" });
+  });
+
+  it("walks through a sequence and stops at its ends", () => {
+    const entries = ["ffpm 1", "ffpm 9"].map((query) => ({ query, label: query }));
+    const first: Location = { tab: "ask", query: "ffpm 1", sequence: { entries, position: 0 } };
+    const second = stepInSequence(first, 1);
+    expect(second?.query).toBe("ffpm 9");
+    expect(second && stepInSequence(second, 1)).toBeNull();
+    expect(stepInSequence(first, -1)).toBeNull();
+  });
+});

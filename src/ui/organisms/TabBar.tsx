@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { Tab } from "../../application/navigation";
+import type { Tab } from "../../application/navigation/model";
 import { Icon, type IconName } from "../atoms/Icon";
 
 const TABS: { tab: Tab; label: string; icon: IconName }[] = [

@@ -1,6 +1,6 @@
 import { useSettings } from "../../application/settings/store";
 import type { Hymn } from "../../domain/types";
-import { Heading } from "../atoms/Heading";
+import { HymnBadge } from "../molecules/HymnBadge";
 import { StanzaBlock } from "../molecules/StanzaBlock";
 
 export function HymnView({ hymn }: { hymn: Hymn }) {
@@ -8,19 +8,19 @@ export function HymnView({ hymn }: { hymn: Hymn }) {
   const firstRefrain = hymn.stanzas.find((stanza) => stanza.refrain_after)?.n;
   return (
     <article className="hymn">
-      <Heading
-        level={2}
-        subtitle={[hymn.hymnal_name, hymn.title, hymn.note].filter(Boolean).join(" · ")}
-      >
+      <h2 className="visually-hidden">
         {hymn.number}. {hymn.first_line}
-      </Heading>
+      </h2>
+      {hymn.title && <p className="hymn__title">{hymn.title}</p>}
+      <HymnBadge hymnal={hymn.hymnal_name} number={hymn.number} />
+      {hymn.note && <p className="hymn__note">{hymn.note}</p>}
       {hymn.stanzas.map((stanza) => (
         <div key={stanza.n}>
           <StanzaBlock label={String(stanza.n)} lines={stanza.lines} />
           {stanza.refrain_after &&
             hymn.refrain &&
             (refrainEveryStanza || stanza.n === firstRefrain) && (
-              <StanzaBlock label="Fiv." lines={hymn.refrain} refrain />
+              <StanzaBlock label="Fiverenana" lines={hymn.refrain} refrain />
             )}
         </div>
       ))}

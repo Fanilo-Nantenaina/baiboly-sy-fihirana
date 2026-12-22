@@ -24,6 +24,7 @@ export interface ReadingSettings {
   versePerLine: boolean;
   refrainEveryStanza: boolean;
   notes: boolean;
+  keepAwake: boolean;
 }
 
 export interface Settings {
@@ -39,10 +40,18 @@ export const DEFAULT_SETTINGS: Settings = {
   version: 2,
   appearance: { mode: "system", palette: "lova", highContrast: false, trueBlack: false },
   text: { scale: 1, family: "serif", lineHeight: 1.6, align: "start" },
-  reading: { verseNumbers: true, versePerLine: true, refrainEveryStanza: true, notes: true },
+  reading: {
+    verseNumbers: true,
+    versePerLine: true,
+    refrainEveryStanza: true,
+    notes: true,
+    keepAwake: true,
+  },
   reducedMotion: false,
   series: null,
 };
+
+export const UNKNOWN_SERIES: SeriesSetting = { liturgical_year: 0, series: 1 };
 
 export const TEXT_LIMITS = {
   scale: { min: 0.8, max: 2.2, step: 0.05 },

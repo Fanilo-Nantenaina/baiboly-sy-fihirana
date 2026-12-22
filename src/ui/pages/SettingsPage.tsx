@@ -1,20 +1,21 @@
-import { useNavigation } from "../../application/navigation";
+import { useNavigation } from "../../application/navigation/store";
 import { DEFAULT_SETTINGS } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { Button } from "../atoms/Button";
 import { Heading } from "../atoms/Heading";
 import { Message } from "../atoms/Message";
+import { AboutSection } from "../organisms/AboutSection";
 import { AppearanceSettings } from "../organisms/AppearanceSettings";
 import { ReadingSettings } from "../organisms/ReadingSettings";
 import { TextSettings } from "../organisms/TextSettings";
 import { Screen } from "../templates/Screen";
 
 export function SettingsPage() {
-  const { show } = useNavigation();
+  const { up } = useNavigation();
   const { settings, update } = useSettings();
   const { series } = settings;
   return (
-    <Screen title="Fikirana" onBack={() => show("ask")}>
+    <Screen title="Fikirana" onBack={up}>
       <AppearanceSettings />
       <TextSettings />
       <ReadingSettings />
@@ -35,6 +36,7 @@ export function SettingsPage() {
       >
         Averina amin’ny fikirana voalohany
       </Button>
+      <AboutSection />
     </Screen>
   );
 }

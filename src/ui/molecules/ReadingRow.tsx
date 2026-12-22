@@ -5,9 +5,10 @@ interface ReadingRowProps {
   kind: string;
   reading: Reading;
   onOpen: (query: string) => void;
+  onOpenHymn: (hymn: number) => void;
 }
 
-export function ReadingRow({ kind, reading, onOpen }: ReadingRowProps) {
+export function ReadingRow({ kind, reading, onOpen, onOpenHymn }: ReadingRowProps) {
   return (
     <div className="reading-row">
       <span className="reading-row__kind">{reading.label ?? kind}</span>
@@ -21,7 +22,7 @@ export function ReadingRow({ kind, reading, onOpen }: ReadingRowProps) {
       {reading.hymns.length > 0 && (
         <div className="reading-row__hymns" aria-label="Hira">
           {reading.hymns.map((hymn) => (
-            <Button key={hymn} variant="chip" onClick={() => onOpen(String(hymn))}>
+            <Button key={hymn} variant="chip" onClick={() => onOpenHymn(hymn)}>
               {hymn}
             </Button>
           ))}

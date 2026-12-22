@@ -1,25 +1,40 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
-  Answer,
   Book,
   CalendarDate,
-  Hymn,
+  Collection,
+  Direction,
+  Entry,
   Hymnal,
   HymnSummary,
-  Passage,
+  Profile,
+  Quote,
+  Reply,
   SeriesSetting,
   Service,
+  Shelf,
   SundayReadings,
+  VerseId,
 } from "../domain/types";
 
 export const api = {
-  ask: (input: string) => invoke<Answer>("ask", { input }),
+  profile: () => invoke<Profile>("profile"),
+  ask: (input: string) => invoke<Reply>("ask", { input }),
+  quoteVerses: (selection: VerseId[]) => invoke<Quote>("quote_verses", { selection }),
+  quoteHymn: (hymnal: string, number: number) => invoke<string>("quote_hymn", { hymnal, number }),
   books: () => invoke<Book[]>("books"),
-  chapter: (book: string, chapter: number) => invoke<Passage | null>("chapter", { book, chapter }),
   hymnals: () => invoke<Hymnal[]>("hymnals"),
   hymnIndex: (hymnal: string) => invoke<HymnSummary[]>("hymn_index", { hymnal }),
-  hymn: (hymnal: string, number: number) => invoke<Hymn | null>("hymn", { hymnal, number }),
-  sunday: (from: CalendarDate, setting: SeriesSetting) =>
-    invoke<SundayReadings>("sunday", { from, setting }),
+  sunday: (from: CalendarDate, direction: Direction, setting: SeriesSetting) =>
+    invoke<SundayReadings>("sunday", { from, direction, setting }),
   liturgy: () => invoke<Service[]>("liturgy"),
+  shelf: () => invoke<Shelf>("shelf"),
+  setFavorite: (entry: Entry, favorite: boolean) =>
+    invoke<void>("set_favorite", { entry, favorite }),
+  record: (entry: Entry) => invoke<void>("record", { entry }),
+  clearHistory: () => invoke<void>("clear_history"),
+  createCollection: (name: string, entries: Entry[]) =>
+    invoke<number>("create_collection", { name, entries }),
+  saveCollection: (collection: Collection) => invoke<void>("save_collection", { collection }),
+  deleteCollection: (id: number) => invoke<void>("delete_collection", { id }),
 };

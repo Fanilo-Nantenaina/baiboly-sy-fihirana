@@ -1,4 +1,5 @@
 import { paletteOf } from "../appearance/palettes";
+import { styleSystemBars } from "../../infrastructure/device";
 import type { ColorMode, Settings } from "./model";
 
 const DARK = "(prefers-color-scheme: dark)";
@@ -17,7 +18,8 @@ export function followSystem(onChange: () => void): () => void {
 export function applyToDocument(settings: Settings) {
   const root = document.documentElement;
   const { appearance, text } = settings;
-  root.dataset.mode = resolveMode(appearance.mode);
+  const mode = resolveMode(appearance.mode);
+  root.dataset.mode = mode;
   const palette = paletteOf(appearance.palette);
   root.style.setProperty("--hue", String(palette.hue));
   root.style.setProperty("--accent-light", palette.light);
@@ -29,6 +31,11 @@ export function applyToDocument(settings: Settings) {
   root.style.setProperty("--font-scale", String(text.scale));
   root.style.setProperty("--line-height", String(text.lineHeight));
   root.style.setProperty("--text-align", text.align);
+  styleSystemBars({
+    dark: mode === "dark",
+    followSystem: appearance.mode === "system",
+    background: getComputedStyle(root).backgroundColor,
+  });
 }
 
 export function looksDifferent(current: Settings, next: Settings): boolean {

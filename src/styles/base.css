@@ -3,6 +3,7 @@
   font-size: calc(18px * var(--font-scale));
   line-height: var(--line-height);
   letter-spacing: var(--tracking);
+  font-variant-numeric: lining-nums;
   background: var(--bg);
   color: var(--text);
   -webkit-tap-highlight-color: transparent;
@@ -29,7 +30,7 @@ input {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  padding-top: env(safe-area-inset-top);
+  padding: var(--inset-top) var(--inset-right) 0 var(--inset-left);
 }
 
 .app__page {
@@ -46,6 +47,7 @@ input {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
 }
 
@@ -79,6 +81,12 @@ input {
   padding: 8px 12px;
 }
 
+:is(.toolbar, .screen__bar) .search-bar {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+
 .toolbar {
   flex-direction: column;
 }
@@ -89,6 +97,18 @@ input {
 
 .search-bar .text-input {
   flex: 1;
+  min-width: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .icon {
@@ -104,10 +124,31 @@ input {
   line-height: 1.25;
 }
 
+.heading--3 h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.heading--3 h3::before {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
+}
+
+.heading--3 h3::after {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  content: "";
+}
+
 .heading__subtitle,
 .note,
 .list-row__detail,
-.stanza__label,
 .reading-row__kind,
 .liturgy-step__voice,
 .setting-row__detail {
@@ -132,5 +173,5 @@ input {
 mark {
   border-radius: 3px;
   background: var(--mark);
-  color: inherit;
+  color: var(--text);
 }

@@ -1,79 +1,81 @@
-import { useState } from "react";
+import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
+import { hymnRefOf } from "../../domain/hymnEntry";
+import type { Entry } from "../../domain/types";
 import { api } from "../../infrastructure/api";
-import type { Book } from "../../domain/types";
-import { Button } from "../atoms/Button";
 import { Heading } from "../atoms/Heading";
 import { ListRow } from "../molecules/ListRow";
 import { NumberGrid } from "../molecules/NumberGrid";
-import { PassageView } from "../organisms/PassageView";
-import { Screen } from "../templates/Screen";
+import { RecentChips } from "../molecules/RecentChips";
 import { SettingsButton } from "../molecules/SettingsButton";
+import { FavoriteList } from "../organisms/FavoriteList";
+import { Screen } from "../templates/Screen";
+import { ReaderPage } from "./ReaderPage";
+
+const RECENT = 4;
 
 const TESTAMENTS = [
   { id: "OT", label: "Testamenta Taloha" },
   { id: "NT", label: "Testamenta Vaovao" },
 ];
 
-function ChapterReader({
-  book,
-  chapter,
-  onMove,
-}: {
-  book: Book;
-  chapter: number;
-  onMove: (n: number) => void;
-}) {
-  const passage = useAsync(() => api.chapter(book.id, chapter), [book.id, chapter]);
-  return (
-    <>
-      {passage.data && <PassageView passage={passage.data} />}
-      <div className="pager">
-        <Button variant="ghost" disabled={chapter <= 1} onClick={() => onMove(chapter - 1)}>
-          ‹ Toko {chapter - 1}
-        </Button>
-        <Button
-          variant="ghost"
-          disabled={chapter >= book.chapters}
-          onClick={() => onMove(chapter + 1)}
-        >
-          Toko {chapter + 1} ›
-        </Button>
-      </div>
-    </>
-  );
-}
-
 export function BiblePage() {
+  const location = useTabLocation("bible");
+  const { go, up } = useNavigation();
   const books = useAsync(api.books, []);
-  const [book, setBook] = useState<Book | null>(null);
-  const [chapter, setChapter] = useState<number | null>(null);
-  const back = chapter !== null ? () => setChapter(null) : book ? () => setBook(null) : undefined;
+  const { favorites, history } = useShelf();
+  const { query } = location;
+  const isPassage = (entry: Entry) => hymnRefOf(entry) === null;
+  const liked = favorites.filter(isPassage);
+  const recent = history.filter(isPassage).slice(0, RECENT);
+  const book = books.data?.find((b) => b.id === location.book);
+  if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
   return (
     <Screen
       title={book?.name ?? "Baiboly"}
-      onBack={back}
+      onBack={book && up}
       actions={<SettingsButton />}
       error={books.error}
+      scrollKey={book?.id ?? "books"}
     >
-      {!book &&
-        TESTAMENTS.map((testament) => (
-          <section key={testament.id}>
-            <Heading level={3}>{testament.label}</Heading>
-            <ul className="list">
-              {books.data
-                ?.filter((b) => b.testament === testament.id)
-                .map((b) => (
-                  <ListRow key={b.id} title={b.name} detail={b.title} onSelect={() => setBook(b)} />
-                ))}
-            </ul>
-          </section>
-        ))}
-      {book && chapter === null && (
-        <NumberGrid count={book.chapters} label={(n) => `Toko ${n}`} onSelect={setChapter} />
-      )}
-      {book && chapter !== null && (
-        <ChapterReader book={book} chapter={chapter} onMove={setChapter} />
+      {book ? (
+        <NumberGrid
+          count={book.chapters}
+          label={(n) => `Toko ${n}`}
+          onSelect={(n) => go({ tab: "bible", book: book.id, query: `${book.name} ${n}` })}
+        />
+      ) : (
+        <>
+          <RecentChips
+            caption="Novakina farany"
+            empty="Mbola tsy nisy novakinao"
+            items={recent.map((entry) => ({ entry, label: entry.label }))}
+            onOpen={(entry) => go({ tab: "bible", query: entry.query })}
+          />
+          <FavoriteList
+            title="Andinin-teny tiako"
+            entries={liked}
+            onOpen={(position) => go({ tab: "bible", query: liked[position].query })}
+          />
+          {TESTAMENTS.map((testament) => (
+            <section key={testament.id}>
+              <Heading level={3}>{testament.label}</Heading>
+              <ul className="list">
+                {books.data
+                  ?.filter((b) => b.testament === testament.id)
+                  .map((b) => (
+                    <ListRow
+                      key={b.id}
+                      title={b.name}
+                      detail={b.title === b.name ? undefined : b.title}
+                      onSelect={() => go({ tab: "bible", book: b.id })}
+                    />
+                  ))}
+              </ul>
+            </section>
+          ))}
+        </>
       )}
     </Screen>
   );

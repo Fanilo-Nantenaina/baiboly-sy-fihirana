@@ -1,0 +1,24 @@
+import { useShelf } from "../../application/shelf/store";
+import type { Entry } from "../../domain/types";
+import { Icon } from "../atoms/Icon";
+
+interface FavoriteButtonProps {
+  entry: Entry;
+  floating?: boolean;
+}
+
+export function FavoriteButton({ entry, floating = false }: FavoriteButtonProps) {
+  const { isFavorite, toggleFavorite } = useShelf();
+  const favorite = isFavorite(entry);
+  return (
+    <button
+      type="button"
+      className={floating ? "favorite favorite--floating" : "favorite"}
+      aria-label={floating ? "Ankafiziko" : `Ankafiziko : ${entry.label}`}
+      aria-pressed={favorite}
+      onClick={() => toggleFavorite(entry)}
+    >
+      <Icon name={favorite ? "heartFilled" : "heart"} />
+    </button>
+  );
+}

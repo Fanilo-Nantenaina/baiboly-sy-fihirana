@@ -1,40 +1,66 @@
 import { useState } from "react";
-import { today } from "../../application/calendar";
-import { useNavigation } from "../../application/navigation";
+import { fromInputDate, plusDays, toInputDate, today } from "../../application/calendar";
+import { useNavigation } from "../../application/navigation/store";
+import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
+import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
 import { api } from "../../infrastructure/api";
-import type { CalendarDate, SeriesSetting } from "../../domain/types";
+import type { CalendarDate, Direction, Entry } from "../../domain/types";
 import { Button } from "../atoms/Button";
+import { Icon } from "../atoms/Icon";
 import { Message } from "../atoms/Message";
+import { TextInput } from "../atoms/TextInput";
+import { SettingsButton } from "../molecules/SettingsButton";
 import { SeriesPicker } from "../organisms/SeriesPicker";
 import { SundayCard } from "../organisms/SundayCard";
 import { Screen } from "../templates/Screen";
-import { SettingsButton } from "../molecules/SettingsButton";
 
-const UNKNOWN_SERIES: SeriesSetting = { liturgical_year: 0, series: 1 };
+interface Anchor {
+  from: CalendarDate;
+  direction: Direction;
+}
 
-function shift(date: CalendarDate, weeks: number): CalendarDate {
-  const moved = new Date(date.year, date.month - 1, date.day + weeks * 7);
-  return { year: moved.getFullYear(), month: moved.getMonth() + 1, day: moved.getDate() };
+async function hymnEntries(numbers: number[]): Promise<Entry[]> {
+  const replies = await Promise.all(numbers.map((number) => api.ask(String(number))));
+  return replies.flatMap(({ entry }) => entry ?? []);
 }
 
 export function SundayPage() {
   const { settings, update } = useSettings();
-  const { open } = useNavigation();
-  const [weeks, setWeeks] = useState(0);
+  const { go, open } = useNavigation();
+  const { createCollection } = useShelf();
+  const [anchor, setAnchor] = useState<Anchor>({ from: today(), direction: "forward" });
   const setting = settings.series ?? UNKNOWN_SERIES;
-  const sunday = useAsync(() => api.sunday(shift(today(), weeks), setting), [weeks, setting]);
+  const sunday = useAsync(
+    () => api.sunday(anchor.from, anchor.direction, setting),
+    [anchor, setting],
+  );
+  const date = sunday.data?.celebration.date;
+  const walk = (days: -1 | 1) =>
+    date && setAnchor({ from: plusDays(date, days), direction: days > 0 ? "forward" : "backward" });
+  const collect = async (name: string, hymns: number[]) => {
+    const collection = await createCollection(name, await hymnEntries(hymns));
+    go({ tab: "ask", collection });
+  };
   const toolbar = (
     <div className="pager">
-      <Button variant="ghost" onClick={() => setWeeks(weeks - 1)}>
-        ‹ Teo aloha
+      <Button variant="ghost" aria-label="Teo aloha" onClick={() => walk(-1)}>
+        <Icon name="back" />
       </Button>
-      <Button variant="ghost" disabled={weeks === 0} onClick={() => setWeeks(0)}>
-        Anio
-      </Button>
-      <Button variant="ghost" onClick={() => setWeeks(weeks + 1)}>
-        Manaraka ›
+      {date && (
+        <TextInput
+          type="date"
+          aria-label="Daty"
+          value={toInputDate(date)}
+          onChange={(event) => {
+            const from = fromInputDate(event.target.value);
+            if (from) setAnchor({ from, direction: "forward" });
+          }}
+        />
+      )}
+      <Button variant="ghost" aria-label="Manaraka" onClick={() => walk(1)}>
+        <Icon name="forward" />
       </Button>
     </div>
   );
@@ -52,7 +78,11 @@ export function SundayPage() {
           />
         </>
       )}
-      {settings.series && sunday.data && <SundayCard sunday={sunday.data} onOpen={open} />}
+      {settings.series && sunday.data && (
+        <div key={sunday.data.celebration.name} className="reader__page" data-from="fade">
+          <SundayCard sunday={sunday.data} onOpen={open} onCollect={collect} />
+        </div>
+      )}
     </Screen>
   );
 }

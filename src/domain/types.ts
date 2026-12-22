@@ -48,23 +48,76 @@ export interface HymnSummary {
 }
 
 export interface Hit {
-  kind: "verse" | "hymn";
   target: string;
   label: string;
   snippet: string;
+}
+
+export interface HitGroup {
+  total: number;
+  hits: Hit[];
+}
+
+export interface SearchResults {
+  hymns: HitGroup;
+  verses: HitGroup;
 }
 
 export type Answer =
   | { type: "nothing" }
   | { type: "hymn"; value: Hymn }
   | { type: "passages"; value: Passage[] }
-  | { type: "search"; value: Hit[] };
+  | { type: "search"; value: SearchResults };
+
+export interface Entry {
+  query: string;
+  label: string;
+  detail?: string;
+}
+
+export interface Reply {
+  answer: Answer;
+  entry: Entry | null;
+  previous: Entry | null;
+  next: Entry | null;
+}
+
+export interface VerseId {
+  book: string;
+  chapter: number;
+  n: number;
+}
+
+export interface Quote {
+  entry: Entry;
+  text: string;
+}
+
+export interface Collection {
+  id: number;
+  name: string;
+  entries: Entry[];
+}
+
+export interface Shelf {
+  favorites: Entry[];
+  history: Entry[];
+  collections: Collection[];
+}
+
+export interface Profile {
+  id: string;
+  name: string;
+  hymnal: string;
+}
 
 export interface CalendarDate {
   year: number;
   month: number;
   day: number;
 }
+
+export type Direction = "forward" | "backward";
 
 export interface Reading {
   reference: string;

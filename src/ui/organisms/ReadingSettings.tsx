@@ -13,6 +13,11 @@ const OPTIONS: { key: keyof Reading; title: string; detail: string }[] = [
     title: "Fiverenana isaky ny andininy",
     detail: "Averina aorian’ny andininy tsirairay",
   },
+  {
+    key: "keepAwake",
+    title: "Efijery mirehitra foana",
+    detail: "Tsy maty ny efijery mandritra ny famakiana",
+  },
 ];
 
 export function ReadingSettings() {

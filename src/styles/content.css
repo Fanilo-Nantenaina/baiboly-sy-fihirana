@@ -9,6 +9,12 @@
   contain-intrinsic-size: auto 64px;
 }
 
+.list-item {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
 .list-row {
   display: flex;
   gap: 12px;
@@ -16,7 +22,6 @@
   min-height: var(--tap);
   padding: 10px 4px;
   border: 0;
-  border-bottom: 1px solid var(--border);
   background: none;
   text-align: start;
   cursor: pointer;
@@ -55,13 +60,6 @@
   margin: 0;
 }
 
-.verse__number {
-  margin-inline-end: 4px;
-  color: var(--accent);
-  font-size: 0.65rem;
-  font-weight: 700;
-}
-
 .verse__note {
   color: var(--muted);
   font-size: 0.8rem;
@@ -82,19 +80,73 @@
   border-top: 2px solid var(--border);
 }
 
+.hymn {
+  padding: 8px;
+}
+
+.hymn__title,
+.hymn__note {
+  margin: 8px 0;
+  text-align: center;
+}
+
+.hymn__title {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hymn__note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.hymn-badge {
+  display: flex;
+  width: fit-content;
+  margin: 12px auto 8px;
+  padding: 14px 4px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.hymn-badge span {
+  padding: 4px 20px;
+}
+
+.hymn-badge__number {
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  color: var(--accent);
+}
+
 .stanza {
-  display: grid;
-  grid-template-columns: 2.2em 1fr;
-  margin-bottom: 14px;
+  margin-top: 28px;
+}
+
+.stanza__label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .stanza__line {
-  grid-column: 2;
+  min-height: 1em;
   margin: 0;
 }
 
 .stanza--refrain {
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid color-mix(in srgb, var(--accent) 50%, transparent);
   font-style: italic;
+}
+
+.stanza--refrain .stanza__label {
+  font-size: 1rem;
 }
 
 .reading-row {
@@ -116,11 +168,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.sunday > .button {
-  width: 100%;
-  margin-top: 16px;
 }
 
 .rubric {

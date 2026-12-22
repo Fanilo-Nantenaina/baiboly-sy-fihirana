@@ -53,6 +53,12 @@
   transition: background-color 0.25s ease;
 }
 
+.switch::after {
+  position: absolute;
+  inset: -8px;
+  content: "";
+}
+
 .switch[aria-checked="true"] {
   background: var(--accent);
 }
@@ -117,6 +123,7 @@
 
 .range-field input {
   width: 100%;
+  height: var(--tap);
   accent-color: var(--accent);
 }
 
@@ -161,7 +168,7 @@
 .tab-bar {
   position: relative;
   display: flex;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--inset-bottom);
   border-top: 1px solid var(--border);
   background: var(--surface);
 }

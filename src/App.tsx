@@ -1,7 +1,10 @@
-import { useMemo, useState, type ReactElement } from "react";
-import { crossfade } from "./application/appearance/reveal";
-import { NavigationContext, type Navigation, type Tab } from "./application/navigation";
-import { SettingsProvider } from "./application/settings/store";
+import { useEffect, useState, type ReactElement } from "react";
+import type { Tab } from "./application/navigation/model";
+import { NavigationProvider, useNavigation } from "./application/navigation/store";
+import { SettingsProvider, useSettings } from "./application/settings/store";
+import { ShelfProvider } from "./application/shelf/store";
+import { ToastProvider } from "./application/toast";
+import { keepAwake } from "./infrastructure/device";
 import { TabBar } from "./ui/organisms/TabBar";
 import { AskPage } from "./ui/pages/AskPage";
 import { BiblePage } from "./ui/pages/BiblePage";
@@ -19,36 +22,37 @@ const PAGES: Record<Tab, () => ReactElement> = {
   settings: () => <SettingsPage />,
 };
 
-export function App() {
-  const [tab, setTab] = useState<Tab>("ask");
-  const [query, setQuery] = useState("");
-  const [visited, setVisited] = useState<Tab[]>(["ask"]);
+function Shell() {
+  const { state, show } = useNavigation();
+  const { settings } = useSettings();
+  const { tab, query } = state.current;
+  const [visited, setVisited] = useState<Tab[]>([tab]);
   if (!visited.includes(tab)) setVisited([...visited, tab]);
-  const navigation = useMemo<Navigation>(
-    () => ({
-      tab,
-      query,
-      show: (next) => next !== tab && crossfade(() => setTab(next)),
-      open: (next) =>
-        crossfade(() => {
-          setQuery(next);
-          setTab("ask");
-        }),
-    }),
-    [tab, query],
+  const reading = query !== undefined || tab === "liturgy";
+  const awake = settings.reading.keepAwake && reading;
+  useEffect(() => keepAwake(awake), [awake]);
+  return (
+    <div className="app">
+      {visited.map((page) => (
+        <div key={page} className="app__page" hidden={page !== tab}>
+          {PAGES[page]()}
+        </div>
+      ))}
+      <TabBar current={tab} onSelect={show} />
+    </div>
   );
+}
+
+export function App() {
   return (
     <SettingsProvider>
-      <NavigationContext.Provider value={navigation}>
-        <div className="app">
-          {visited.map((page) => (
-            <div key={page} className="app__page" hidden={page !== tab}>
-              {PAGES[page]()}
-            </div>
-          ))}
-          <TabBar current={tab} onSelect={navigation.show} />
-        </div>
-      </NavigationContext.Provider>
+      <ShelfProvider>
+        <ToastProvider>
+          <NavigationProvider>
+            <Shell />
+          </NavigationProvider>
+        </ToastProvider>
+      </ShelfProvider>
     </SettingsProvider>
   );
 }

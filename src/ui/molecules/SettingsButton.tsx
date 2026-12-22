@@ -1,4 +1,4 @@
-import { useNavigation } from "../../application/navigation";
+import { useNavigation } from "../../application/navigation/store";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 

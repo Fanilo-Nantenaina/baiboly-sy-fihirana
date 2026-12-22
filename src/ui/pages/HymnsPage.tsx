@@ -1,72 +1,50 @@
-import { useMemo, useState } from "react";
+import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
+import { hymnRefOf } from "../../domain/hymnEntry";
 import { api } from "../../infrastructure/api";
-import { Button } from "../atoms/Button";
-import { TextInput } from "../atoms/TextInput";
-import { ListRow } from "../molecules/ListRow";
-import { HymnView } from "../organisms/HymnView";
-import { Screen } from "../templates/Screen";
 import { SettingsButton } from "../molecules/SettingsButton";
-
-function HymnReader({ hymnal, number }: { hymnal: string; number: number }) {
-  const hymn = useAsync(() => api.hymn(hymnal, number), [hymnal, number]);
-  return hymn.data ? <HymnView hymn={hymn.data} /> : null;
-}
+import { FavoriteList } from "../organisms/FavoriteList";
+import { HymnalCard } from "../organisms/HymnalCard";
+import { Screen } from "../templates/Screen";
+import { HymnListPage } from "./HymnListPage";
+import { ReaderPage } from "./ReaderPage";
 
 export function HymnsPage() {
+  const location = useTabLocation("hymns");
+  const { go } = useNavigation();
+  const { favorites, history } = useShelf();
   const hymnals = useAsync(api.hymnals, []);
-  const [hymnal, setHymnal] = useState("ffpm");
-  const [filter, setFilter] = useState("");
-  const [number, setNumber] = useState<number | null>(null);
-  const index = useAsync(() => api.hymnIndex(hymnal), [hymnal]);
-  const visible = useMemo(() => {
-    const term = filter.trim().toLowerCase();
-    if (!term) return index.data ?? [];
-    return (index.data ?? []).filter(
-      (h) => String(h.number).startsWith(term) || h.first_line.toLowerCase().includes(term),
-    );
-  }, [index.data, filter]);
-  const name = hymnals.data?.find(([id]) => id === hymnal)?.[1] ?? "Fihirana";
-  const toolbar = number === null && (
-    <div className="toolbar">
-      <div className="option-row">
-        {hymnals.data?.map(([id, label]) => (
-          <Button key={id} variant="chip" active={id === hymnal} onClick={() => setHymnal(id)}>
-            {label}
-          </Button>
+  const { query, hymnal } = location;
+  const liked = favorites.filter(hymnRefOf);
+  if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
+  const chosen = hymnals.data?.find(([id]) => id === hymnal);
+  if (chosen) return <HymnListPage hymnal={chosen[0]} name={chosen[1]} />;
+  return (
+    <Screen title="Fihirana" actions={<SettingsButton />} error={hymnals.error} scrollKey="hymnals">
+      <div className="card-stack">
+        {hymnals.data?.map(([id, name]) => (
+          <HymnalCard
+            key={id}
+            id={id}
+            name={name}
+            history={history}
+            onOpen={(next) => go({ tab: "hymns", query: next })}
+            onBrowse={() => go({ tab: "hymns", hymnal: id })}
+          />
         ))}
       </div>
-      <TextInput
-        inputMode="search"
-        value={filter}
-        onChange={(event) => setFilter(event.target.value)}
-        placeholder="Laharana na teny"
-        aria-label="Sivano ny hira"
+      <FavoriteList
+        title="Hira tiako"
+        entries={liked}
+        onOpen={(position) =>
+          go({
+            tab: "hymns",
+            query: liked[position].query,
+            sequence: { entries: liked, position },
+          })
+        }
       />
-    </div>
-  );
-  return (
-    <Screen
-      title={name}
-      onBack={number !== null ? () => setNumber(null) : undefined}
-      actions={<SettingsButton />}
-      toolbar={toolbar}
-      error={hymnals.error ?? index.error}
-    >
-      {number === null ? (
-        <ul className="list">
-          {visible.map((h) => (
-            <ListRow
-              key={h.number}
-              lead={h.number}
-              title={h.first_line}
-              onSelect={() => setNumber(h.number)}
-            />
-          ))}
-        </ul>
-      ) : (
-        <HymnReader hymnal={hymnal} number={number} />
-      )}
     </Screen>
   );
 }

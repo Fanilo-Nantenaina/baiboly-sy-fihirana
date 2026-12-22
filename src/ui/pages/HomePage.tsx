@@ -1,0 +1,86 @@
+import { formatDate, today } from "../../application/calendar";
+import { useNavigation } from "../../application/navigation/store";
+import { UNKNOWN_SERIES } from "../../application/settings/model";
+import { useSettings } from "../../application/settings/store";
+import { useShelf } from "../../application/shelf/store";
+import { useAsync } from "../../application/useAsync";
+import { api } from "../../infrastructure/api";
+import { Button } from "../atoms/Button";
+import { Heading } from "../atoms/Heading";
+import { Icon } from "../atoms/Icon";
+import { Message } from "../atoms/Message";
+import { ListRow } from "../molecules/ListRow";
+import { SearchBar } from "../molecules/SearchBar";
+import { SettingsButton } from "../molecules/SettingsButton";
+import { EntryList } from "../organisms/EntryList";
+import { FavoriteList } from "../organisms/FavoriteList";
+import { Screen } from "../templates/Screen";
+
+export function HomePage() {
+  const { go, open, show } = useNavigation();
+  const { favorites, history, collections, clearHistory } = useShelf();
+  const series = useSettings().settings.series ?? UNKNOWN_SERIES;
+  const sunday = useAsync(() => api.sunday(today(), "forward", series), [series]);
+  const celebration = sunday.data?.celebration;
+  const isNew = favorites.length + history.length + collections.length === 0;
+  return (
+    <Screen
+      title="Baiboly sy Fihirana"
+      actions={<SettingsButton />}
+      toolbar={
+        <div className="toolbar">
+          <SearchBar value="" onSubmit={open} />
+        </div>
+      }
+      scrollKey="home"
+    >
+      {isNew && (
+        <Message>
+          Soraty ny laharan’ny hira (452, fan 12, a 3), andinin-teny iray na maromaro (Jao 3:16 ;
+          Sal 23), na teny hotadiavina.
+        </Message>
+      )}
+      {celebration && (
+        <button type="button" className="sunday-card" onClick={() => show("sunday")}>
+          <Icon name="calendar" />
+          <span>
+            <strong>{celebration.name}</strong>
+            <span className="sunday-card__date">{formatDate(celebration.date)}</span>
+          </span>
+        </button>
+      )}
+      <FavoriteList
+        title="Ankafiziko"
+        entries={favorites}
+        onOpen={(position) => open(favorites[position].query, { entries: favorites, position })}
+      />
+      {collections.length > 0 && (
+        <section className="home-section">
+          <Heading level={3}>Lisitra</Heading>
+          <ul className="list">
+            {collections.map(({ id, name, entries }) => (
+              <ListRow
+                key={id}
+                lead={<Icon name="list" />}
+                title={name}
+                detail={entries.map((entry) => entry.label).join(" · ")}
+                onSelect={() => go({ tab: "ask", collection: id })}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+      <EntryList
+        title="Vao novakina"
+        entries={history}
+        preview={8}
+        onOpen={(position) => open(history[position].query)}
+        action={
+          <Button variant="ghost" onClick={clearHistory}>
+            Fafao
+          </Button>
+        }
+      />
+    </Screen>
+  );
+}

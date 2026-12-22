@@ -15,6 +15,15 @@ export function prefersStillness(): boolean {
   );
 }
 
+function begin(kind: "reveal" | "page", change: () => void): ViewTransition {
+  const { dataset } = document.documentElement;
+  dataset.transition = kind;
+  const transition = document.startViewTransition(change);
+  transition.ready.catch(() => {});
+  transition.finished.catch(() => {}).finally(() => delete dataset.transition);
+  return transition;
+}
+
 export function reveal(change: () => void, origin?: Origin) {
   if (prefersStillness() || typeof document.startViewTransition !== "function") {
     change();
@@ -23,17 +32,14 @@ export function reveal(change: () => void, origin?: Origin) {
   const { x, y } = origin ?? { x: innerWidth / 2, y: 0 };
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const at = `at ${x}px ${y}px`;
-  document.documentElement.dataset.transition = "reveal";
-  const transition = document.startViewTransition(change);
-  transition.ready
-    .then(() =>
+  begin("reveal", change)
+    .ready.then(() =>
       document.documentElement.animate(
         { clipPath: [`circle(0px ${at})`, `circle(${radius}px ${at})`] },
         { duration: DURATION_MS, easing: EASING, pseudoElement: "::view-transition-new(root)" },
       ),
     )
     .catch(() => {});
-  transition.finished.finally(() => delete document.documentElement.dataset.transition);
 }
 
 export function crossfade(change: () => void) {
@@ -41,10 +47,7 @@ export function crossfade(change: () => void) {
     change();
     return;
   }
-  document.documentElement.dataset.transition = "page";
-  document
-    .startViewTransition(() => flushSync(change))
-    .finished.finally(() => delete document.documentElement.dataset.transition);
+  begin("page", () => flushSync(change));
 }
 
 export function originOf(element: Element): Origin {

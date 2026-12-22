@@ -9,6 +9,10 @@
   --tracking: normal;
   --radius: 12px;
   --tap: 48px;
+  --inset-top: max(env(safe-area-inset-top), var(--safe-top, 0px));
+  --inset-bottom: max(env(safe-area-inset-bottom), var(--safe-bottom, 0px));
+  --inset-left: max(env(safe-area-inset-left), var(--safe-left, 0px));
+  --inset-right: max(env(safe-area-inset-right), var(--safe-right, 0px));
   --ease: cubic-bezier(0.3, 1.2, 0.4, 1);
 
   --bg: hsl(var(--hue) 35% 97%);
@@ -32,7 +36,7 @@
   --border: hsl(var(--hue) 10% 22%);
   --accent: var(--accent-dark);
   --accent-text: hsl(var(--hue) 14% 8%);
-  --mark: hsl(48 60% 30%);
+  --mark: hsl(48 60% 22%);
   color-scheme: dark;
 }
 
