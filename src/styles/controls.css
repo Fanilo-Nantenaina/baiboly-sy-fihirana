@@ -102,10 +102,11 @@
 .segmented button {
   position: relative;
   min-height: 44px;
+  padding: 0 2px;
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   cursor: pointer;
 }
 
