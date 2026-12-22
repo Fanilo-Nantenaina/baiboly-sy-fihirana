@@ -75,7 +75,7 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
             let fixes: BTreeMap<String, RawHymn> =
                 serde_json::from_str(&fs::read_to_string(corrections)?)?;
             for _ in &fixes {
-                report.fixed("Fihirana : chant saisi depuis le livre");
+                report.fixed("Fihirana : chant saisi à la main");
             }
             raw.extend(fixes);
         }
