@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 const PACK: &[u8] = include_bytes!("../../content/fihirana.sqlite");
 
 fn fingerprint(bytes: &[u8]) -> String {
-    let hash = bytes
-        .iter()
-        .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x100_0000_01b3));
+    let hash = bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+        (h ^ u64::from(*b)).wrapping_mul(0x100_0000_01b3)
+    });
     format!("{}-{hash:016x}", bytes.len())
 }
 
