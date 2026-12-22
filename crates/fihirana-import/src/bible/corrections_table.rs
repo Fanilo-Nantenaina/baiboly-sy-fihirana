@@ -18,6 +18,13 @@ pub const CORRECTIONS: &[Correction<Place>] = &[
     fix(("2PE", 2, 13), "famitahany]</n>.", "famitahany]</n>"),
     fix(("2PE", 2, 15), "Bosora]</n>.", "Bosora]</n>"),
     fix(("REV", 2, 9), "Mat. 9, 3)", "Mat. 9, 3]</n>"),
+    fix(("2CH", 32, 11), "ka .anao hoe", "ka manao hoe"),
+    fix(("2SA", 17, 22), "nanaraka ,azy,", "nanaraka azy,"),
+    fix(("JOS", 17, 9), "faritanin,i", "faritanin'i"),
+    fix(("ZEC", 1, 7), "nanao,hoe", "nanao hoe"),
+    fix(("ROM", 14, 1), "aza ,mandray", "aza mandray"),
+    fix(("LUK", 16, 25), "ampifalinay . ary", "ampifalinay, ary"),
+    fix(("LUK", 11, 4), "Ampio hoe: <n>[fa", "<n>[Ampio hoe: fa"),
     // Mots laissés en capitales par une lettrine.
     fix(("EXO", 19, 1), "TAMIN'", "Tamin'"),
     fix(("LEV", 26, 1), "AZA ", "Aza "),

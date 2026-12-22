@@ -5,6 +5,7 @@ pub mod headings;
 pub mod model;
 pub mod mybible;
 pub mod page_layout;
+mod punctuation;
 mod punctuation_table;
 pub mod repairs;
 
@@ -122,8 +123,12 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
                     report.fixed("Baiboly : intertitre séparé du texte");
                 }
                 pending = p.trail_heading;
-                let text = MISSING_SPACE.replace_all(&p.text, "$1$2 $3").into_owned();
-                if text != p.text {
+                let tidied = punctuation::tidy(&p.text);
+                if tidied != p.text {
+                    report.fixed("Baiboly : ponctuation resserrée");
+                }
+                let text = MISSING_SPACE.replace_all(&tidied, "$1$2 $3").into_owned();
+                if text != tidied {
                     report.fixed("Baiboly : espace manquante après ponctuation");
                     report.review(
                         "Baiboly : espace ajoutée après ponctuation",

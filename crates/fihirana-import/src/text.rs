@@ -1,3 +1,11 @@
+use regex::Regex;
+use std::sync::LazyLock;
+
+static OPENING_QUOTE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"(^|[\s(\[])(?:"|«)\s*"#).expect("regex valide"));
+static CLOSING_QUOTE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"\s*(?:"|»)"#).expect("regex valide"));
+
 const SOFT_HYPHEN: char = '\u{00AD}';
 const NBSP: char = '\u{00A0}';
 const NARROW_NBSP: char = '\u{202F}';
@@ -17,7 +25,12 @@ pub fn clean_inline(s: &str) -> String {
         .filter(|w| !w.is_empty())
         .collect::<Vec<_>>()
         .join(" ");
-    french_punctuation(&collapsed)
+    french_punctuation(&french_quotes(&collapsed))
+}
+
+fn french_quotes(text: &str) -> String {
+    let opened = OPENING_QUOTE.replace_all(text, "$1« ");
+    CLOSING_QUOTE.replace_all(&opened, " »").into_owned()
 }
 
 const HIGH_PUNCT: [char; 4] = [';', ':', '!', '?'];
@@ -79,6 +92,16 @@ pub use fihirana_core::text::fold;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn straight_quotes_become_french() {
+        assert_eq!(
+            clean_inline("hoe: \"Zanako Hianao\" (Sal. 2. 7)."),
+            "hoe\u{A0}: « Zanako Hianao » (Sal. 2. 7)."
+        );
+        assert_eq!(clean_inline("\" Momba ahy"), "« Momba ahy");
+        assert_eq!(clean_inline("«Aza ela,» hoy izy"), "« Aza ela, » hoy izy");
+    }
 
     #[test]
     fn inline_cleanup() {
