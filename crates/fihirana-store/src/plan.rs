@@ -36,38 +36,44 @@ impl SqlitePlans {
         db.execute_batch(SCHEMA)?;
         Ok(Self { db })
     }
+}
 
-    fn active(&self) -> rusqlite::Result<Option<(i64, String, String)>> {
-        self.db
-            .query_row(
-                "SELECT id, title, steps FROM plans ORDER BY id DESC LIMIT 1",
-                [],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-            )
-            .optional()
-    }
+fn active(db: &Connection) -> rusqlite::Result<Option<(i64, String, String)>> {
+    db.query_row(
+        "SELECT id, title, steps FROM plans ORDER BY id DESC LIMIT 1",
+        [],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )
+    .optional()
+}
 
-    fn done(&self, plan: i64) -> rusqlite::Result<Vec<(usize, String)>> {
-        self.db
-            .prepare("SELECT step, day FROM plan_done WHERE plan = ?1")?
-            .query_map([plan], |r| Ok((r.get(0)?, r.get(1)?)))?
-            .collect()
+fn done(db: &Connection, plan: i64) -> rusqlite::Result<Vec<(usize, String)>> {
+    db.prepare("SELECT step, day FROM plan_done WHERE plan = ?1")?
+        .query_map([plan], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect()
+}
+
+pub(crate) fn load(db: &Connection) -> RepositoryResult<Option<Plan>> {
+    let Some((id, title, steps)) = active(db).map_err(failure)? else {
+        return Ok(None);
+    };
+    let steps: Vec<PlanStep> = serde_json::from_str(&steps).map_err(failure)?;
+    let mut days: Vec<Option<Date>> = vec![None; steps.len()];
+    for (step, day) in done(db, id).map_err(failure)? {
+        if let Some(slot) = days.get_mut(step) {
+            *slot = Some(serde_json::from_str(&day).map_err(failure)?);
+        }
     }
+    Ok(Some(Plan {
+        title,
+        steps,
+        done: days,
+    }))
 }
 
 impl PlanRepository for SqlitePlans {
     fn plan(&self) -> RepositoryResult<Option<Plan>> {
-        let Some((id, title, steps)) = self.active().map_err(failure)? else {
-            return Ok(None);
-        };
-        let steps: Vec<PlanStep> = serde_json::from_str(&steps).map_err(failure)?;
-        let mut done: Vec<Option<Date>> = vec![None; steps.len()];
-        for (step, day) in self.done(id).map_err(failure)? {
-            if let Some(slot) = done.get_mut(step) {
-                *slot = Some(serde_json::from_str(&day).map_err(failure)?);
-            }
-        }
-        Ok(Some(Plan { title, steps, done }))
+        load(&self.db)
     }
 
     fn start(&self, draft: &PlanDraft, day: Date) -> RepositoryResult<()> {
@@ -85,7 +91,7 @@ impl PlanRepository for SqlitePlans {
     }
 
     fn mark(&self, step: usize, done: Option<Date>) -> RepositoryResult<()> {
-        let Some((id, ..)) = self.active().map_err(failure)? else {
+        let Some((id, ..)) = active(&self.db).map_err(failure)? else {
             return Ok(());
         };
         match done {

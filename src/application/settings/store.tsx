@@ -10,9 +10,8 @@ import {
 import { flushSync } from "react-dom";
 import { reveal, type Origin } from "../appearance/reveal";
 import { applyToDocument, followSystem, looksDifferent } from "./document";
-import { merge, restore, type Settings, type SettingsPatch } from "./model";
-
-const STORAGE_KEY = "baiboly.settings";
+import { merge, type Settings, type SettingsPatch } from "./model";
+import { loadSettings, writeSettings } from "./storage";
 
 interface SettingsStore {
   settings: Settings;
@@ -21,17 +20,9 @@ interface SettingsStore {
 
 const SettingsContext = createContext<SettingsStore | null>(null);
 
-function load(): Settings {
-  try {
-    return restore(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null"));
-  } catch {
-    return restore(null);
-  }
-}
-
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(() => {
-    const initial = load();
+    const initial = loadSettings();
     applyToDocument(initial);
     return initial;
   });
@@ -41,7 +32,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     flushSync(() => setSettings(next));
     current.current = next;
     applyToDocument(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    writeSettings(JSON.stringify(next));
   }, []);
 
   const update = useCallback(

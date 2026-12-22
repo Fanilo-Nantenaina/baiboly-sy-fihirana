@@ -1,6 +1,6 @@
-use crate::Device;
+use crate::DeviceExt;
 use crate::models::{SharedText, SystemBars};
-use tauri::{AppHandle, Manager, Runtime, command};
+use tauri::{AppHandle, Runtime, command};
 
 #[command]
 pub async fn share<R: Runtime>(
@@ -8,17 +8,17 @@ pub async fn share<R: Runtime>(
     text: String,
     title: Option<String>,
 ) -> Result<bool, String> {
-    app.state::<Device<R>>().share(SharedText { text, title })
+    app.device().share(SharedText { text, title })
 }
 
 #[command]
 pub async fn keep_awake<R: Runtime>(app: AppHandle<R>, enabled: bool) -> Result<(), String> {
-    app.state::<Device<R>>().keep_awake(enabled)
+    app.device().keep_awake(enabled)
 }
 
 #[command]
 pub async fn safe_area<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
-    app.state::<Device<R>>().safe_area()
+    app.device().safe_area()
 }
 
 #[command]
@@ -28,9 +28,14 @@ pub async fn system_bars<R: Runtime>(
     follow_system: bool,
     background: String,
 ) -> Result<(), String> {
-    app.state::<Device<R>>().system_bars(SystemBars {
+    app.device().system_bars(SystemBars {
         dark,
         follow_system,
         background,
     })
+}
+
+#[command]
+pub async fn take_destination<R: Runtime>(app: AppHandle<R>) -> Result<Option<String>, String> {
+    app.device().take_destination()
 }

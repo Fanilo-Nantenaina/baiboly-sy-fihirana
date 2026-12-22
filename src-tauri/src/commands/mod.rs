@@ -1,4 +1,6 @@
+pub mod agenda;
 pub mod annotations;
+pub mod backup;
 pub mod content;
 pub mod plan;
 pub mod shelf;

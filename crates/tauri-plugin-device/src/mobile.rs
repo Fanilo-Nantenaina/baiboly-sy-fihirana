@@ -1,6 +1,7 @@
-use crate::models::{SharedText, SystemBars};
-use serde::Serialize;
+use crate::models::{Document, SharedText, SystemBars};
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
+use std::path::Path;
 use tauri::plugin::{PluginApi, PluginHandle};
 use tauri::{AppHandle, Runtime};
 
@@ -10,6 +11,26 @@ const PLUGIN_IDENTIFIER: &str = "mg.fihirana.device";
 #[derive(Serialize)]
 struct KeepAwake {
     enabled: bool,
+}
+
+#[derive(Serialize)]
+struct Agenda {
+    days: String,
+}
+
+#[derive(Serialize)]
+struct Target<'a> {
+    path: &'a Path,
+}
+
+#[derive(Deserialize)]
+struct Outcome {
+    done: bool,
+}
+
+#[derive(Deserialize)]
+struct Launch {
+    destination: Option<String>,
 }
 
 pub struct Device<R: Runtime>(PluginHandle<R>);
@@ -26,7 +47,7 @@ impl<R: Runtime> Device<R> {
     }
 
     pub fn share(&self, shared: SharedText) -> Result<bool, String> {
-        self.run("share", shared).map(|()| true)
+        self.run::<()>("share", shared).map(|()| true)
     }
 
     pub fn keep_awake(&self, enabled: bool) -> Result<(), String> {
@@ -41,9 +62,34 @@ impl<R: Runtime> Device<R> {
         self.run("systemBars", bars)
     }
 
-    fn run(&self, command: &str, payload: impl Serialize) -> Result<(), String> {
+    /// Copie le fichier vers l’emplacement choisi ; `false` si l’utilisateur annule.
+    pub fn save_document(&self, document: Document) -> Result<bool, String> {
+        self.run::<Outcome>("saveDocument", document)
+            .map(|outcome| outcome.done)
+    }
+
+    /// Copie le document choisi vers `path` ; `false` si l’utilisateur annule.
+    pub fn open_document(&self, path: &Path) -> Result<bool, String> {
+        self.run::<Outcome>("openDocument", Target { path })
+            .map(|outcome| outcome.done)
+    }
+
+    pub fn publish_agenda(&self, days: String) -> Result<(), String> {
+        self.run("publishAgenda", Agenda { days })
+    }
+
+    pub fn take_destination(&self) -> Result<Option<String>, String> {
+        self.run::<Launch>("takeDestination", ())
+            .map(|launch| launch.destination)
+    }
+
+    fn run<T: DeserializeOwned>(
+        &self,
+        command: &str,
+        payload: impl Serialize,
+    ) -> Result<T, String> {
         self.0
-            .run_mobile_plugin::<()>(command, payload)
+            .run_mobile_plugin::<T>(command, payload)
             .map_err(|e| e.to_string())
     }
 }

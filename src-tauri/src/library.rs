@@ -1,3 +1,4 @@
+use fihirana_core::agenda::{self, AgendaDay};
 use fihirana_core::annotations::{self, AnnotatedVerse, Annotation};
 use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{Direction, Lectionary, SeriesSetting, Sunday, SundayReadings};
@@ -11,6 +12,8 @@ use fihirana_core::related::{self, Pairings};
 use fihirana_core::repository::{ContentRepository, RepositoryError, RepositoryResult};
 use fihirana_core::shelf::Entry;
 use serde::de::DeserializeOwned;
+
+const AGENDA_DAYS: usize = 60;
 
 pub struct Library {
     repository: Box<dyn ContentRepository + Send>,
@@ -99,6 +102,10 @@ impl Library {
 
     pub fn draft_plan(&self, spec: &PlanSpec) -> RepositoryResult<PlanDraft> {
         plan::draft(self.repository.as_ref(), spec)
+    }
+
+    pub fn agenda(&self, from: Date, setting: Option<SeriesSetting>) -> Vec<AgendaDay> {
+        agenda::upcoming(&self.lectionary, from, AGENDA_DAYS, setting)
     }
 
     pub fn liturgy(&self) -> &[Service] {

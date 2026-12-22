@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
   AnnotatedVerse,
+  BackupInfo,
   Book,
   CalendarDate,
   Collection,
@@ -55,4 +56,9 @@ export const api = {
   setColor: (selection: VerseId[], color: MarkColor | null) =>
     invoke<void>("set_color", { selection, color }),
   setNote: (verse: VerseId, note: string) => invoke<void>("set_note", { verse, note }),
+  saveBackup: (info: BackupInfo) => invoke<boolean>("save_backup", { info }),
+  chooseBackup: () => invoke<BackupInfo | null>("choose_backup"),
+  restoreBackup: () => invoke<BackupInfo>("restore_backup"),
+  publishAgenda: (from: CalendarDate, setting: SeriesSetting | null) =>
+    invoke<void>("publish_agenda", { from, setting }),
 };

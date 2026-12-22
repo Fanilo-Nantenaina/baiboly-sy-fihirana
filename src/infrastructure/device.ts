@@ -25,3 +25,8 @@ export interface SystemBars {
 export function styleSystemBars(bars: SystemBars): void {
   invoke("plugin:device|system_bars", { ...bars }).catch(() => {});
 }
+
+/** Page demandée par le widget qui a ouvert l’app, donnée une seule fois. */
+export function takeDestination(): Promise<string | null> {
+  return invoke<string | null>("plugin:device|take_destination").catch(() => null);
+}

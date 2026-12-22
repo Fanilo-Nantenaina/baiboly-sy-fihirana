@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS collections (
 ";
 
 pub struct SqliteShelf {
-    db: Connection,
+    pub(crate) db: Connection,
 }
 
 pub(crate) fn failure(e: impl std::fmt::Display) -> RepositoryError {

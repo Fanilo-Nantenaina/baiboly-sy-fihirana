@@ -151,6 +151,11 @@ export interface Shelf {
   collections: Collection[];
 }
 
+export interface BackupInfo {
+  created: string;
+  settings: string;
+}
+
 export interface Profile {
   id: string;
   name: string;

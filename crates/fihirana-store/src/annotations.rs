@@ -61,27 +61,26 @@ impl SqliteAnnotations {
         tx.execute(PRUNE, [])?;
         tx.commit()
     }
+}
 
-    fn load(&self) -> rusqlite::Result<Vec<Annotation>> {
-        self.db
-            .prepare("SELECT book, chapter, n, color, note, updated FROM annotations")?
-            .query_map([], |r| {
-                Ok(Annotation {
-                    book: r.get(0)?,
-                    chapter: r.get(1)?,
-                    n: r.get(2)?,
-                    color: color_named(r.get(3)?),
-                    note: r.get(4)?,
-                    updated: r.get(5)?,
-                })
-            })?
-            .collect()
-    }
+pub(crate) fn load(db: &Connection) -> rusqlite::Result<Vec<Annotation>> {
+    db.prepare("SELECT book, chapter, n, color, note, updated FROM annotations")?
+        .query_map([], |r| {
+            Ok(Annotation {
+                book: r.get(0)?,
+                chapter: r.get(1)?,
+                n: r.get(2)?,
+                color: color_named(r.get(3)?),
+                note: r.get(4)?,
+                updated: r.get(5)?,
+            })
+        })?
+        .collect()
 }
 
 impl AnnotationRepository for SqliteAnnotations {
     fn annotations(&self) -> RepositoryResult<Vec<Annotation>> {
-        self.load().map_err(failure)
+        load(&self.db).map_err(failure)
     }
 
     fn set_color(&self, verses: &[VerseId], color: Option<MarkColor>) -> RepositoryResult<()> {

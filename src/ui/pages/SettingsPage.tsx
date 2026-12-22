@@ -6,6 +6,7 @@ import { Heading } from "../atoms/Heading";
 import { Message } from "../atoms/Message";
 import { AboutSection } from "../organisms/AboutSection";
 import { AppearanceSettings } from "../organisms/AppearanceSettings";
+import { BackupSettings } from "../organisms/BackupSettings";
 import { ReadingSettings } from "../organisms/ReadingSettings";
 import { TextSettings } from "../organisms/TextSettings";
 import { Screen } from "../templates/Screen";
@@ -36,6 +37,7 @@ export function SettingsPage() {
       >
         Averina amin’ny fikirana voalohany
       </Button>
+      <BackupSettings />
       <AboutSection />
     </Screen>
   );

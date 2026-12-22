@@ -13,7 +13,8 @@ Tauri 2 (Rust) + React/TypeScript. Le contenu est embarqué : aucune connexion n
   `PlanRepository` et `AnnotationRepository` (couleur et note de chaque verset).
 - `crates/fihirana-store` — adaptateurs SQLite des ports : le pack en lecture seule, et `user.sqlite`
   pour les données de l’utilisateur.
-- `crates/tauri-plugin-device` — partage Android et écran maintenu allumé.
+- `crates/tauri-plugin-device` — partage Android, écran maintenu allumé, choix de documents et widget du
+  dimanche à venir (il lit `agenda.json`, écrit par l’app à chaque ouverture).
 - `crates/fihirana-import` — assainissement des sources et génération de `content/fihirana.sqlite`.
 - `src-tauri` — couche application (`Library`) et commandes Tauri ; le pack est intégré au binaire puis
   installé dans le dossier de données de l’app à chaque nouvelle version du contenu.
@@ -42,6 +43,12 @@ Un seul vocabulaire, quel que soit le contenu :
 - `.list`, `LinkCard`, `Pager` : ce qui s’ouvre.
 
 Les livres numérotés s’écrivent en chiffres romains ; la saisie accepte les deux écritures.
+
+## Sauvegarde
+
+« Tahiry » copie `user.sqlite` entier (`VACUUM INTO`) avec la table `backup_meta` : format, date, réglages.
+Toute nouvelle table est donc sauvegardée sans code. La restauration vérifie le fichier, remplace en une
+transaction les tables communes, puis les relit ; une table absente de la sauvegarde garde ses données.
 
 ## Construire
 

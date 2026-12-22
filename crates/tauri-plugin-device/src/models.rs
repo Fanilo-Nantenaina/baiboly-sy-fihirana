@@ -1,4 +1,12 @@
 use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+/// Fichier de l’application à copier vers un document nommé par l’utilisateur.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Document {
+    pub path: PathBuf,
+    pub name: String,
+}
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct SharedText {

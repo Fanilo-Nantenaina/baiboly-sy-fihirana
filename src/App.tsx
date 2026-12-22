@@ -3,9 +3,11 @@ import { AnnotationsProvider } from "./application/annotations/store";
 import type { Tab } from "./application/navigation/model";
 import { NavigationProvider, useNavigation } from "./application/navigation/store";
 import { PlanProvider } from "./application/plan/store";
+import { RestartProvider } from "./application/restart";
 import { SettingsProvider, useSettings } from "./application/settings/store";
 import { ShelfProvider } from "./application/shelf/store";
 import { ToastProvider } from "./application/toast";
+import { useWidget } from "./application/useWidget";
 import { keepAwake } from "./infrastructure/device";
 import { TabBar } from "./ui/organisms/TabBar";
 import { AskPage } from "./ui/pages/AskPage";
@@ -33,6 +35,7 @@ function Shell() {
   const reading = query !== undefined || tab === "liturgy";
   const awake = settings.reading.keepAwake && reading;
   useEffect(() => keepAwake(awake), [awake]);
+  useWidget();
   return (
     <div className="app">
       {visited.map((page) => (
@@ -47,18 +50,20 @@ function Shell() {
 
 export function App() {
   return (
-    <SettingsProvider>
-      <ShelfProvider>
-        <PlanProvider>
-          <AnnotationsProvider>
-            <ToastProvider>
-              <NavigationProvider>
-                <Shell />
-              </NavigationProvider>
-            </ToastProvider>
-          </AnnotationsProvider>
-        </PlanProvider>
-      </ShelfProvider>
-    </SettingsProvider>
+    <ToastProvider>
+      <RestartProvider>
+        <SettingsProvider>
+          <ShelfProvider>
+            <PlanProvider>
+              <AnnotationsProvider>
+                <NavigationProvider>
+                  <Shell />
+                </NavigationProvider>
+              </AnnotationsProvider>
+            </PlanProvider>
+          </ShelfProvider>
+        </SettingsProvider>
+      </RestartProvider>
+    </ToastProvider>
   );
 }

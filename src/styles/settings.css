@@ -32,3 +32,14 @@
   border-radius: var(--radius);
   background: var(--surface);
 }
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.list > li:last-child > .action-row {
+  border-bottom: 0;
+}

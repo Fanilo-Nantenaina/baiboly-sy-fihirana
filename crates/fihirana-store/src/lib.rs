@@ -1,4 +1,5 @@
 mod annotations;
+mod backup;
 mod plan;
 pub mod schema;
 mod shelf;

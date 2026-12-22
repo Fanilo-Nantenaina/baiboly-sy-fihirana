@@ -59,6 +59,10 @@ pub fn run() {
             commands::plan::start_plan,
             commands::plan::mark_plan_step,
             commands::plan::stop_plan,
+            commands::backup::save_backup,
+            commands::backup::choose_backup,
+            commands::backup::restore_backup,
+            commands::agenda::publish_agenda,
         ])
         .run(tauri::generate_context!())
         .expect("échec du lancement de l’application");

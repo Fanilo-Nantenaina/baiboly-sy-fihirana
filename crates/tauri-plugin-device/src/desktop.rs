@@ -1,6 +1,9 @@
-use crate::models::{SharedText, SystemBars};
+use crate::models::{Document, SharedText, SystemBars};
+use rfd::FileDialog;
 use serde::de::DeserializeOwned;
+use std::fs;
 use std::marker::PhantomData;
+use std::path::Path;
 use tauri::plugin::PluginApi;
 use tauri::{AppHandle, Runtime};
 
@@ -25,5 +28,33 @@ impl<R: Runtime> Device<R> {
 
     pub fn system_bars(&self, _: SystemBars) -> Result<(), String> {
         Ok(())
+    }
+
+    /// Copie le fichier vers l’emplacement choisi ; `false` si l’utilisateur annule.
+    pub fn save_document(&self, document: Document) -> Result<bool, String> {
+        match FileDialog::new().set_file_name(document.name).save_file() {
+            Some(target) => fs::copy(document.path, target)
+                .map(|_| true)
+                .map_err(|e| e.to_string()),
+            None => Ok(false),
+        }
+    }
+
+    /// Copie le document choisi vers `path` ; `false` si l’utilisateur annule.
+    pub fn open_document(&self, path: &Path) -> Result<bool, String> {
+        match FileDialog::new().pick_file() {
+            Some(source) => fs::copy(source, path)
+                .map(|_| true)
+                .map_err(|e| e.to_string()),
+            None => Ok(false),
+        }
+    }
+
+    pub fn publish_agenda(&self, _: String) -> Result<(), String> {
+        Ok(())
+    }
+
+    pub fn take_destination(&self) -> Result<Option<String>, String> {
+        Ok(None)
     }
 }
