@@ -1,6 +1,8 @@
 use crate::calendar::{self, Celebration, Date};
 use serde::{Deserialize, Serialize};
 
+const ALL_SERIES: usize = 3;
+
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 pub struct Reading {
     pub reference: String,
@@ -40,6 +42,28 @@ pub struct SundayReadings {
     pub epistle: Option<Reading>,
     pub gospels: Vec<Reading>,
     pub notes: Vec<String>,
+    /// Séries réunies lorsqu’elles ont les mêmes lectures.
+    pub groups: Vec<Vec<u8>>,
+}
+
+impl SundayReadings {
+    pub fn same_for_all(&self) -> bool {
+        matches!(self.groups.as_slice(), [group] if group.len() == ALL_SERIES)
+    }
+}
+
+fn groups(readings: &[Series]) -> Vec<Vec<u8>> {
+    let mut groups: Vec<(&Series, Vec<u8>)> = Vec::new();
+    for reading in readings {
+        match groups
+            .iter_mut()
+            .find(|(known, _)| known.epistle == reading.epistle && known.gospels == reading.gospels)
+        {
+            Some((_, series)) => series.extend(&reading.series),
+            None => groups.push((reading, reading.series.clone())),
+        }
+    }
+    groups.into_iter().map(|(_, series)| series).collect()
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
@@ -86,6 +110,7 @@ impl Lectionary {
             epistle: chosen.map(|c| c.epistle.clone()),
             gospels: chosen.map(|c| c.gospels.clone()).unwrap_or_default(),
             notes: sunday.map(|s| s.notes.clone()).unwrap_or_default(),
+            groups: sunday.map(|s| groups(&s.readings)).unwrap_or_default(),
             celebration,
         }
     }
@@ -151,7 +176,16 @@ mod tests {
             liturgical_year: 2027,
         };
         let readings = lectionary.readings(celebration, setting);
+        assert_eq!(readings.groups, [[1], [2], [3]]);
         assert_eq!(readings.series, 2);
         assert_eq!(readings.epistle.unwrap().reference, "B");
+    }
+
+    #[test]
+    fn series_with_the_same_readings_are_one() {
+        let Sunday { readings, .. } = sunday("Noely", ["A", "A", "A"]);
+        assert_eq!(groups(&readings), [[1, 2, 3]]);
+        let Sunday { readings, .. } = sunday("Paska", ["A", "B", "A"]);
+        assert_eq!(groups(&readings), [vec![1, 3], vec![2]]);
     }
 }

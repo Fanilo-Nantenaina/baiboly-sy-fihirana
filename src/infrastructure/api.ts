@@ -4,6 +4,7 @@ import type {
   BackupInfo,
   Book,
   CalendarDate,
+  Celebration,
   Collection,
   Direction,
   Entry,
@@ -15,11 +16,13 @@ import type {
   MarkColor,
   Profile,
   Quote,
+  Related,
   Reply,
   Scope,
   SeriesSetting,
   Service,
   Shelf,
+  Suggestion,
   SundayReadings,
   VerseId,
 } from "../domain/types";
@@ -27,7 +30,11 @@ import type {
 export const api = {
   profile: () => invoke<Profile>("profile"),
   ask: (input: string, scope: Scope = "all") => invoke<Reply>("ask", { input, scope }),
-  related: (input: string) => invoke<Entry[]>("related", { input }),
+  related: (input: string) => invoke<Related[]>("related", { input }),
+  celebrations: (input: string, from: CalendarDate, setting: SeriesSetting) =>
+    invoke<Celebration[]>("celebrations", { input, from, setting }),
+  suggestions: (date: CalendarDate, hour: number) =>
+    invoke<Suggestion[]>("suggestions", { date, hour }),
   quoteVerses: (selection: VerseId[]) => invoke<Quote>("quote_verses", { selection }),
   quoteHymn: (hymnal: string, number: number) => invoke<string>("quote_hymn", { hymnal, number }),
   books: () => invoke<Book[]>("books"),

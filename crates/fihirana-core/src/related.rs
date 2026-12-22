@@ -1,9 +1,16 @@
-use crate::lectionary::{Reading, Sunday};
+use crate::calendar::{Celebration, Date};
+use crate::echoes::{self, EchoRepository, HymnId};
+use crate::lectionary::{Direction, Lectionary, Reading, SeriesSetting, Sunday};
 use crate::query::hymn_request;
 use crate::reference::{self, BookIndex, Range};
 use crate::repository::{ContentRepository, RepositoryResult};
 use crate::shelf::Entry;
+use serde::Serialize;
 use std::collections::BTreeMap;
+
+/// Trois années liturgiques : la rotation complète des séries.
+const CELEBRATIONS_AHEAD: usize = 190;
+const CELEBRATIONS_SHOWN: usize = 3;
 
 struct Pairing {
     sunday: String,
@@ -77,36 +84,168 @@ impl Pairings {
     }
 }
 
-/// Pour un passage, ses chants ; pour un chant du recueil principal, ses passages.
-pub fn entries(
+#[derive(Serialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Kinship {
+    /// Chants d’un passage : ceux qui le citent, puis ceux du périkopa.
+    Hymns,
+    /// Passages au texte voisin, ou auxquels le livre renvoie.
+    Parallels,
+    /// Lectures du périkopa associées à un chant.
+    Readings,
+    /// Versets repris dans les paroles d’un chant.
+    Sung,
+    /// Chants au thème ou aux paroles proches.
+    Kindred,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Related {
+    pub kind: Kinship,
+    pub entries: Vec<Entry>,
+}
+
+fn passage_entries(
     store: &dyn ContentRepository,
+    ranges: Vec<Range>,
+) -> RepositoryResult<Vec<Entry>> {
+    ranges
+        .iter()
+        .filter_map(|range| store.passage(range).transpose())
+        .map(|passage| passage.map(|p| p.entry()))
+        .collect()
+}
+
+fn hymn_entries(
+    store: &dyn ContentRepository,
+    hymns: impl IntoIterator<Item = HymnId>,
+) -> RepositoryResult<Vec<Entry>> {
+    let mut entries: Vec<Entry> = Vec::new();
+    for (hymnal, number) in hymns {
+        if let Some(hymn) = store.hymn(&hymnal, number)? {
+            let entry = hymn.entry();
+            if !entries.contains(&entry) {
+                entries.push(entry);
+            }
+        }
+    }
+    Ok(entries)
+}
+
+fn around_hymn(
+    store: &dyn ContentRepository,
+    echoes: &dyn EchoRepository,
+    pairings: &Pairings,
+    default_hymnal: &str,
+    (hymnal, number): HymnId,
+) -> RepositoryResult<Vec<Related>> {
+    let sung = echoes::passages(&echoes.verses_sung(&hymnal, number)?, &[]);
+    let occasions = if hymnal == default_hymnal {
+        pairings.occasions_for(number)
+    } else {
+        Vec::new()
+    };
+    let readings = occasions
+        .into_iter()
+        .filter_map(|occasion| {
+            let passage = store.passage(occasion.range).transpose()?;
+            Some(passage.map(|p| Entry {
+                detail: Some(occasion.sundays.join(" · ")),
+                ..p.entry()
+            }))
+        })
+        .collect::<RepositoryResult<_>>()?;
+    Ok(vec![
+        Related {
+            kind: Kinship::Sung,
+            entries: passage_entries(store, sung)?,
+        },
+        Related {
+            kind: Kinship::Readings,
+            entries: readings,
+        },
+        Related {
+            kind: Kinship::Kindred,
+            entries: hymn_entries(store, echoes.kindred_hymns(&hymnal, number)?)?,
+        },
+    ])
+}
+
+fn around_passages(
+    store: &dyn ContentRepository,
+    echoes: &dyn EchoRepository,
+    pairings: &Pairings,
+    default_hymnal: &str,
+    ranges: &[Range],
+) -> RepositoryResult<Vec<Related>> {
+    let mut singing = Vec::new();
+    let mut alike = Vec::new();
+    for range in ranges {
+        singing.extend(echoes.hymns_singing(range)?);
+        alike.extend(echoes.echoes_of(range)?);
+    }
+    let paired = pairings.hymns_for(ranges).into_iter();
+    singing.extend(paired.map(|number| (default_hymnal.to_owned(), number)));
+    Ok(vec![
+        Related {
+            kind: Kinship::Parallels,
+            entries: passage_entries(store, echoes::passages(&alike, ranges))?,
+        },
+        Related {
+            kind: Kinship::Hymns,
+            entries: hymn_entries(store, singing)?,
+        },
+    ])
+}
+
+/// Tout ce que l’on peut ouvrir à partir du chant ou des passages lus.
+pub fn around(
+    store: &dyn ContentRepository,
+    echoes: &dyn EchoRepository,
     pairings: &Pairings,
     default_hymnal: &str,
     input: &str,
-) -> RepositoryResult<Vec<Entry>> {
-    if let Some((hymnal, number)) = hymn_request(input, &store.hymnals()?, default_hymnal) {
-        if hymnal != default_hymnal {
-            return Ok(Vec::new());
+) -> RepositoryResult<Vec<Related>> {
+    let mut found = match hymn_request(input, &store.hymnals()?, default_hymnal) {
+        Some(hymn) => around_hymn(store, echoes, pairings, default_hymnal, hymn)?,
+        None => {
+            let ranges = reference::parse(input, store.book_index()).unwrap_or_default();
+            around_passages(store, echoes, pairings, default_hymnal, &ranges)?
         }
-        return pairings
-            .occasions_for(number)
-            .into_iter()
-            .filter_map(|occasion| {
-                let passage = store.passage(occasion.range).transpose()?;
-                Some(passage.map(|p| Entry {
-                    detail: Some(occasion.sundays.join(" · ")),
-                    ..p.entry()
-                }))
-            })
-            .collect();
+    };
+    found.retain(|related| !related.entries.is_empty());
+    Ok(found)
+}
+
+/// Prochaines célébrations où l’on lit l’un de ces passages.
+pub fn celebrations(
+    lectionary: &Lectionary,
+    index: &BookIndex,
+    ranges: &[Range],
+    from: Date,
+    setting: SeriesSetting,
+) -> Vec<Celebration> {
+    let mut from = from;
+    let mut found: Vec<Celebration> = Vec::new();
+    for _ in 0..CELEBRATIONS_AHEAD {
+        let sunday = lectionary.nearest(from, Direction::Forward, setting);
+        from = sunday.celebration.date.plus(1);
+        let read = sunday
+            .old_testament
+            .iter()
+            .chain(sunday.epistle.iter().map(|r| &r.reference))
+            .chain(sunday.gospels.iter().map(|r| &r.reference))
+            .filter_map(|reference| reference::parse(reference, index))
+            .flatten()
+            .any(|reading| ranges.iter().any(|range| range.overlaps(&reading)));
+        if read && !found.iter().any(|c| c.name == sunday.celebration.name) {
+            found.push(sunday.celebration);
+        }
+        if found.len() == CELEBRATIONS_SHOWN {
+            break;
+        }
     }
-    let ranges = reference::parse(input, store.book_index()).unwrap_or_default();
-    pairings
-        .hymns_for(&ranges)
-        .into_iter()
-        .filter_map(|number| store.hymn(default_hymnal, number).transpose())
-        .map(|hymn| hymn.map(|h| h.entry()))
-        .collect()
+    found
 }
 
 #[cfg(test)]

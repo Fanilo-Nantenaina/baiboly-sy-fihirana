@@ -3,6 +3,8 @@ use fihirana_core::model::Answer;
 use fihirana_core::plan::{self, Pace, PlanSpec, draft};
 use fihirana_core::query::{Reply, Scope, reply};
 use fihirana_core::quote::{self, VerseId};
+use fihirana_core::reference::BookIndex;
+use fihirana_core::related::{self, Kinship, Pairings};
 use fihirana_store::{SqliteRepository, schema};
 use rusqlite::{Connection, params};
 
@@ -50,6 +52,12 @@ fn repository() -> SqliteRepository {
         )
         .unwrap();
     }
+    db.execute_batch(
+        "INSERT INTO verse_echoes VALUES ('JHN', 1, 1, 'ACT', 1, 2, 0.6), ('JHN', 1, 2, 'ACT', 1, 3, 0.4);
+         INSERT INTO hymn_echoes VALUES ('ffpm', 2, 'JHN', 1, 2, 0.5);
+         INSERT INTO kindred_hymns VALUES ('ffpm', 2, 0, 'ffpm', 4), ('ffpm', 2, 1, 'ffpm', 1);",
+    )
+    .unwrap();
     SqliteRepository::with(db).unwrap()
 }
 
@@ -207,4 +215,34 @@ fn annotations_follow_the_order_of_the_bible() {
     assert_eq!(places, [("JHN", 1), ("JHN", 2), ("ACT", 1)]);
     assert_eq!(sorted[1].label, "Jaona 1:2");
     assert_eq!(sorted[1].text, "fitiavana JHN 1 2");
+}
+
+fn related(input: &str) -> Vec<(Kinship, Vec<String>)> {
+    let store = repository();
+    let pairings = Pairings::new(&[], &BookIndex::new(&[]));
+    related::around(&store, &store, &pairings, "ffpm", input)
+        .unwrap()
+        .into_iter()
+        .map(|r| (r.kind, r.entries.into_iter().map(|e| e.query).collect()))
+        .collect()
+}
+
+#[test]
+fn a_reading_leads_to_what_resembles_it() {
+    let list = |items: &[&str]| items.iter().map(|i| i.to_string()).collect::<Vec<_>>();
+    assert_eq!(
+        related("Jao 1"),
+        [
+            (Kinship::Parallels, list(&["Asa 1:2-3"])),
+            (Kinship::Hymns, list(&["ffpm 2"])),
+        ]
+    );
+    assert_eq!(
+        related("2"),
+        [
+            (Kinship::Sung, list(&["Jaona 1:2"])),
+            (Kinship::Kindred, list(&["ffpm 4", "ffpm 1"])),
+        ]
+    );
+    assert!(related("Jao 2").is_empty());
 }

@@ -24,6 +24,10 @@ export function BookPage({ book, chapter, queue }: BookPageProps) {
   const place = { tab: "bible", book: book.id } as const;
   const chapters = Array.from({ length: book.chapters }, (_, index) => index + 1);
   const read = (query: string) => go({ ...place, chapter, query });
+  const chooseNext = () => {
+    setRange(null);
+    go({ tab: "bible" });
+  };
   const whole = `${book.name} ${chapter}`;
   const chosen = range && chapter !== undefined ? rangeLabel(book.name, chapter, range) : null;
   return (
@@ -32,9 +36,7 @@ export function BookPage({ book, chapter, queue }: BookPageProps) {
       onBack={up}
       actions={<SettingsButton />}
       scrollKey={`${book.id} ${chapter ?? ""}`}
-      footer={
-        <ReadingQueue queue={queue} chosen={chosen} onAdded={() => setRange(null)} onOpen={read} />
-      }
+      footer={<ReadingQueue queue={queue} chosen={chosen} onAdded={chooseNext} onOpen={read} />}
     >
       <TitleBadge
         name={book.name}
@@ -60,7 +62,10 @@ export function BookPage({ book, chapter, queue }: BookPageProps) {
           range={range}
           onSelect={(n) => setRange(extendRange(range, n))}
           onWhole={() => read(queue.take(whole))}
-          onAddWhole={() => queue.add(whole)}
+          onAddWhole={() => {
+            queue.add(whole);
+            chooseNext();
+          }}
         />
       )}
     </Screen>

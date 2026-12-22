@@ -32,6 +32,19 @@ Dans les onglets Baiboly et Fihirana, `ask` reçoit la portée de l’onglet (`b
 n’y répond qu’avec leur contenu. Baiboly descend du livre au chapitre, puis au verset ou à l’intervalle ; le
 chapitre entier reste à un appui, et s’ouvre au verset déjà lu.
 
+## Rapprochements
+
+L’import compare une fois pour toutes les textes entre eux (`fihirana-import/src/kinship.rs` : mots rares et
+suites de deux mots) et range le résultat dans le pack ; l’app ne fait que le lire, hors ligne.
+
+- **Versets entre eux** : un verset seul doit être presque identique, une suite de versets se confirme
+  elle-même, les formules répétées sont écartées. Les renvois imprimés comptent dans les deux sens.
+- **Chants et versets** : une strophe qui reprend un verset, ou la référence donnée par le recueil.
+- **Chants entre eux** : même partie du recueil, paroles proches, ou chantés ensemble dans le périkopa.
+- **Passages et fêtes** : prochaine date où le périkopa les fait lire, selon l’andiany choisi.
+- **Accueil** : chants du temps de l’Église et de l’heure (`moments`), renouvelés chaque jour. Les plages de
+  numéros viennent du profil d’église.
+
 ## Présentation
 
 Un seul vocabulaire, quel que soit le contenu :

@@ -18,6 +18,7 @@ import { SearchBar } from "../molecules/SearchBar";
 import { SettingsButton } from "../molecules/SettingsButton";
 import { EntryList } from "../organisms/EntryList";
 import { FavoriteList } from "../organisms/FavoriteList";
+import { MomentHymns } from "../organisms/MomentHymns";
 import { Screen } from "../templates/Screen";
 
 export function HomePage() {
@@ -29,9 +30,10 @@ export function HomePage() {
   const series = settings.series ?? UNKNOWN_SERIES;
   const sunday = useAsync(() => api.sunday(today(), "forward", series), [series]);
   const celebration = sunday.data?.celebration;
-  const references = settings.series
-    ? [sunday.data?.epistle, ...(sunday.data?.gospels ?? [])].map((r) => r?.reference).join(" · ")
-    : null;
+  const references =
+    settings.series || sunday.data?.groups.length === 1
+      ? [sunday.data?.epistle, ...(sunday.data?.gospels ?? [])].map((r) => r?.reference).join(" · ")
+      : null;
   const { plan } = usePlan();
   const isNew = favorites.length + history.length + collections.length === 0;
   return (
@@ -61,6 +63,7 @@ export function HomePage() {
           </span>
         </button>
       )}
+      <MomentHymns onOpen={open} />
       {plan && plan.current !== null && (
         <PlanCard plan={plan} onOpen={() => go(readingOf(plan.steps[plan.current ?? 0]))} />
       )}

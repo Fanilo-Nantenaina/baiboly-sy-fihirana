@@ -1,22 +1,28 @@
 use fihirana_core::agenda::{self, AgendaDay};
 use fihirana_core::annotations::{self, AnnotatedVerse, Annotation};
-use fihirana_core::calendar::Date;
+use fihirana_core::calendar::{Celebration, Date};
+use fihirana_core::echoes::EchoRepository;
 use fihirana_core::lectionary::{Direction, Lectionary, SeriesSetting, Sunday, SundayReadings};
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
+use fihirana_core::moments::{self, Suggestion};
 use fihirana_core::plan::{self, PlanDraft, PlanSpec};
 use fihirana_core::profile::{self, Profile};
 use fihirana_core::query::{self, Reply, Scope};
 use fihirana_core::quote::{self, Quote, VerseId};
-use fihirana_core::related::{self, Pairings};
+use fihirana_core::reference;
+use fihirana_core::related::{self, Pairings, Related};
 use fihirana_core::repository::{ContentRepository, RepositoryError, RepositoryResult};
-use fihirana_core::shelf::Entry;
 use serde::de::DeserializeOwned;
 
 const AGENDA_DAYS: usize = 60;
 
+pub trait Contents: ContentRepository + EchoRepository + Send {}
+
+impl<T: ContentRepository + EchoRepository + Send> Contents for T {}
+
 pub struct Library {
-    repository: Box<dyn ContentRepository + Send>,
+    repository: Box<dyn Contents>,
     profile: Profile,
     lectionary: Lectionary,
     pairings: Pairings,
@@ -34,7 +40,7 @@ fn document<T: DeserializeOwned>(
 }
 
 impl Library {
-    pub fn new(repository: Box<dyn ContentRepository + Send>) -> RepositoryResult<Self> {
+    pub fn new(repository: Box<dyn Contents>) -> RepositoryResult<Self> {
         let profiles: Vec<Profile> = document(repository.as_ref(), profile::DOCUMENT)?;
         let profile = profiles
             .into_iter()
@@ -59,9 +65,33 @@ impl Library {
         query::reply(self.repository.as_ref(), &self.profile.hymnal, input, scope)
     }
 
-    pub fn related(&self, input: &str) -> RepositoryResult<Vec<Entry>> {
-        let hymnal = &self.profile.hymnal;
-        related::entries(self.repository.as_ref(), &self.pairings, hymnal, input)
+    pub fn related(&self, input: &str) -> RepositoryResult<Vec<Related>> {
+        let contents = self.repository.as_ref();
+        related::around(
+            contents,
+            contents,
+            &self.pairings,
+            &self.profile.hymnal,
+            input,
+        )
+    }
+
+    pub fn celebrations(
+        &self,
+        input: &str,
+        from: Date,
+        setting: SeriesSetting,
+    ) -> Vec<Celebration> {
+        let index = self.repository.book_index();
+        let ranges = reference::parse(input, index).unwrap_or_default();
+        related::celebrations(&self.lectionary, index, &ranges, from, setting)
+    }
+
+    pub fn suggestions(&self, date: Date, hour: u32) -> RepositoryResult<Vec<Suggestion>> {
+        let Profile {
+            hymnal, moments, ..
+        } = &self.profile;
+        moments::suggestions(self.repository.as_ref(), hymnal, moments, date, hour)
     }
 
     pub fn quote_verses(&self, selection: &[VerseId]) -> RepositoryResult<Quote> {

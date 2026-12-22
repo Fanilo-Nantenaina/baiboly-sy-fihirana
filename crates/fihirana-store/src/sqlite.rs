@@ -12,7 +12,7 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, params};
 use std::path::Path;
 
 pub struct SqliteRepository {
-    db: Connection,
+    pub(crate) db: Connection,
     books: Vec<Book>,
     index: BookIndex,
 }
@@ -56,6 +56,14 @@ impl SqliteRepository {
     }
 }
 
+/// Bornes d’une plage, un verset valant `chapitre * 1000 + verset`.
+pub(crate) fn verse_bounds(range: &Range) -> (u32, u32) {
+    (
+        range.from.0 * 1000 + range.from.1.unwrap_or(0),
+        range.to.0 * 1000 + range.to.1.unwrap_or(999),
+    )
+}
+
 fn summary(r: &Row<'_>) -> rusqlite::Result<HymnSummary> {
     Ok(HymnSummary {
         number: r.get(0)?,
@@ -64,7 +72,7 @@ fn summary(r: &Row<'_>) -> rusqlite::Result<HymnSummary> {
     })
 }
 
-fn failure(e: rusqlite::Error) -> RepositoryError {
+pub(crate) fn failure(e: rusqlite::Error) -> RepositoryError {
     RepositoryError(e.to_string())
 }
 
@@ -120,8 +128,7 @@ impl SqliteRepository {
         let Some(book) = self.books.iter().find(|b| b.id == range.book) else {
             return Ok(None);
         };
-        let from = range.from.0 * 1000 + range.from.1.unwrap_or(0);
-        let to = range.to.0 * 1000 + range.to.1.unwrap_or(999);
+        let (from, to) = verse_bounds(range);
         let verses = self
             .db
             .prepare(

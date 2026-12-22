@@ -17,6 +17,8 @@ interface Place {
   collection?: number;
   plan?: true;
   annotations?: true;
+  /** Jour à montrer dans le périkopa, « 2027-12-25 ». */
+  date?: string;
 }
 
 export interface Location extends Place {
@@ -27,7 +29,15 @@ export interface Location extends Place {
   sequence?: Sequence;
 }
 
-const PLACES: (keyof Place)[] = ["book", "chapter", "hymnal", "collection", "plan", "annotations"];
+const PLACES: (keyof Place)[] = [
+  "book",
+  "chapter",
+  "hymnal",
+  "collection",
+  "plan",
+  "annotations",
+  "date",
+];
 
 export interface NavigationState {
   current: Location;

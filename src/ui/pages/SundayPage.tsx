@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { fromInputDate, plusDays, toInputDate, today } from "../../application/calendar";
-import { useNavigation } from "../../application/navigation/store";
+import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { useShelf } from "../../application/shelf/store";
@@ -28,15 +28,21 @@ async function hymnEntries(numbers: number[]): Promise<Entry[]> {
 
 export function SundayPage() {
   const { settings, update } = useSettings();
-  const { go, open } = useNavigation();
+  const { go, open, up } = useNavigation();
   const { createCollection } = useShelf();
+  const location = useTabLocation("sunday");
   const [anchor, setAnchor] = useState<Anchor>({ from: today(), direction: "forward" });
+  useEffect(() => {
+    const from = location.date && fromInputDate(location.date);
+    if (from) setAnchor({ from, direction: "forward" });
+  }, [location.date]);
   const setting = settings.series ?? UNKNOWN_SERIES;
   const sunday = useAsync(
     () => api.sunday(anchor.from, anchor.direction, setting),
     [anchor, setting],
   );
   const date = sunday.data?.celebration.date;
+  const shared = sunday.data?.groups.length === 1;
   const walk = (days: -1 | 1) =>
     date && setAnchor({ from: plusDays(date, days), direction: days > 0 ? "forward" : "backward" });
   const collect = async (name: string, hymns: number[]) => {
@@ -65,8 +71,14 @@ export function SundayPage() {
     </div>
   );
   return (
-    <Screen title="Perikopa" actions={<SettingsButton />} toolbar={toolbar} error={sunday.error}>
-      {sunday.data && (
+    <Screen
+      title="Perikopa"
+      onBack={location.date ? up : undefined}
+      actions={<SettingsButton />}
+      toolbar={toolbar}
+      error={sunday.error}
+    >
+      {sunday.data && !shared && (
         <>
           {!settings.series && (
             <Message>
@@ -75,12 +87,13 @@ export function SundayPage() {
           )}
           <SeriesPicker
             liturgicalYear={sunday.data.celebration.liturgical_year}
+            groups={sunday.data.groups}
             value={settings.series && sunday.data.series}
             onChange={(series) => update({ series })}
           />
         </>
       )}
-      {settings.series && sunday.data && (
+      {sunday.data && (shared || settings.series) && (
         <div
           key={`${sunday.data.celebration.name} ${sunday.data.series}`}
           className="reader__page"

@@ -177,13 +177,32 @@ export interface Reading {
   hymn_ranges?: [number, number][];
 }
 
+export interface Celebration {
+  date: CalendarDate;
+  name: string;
+  liturgical_year: number;
+}
+
+export type Kinship = "parallels" | "hymns" | "sung" | "readings" | "kindred";
+
+export interface Related {
+  kind: Kinship;
+  entries: Entry[];
+}
+
+export interface Suggestion {
+  title: string;
+  entries: Entry[];
+}
+
 export interface SundayReadings {
-  celebration: { date: CalendarDate; name: string; liturgical_year: number };
+  celebration: Celebration;
   series: number;
   old_testament: string | null;
   epistle: Reading | null;
   gospels: Reading[];
   notes: string[];
+  groups: number[][];
 }
 
 export interface SeriesSetting {

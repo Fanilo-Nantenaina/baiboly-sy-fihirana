@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-interface LinkCardProps {
+export interface LinkCardProps {
   mark: ReactNode;
   title: string;
   detail?: string;

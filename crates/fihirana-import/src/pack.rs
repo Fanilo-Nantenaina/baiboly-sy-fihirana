@@ -1,4 +1,5 @@
 use crate::bible::model::Book;
+use crate::echoes::Echoes;
 use crate::hymns::model::Hymnal;
 use fihirana_store::schema;
 use rusqlite::{Connection, params};
@@ -10,6 +11,7 @@ pub fn write(
     books: &[Book],
     hymnals: &[Hymnal],
     documents: &[(&str, String)],
+    echoes: &Echoes,
 ) -> Result<(), Box<dyn std::error::Error>> {
     if path.exists() {
         fs::remove_file(path)?;
@@ -97,6 +99,19 @@ pub fn write(
         let mut doc = tx.prepare("INSERT INTO documents VALUES (?1, ?2)")?;
         for (id, json) in documents {
             doc.execute(params![id, json])?;
+        }
+        let mut verse =
+            tx.prepare("INSERT INTO verse_echoes VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")?;
+        for ((from, to), score) in &echoes.verses {
+            verse.execute(params![from.0, from.1, from.2, to.0, to.1, to.2, score])?;
+        }
+        let mut sung = tx.prepare("INSERT INTO hymn_echoes VALUES (?1, ?2, ?3, ?4, ?5, ?6)")?;
+        for ((hymn, verse), score) in &echoes.hymns {
+            sung.execute(params![hymn.0, hymn.1, verse.0, verse.1, verse.2, score])?;
+        }
+        let mut kindred = tx.prepare("INSERT INTO kindred_hymns VALUES (?1, ?2, ?3, ?4, ?5)")?;
+        for (hymn, rank, other) in &echoes.kindred {
+            kindred.execute(params![hymn.0, hymn.1, rank, other.0, other.1])?;
         }
     }
     tx.commit()?;

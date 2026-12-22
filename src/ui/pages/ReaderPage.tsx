@@ -45,6 +45,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
 
   const { sequence } = location;
   const { answer, entry } = reply.data ?? {};
+  const severalPassages = answer?.type === "passages" && answer.value.length > 1;
   const previous = sequence?.entries[sequence.position - 1] ?? reply.data?.previous ?? null;
   const next = sequence?.entries[sequence.position + 1] ?? reply.data?.next ?? null;
   const atStart = sequence && sequence.position === 0;
@@ -82,7 +83,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
 
   return (
     <Screen
-      title={entry?.label ?? location.query}
+      title={severalPassages ? "Vakiteny" : (entry?.label ?? location.query)}
       headline={headline}
       onBack={up}
       scrollKey={entry?.query ?? location.query}
@@ -121,7 +122,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
               onWhole={(query, focus) => go({ ...location, sequence: undefined, query, focus })}
             />
             {entry && (answer.type === "hymn" || answer.type === "passages") && (
-              <RelatedEntries type={answer.type} query={entry.query} onOpen={open} />
+              <RelatedEntries query={entry.query} onOpen={open} />
             )}
           </div>
           {location.plan && entry && (

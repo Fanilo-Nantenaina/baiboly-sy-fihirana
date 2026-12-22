@@ -37,6 +37,8 @@ pub fn run() {
             commands::content::profile,
             commands::content::ask,
             commands::content::related,
+            commands::content::celebrations,
+            commands::content::suggestions,
             commands::content::quote_verses,
             commands::content::quote_hymn,
             commands::content::books,

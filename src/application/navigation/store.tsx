@@ -87,7 +87,8 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       open: (query, sequence) => go({ tab: "ask", query, sequence }),
       up: () => {
         const { current, previous } = latest.current;
-        if (previous && (previous.tab === current.tab || isRoot(current))) history.back();
+        const detour = isRoot(current) || current.date !== undefined;
+        if (previous && (previous.tab === current.tab || detour)) history.back();
         else crossfade(() => replace(isRoot(current) ? HOME : parentOf(current)));
       },
       guard: (close) => {

@@ -13,6 +13,7 @@ pub struct AgendaDay {
 
 impl AgendaDay {
     fn new(sunday: SundayReadings, series_known: bool) -> Self {
+        let series_known = series_known || sunday.same_for_all();
         let Date { year, month, day } = sunday.celebration.date;
         let chosen: Vec<Reading> = sunday
             .epistle
@@ -74,7 +75,7 @@ mod tests {
         Date::new(2026, 12, 22)
     }
 
-    fn lectionary() -> Lectionary {
+    fn lectionary(series: &[u8]) -> Lectionary {
         let reading = |reference: &str, hymns: &[u32]| Reading {
             reference: reference.into(),
             hymns: hymns.into(),
@@ -85,7 +86,7 @@ mod tests {
             name: calendar::next(today()).name,
             old_testament: Some("Isa. 9.1-6".into()),
             readings: vec![Series {
-                series: vec![1, 2, 3],
+                series: series.into(),
                 epistle: reading("Tit. 2.11-14", &[42, 7]),
                 gospels: vec![reading("Lio. 2.1-14", &[7, 45])],
             }],
@@ -99,7 +100,7 @@ mod tests {
             liturgical_year: 2027,
             series: 1,
         };
-        let days = upcoming(&lectionary(), today(), 60, Some(setting));
+        let days = upcoming(&lectionary(&[1, 2, 3]), today(), 60, Some(setting));
         assert_eq!(days.len(), 60);
         assert!(days.windows(2).all(|pair| pair[0].date < pair[1].date));
         assert!(days[0].date.as_str() >= "2026-12-22");
@@ -112,8 +113,10 @@ mod tests {
 
     #[test]
     fn hides_what_depends_on_an_unknown_series() {
-        let days = upcoming(&lectionary(), today(), 1, None);
+        let days = upcoming(&lectionary(&[1]), today(), 1, None);
         assert_eq!(days[0].readings, ["Isa. 9.1-6"]);
         assert!(days[0].hymns.is_empty());
+        let shared = upcoming(&lectionary(&[1, 2, 3]), today(), 1, None);
+        assert_eq!(shared[0].readings.len(), 3);
     }
 }

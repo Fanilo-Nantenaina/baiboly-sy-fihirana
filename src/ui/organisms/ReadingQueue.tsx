@@ -18,23 +18,23 @@ export function ReadingQueue({ queue, chosen = null, onAdded, onOpen }: ReadingQ
     <div className="choice-bar" data-visible={visible} inert={!visible}>
       <ChosenChips label="Hovakina misesy" items={items} onRemove={remove} />
       <div className="choice-bar__actions">
-        <Button
-          variant="chip"
-          disabled={chosen === null}
-          onClick={() => {
-            if (chosen === null) return;
-            add(chosen);
-            onAdded?.();
-          }}
-        >
-          <Icon name="add" /> Ampio hafa
-        </Button>
+        {chosen !== null && (
+          <Button
+            variant="chip"
+            onClick={() => {
+              add(chosen);
+              onAdded?.();
+            }}
+          >
+            <Icon name="add" /> Ampio hafa
+          </Button>
+        )}
         <Button onClick={() => onOpen(take(chosen))}>
           Sokafana {items.length === 0 ? chosen : "miaraka"}
         </Button>
       </div>
       {items.length > 0 && chosen === null && (
-        <p className="picker-hint">Misafidiana andininy na toko na boky hafa.</p>
+        <p className="picker-hint">Misafidiana boky hanampiana azy, na sokafana avy hatrany.</p>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import { formatDate } from "../../application/calendar";
 import type { Sequence } from "../../application/navigation/model";
+import { seriesLabel } from "../../domain/series";
 import type { Reading, SundayReadings } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { ReadingCard } from "../molecules/ReadingCard";
@@ -27,7 +28,7 @@ function readingsOf({ old_testament, epistle, gospels }: SundayReadings): NamedR
 }
 
 export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
-  const { celebration, notes } = sunday;
+  const { celebration, notes, groups } = sunday;
   const readings = readingsOf(sunday);
   const hymns = [...new Set(readings.flatMap(({ reading }) => reading.hymns))];
   const openAmong = (numbers: number[], hymn: number) =>
@@ -42,7 +43,14 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
     );
   return (
     <article className="sunday">
-      <TitleBadge name={celebration.name} subtitle={formatDate(celebration.date)} />
+      <TitleBadge
+        name={celebration.name}
+        subtitle={
+          groups.length === 1
+            ? `${formatDate(celebration.date)} · ${seriesLabel(groups[0])}`
+            : formatDate(celebration.date)
+        }
+      />
       {readings.map(({ kind, reading }) => (
         <ReadingCard
           key={`${kind} ${reading.reference}`}

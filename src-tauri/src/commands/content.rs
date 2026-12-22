@@ -1,13 +1,14 @@
 use super::{CommandResult, with};
 use crate::library::Library;
-use fihirana_core::calendar::Date;
+use fihirana_core::calendar::{Celebration, Date};
 use fihirana_core::lectionary::{Direction, SeriesSetting, SundayReadings};
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
+use fihirana_core::moments::Suggestion;
 use fihirana_core::profile::Profile;
 use fihirana_core::query::{Reply, Scope};
 use fihirana_core::quote::{Quote, VerseId};
-use fihirana_core::shelf::Entry;
+use fihirana_core::related::Related;
 use std::sync::Mutex;
 use tauri::State;
 
@@ -24,8 +25,23 @@ pub fn ask(state: Shared<'_>, input: String, scope: Option<Scope>) -> CommandRes
 }
 
 #[tauri::command]
-pub fn related(state: Shared<'_>, input: String) -> CommandResult<Vec<Entry>> {
+pub fn related(state: Shared<'_>, input: String) -> CommandResult<Vec<Related>> {
     with(&state, |l| l.related(&input))
+}
+
+#[tauri::command]
+pub fn celebrations(
+    state: Shared<'_>,
+    input: String,
+    from: Date,
+    setting: SeriesSetting,
+) -> CommandResult<Vec<Celebration>> {
+    with(&state, |l| Ok(l.celebrations(&input, from, setting)))
+}
+
+#[tauri::command]
+pub fn suggestions(state: Shared<'_>, date: Date, hour: u32) -> CommandResult<Vec<Suggestion>> {
+    with(&state, |l| l.suggestions(date, hour))
 }
 
 #[tauri::command]

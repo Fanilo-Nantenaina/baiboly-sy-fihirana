@@ -1,42 +1,56 @@
+import { formatDate, toInputDate, today } from "../../application/calendar";
 import type { Sequence } from "../../application/navigation/model";
+import { useNavigation } from "../../application/navigation/store";
+import { useSettings } from "../../application/settings/store";
 import { useAsync } from "../../application/useAsync";
-import { hymnRefOf } from "../../domain/hymnEntry";
-import type { Answer, Entry } from "../../domain/types";
+import type { Kinship } from "../../domain/types";
 import { api } from "../../infrastructure/api";
-import { Heading } from "../atoms/Heading";
 import { Icon } from "../atoms/Icon";
-import { LinkCard } from "../molecules/LinkCard";
+import { CardRail } from "../molecules/CardRail";
+import { entryCard } from "../molecules/entryCard";
 
 interface RelatedEntriesProps {
-  type: Extract<Answer["type"], "hymn" | "passages">;
   query: string;
   onOpen: (query: string, sequence?: Sequence) => void;
 }
 
-const TITLES = { hymn: "Vakiteny mifanaraka", passages: "Hira mifanaraka" };
+const TITLES: Record<Kinship, string> = {
+  parallels: "Andinin-teny mifanakaiky",
+  hymns: "Hira mifanaraka",
+  sung: "Andinin-teny mifanakaiky",
+  readings: "Vakiteny mifanaraka",
+  kindred: "Hira mitovy hevitra",
+};
 
-function describe({ label, detail = "", ...entry }: Entry) {
-  const ref = hymnRefOf({ label, ...entry });
-  return ref
-    ? { mark: ref.number, title: detail }
-    : { mark: <Icon name="book" />, title: label, detail };
-}
-
-export function RelatedEntries({ type, query, onOpen }: RelatedEntriesProps) {
-  const entries = useAsync(() => api.related(query), [query]).data ?? [];
-  if (entries.length === 0) return null;
+export function RelatedEntries({ query, onOpen }: RelatedEntriesProps) {
+  const { go } = useNavigation();
+  const { series } = useSettings().settings;
+  const related = useAsync(() => api.related(query), [query]).data ?? [];
+  const celebrations = useAsync(
+    () => (series ? api.celebrations(query, today(), series) : Promise.resolve([])),
+    [query, series],
+  );
   return (
-    <section className="related">
-      <Heading level={3}>{TITLES[type]}</Heading>
-      <div className="related__rail">
-        {entries.map((entry, position) => (
-          <LinkCard
-            key={entry.query}
-            {...describe(entry)}
-            onSelect={() => onOpen(entry.query, { entries, position })}
-          />
-        ))}
-      </div>
-    </section>
+    <>
+      {related.map(({ kind, entries }) => (
+        <CardRail
+          key={kind}
+          title={TITLES[kind]}
+          cards={entries.map((entry, position) =>
+            entryCard(entry, () => onOpen(entry.query, { entries, position })),
+          )}
+        />
+      ))}
+      <CardRail
+        title="Vakina amin’ny"
+        cards={(celebrations.data ?? []).map(({ name, date }) => ({
+          id: name,
+          mark: <Icon name="calendar" />,
+          title: name,
+          detail: formatDate(date),
+          onSelect: () => go({ tab: "sunday", date: toInputDate(date) }),
+        }))}
+      />
+    </>
   );
 }
