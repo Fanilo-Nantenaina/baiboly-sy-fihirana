@@ -182,6 +182,12 @@ pub fn next(from: Date) -> Celebration {
         .expect("un dimanche par semaine")
 }
 
+pub fn previous(from: Date) -> Celebration {
+    (0..8)
+        .find_map(|d| celebration(from.plus(-d)))
+        .expect("un dimanche par semaine")
+}
+
 pub fn series(liturgical_year: i32, reference_year: i32, reference_series: u8) -> u8 {
     let shift = (liturgical_year - reference_year).rem_euclid(3) as u8;
     (reference_series - 1 + shift) % 3 + 1
@@ -229,6 +235,29 @@ mod tests {
         assert_eq!(name(2027, 5, 30), "Alahady I manaraka ny Trinite");
         assert_eq!(name(2027, 11, 7), "Alahady fahatsiarovana ny olo-masina");
         assert_eq!(name(2027, 11, 21), "Alahady XXVI manaraka ny Trinite");
+    }
+
+    #[test]
+    fn walking_day_by_day_misses_no_celebration() {
+        let names: Vec<String> = std::iter::successors(Some(next(Date::new(2026, 12, 21))), |c| {
+            Some(next(c.date.plus(1)))
+        })
+        .take(4)
+        .map(|c| c.name)
+        .collect();
+        assert_eq!(
+            names,
+            [
+                "Andro Noely I",
+                "Andro Noely II",
+                "Alahady manaraka ny Noely",
+                "Taom-baovao"
+            ]
+        );
+        assert_eq!(
+            previous(Date::new(2026, 12, 24)).name,
+            "Alahady IV amin’ny Advento"
+        );
     }
 
     #[test]

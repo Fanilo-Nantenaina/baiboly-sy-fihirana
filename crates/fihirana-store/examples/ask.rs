@@ -9,6 +9,6 @@ fn main() {
         .expect("usage : ask <fihirana.sqlite> <requête>");
     let store = SqliteRepository::open(Path::new(&pack)).expect("pack illisible");
     let input: Vec<String> = args.collect();
-    let answer = query::answer(&store, &input.join(" ")).expect("requête");
-    println!("{}", serde_json::to_string_pretty(&answer).expect("json"));
+    let reply = query::reply(&store, "ffpm", &input.join(" ")).expect("requête");
+    println!("{}", serde_json::to_string_pretty(&reply).expect("json"));
 }

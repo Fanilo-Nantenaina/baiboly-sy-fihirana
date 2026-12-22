@@ -1,0 +1,122 @@
+use fihirana_core::model::Answer;
+use fihirana_core::query::{Reply, reply};
+use fihirana_core::quote::{self, VerseId};
+use fihirana_store::{SqliteRepository, schema};
+use rusqlite::{Connection, params};
+
+fn repository() -> SqliteRepository {
+    let db = Connection::open_in_memory().unwrap();
+    db.execute_batch(schema::SQL).unwrap();
+    for (id, ord, name, abbrev, chapters) in
+        [("JHN", 1, "Jaona", "Jao", 2), ("ACT", 2, "Asa", "Asa", 1)]
+    {
+        db.execute(
+            "INSERT INTO books VALUES (?1, ?2, 'NT', ?3, ?3, ?4, '[]', ?5)",
+            params![id, ord, name, abbrev, chapters],
+        )
+        .unwrap();
+        for chapter in 1..=chapters {
+            for n in 1..=4 {
+                let text = format!("fitiavana {id} {chapter} {n}");
+                db.execute(
+                    "INSERT INTO verses VALUES (?1, ?2, ?3, ?4, NULL, NULL)",
+                    params![id, chapter, n, text],
+                )
+                .unwrap();
+                db.execute(
+                    "INSERT INTO search VALUES ('verse', ?1, ?1, ?2)",
+                    params![format!("{abbrev} {chapter}:{n}"), text],
+                )
+                .unwrap();
+            }
+        }
+    }
+    db.execute(
+        "INSERT INTO hymnals VALUES ('ffpm', 0, 'Fihirana FFPM')",
+        [],
+    )
+    .unwrap();
+    for n in [1, 2, 4] {
+        db.execute(
+            "INSERT INTO hymns VALUES ('ffpm', ?1, NULL, NULL, ?2, NULL, '[]')",
+            params![n, format!("Hira {n}")],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO search VALUES ('hymn', ?1, ?1, 'fitiavana')",
+            [format!("ffpm {n}")],
+        )
+        .unwrap();
+    }
+    SqliteRepository::with(db).unwrap()
+}
+
+fn ask(input: &str) -> Reply {
+    reply(&repository(), "ffpm", input).unwrap()
+}
+
+fn around(input: &str) -> (Option<String>, Option<String>) {
+    let reply = ask(input);
+    (reply.previous.map(|e| e.query), reply.next.map(|e| e.query))
+}
+
+fn some(s: &str) -> Option<String> {
+    Some(s.to_owned())
+}
+
+#[test]
+fn hymn_neighbors_skip_missing_numbers() {
+    assert_eq!(around("2"), (some("ffpm 1"), some("ffpm 4")));
+    assert_eq!(around("4"), (some("ffpm 2"), None));
+}
+
+#[test]
+fn chapters_continue_into_the_next_book() {
+    assert_eq!(around("Jao 2"), (some("Jaona 1"), some("Asa 1")));
+    assert_eq!(around("Asa 1"), (some("Jaona 2"), None));
+    assert_eq!(around("Jao 2:1-3"), (None, None));
+}
+
+#[test]
+fn entries_reopen_the_same_answer() {
+    for input in ["2", "Jao 1:2-3 ; Asa 1:4", "Jao 2"] {
+        let first = ask(input);
+        let entry = first.entry.clone().unwrap();
+        assert_eq!(ask(&entry.query), first);
+    }
+}
+
+#[test]
+fn search_keeps_both_kinds_with_totals() {
+    let Answer::Search(results) = ask("Fitiavana").answer else {
+        panic!("recherche attendue");
+    };
+    assert_eq!((results.hymns.total, results.verses.total), (3, 12));
+    assert!(results.verses.hits[0].snippet.contains('\u{2}'));
+}
+
+#[test]
+fn quotes_group_selected_verses() {
+    let id = |book: &str, chapter, n| VerseId {
+        book: book.into(),
+        chapter,
+        n,
+    };
+    let selection = [
+        id("ACT", 1, 1),
+        id("JHN", 1, 4),
+        id("JHN", 1, 2),
+        id("JHN", 1, 1),
+    ];
+    let quote = quote::verses(&repository(), &selection).unwrap();
+    assert_eq!(quote.entry.label, "Jaona 1:1-2, 4\u{202f}; Asa 1:1");
+    assert!(
+        quote
+            .text
+            .starts_with("1 fitiavana JHN 1 1\n2 fitiavana JHN 1 2\n4 ")
+    );
+    assert!(matches!(
+        ask(&quote.entry.query).answer,
+        Answer::Passages(p) if p.len() == 3
+    ));
+}

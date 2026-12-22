@@ -1,8 +1,12 @@
-use fihirana_core::model::{Book, Hit, Hymn, HymnSummary, Passage, PassageVerse, Stanza, Verse};
+use fihirana_core::model::{
+    Book, Hit, HitGroup, Hymn, HymnSummary, Passage, PassageVerse, SearchResults, Stanza, Verse,
+};
 use fihirana_core::reference::{BookIndex, Range};
-use fihirana_core::repository::{ContentRepository, RepositoryError, RepositoryResult};
+use fihirana_core::repository::{
+    ContentRepository, HymnNeighbors, RepositoryError, RepositoryResult,
+};
 use fihirana_core::text::fold;
-use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, params};
 use std::path::Path;
 
 pub struct SqliteRepository {
@@ -26,6 +30,10 @@ impl SqliteRepository {
             path,
             OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
         )?;
+        Self::with(db)
+    }
+
+    pub fn with(db: Connection) -> rusqlite::Result<Self> {
         let books = db
             .prepare("SELECT id, ord, testament, name, title, abbrev, aliases, chapters FROM books ORDER BY ord")?
             .query_map([], |r| {
@@ -46,6 +54,13 @@ impl SqliteRepository {
     }
 }
 
+fn summary(r: &Row<'_>) -> rusqlite::Result<HymnSummary> {
+    Ok(HymnSummary {
+        number: r.get(0)?,
+        first_line: r.get(1)?,
+    })
+}
+
 fn failure(e: rusqlite::Error) -> RepositoryError {
     RepositoryError(e.to_string())
 }
@@ -61,12 +76,7 @@ impl SqliteRepository {
     fn load_hymn_index(&self, hymnal: &str) -> rusqlite::Result<Vec<HymnSummary>> {
         self.db
             .prepare("SELECT number, first_line FROM hymns WHERE hymnal = ?1 ORDER BY number")?
-            .query_map([hymnal], |r| {
-                Ok(HymnSummary {
-                    number: r.get(0)?,
-                    first_line: r.get(1)?,
-                })
-            })?
+            .query_map([hymnal], summary)?
             .collect()
     }
 
@@ -122,35 +132,68 @@ impl SqliteRepository {
         Ok(Some(Passage {
             book: book.id.clone(),
             book_name: book.name.clone(),
-            label: label(&book.name, range),
+            label: range.label(&book.name),
             chapter: range.from.0,
             verses,
         }))
     }
 
-    fn load_search(&self, query: &str, limit: u32) -> rusqlite::Result<Vec<Hit>> {
+    fn load_neighbors(&self, hymnal: &str, number: u32) -> rusqlite::Result<HymnNeighbors> {
+        let find = |condition: &str| {
+            self.db
+                .query_row(
+                    &format!(
+                        "SELECT number, first_line FROM hymns
+                         WHERE hymnal = ?1 AND number {condition} LIMIT 1"
+                    ),
+                    params![hymnal, number],
+                    summary,
+                )
+                .optional()
+        };
+        Ok((
+            find("< ?2 ORDER BY number DESC")?,
+            find("> ?2 ORDER BY number")?,
+        ))
+    }
+
+    fn load_hits(&self, terms: &str, kind: &str, limit: u32) -> rusqlite::Result<HitGroup> {
+        let total = self.db.query_row(
+            "SELECT COUNT(*) FROM search WHERE search MATCH ?1 AND kind = ?2",
+            params![terms, kind],
+            |r| r.get(0),
+        )?;
+        let hits = self
+            .db
+            .prepare(
+                "SELECT target, label, snippet(search, 3, char(2), char(3), '…', 14)
+                 FROM search WHERE search MATCH ?1 AND kind = ?2 ORDER BY rank LIMIT ?3",
+            )?
+            .query_map(params![terms, kind, limit], |r| {
+                Ok(Hit {
+                    target: r.get(0)?,
+                    label: r.get(1)?,
+                    snippet: r.get(2)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(HitGroup { total, hits })
+    }
+
+    fn load_search(&self, query: &str, limit: u32) -> rusqlite::Result<SearchResults> {
         let terms: Vec<String> = fold(query)
             .split(' ')
             .filter(|t| !t.is_empty())
             .map(|t| format!("\"{t}\"*"))
             .collect();
         if terms.is_empty() {
-            return Ok(Vec::new());
+            return Ok(SearchResults::default());
         }
-        self.db
-            .prepare(
-                "SELECT kind, target, label, snippet(search, 3, '[', ']', '…', 12)
-                 FROM search WHERE search MATCH ?1 ORDER BY kind, rank LIMIT ?2",
-            )?
-            .query_map(params![terms.join(" "), limit], |r| {
-                Ok(Hit {
-                    kind: r.get(0)?,
-                    target: r.get(1)?,
-                    label: r.get(2)?,
-                    snippet: r.get(3)?,
-                })
-            })?
-            .collect()
+        let terms = terms.join(" ");
+        Ok(SearchResults {
+            hymns: self.load_hits(&terms, "hymn", limit)?,
+            verses: self.load_hits(&terms, "verse", limit)?,
+        })
     }
 
     fn load_document(&self, id: &str) -> rusqlite::Result<Option<String>> {
@@ -183,29 +226,19 @@ impl ContentRepository for SqliteRepository {
         self.load_hymn(hymnal, number).map_err(failure)
     }
 
+    fn hymn_neighbors(&self, hymnal: &str, number: u32) -> RepositoryResult<HymnNeighbors> {
+        self.load_neighbors(hymnal, number).map_err(failure)
+    }
+
     fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>> {
         self.load_passage(range).map_err(failure)
     }
 
-    fn search(&self, query: &str, limit: u32) -> RepositoryResult<Vec<Hit>> {
+    fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults> {
         self.load_search(query, limit).map_err(failure)
     }
 
     fn document(&self, id: &str) -> RepositoryResult<Option<String>> {
         self.load_document(id).map_err(failure)
-    }
-}
-
-fn label(name: &str, r: &Range) -> String {
-    match (r.from, r.to) {
-        ((c, None), (c2, None)) if c == c2 => format!("{name} {c}"),
-        ((c, None), (c2, None)) => format!("{name} {c}-{c2}"),
-        ((c, Some(v)), (c2, Some(v2))) if c == c2 && v == v2 => format!("{name} {c}:{v}"),
-        ((c, Some(v)), (c2, Some(v2))) if c == c2 => format!("{name} {c}:{v}-{v2}"),
-        ((c, v), (c2, v2)) => format!(
-            "{name} {c}:{}-{c2}:{}",
-            v.unwrap_or(1),
-            v2.map_or("…".into(), |v| v.to_string())
-        ),
     }
 }

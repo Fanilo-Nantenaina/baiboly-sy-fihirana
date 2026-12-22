@@ -41,6 +41,12 @@ pub struct Hymn {
     pub refrain: Option<Vec<String>>,
 }
 
+impl Hymn {
+    pub fn label(&self) -> String {
+        format!("{} {}", self.hymnal_name, self.number)
+    }
+}
+
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct HymnSummary {
     pub number: u32,
@@ -65,10 +71,21 @@ pub struct PassageVerse {
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Hit {
-    pub kind: String,
     pub target: String,
     pub label: String,
     pub snippet: String,
+}
+
+#[derive(Serialize, Clone, Default, Debug, PartialEq)]
+pub struct HitGroup {
+    pub total: u32,
+    pub hits: Vec<Hit>,
+}
+
+#[derive(Serialize, Clone, Default, Debug, PartialEq)]
+pub struct SearchResults {
+    pub hymns: HitGroup,
+    pub verses: HitGroup,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -77,5 +94,5 @@ pub enum Answer {
     Nothing,
     Hymn(Hymn),
     Passages(Vec<Passage>),
-    Search(Vec<Hit>),
+    Search(SearchResults),
 }

@@ -8,8 +8,40 @@ pub struct Range {
     pub to: (u32, Option<u32>),
 }
 
+impl Range {
+    pub fn chapter(book: &str, chapter: u32) -> Self {
+        Self {
+            book: book.to_owned(),
+            from: (chapter, None),
+            to: (chapter, None),
+        }
+    }
+
+    pub fn whole_chapter(&self) -> Option<u32> {
+        match (self.from, self.to) {
+            ((a, None), (b, None)) if a == b => Some(a),
+            _ => None,
+        }
+    }
+
+    pub fn label(&self, name: &str) -> String {
+        match (self.from, self.to) {
+            ((c, None), (c2, None)) if c == c2 => format!("{name} {c}"),
+            ((c, None), (c2, None)) => format!("{name} {c}-{c2}"),
+            ((c, Some(v)), (c2, Some(v2))) if c == c2 && v == v2 => format!("{name} {c}:{v}"),
+            ((c, Some(v)), (c2, Some(v2))) if c == c2 => format!("{name} {c}:{v}-{v2}"),
+            ((c, v), (c2, v2)) => format!(
+                "{name} {c}:{}-{c2}:{}",
+                v.unwrap_or(1),
+                v2.map_or("…".into(), |v| v.to_string())
+            ),
+        }
+    }
+}
+
 pub struct BookIndex {
     keys: Vec<(String, String)>,
+    single_chapter: Vec<String>,
 }
 
 fn key(name: &str) -> String {
@@ -29,7 +61,15 @@ impl BookIndex {
                 keys.push((key(name), b.id.clone()));
             }
         }
-        Self { keys }
+        let single_chapter = books
+            .iter()
+            .filter(|b| b.chapters == 1)
+            .map(|b| b.id.clone())
+            .collect();
+        Self {
+            keys,
+            single_chapter,
+        }
     }
 
     pub fn resolve(&self, name: &str) -> Option<String> {
@@ -120,7 +160,14 @@ pub fn parse(input: &str, index: &BookIndex) -> Option<Vec<Range>> {
         if loc.is_empty() {
             return None;
         }
-        out.extend(parse_location(&book, loc)?);
+        let verses_only =
+            index.single_chapter.contains(&book) && !loc.contains([':', '.']) && loc.trim() != "1";
+        let ranges = if verses_only {
+            parse_location(&book, &format!("1:{loc}"))
+        } else {
+            parse_location(&book, loc)
+        };
+        out.extend(ranges?);
     }
     (!out.is_empty()).then_some(out)
 }
@@ -138,7 +185,7 @@ mod tests {
             title: name.into(),
             abbrev: abbrev.into(),
             aliases: aliases.iter().map(|s| s.to_string()).collect(),
-            chapters: 50,
+            chapters: if id == "PHM" { 1 } else { 50 },
         }
     }
 
@@ -192,6 +239,23 @@ mod tests {
                 r("JHN", (4, Some(2)), (4, Some(2))),
             ]
         );
+    }
+
+    #[test]
+    fn single_chapter_books_take_verses_directly() {
+        let got = parse("Filem. 5-8", &index()).unwrap();
+        assert_eq!(got, vec![r("PHM", (1, Some(5)), (1, Some(8)))]);
+        assert_eq!(parse("Filem. 1", &index()).unwrap()[0].from, (1, None));
+    }
+
+    #[test]
+    fn labels_can_be_parsed_again() {
+        let index = index();
+        for input in ["Jaona 3:16-21", "Salamo 23", "1 Korintiana 9:24-10:5"] {
+            let range = &parse(input, &index).unwrap()[0];
+            let name = input.rsplit_once(' ').unwrap().0;
+            assert_eq!(range.label(name), input);
+        }
     }
 
     #[test]

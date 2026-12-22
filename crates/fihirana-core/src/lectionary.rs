@@ -48,6 +48,13 @@ pub struct SeriesSetting {
     pub series: u8,
 }
 
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Direction {
+    Forward,
+    Backward,
+}
+
 pub struct Lectionary {
     sundays: Vec<Sunday>,
 }
@@ -83,8 +90,17 @@ impl Lectionary {
         }
     }
 
-    pub fn next(&self, from: Date, setting: SeriesSetting) -> SundayReadings {
-        self.readings(calendar::next(from), setting)
+    pub fn nearest(
+        &self,
+        from: Date,
+        direction: Direction,
+        setting: SeriesSetting,
+    ) -> SundayReadings {
+        let celebration = match direction {
+            Direction::Forward => calendar::next(from),
+            Direction::Backward => calendar::previous(from),
+        };
+        self.readings(celebration, setting)
     }
 }
 

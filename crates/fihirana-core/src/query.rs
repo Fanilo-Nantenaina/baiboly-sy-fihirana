@@ -1,9 +1,31 @@
-use crate::model::Answer;
-use crate::reference;
+use crate::model::{Answer, Hymn, HymnSummary, Passage};
+use crate::quote::join_labels;
+use crate::reference::{self, Range};
 use crate::repository::{ContentRepository, RepositoryResult};
+use crate::shelf::Entry;
 use crate::text::fold;
+use serde::Serialize;
 
-const DEFAULT_HYMNAL: &str = "ffpm";
+const HITS_PER_GROUP: u32 = 100;
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Reply {
+    pub answer: Answer,
+    pub entry: Option<Entry>,
+    pub previous: Option<Entry>,
+    pub next: Option<Entry>,
+}
+
+impl Reply {
+    fn alone(answer: Answer) -> Self {
+        Self {
+            answer,
+            entry: None,
+            previous: None,
+            next: None,
+        }
+    }
+}
 
 fn hymnal_for(prefix: &str, hymnals: &[(String, String)]) -> Option<String> {
     let p = fold(prefix);
@@ -18,38 +40,119 @@ fn hymnal_for(prefix: &str, hymnals: &[(String, String)]) -> Option<String> {
         .map(|(id, _)| id.clone())
 }
 
-fn hymn_request(input: &str, hymnals: &[(String, String)]) -> Option<(String, u32)> {
+fn hymn_request(
+    input: &str,
+    hymnals: &[(String, String)],
+    default_hymnal: &str,
+) -> Option<(String, u32)> {
     let digits = input.trim_start_matches(|c: char| !c.is_ascii_digit());
     let number: u32 = digits.trim().parse().ok()?;
     let prefix = input[..input.len() - digits.len()].trim();
     if prefix.is_empty() {
-        return Some((DEFAULT_HYMNAL.to_owned(), number));
+        return Some((default_hymnal.to_owned(), number));
     }
     Some((hymnal_for(prefix, hymnals)?, number))
 }
 
-pub fn answer(store: &dyn ContentRepository, input: &str) -> RepositoryResult<Answer> {
+fn hymn_reply(store: &dyn ContentRepository, hymn: Hymn) -> RepositoryResult<Reply> {
+    let entry = |number: u32, first_line: String| Entry {
+        query: format!("{} {number}", hymn.hymnal),
+        label: format!("{} {number}", hymn.hymnal_name),
+        detail: Some(first_line),
+    };
+    let summary = |s: HymnSummary| entry(s.number, s.first_line);
+    let (previous, next) = store.hymn_neighbors(&hymn.hymnal, hymn.number)?;
+    Ok(Reply {
+        entry: Some(entry(hymn.number, hymn.first_line.clone())),
+        previous: previous.map(summary),
+        next: next.map(summary),
+        answer: Answer::Hymn(hymn),
+    })
+}
+
+fn chapter_entry(store: &dyn ContentRepository, book: usize, chapter: u32) -> Entry {
+    let label = format!("{} {chapter}", store.books()[book].name);
+    Entry {
+        query: label.clone(),
+        label,
+        detail: None,
+    }
+}
+
+fn chapter_neighbors(
+    store: &dyn ContentRepository,
+    range: &Range,
+) -> Option<(Option<Entry>, Option<Entry>)> {
+    let chapter = range.whole_chapter()?;
+    let books = store.books();
+    let book = books.iter().position(|b| b.id == range.book)?;
+    let previous = if chapter > 1 {
+        Some((book, chapter - 1))
+    } else {
+        book.checked_sub(1).map(|b| (b, books[b].chapters))
+    };
+    let next = if chapter < books[book].chapters {
+        Some((book, chapter + 1))
+    } else {
+        (book + 1 < books.len()).then_some((book + 1, 1))
+    };
+    let entry = |at: Option<(usize, u32)>| at.map(|(b, c)| chapter_entry(store, b, c));
+    Some((entry(previous), entry(next)))
+}
+
+fn passages_reply(
+    store: &dyn ContentRepository,
+    ranges: &[Range],
+) -> RepositoryResult<Option<Reply>> {
+    let mut passages: Vec<Passage> = Vec::new();
+    for range in ranges {
+        passages.extend(store.passage(range)?);
+    }
+    let Some(first) = passages.first() else {
+        return Ok(None);
+    };
+    let labels: Vec<String> = passages.iter().map(|p| p.label.clone()).collect();
+    let label = join_labels(&labels);
+    let detail = first.verses.first().map(|v| v.verse.text.clone());
+    let (previous, next) = match ranges {
+        [range] => chapter_neighbors(store, range).unwrap_or_default(),
+        _ => (None, None),
+    };
+    Ok(Some(Reply {
+        entry: Some(Entry {
+            query: label.clone(),
+            label,
+            detail,
+        }),
+        previous,
+        next,
+        answer: Answer::Passages(passages),
+    }))
+}
+
+pub fn reply(
+    store: &dyn ContentRepository,
+    default_hymnal: &str,
+    input: &str,
+) -> RepositoryResult<Reply> {
     let input = input.trim();
     if input.is_empty() {
-        return Ok(Answer::Nothing);
+        return Ok(Reply::alone(Answer::Nothing));
     }
     let hymnals = store.hymnals()?;
-    if let Some((hymnal, number)) = hymn_request(input, &hymnals)
+    if let Some((hymnal, number)) = hymn_request(input, &hymnals, default_hymnal)
         && let Some(hymn) = store.hymn(&hymnal, number)?
     {
-        return Ok(Answer::Hymn(hymn));
+        return hymn_reply(store, hymn);
     }
-    if let Some(ranges) = reference::parse(input, store.book_index()) {
-        let passages: Vec<_> = ranges
-            .iter()
-            .map(|r| store.passage(r))
-            .collect::<Result<Vec<_>, _>>()?;
-        let passages: Vec<_> = passages.into_iter().flatten().collect();
-        if !passages.is_empty() {
-            return Ok(Answer::Passages(passages));
-        }
+    if let Some(ranges) = reference::parse(input, store.book_index())
+        && let Some(reply) = passages_reply(store, &ranges)?
+    {
+        return Ok(reply);
     }
-    Ok(Answer::Search(store.search(input, 60)?))
+    Ok(Reply::alone(Answer::Search(
+        store.search(input, HITS_PER_GROUP)?,
+    )))
 }
 
 #[cfg(test)]
@@ -67,10 +170,13 @@ mod tests {
     #[test]
     fn hymn_requests() {
         let h = hymnals();
-        assert_eq!(hymn_request("452", &h), Some(("ffpm".into(), 452)));
-        assert_eq!(hymn_request("fan 12", &h), Some(("fanampiny".into(), 12)));
-        assert_eq!(hymn_request("a3", &h), Some(("antema".into(), 3)));
-        assert_eq!(hymn_request("Sal 23", &h), None);
-        assert_eq!(hymn_request("Jao 3:16", &h), None);
+        assert_eq!(hymn_request("452", &h, "ffpm"), Some(("ffpm".into(), 452)));
+        assert_eq!(
+            hymn_request("fan 12", &h, "ffpm"),
+            Some(("fanampiny".into(), 12))
+        );
+        assert_eq!(hymn_request("a3", &h, "ffpm"), Some(("antema".into(), 3)));
+        assert_eq!(hymn_request("Sal 23", &h, "ffpm"), None);
+        assert_eq!(hymn_request("Jao 3:16", &h, "ffpm"), None);
     }
 }

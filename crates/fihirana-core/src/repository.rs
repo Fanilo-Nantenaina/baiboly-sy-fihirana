@@ -1,4 +1,4 @@
-use crate::model::{Book, Hit, Hymn, HymnSummary, Passage};
+use crate::model::{Book, Hymn, HymnSummary, Passage, SearchResults};
 use crate::reference::{BookIndex, Range};
 use std::fmt;
 
@@ -15,13 +15,16 @@ impl std::error::Error for RepositoryError {}
 
 pub type RepositoryResult<T> = Result<T, RepositoryError>;
 
+pub type HymnNeighbors = (Option<HymnSummary>, Option<HymnSummary>);
+
 pub trait ContentRepository {
     fn books(&self) -> &[Book];
     fn book_index(&self) -> &BookIndex;
     fn hymnals(&self) -> RepositoryResult<Vec<(String, String)>>;
     fn hymn_index(&self, hymnal: &str) -> RepositoryResult<Vec<HymnSummary>>;
     fn hymn(&self, hymnal: &str, number: u32) -> RepositoryResult<Option<Hymn>>;
+    fn hymn_neighbors(&self, hymnal: &str, number: u32) -> RepositoryResult<HymnNeighbors>;
     fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>>;
-    fn search(&self, query: &str, limit: u32) -> RepositoryResult<Vec<Hit>>;
+    fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults>;
     fn document(&self, id: &str) -> RepositoryResult<Option<String>>;
 }
