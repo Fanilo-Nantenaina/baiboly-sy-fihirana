@@ -1,8 +1,8 @@
 use crate::corrections::Correction;
 
-type Place = (&'static str, u32, u32);
+pub type Place = (&'static str, u32, u32);
 
-const fn fix(at: Place, from: &'static str, to: &'static str) -> Correction<Place> {
+pub(super) const fn fix(at: Place, from: &'static str, to: &'static str) -> Correction<Place> {
     Correction { at, from, to }
 }
 
@@ -161,6 +161,31 @@ pub const CORRECTIONS: &[Correction<Place>] = &[
     fix(("REV", 16, 6), "hosotromy", "hosotroiny"),
     fix(("REV", 19, 3), "Halelola", "Haleloia"),
     fix(("REV", 19, 6), "Haleloila", "Haleloia"),
+    // Relevé dans l’édition imprimée de 1889.
+    fix(("EXO", 2, 5), "nitsangatsangana", "nitsangantsangana"),
+    fix(("JOS", 24, 7), "ka naony azy", "ka nasarony azy"),
+    fix(("2SA", 19, 43), "Nadany", "Nandany"),
+    fix(("1KI", 4, 3), "raharaha-mpanjakana", "raharaham-panjakana"),
+    fix(("1KI", 10, 15), "mpandranto.sy", "mpandranto sy"),
+    fix(("2CH", 2, 16), "rainy Lzy", "rainy azy"),
+    fix(("NEH", 3, 4), "Meremota.zanak", "Meremota, zanak"),
+    fix(("PSA", 45, 4), "mitangena", "mitaingena"),
+    fix(("PSA", 45, 4), "pahamamarinana", "pahamarinana"),
+    fix(("EZK", 12, 16), "sabatra.sy", "sabatra sy"),
+    fix(("EZK", 16, 29), "mpandranto. Dia", "mpandranto, dia"),
+    fix(("EZK", 16, 29), "na tia tamin", "na dia tamin"),
+    fix(
+        ("EZK", 16, 29),
+        "Heb tany Kanana: izaho xxvv 4",
+        "Heb. tany Kanana; izahao xvii. 4",
+    ),
+    fix(("EZK", 36, 22), "atsovy", "ataovy"),
+    fix(
+        ("MAT", 24, 23),
+        "Indro,y Kristy, na: Indro, ar ;",
+        "Indro, atỳ Kristy, na: Indro, arỳ;",
+    ),
+    fix(("LUK", 20, 46), "fipetrehana", "fipetrahana"),
 ];
 
 #[cfg(test)]

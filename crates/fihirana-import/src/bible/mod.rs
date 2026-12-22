@@ -4,6 +4,7 @@ mod corrections_table;
 pub mod model;
 pub mod mybible;
 pub mod page_layout;
+mod punctuation_table;
 pub mod repairs;
 
 use crate::corrections;
@@ -11,6 +12,7 @@ use crate::report::Report;
 use corrections_table::CORRECTIONS;
 use model::{Book, Chapter, Verse};
 use mybible::{RawBook, RawChapter};
+use punctuation_table::PUNCTUATION;
 use regex::Regex;
 use repairs::Tags;
 use std::borrow::Cow;
@@ -49,13 +51,15 @@ fn repair_source<'a>(
     report: &mut Report,
 ) -> Cow<'a, str> {
     let mut text = Cow::Borrowed(raw);
-    match corrections::apply(CORRECTIONS, &(book, chapter, verse), raw) {
-        Ok(Some(corrected)) => {
-            report.fixed("Baiboly : correction ponctuelle de la source");
-            text = Cow::Owned(corrected);
+    for table in [CORRECTIONS, PUNCTUATION] {
+        match corrections::apply(table, &(book, chapter, verse), &text) {
+            Ok(Some(corrected)) => {
+                report.fixed("Baiboly : correction ponctuelle de la source");
+                text = Cow::Owned(corrected);
+            }
+            Ok(None) => {}
+            Err(expected) => report.review("Baiboly : correction sans objet", loc, expected),
         }
-        Ok(None) => {}
-        Err(expected) => report.review("Baiboly : correction sans objet", loc, expected),
     }
     if let Some(cleaned) = repairs::strip_stray_digits(&text) {
         report.fixed("Baiboly : chiffre parasite retiré");

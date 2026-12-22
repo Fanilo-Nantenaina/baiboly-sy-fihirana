@@ -24,7 +24,8 @@ et ce qu'il faut relire à la main.
 | Balises imbriquées réunies en une note ; intertitre non fermé arrêté à la fin de sa phrase ; fermeture orpheline rendue à la référence (`(Sal. 95. 11).`) ou supprimée | Saisie abîmée dans la source |
 | Chiffre isolé dans le texte retiré (`an'1 Enoka` → `an’i Enoka`, `Hidina2` → `Hidina`), en-tête de page « Jos 14: » compris | La 1865 écrit les nombres en lettres ; les références entre parenthèses et les notes gardent les leurs |
 | Paragraphes et vers repris de l’édition imprimée de 1889 (`corrections/baiboly-mise-en-page.txt`) : rang du mot, puis `p` (paragraphe), `l` (vers) ou `s` (vers après un blanc) | La source ne garde aucun retour à la ligne ; seul l’emplacement est repris, jamais le texte |
-| Corrections ponctuelles, verset par verset, dans `bible/corrections_table.rs` | Coquilles et fautes de reconnaissance de caractères certaines (« Harnatita » pour « Hamatita », mots coupés) ; noms propres et variantes d’époque intacts, les autres cas sont listés dans `corrections/baiboly-a-relire.txt` |
+| Corrections ponctuelles, verset par verset, dans `bible/corrections_table.rs` | Coquilles et fautes de reconnaissance de caractères certaines (« Harnatita » pour « Hamatita », mots coupés) ; noms propres et variantes d’époque intacts, les cas douteux sont tranchés par l’édition imprimée de 1889 |
+| Ponctuation mal lue (`hariva. ary` → `hariva, ary`) dans `bible/punctuation_table.rs` | Seulement quand l’édition imprimée de 1889 montre l’autre signe |
 
 ## Règles — Fihirana
 
