@@ -1,4 +1,6 @@
+pub mod board;
 pub mod calendar;
+pub mod citations;
 pub mod lectionary;
 pub mod liturgy;
 pub mod model;
@@ -6,6 +8,7 @@ pub mod profile;
 pub mod query;
 pub mod quote;
 pub mod reference;
+pub mod related;
 pub mod repository;
 pub mod shelf;
 pub mod text;

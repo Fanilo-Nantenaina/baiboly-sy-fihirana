@@ -16,7 +16,7 @@ function verseByVerse(verses: Verse[]): Block[] {
   return verses.map((verse) => ({
     kind: "paragraph",
     heading: verse.heading,
-    segments: [{ verse, text: verse.text, opens: true, closes: true }],
+    segments: [{ verse, text: verse.text, start: 0, opens: true, closes: true }],
   }));
 }
 
@@ -43,6 +43,7 @@ export function PassageView({ passage, selection, onOpen }: PassageViewProps) {
                   showChapter={spansChapters}
                   reading={reading}
                   selected={selection.has(id)}
+                  onOpen={onOpen}
                   onToggle={() => selection.toggle(id)}
                 />
               );

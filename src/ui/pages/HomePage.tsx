@@ -36,8 +36,8 @@ export function HomePage() {
     >
       {isNew && (
         <Message>
-          Soraty ny laharan’ny hira (452, fan 12, a 3), andinin-teny iray na maromaro (Jao 3:16 ;
-          Sal 23), na teny hotadiavina.
+          Soraty ny laharan’ny hira (452, ff 12, a 3) na ny hira rehetra eo amin’ny solaitrabe (452
+          37 210), andinin-teny iray na maromaro (Jao 3:16 ; Sal 23), na teny hotadiavina.
         </Message>
       )}
       {celebration && (

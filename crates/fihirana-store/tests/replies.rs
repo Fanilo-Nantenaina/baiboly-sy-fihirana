@@ -120,3 +120,32 @@ fn quotes_group_selected_verses() {
         Answer::Passages(p) if p.len() == 3
     ));
 }
+
+fn board(input: &str) -> Option<(Vec<String>, Vec<String>)> {
+    match ask(input).answer {
+        Answer::Board(b) => Some((b.entries.into_iter().map(|e| e.query).collect(), b.missing)),
+        _ => None,
+    }
+}
+
+#[test]
+fn a_board_lists_hymns_and_passages_in_order() {
+    let list = |parts: &[&str]| parts.iter().map(|p| p.to_string()).collect::<Vec<_>>();
+    assert_eq!(
+        board("4 2 Jao 1:2 1"),
+        Some((list(&["ffpm 4", "ffpm 2", "Jaona 1:2", "ffpm 1"]), vec![]))
+    );
+    assert_eq!(
+        board("4, 3 ; Jao 2"),
+        Some((list(&["ffpm 4", "Jaona 2"]), list(&["Fihirana FFPM 3"])))
+    );
+    assert_eq!(
+        board("Jao 1 ; 4"),
+        Some((list(&["Jaona 1", "ffpm 4"]), vec![]))
+    );
+    for other in ["4", "Jao 1 ; 2", "2 andro", "3 5"] {
+        assert_eq!(board(other), None, "{other}");
+    }
+    let first = ask("4 2");
+    assert_eq!(ask(&first.entry.clone().unwrap().query), first);
+}

@@ -137,6 +137,7 @@ impl SqliteRepository {
                         notes: json(r.get(4)?)?.unwrap_or_default(),
                         breaks: json(r.get(5)?)?.unwrap_or_default(),
                     },
+                    links: Vec::new(),
                 })
             })?
             .collect::<Result<Vec<_>, _>>()?;

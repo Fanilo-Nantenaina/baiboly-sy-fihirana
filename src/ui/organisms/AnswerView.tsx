@@ -1,5 +1,7 @@
+import type { Sequence } from "../../application/navigation/model";
 import type { Selection } from "../../application/useSelection";
 import type { Answer } from "../../domain/types";
+import { BoardView } from "./BoardView";
 import { HymnView } from "./HymnView";
 import { PassageView } from "./PassageView";
 import { SearchResults } from "./SearchResults";
@@ -7,7 +9,7 @@ import { SearchResults } from "./SearchResults";
 interface AnswerViewProps {
   answer: Answer;
   selection: Selection;
-  onOpen: (query: string) => void;
+  onOpen: (query: string, sequence?: Sequence) => void;
 }
 
 export function AnswerView({ answer, selection, onOpen }: AnswerViewProps) {
@@ -23,6 +25,8 @@ export function AnswerView({ answer, selection, onOpen }: AnswerViewProps) {
           onOpen={onOpen}
         />
       ));
+    case "board":
+      return <BoardView board={answer.value} onOpen={onOpen} />;
     case "search":
       return <SearchResults results={answer.value} onOpen={onOpen} />;
     case "nothing":

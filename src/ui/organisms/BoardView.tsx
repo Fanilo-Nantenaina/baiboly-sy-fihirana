@@ -1,0 +1,42 @@
+import type { Sequence } from "../../application/navigation/model";
+import { useNavigation } from "../../application/navigation/store";
+import { useShelf } from "../../application/shelf/store";
+import { formatDate, today } from "../../application/calendar";
+import type { Board } from "../../domain/types";
+import { Button } from "../atoms/Button";
+import { Message } from "../atoms/Message";
+import { ListRow } from "../molecules/ListRow";
+
+interface BoardViewProps {
+  board: Board;
+  onOpen: (query: string, sequence?: Sequence) => void;
+}
+
+export function BoardView({ board, onOpen }: BoardViewProps) {
+  const { go } = useNavigation();
+  const { createCollection } = useShelf();
+  const { entries, missing } = board;
+  const keep = async () => {
+    const collection = await createCollection(formatDate(today()), entries);
+    go({ tab: "ask", collection });
+  };
+  return (
+    <section className="board">
+      {missing.length > 0 && <Message>Tsy hita : {missing.join(", ")}.</Message>}
+      <ol className="list">
+        {entries.map(({ query, label, detail }, position) => (
+          <ListRow
+            key={position}
+            lead={position + 1}
+            title={label}
+            detail={detail}
+            onSelect={() => onOpen(query, { entries, position })}
+          />
+        ))}
+      </ol>
+      <Button variant="chip" onClick={keep}>
+        Tehirizo ho lisitra
+      </Button>
+    </section>
+  );
+}

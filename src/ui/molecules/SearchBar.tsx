@@ -27,7 +27,7 @@ export function SearchBar({ value, onSubmit, compact = false }: SearchBarProps) 
         enterKeyHint="search"
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        placeholder="452 · Jao 3:16 ; Sal 23 · teny"
+        placeholder="452 37 210 · Jao 3:16 · teny"
         aria-label="Hira, andinin-teny na teny hotadiavina"
       />
       {!compact && (

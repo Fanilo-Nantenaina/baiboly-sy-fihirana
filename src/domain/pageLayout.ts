@@ -3,6 +3,8 @@ import type { LineBreak, Verse } from "./types";
 export interface Segment {
   verse: Verse;
   text: string;
+  /** Rang du premier caractère dans le verset. */
+  start: number;
   opens: boolean;
   closes: boolean;
 }
@@ -26,8 +28,10 @@ export function blocksOf(verses: Verse[]): Block[] {
       if (kind || heading || blocks.length === 0) {
         blocks.push({ kind: kind ?? "paragraph", heading, segments: [] });
       }
-      const text = verse.text.slice(at, closes ? undefined : starts[index + 1].at).trim();
-      blocks[blocks.length - 1].segments.push({ verse, text, opens, closes });
+      const slice = verse.text.slice(at, closes ? undefined : starts[index + 1].at);
+      const text = slice.trim();
+      const start = at + slice.indexOf(text);
+      blocks[blocks.length - 1].segments.push({ verse, text, start, opens, closes });
     });
   }
   return blocks;

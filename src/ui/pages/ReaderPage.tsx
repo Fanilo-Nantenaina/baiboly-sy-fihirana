@@ -13,6 +13,7 @@ import { AnswerView } from "../organisms/AnswerView";
 import { NeighborStrip } from "../organisms/NeighborStrip";
 import { Projection } from "../organisms/Projection";
 import { ReaderActions } from "../organisms/ReaderActions";
+import { RelatedEntries } from "../organisms/RelatedEntries";
 import { SelectionBar } from "../organisms/SelectionBar";
 import { Screen } from "../templates/Screen";
 
@@ -90,6 +91,9 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
         <div className="reader" {...(entry ? swipe : {})}>
           <div key={entry?.query} className="reader__page" data-from={direction.current}>
             <AnswerView answer={answer} selection={selection} onOpen={open} />
+            {entry && (answer.type === "hymn" || answer.type === "passages") && (
+              <RelatedEntries type={answer.type} query={entry.query} onOpen={open} />
+            )}
           </div>
           {answer.type === "passages" && <Pager {...around} onMove={step} />}
         </div>

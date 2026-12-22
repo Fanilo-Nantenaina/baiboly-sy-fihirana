@@ -1,6 +1,8 @@
 use crate::model::Book;
 use crate::text::fold;
 
+const VERSES_MAX: u32 = 1000;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Range {
     pub book: String,
@@ -22,6 +24,18 @@ impl Range {
             ((a, None), (b, None)) if a == b => Some(a),
             _ => None,
         }
+    }
+
+    fn bounds(&self) -> (u32, u32) {
+        let place = |(chapter, verse): (u32, Option<u32>), open: u32| {
+            chapter * VERSES_MAX + verse.unwrap_or(open)
+        };
+        (place(self.from, 0), place(self.to, VERSES_MAX - 1))
+    }
+
+    pub fn overlaps(&self, other: &Range) -> bool {
+        let ((a, b), (c, d)) = (self.bounds(), other.bounds());
+        self.book == other.book && a <= d && c <= b
     }
 
     pub fn label(&self, name: &str) -> String {

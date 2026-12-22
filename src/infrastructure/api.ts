@@ -20,6 +20,7 @@ import type {
 export const api = {
   profile: () => invoke<Profile>("profile"),
   ask: (input: string) => invoke<Reply>("ask", { input }),
+  related: (input: string) => invoke<Entry[]>("related", { input }),
   quoteVerses: (selection: VerseId[]) => invoke<Quote>("quote_verses", { selection }),
   quoteHymn: (hymnal: string, number: number) => invoke<string>("quote_hymn", { hymnal, number }),
   books: () => invoke<Book[]>("books"),

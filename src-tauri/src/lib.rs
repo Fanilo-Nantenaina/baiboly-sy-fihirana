@@ -27,6 +27,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::content::profile,
             commands::content::ask,
+            commands::content::related,
             commands::content::quote_verses,
             commands::content::quote_hymn,
             commands::content::books,

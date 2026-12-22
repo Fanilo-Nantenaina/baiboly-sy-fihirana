@@ -7,6 +7,7 @@ use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::profile::Profile;
 use fihirana_core::query::Reply;
 use fihirana_core::quote::{Quote, VerseId};
+use fihirana_core::shelf::Entry;
 use std::sync::Mutex;
 use tauri::State;
 
@@ -20,6 +21,11 @@ pub fn profile(state: Shared<'_>) -> CommandResult<Profile> {
 #[tauri::command]
 pub fn ask(state: Shared<'_>, input: String) -> CommandResult<Reply> {
     with(&state, |l| l.ask(&input))
+}
+
+#[tauri::command]
+pub fn related(state: Shared<'_>, input: String) -> CommandResult<Vec<Entry>> {
+    with(&state, |l| l.related(&input))
 }
 
 #[tauri::command]

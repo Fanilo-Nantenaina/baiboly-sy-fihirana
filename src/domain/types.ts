@@ -14,6 +14,13 @@ export interface LineBreak {
   kind: "paragraph" | "line" | "stanza";
 }
 
+export interface PassageLink {
+  note?: number;
+  at: number;
+  len: number;
+  query: string;
+}
+
 export interface Verse {
   chapter: number;
   n: number;
@@ -21,6 +28,7 @@ export interface Verse {
   heading?: string;
   notes?: string[];
   breaks?: LineBreak[];
+  links?: PassageLink[];
 }
 
 export interface Passage {
@@ -78,10 +86,16 @@ export interface SearchResults {
   verses: HitGroup;
 }
 
+export interface Board {
+  entries: Entry[];
+  missing: string[];
+}
+
 export type Answer =
   | { type: "nothing" }
   | { type: "hymn"; value: Hymn }
   | { type: "passages"; value: Passage[] }
+  | { type: "board"; value: Board }
   | { type: "search"; value: SearchResults };
 
 export interface Entry {

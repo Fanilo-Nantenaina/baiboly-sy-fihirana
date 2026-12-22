@@ -5,13 +5,16 @@ use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::profile::{self, Profile};
 use fihirana_core::query::{self, Reply};
 use fihirana_core::quote::{self, Quote, VerseId};
+use fihirana_core::related::{self, Pairings};
 use fihirana_core::repository::{ContentRepository, RepositoryError, RepositoryResult};
+use fihirana_core::shelf::Entry;
 use serde::de::DeserializeOwned;
 
 pub struct Library {
     repository: Box<dyn ContentRepository + Send>,
     profile: Profile,
     lectionary: Lectionary,
+    pairings: Pairings,
     liturgy: Vec<Service>,
 }
 
@@ -35,6 +38,7 @@ impl Library {
         let sundays: Vec<Sunday> = document(repository.as_ref(), &profile.lectionary)?;
         let liturgy = document(repository.as_ref(), &profile.liturgy)?;
         Ok(Self {
+            pairings: Pairings::new(&sundays, repository.book_index()),
             lectionary: Lectionary::new(sundays),
             liturgy,
             profile,
@@ -48,6 +52,11 @@ impl Library {
 
     pub fn ask(&self, input: &str) -> RepositoryResult<Reply> {
         query::reply(self.repository.as_ref(), &self.profile.hymnal, input)
+    }
+
+    pub fn related(&self, input: &str) -> RepositoryResult<Vec<Entry>> {
+        let hymnal = &self.profile.hymnal;
+        related::entries(self.repository.as_ref(), &self.pairings, hymnal, input)
     }
 
     pub fn quote_verses(&self, selection: &[VerseId]) -> RepositoryResult<Quote> {

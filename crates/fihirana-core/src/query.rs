@@ -1,3 +1,5 @@
+use crate::board;
+use crate::citations::{self, Place};
 use crate::model::{Answer, Hymn, HymnSummary, Hymnal, Passage};
 use crate::quote::join_labels;
 use crate::reference::{self, Range};
@@ -42,7 +44,11 @@ fn hymnal_for(prefix: &str, hymnals: &[Hymnal]) -> Option<String> {
         .map(|h| h.id.clone())
 }
 
-fn hymn_request(input: &str, hymnals: &[Hymnal], default_hymnal: &str) -> Option<(String, u32)> {
+pub(crate) fn hymn_request(
+    input: &str,
+    hymnals: &[Hymnal],
+    default_hymnal: &str,
+) -> Option<(String, u32)> {
     let digits = input.trim_start_matches(|c: char| !c.is_ascii_digit());
     let number: u32 = digits.trim().parse().ok()?;
     let prefix = input[..input.len() - digits.len()].trim();
@@ -61,7 +67,7 @@ fn hymn_reply(store: &dyn ContentRepository, hymn: Hymn) -> RepositoryResult<Rep
     let summary = |s: HymnSummary| entry(s.number, s.first_line);
     let (previous, next) = store.hymn_neighbors(&hymn.hymnal, hymn.number)?;
     Ok(Reply {
-        entry: Some(entry(hymn.number, hymn.first_line.clone())),
+        entry: Some(hymn.entry()),
         previous: previous.map(summary),
         next: next.map(summary),
         answer: Answer::Hymn(hymn),
@@ -101,14 +107,9 @@ fn chapter_neighbors(
 fn passages_reply(
     store: &dyn ContentRepository,
     ranges: &[Range],
-) -> RepositoryResult<Option<Reply>> {
-    let mut passages: Vec<Passage> = Vec::new();
-    for range in ranges {
-        passages.extend(store.passage(range)?);
-    }
-    let Some(first) = passages.first() else {
-        return Ok(None);
-    };
+    mut passages: Vec<Passage>,
+) -> Option<Reply> {
+    let first = passages.first()?;
     let labels: Vec<String> = passages.iter().map(|p| p.label.clone()).collect();
     let label = join_labels(&labels);
     let detail = first.verses.first().map(|v| v.verse.text.clone());
@@ -116,7 +117,17 @@ fn passages_reply(
         [range] => chapter_neighbors(store, range).unwrap_or_default(),
         _ => (None, None),
     };
-    Ok(Some(Reply {
+    let known = |range: &Range| matches!(store.passage(range), Ok(Some(_)));
+    for passage in &mut passages {
+        let place = Place {
+            book_name: &passage.book_name,
+            index: store.book_index(),
+        };
+        for verse in &mut passage.verses {
+            verse.links = citations::links(verse, &place, known);
+        }
+    }
+    Some(Reply {
         entry: Some(Entry {
             query: label.clone(),
             label,
@@ -125,7 +136,7 @@ fn passages_reply(
         previous,
         next,
         answer: Answer::Passages(passages),
-    }))
+    })
 }
 
 pub fn reply(
@@ -143,9 +154,23 @@ pub fn reply(
     {
         return hymn_reply(store, hymn);
     }
-    if let Some(ranges) = reference::parse(input, store.book_index())
-        && let Some(reply) = passages_reply(store, &ranges)?
+    let ranges = reference::parse(input, store.book_index()).unwrap_or_default();
+    let mut passages = Vec::new();
+    for range in &ranges {
+        passages.extend(store.passage(range)?);
+    }
+    if passages.len() == ranges.len()
+        && let Some(reply) = passages_reply(store, &ranges, std::mem::take(&mut passages))
     {
+        return Ok(reply);
+    }
+    if let Some(board) = board::read(store, &hymnals, default_hymnal, input)? {
+        return Ok(Reply {
+            entry: Some(board.entry()),
+            ..Reply::alone(Answer::Board(board))
+        });
+    }
+    if let Some(reply) = passages_reply(store, &ranges, passages) {
         return Ok(reply);
     }
     Ok(Reply::alone(Answer::Search(
