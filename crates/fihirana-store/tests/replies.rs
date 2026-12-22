@@ -1,3 +1,4 @@
+use fihirana_core::annotations::{Annotation, MarkColor, in_book_order};
 use fihirana_core::model::Answer;
 use fihirana_core::plan::{self, Pace, PlanSpec, draft};
 use fihirana_core::query::{Reply, Scope, reply};
@@ -176,4 +177,34 @@ fn plan_steps_open_from_the_search_bar() {
     assert_eq!(steps[0].verses, 12);
     let entry = ask(&steps[0].query).entry.unwrap();
     assert_eq!(entry.query, steps[0].query);
+}
+
+#[test]
+fn annotations_follow_the_order_of_the_bible() {
+    let on = |book: &str, chapter, n| Annotation {
+        book: book.into(),
+        chapter,
+        n,
+        color: Some(MarkColor::Yellow),
+        note: None,
+        updated: 0,
+    };
+    let sorted = in_book_order(
+        &repository(),
+        vec![
+            on("ACT", 1, 1),
+            on("JHN", 1, 2),
+            on("???", 1, 1),
+            on("JHN", 1, 1),
+            on("JHN", 1, 99),
+        ],
+    )
+    .unwrap();
+    let places: Vec<_> = sorted
+        .iter()
+        .map(|v| (v.annotation.book.as_str(), v.annotation.n))
+        .collect();
+    assert_eq!(places, [("JHN", 1), ("JHN", 2), ("ACT", 1)]);
+    assert_eq!(sorted[1].label, "Jaona 1:2");
+    assert_eq!(sorted[1].text, "fitiavana JHN 1 2");
 }

@@ -29,6 +29,9 @@ const PATHS = {
   trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
   add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
   list: "M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z",
+  marker:
+    "M15.2 2.9a2 2 0 0 1 2.8 0l3.1 3.1a2 2 0 0 1 0 2.8l-8.6 8.6-4.2.7-1.6 1.6H3l3.2-3.2.4-4.9 8.6-8.7Zm1.4 1.4-6.7 6.8 3 3 6.8-6.7-3.1-3.1ZM3 21h18v1.5H3V21Z",
+  note: "M4 3h16a1 1 0 0 1 1 1v11l-6 6H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v14h8v-6h6V5H5Zm2 3h10v2H7V8Zm0 4h5v2H7v-2Z",
   screen:
     "M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z",
 } as const;

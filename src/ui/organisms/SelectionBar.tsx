@@ -4,35 +4,54 @@ import { useShelf } from "../../application/shelf/store";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
+import { AnnotationSheet } from "./AnnotationSheet";
 
 export function SelectionBar({ selection }: { selection: Selection }) {
   const { copy, share } = useSharing();
   const { toggleFavorite } = useShelf();
+  const { verses, open, annotate, close } = selection.annotating;
   const count = selection.verses.length;
   const quote = () => api.quoteVerses(selection.verses);
   const shareable = () => quote().then(({ entry, text }) => ({ title: entry.label, text }));
   const finish = (action: Promise<unknown>) => action.then(selection.clear);
   return (
-    <div className="selection-bar" data-visible={count > 0} inert={count === 0}>
-      <Button variant="ghost" aria-label="Esory ny fifidianana" onClick={selection.clear}>
-        <Icon name="close" />
-      </Button>
-      <span className="selection-bar__count" role="status">
-        {count > 0 && `${count} andininy`}
-      </span>
-      <Button
-        variant="ghost"
-        aria-label="Ampio amin’ny ankafiziko"
-        onClick={() => finish(quote().then(({ entry }) => toggleFavorite(entry)))}
-      >
-        <Icon name="heart" />
-      </Button>
-      <Button variant="ghost" aria-label="Adikao" onClick={() => finish(copy(shareable()))}>
-        <Icon name="copy" />
-      </Button>
-      <Button variant="ghost" aria-label="Zarao" onClick={() => finish(share(shareable()))}>
-        <Icon name="share" />
-      </Button>
-    </div>
+    <>
+      <div className="selection-bar" data-visible={count > 0} inert={count === 0}>
+        <Button variant="ghost" aria-label="Esory ny fifidianana" onClick={selection.clear}>
+          <Icon name="close" />
+        </Button>
+        <span className="selection-bar__count" role="status">
+          {count > 0 && `${count} andininy`}
+        </span>
+        <Button
+          variant="ghost"
+          aria-label="Marika sy naoty"
+          onClick={() => annotate(selection.verses)}
+        >
+          <Icon name="marker" />
+        </Button>
+        <Button
+          variant="ghost"
+          aria-label="Ampio amin’ny ankafiziko"
+          onClick={() => finish(quote().then(({ entry }) => toggleFavorite(entry)))}
+        >
+          <Icon name="heart" />
+        </Button>
+        <Button variant="ghost" aria-label="Adikao" onClick={() => finish(copy(shareable()))}>
+          <Icon name="copy" />
+        </Button>
+        <Button variant="ghost" aria-label="Zarao" onClick={() => finish(share(shareable()))}>
+          <Icon name="share" />
+        </Button>
+      </div>
+      <AnnotationSheet
+        verses={verses}
+        open={open}
+        onClose={() => {
+          close();
+          selection.clear();
+        }}
+      />
+    </>
   );
 }

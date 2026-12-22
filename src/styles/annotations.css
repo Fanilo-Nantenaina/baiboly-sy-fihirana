@@ -1,0 +1,150 @@
+[data-mark="yellow"] {
+  --tint: var(--mark-yellow);
+}
+
+[data-mark="green"] {
+  --tint: var(--mark-green);
+}
+
+[data-mark="blue"] {
+  --tint: var(--mark-blue);
+}
+
+[data-mark="pink"] {
+  --tint: var(--mark-pink);
+}
+
+[data-mark="violet"] {
+  --tint: var(--mark-violet);
+}
+
+.verse[data-mark] .verse__text {
+  padding: 2px 3px;
+  border-radius: 5px;
+  background: var(--tint);
+  box-decoration-break: clone;
+  transition: background-color 0.3s ease;
+}
+
+:root[data-contrast="high"] .verse[data-mark] .verse__text {
+  border-bottom: 2px solid color-mix(in srgb, var(--tint) 35%, var(--text));
+}
+
+.verse[data-selected="true"] .verse__text {
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.25em;
+}
+
+.verse__marker {
+  position: relative;
+  margin-inline-start: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.verse__marker::after {
+  position: absolute;
+  inset: -15px;
+  content: "";
+}
+
+.verse__marker .icon {
+  width: 18px;
+  height: 18px;
+  animation: pop 0.35s var(--ease);
+}
+
+.mark-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid color-mix(in srgb, var(--tint, var(--surface)) 45%, var(--text));
+  border-radius: 50%;
+  background: var(--tint, transparent);
+  vertical-align: middle;
+}
+
+.mark-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr));
+  gap: 8px;
+}
+
+.mark-picker .mark-dot {
+  width: 40px;
+  height: 40px;
+}
+
+.note-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.text-area {
+  width: 100%;
+  padding: 10px 14px;
+  resize: vertical;
+}
+
+.note-field__save {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.filter-strip {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  margin: 8px 12px;
+  overflow-x: auto;
+  border-radius: 24px;
+  background: var(--surface-2);
+  scrollbar-width: none;
+}
+
+.filter-strip__thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--thumb-width, 0);
+  border-radius: 24px;
+  background: var(--accent);
+  transform: translateX(var(--thumb-left, 0));
+  transition:
+    transform 0.45s var(--ease),
+    width 0.3s ease;
+}
+
+.filter-strip button {
+  position: relative;
+  flex: none;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.filter-strip button[aria-pressed="true"] {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.annotations {
+  animation: page-in 0.24s ease-out;
+}
+
+.annotations__note {
+  display: block;
+  color: var(--text);
+  font-style: italic;
+}

@@ -1,3 +1,4 @@
+import { useAnnotations } from "../../application/annotations/store";
 import { useSettings } from "../../application/settings/store";
 import type { Selection } from "../../application/useSelection";
 import { blocksOf, type Block } from "../../domain/pageLayout";
@@ -22,6 +23,7 @@ function verseByVerse(verses: Verse[]): Block[] {
 
 export function PassageView({ passage, selection, onOpen }: PassageViewProps) {
   const { reading } = useSettings().settings;
+  const { on } = useAnnotations();
   const { book, book_name, chapter, label, verses } = passage;
   const spansChapters = verses.some((verse) => verse.chapter !== chapter);
   const wholeChapter = `${book_name} ${chapter}`;
@@ -44,7 +46,9 @@ export function PassageView({ passage, selection, onOpen }: PassageViewProps) {
                   reading={reading}
                   selected={selection.has(id)}
                   onOpen={onOpen}
+                  annotation={on(id)}
                   onToggle={() => selection.toggle(id)}
+                  onNote={() => selection.annotating.annotate([id])}
                 />
               );
             })}

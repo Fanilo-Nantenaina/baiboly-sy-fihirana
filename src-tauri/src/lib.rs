@@ -2,20 +2,23 @@ mod commands;
 mod library;
 mod pack;
 
-use fihirana_store::{SqlitePlans, SqliteRepository, SqliteShelf};
+use fihirana_store::{SqliteAnnotations, SqlitePlans, SqliteRepository, SqliteShelf};
 use library::Library;
 use std::sync::Mutex;
 use tauri::Manager;
 
-type Services = (Library, SqliteShelf, SqlitePlans);
+type Services = (Library, SqliteShelf, SqlitePlans, SqliteAnnotations);
 
 fn open_services(app: &tauri::App) -> Result<Services, Box<dyn std::error::Error>> {
     let data = app.path().app_data_dir()?;
     let repository = SqliteRepository::open(&pack::install(&data)?)?;
     let user = data.join("user.sqlite");
-    let shelf = SqliteShelf::open(&user)?;
-    let plans = SqlitePlans::open(&user)?;
-    Ok((Library::new(Box::new(repository))?, shelf, plans))
+    Ok((
+        Library::new(Box::new(repository))?,
+        SqliteShelf::open(&user)?,
+        SqlitePlans::open(&user)?,
+        SqliteAnnotations::open(&user)?,
+    ))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -23,10 +26,11 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_device::init())
         .setup(|app| {
-            let (library, shelf, plans) = open_services(app)?;
+            let (library, shelf, plans, annotations) = open_services(app)?;
             app.manage(Mutex::new(library));
             app.manage(Mutex::new(shelf));
             app.manage(Mutex::new(plans));
+            app.manage(Mutex::new(annotations));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -40,6 +44,9 @@ pub fn run() {
             commands::content::hymn_index,
             commands::content::sunday,
             commands::content::liturgy,
+            commands::annotations::annotations,
+            commands::annotations::set_color,
+            commands::annotations::set_note,
             commands::shelf::shelf,
             commands::shelf::set_favorite,
             commands::shelf::record,

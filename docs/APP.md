@@ -6,9 +6,11 @@ Tauri 2 (Rust) + React/TypeScript. Le contenu est embarqué : aucune connexion n
 
 - `crates/fihirana-core` — domaine, sans dépendance technique : livres et références, chants, calendrier
   liturgique, périkopa (`lectionary`), liturgie, profil d’église (`profile`), requête unique (`query`,
-  avec l’entrée précédente et suivante), citation de versets (`quote`), ports `ContentRepository` et
-  `ShelfRepository` (favoris, historique, listes), plan de lecture (`plan`) : étapes équilibrées en
-  nombre de versets, étape du jour = première non lue, date de fin recalculée.
+  avec l’entrée précédente et suivante), tableau des chants d’un culte (`board`), renvois du livre
+  (`citations`), chants d’un passage (`related`), citation de versets (`quote`), plan de lecture
+  (`plan`) : étapes équilibrées en nombre de versets, étape du jour = première non lue, date de fin
+  recalculée ; ports `ContentRepository`, `ShelfRepository` (favoris, historique, listes),
+  `PlanRepository` et `AnnotationRepository` (couleur et note de chaque verset).
 - `crates/fihirana-store` — adaptateurs SQLite des ports : le pack en lecture seule, et `user.sqlite`
   pour les données de l’utilisateur.
 - `crates/tauri-plugin-device` — partage Android et écran maintenu allumé.
@@ -16,7 +18,7 @@ Tauri 2 (Rust) + React/TypeScript. Le contenu est embarqué : aucune connexion n
 - `src-tauri` — couche application (`Library`) et commandes Tauri ; le pack est intégré au binaire puis
   installé dans le dossier de données de l’app à chaque nouvelle version du contenu.
 - `src` — interface : `domain` (types), `infrastructure` (appels Tauri), `application` (réglages,
-  navigation, étagère, gestes), `ui` en atomic design (`atoms`, `molecules`, `organisms`, `templates`, `pages`).
+  navigation, étagère, annotations, gestes), `ui` en atomic design (`atoms`, `molecules`, `organisms`, `templates`, `pages`).
 
 ## Navigation
 

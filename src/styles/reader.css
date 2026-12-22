@@ -76,8 +76,17 @@
   transform: none;
 }
 
+.selection-bar .button {
+  flex: none;
+  padding: 0;
+}
+
 .selection-bar__count {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 700;
 }
 

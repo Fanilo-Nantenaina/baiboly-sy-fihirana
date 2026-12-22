@@ -24,6 +24,11 @@
   --accent: var(--accent-light);
   --accent-text: #ffffff;
   --mark: hsl(48 90% 78%);
+  --mark-yellow: hsl(48 95% 74%);
+  --mark-green: hsl(105 50% 77%);
+  --mark-blue: hsl(203 80% 81%);
+  --mark-pink: hsl(345 85% 85%);
+  --mark-violet: hsl(268 70% 87%);
   color-scheme: light;
 }
 
@@ -37,6 +42,11 @@
   --accent: var(--accent-dark);
   --accent-text: hsl(var(--hue) 14% 8%);
   --mark: hsl(48 60% 22%);
+  --mark-yellow: hsl(45 80% 23%);
+  --mark-green: hsl(125 42% 20%);
+  --mark-blue: hsl(210 62% 27%);
+  --mark-pink: hsl(338 52% 29%);
+  --mark-violet: hsl(268 40% 34%);
   color-scheme: dark;
 }
 

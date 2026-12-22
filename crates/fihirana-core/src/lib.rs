@@ -1,3 +1,4 @@
+pub mod annotations;
 pub mod board;
 pub mod calendar;
 pub mod citations;

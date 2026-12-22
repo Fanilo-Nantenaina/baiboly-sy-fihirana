@@ -1,3 +1,4 @@
+use fihirana_core::annotations::{self, AnnotatedVerse, Annotation};
 use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{Direction, Lectionary, SeriesSetting, Sunday, SundayReadings};
 use fihirana_core::liturgy::Service;
@@ -69,6 +70,10 @@ impl Library {
             .hymn(hymnal, number)?
             .map(|hymn| quote::hymn(&hymn))
             .ok_or_else(|| RepositoryError(format!("chant absent : {hymnal} {number}")))
+    }
+
+    pub fn annotated(&self, annotations: Vec<Annotation>) -> RepositoryResult<Vec<AnnotatedVerse>> {
+        annotations::in_book_order(self.repository.as_ref(), annotations)
     }
 
     pub fn books(&self) -> Vec<Book> {

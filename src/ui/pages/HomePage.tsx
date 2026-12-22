@@ -1,3 +1,4 @@
+import { useAnnotations } from "../../application/annotations/store";
 import { formatDate, today } from "../../application/calendar";
 import { useNavigation } from "../../application/navigation/store";
 import { readingOf } from "../../application/plan/model";
@@ -22,6 +23,8 @@ import { Screen } from "../templates/Screen";
 export function HomePage() {
   const { go, open, show } = useNavigation();
   const { favorites, history, collections, clearHistory } = useShelf();
+  const { verses: annotated } = useAnnotations();
+  const noteCount = annotated.filter(({ note }) => note).length;
   const series = useSettings().settings.series ?? UNKNOWN_SERIES;
   const sunday = useAsync(() => api.sunday(today(), "forward", series), [series]);
   const celebration = sunday.data?.celebration;
@@ -74,6 +77,19 @@ export function HomePage() {
                 onSelect={() => go({ tab: "ask", collection: id })}
               />
             ))}
+          </ul>
+        </section>
+      )}
+      {annotated.length > 0 && (
+        <section className="home-section">
+          <Heading level={3}>Marika sy naoty</Heading>
+          <ul className="list">
+            <ListRow
+              lead={<Icon name="marker" />}
+              title={`${annotated.length} andininy voamarika`}
+              detail={noteCount > 0 && `${noteCount} misy naoty`}
+              onSelect={() => go({ tab: "ask", annotations: true })}
+            />
           </ul>
         </section>
       )}

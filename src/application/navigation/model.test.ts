@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INITIAL, move, parentOf, stepInSequence, tabTarget, type Location } from "./model";
+import { INITIAL, isRoot, move, parentOf, stepInSequence, tabTarget, type Location } from "./model";
 
 const chapter: Location = { tab: "bible", book: "JHN", query: "Jaona 3" };
 
@@ -13,6 +13,13 @@ describe("navigation", () => {
     const reading: Location = { tab: "bible", plan: true, query: "Marka 1" };
     expect(parentOf(reading)).toEqual({ tab: "bible", plan: true });
     expect(parentOf(parentOf(reading))).toEqual({ tab: "bible" });
+  });
+
+  it("climbs from a marked verse back to the marks", () => {
+    const marks: Location = { tab: "ask", annotations: true };
+    expect(isRoot(marks)).toBe(false);
+    expect(parentOf({ ...marks, query: "Jaona 3:16" })).toEqual(marks);
+    expect(parentOf(marks)).toEqual({ tab: "ask" });
   });
 
   it("resumes a tab where it was left, then returns to its root", () => {

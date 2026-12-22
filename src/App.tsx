@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactElement } from "react";
+import { AnnotationsProvider } from "./application/annotations/store";
 import type { Tab } from "./application/navigation/model";
 import { NavigationProvider, useNavigation } from "./application/navigation/store";
 import { PlanProvider } from "./application/plan/store";
@@ -49,11 +50,13 @@ export function App() {
     <SettingsProvider>
       <ShelfProvider>
         <PlanProvider>
-          <ToastProvider>
-            <NavigationProvider>
-              <Shell />
-            </NavigationProvider>
-          </ToastProvider>
+          <AnnotationsProvider>
+            <ToastProvider>
+              <NavigationProvider>
+                <Shell />
+              </NavigationProvider>
+            </ToastProvider>
+          </AnnotationsProvider>
         </PlanProvider>
       </ShelfProvider>
     </SettingsProvider>

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  AnnotatedVerse,
   Book,
   CalendarDate,
   Collection,
@@ -10,6 +11,7 @@ import type {
   PlanPreview,
   PlanProgress,
   PlanSpec,
+  MarkColor,
   Profile,
   Quote,
   Reply,
@@ -48,4 +50,8 @@ export const api = {
   markPlanStep: (step: number, done: CalendarDate | null) =>
     invoke<void>("mark_plan_step", { step, done }),
   stopPlan: () => invoke<void>("stop_plan"),
+  annotations: () => invoke<AnnotatedVerse[]>("annotations"),
+  setColor: (selection: VerseId[], color: MarkColor | null) =>
+    invoke<void>("set_color", { selection, color }),
+  setNote: (verse: VerseId, note: string) => invoke<void>("set_note", { verse, note }),
 };

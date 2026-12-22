@@ -1,5 +1,7 @@
 import type { ReadingSettings } from "../../application/settings/model";
-import type { Verse } from "../../domain/types";
+import { colorName } from "../../domain/annotations";
+import type { Annotation, Verse } from "../../domain/types";
+import { Icon } from "../atoms/Icon";
 import { LinkedText } from "./LinkedText";
 
 interface VerseTextProps {
@@ -12,7 +14,9 @@ interface VerseTextProps {
   reading: ReadingSettings;
   selected: boolean;
   onOpen: (query: string) => void;
+  annotation?: Annotation;
   onToggle: () => void;
+  onNote: () => void;
 }
 
 export function VerseText({
@@ -25,17 +29,21 @@ export function VerseText({
   reading,
   selected,
   onOpen,
+  annotation,
   onToggle,
+  onNote,
 }: VerseTextProps) {
   const linksIn = (place?: number) => (verse.links ?? []).filter(({ note }) => note === place);
+  const { color, note } = annotation ?? {};
+  const mark = color ? `, marika ${colorName(color).toLowerCase()}` : "";
   return (
-    <span className="verse" data-selected={selected} onClick={onToggle}>
+    <span className="verse" data-selected={selected} data-mark={color} onClick={onToggle}>
       {opens && (
         <button
           type="button"
           className={reading.verseNumbers ? "verse__number" : "visually-hidden"}
           aria-pressed={selected}
-          aria-label={`Andininy ${verse.n}`}
+          aria-label={`Andininy ${verse.n}${mark}`}
         >
           {showChapter ? `${verse.chapter}:${verse.n}` : verse.n}
         </button>
@@ -43,6 +51,19 @@ export function VerseText({
       <span className="verse__text">
         <LinkedText text={text} start={start} links={linksIn()} onOpen={onOpen} />
       </span>
+      {closes && note && (
+        <button
+          type="button"
+          className="verse__marker"
+          aria-label={`Naoty, andininy ${verse.n}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onNote();
+          }}
+        >
+          <Icon name="note" />
+        </button>
+      )}
       {closes &&
         reading.notes &&
         verse.notes?.map((note, index) => (

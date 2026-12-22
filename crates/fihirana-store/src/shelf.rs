@@ -21,7 +21,7 @@ pub struct SqliteShelf {
     db: Connection,
 }
 
-fn failure(e: impl std::fmt::Display) -> RepositoryError {
+pub(crate) fn failure(e: impl std::fmt::Display) -> RepositoryError {
     RepositoryError(e.to_string())
 }
 

@@ -117,6 +117,20 @@ export interface VerseId {
   n: number;
 }
 
+export type MarkColor = "yellow" | "green" | "blue" | "pink" | "violet";
+
+export interface Annotation extends VerseId {
+  color?: MarkColor;
+  note?: string;
+  updated: number;
+}
+
+export interface AnnotatedVerse extends Annotation {
+  book_name: string;
+  label: string;
+  text: string;
+}
+
 export interface Quote {
   entry: Entry;
   text: string;
