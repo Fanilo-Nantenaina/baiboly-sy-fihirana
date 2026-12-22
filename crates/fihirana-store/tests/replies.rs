@@ -1,4 +1,5 @@
 use fihirana_core::annotations::{Annotation, MarkColor, in_book_order};
+use fihirana_core::lectionary::SeriesLectionary;
 use fihirana_core::model::Answer;
 use fihirana_core::plan::{self, Pace, PlanSpec, draft};
 use fihirana_core::query::{Reply, Scope, reply};
@@ -36,13 +37,13 @@ fn repository() -> SqliteRepository {
         }
     }
     db.execute(
-        "INSERT INTO hymnals VALUES ('ffpm', 0, 'Fihirana FFPM', 'ffpm')",
+        "INSERT INTO hymnals VALUES ('ffpm', 0, 'Fihirana FFPM', 'ffpm', 0)",
         [],
     )
     .unwrap();
     for n in [1, 2, 4] {
         db.execute(
-            "INSERT INTO hymns VALUES ('ffpm', ?1, NULL, NULL, NULL, NULL, ?2, NULL, '[]')",
+            "INSERT INTO hymns VALUES ('ffpm', ?1, NULL, NULL, NULL, NULL, ?2, NULL, '[]', 0, 0)",
             params![n, format!("Hira {n}")],
         )
         .unwrap();
@@ -219,7 +220,7 @@ fn annotations_follow_the_order_of_the_bible() {
 
 fn related(input: &str) -> Vec<(Kinship, Vec<String>)> {
     let store = repository();
-    let pairings = Pairings::new(&[], &BookIndex::new(&[]));
+    let pairings = Pairings::new(&SeriesLectionary::new(vec![]), &BookIndex::new(&[]));
     related::around(&store, &store, &pairings, "ffpm", input)
         .unwrap()
         .into_iter()

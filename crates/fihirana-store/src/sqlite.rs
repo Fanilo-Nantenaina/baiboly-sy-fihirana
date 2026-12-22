@@ -11,6 +11,13 @@ use fihirana_core::text::fold;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, params};
 use std::path::Path;
 
+/// Recueils proposés ; la table reste en mémoire, la base du contenu n’est jamais écrite.
+const EVERY_HYMNAL: &str = "
+PRAGMA temp_store = MEMORY;
+CREATE TEMP TABLE shown (id TEXT PRIMARY KEY);
+INSERT INTO shown SELECT id FROM hymnals;
+";
+
 pub struct SqliteRepository {
     pub(crate) db: Connection,
     books: Vec<Book>,
@@ -52,9 +59,14 @@ impl SqliteRepository {
             })?
             .collect::<Result<Vec<_>, _>>()?;
         let index = BookIndex::new(&books);
+        db.execute_batch(EVERY_HYMNAL)?;
         Ok(Self { db, books, index })
     }
 }
+
+/// Un résultat vient de la Baiboly, ou d’un recueil proposé.
+const SHOWN: &str =
+    "(kind = 'verse' OR substr(target, 1, instr(target, ' ') - 1) IN (SELECT id FROM shown))";
 
 /// Bornes d’une plage, un verset valant `chapitre * 1000 + verset`.
 pub(crate) fn verse_bounds(range: &Range) -> (u32, u32) {
@@ -64,9 +76,20 @@ pub(crate) fn verse_bounds(range: &Range) -> (u32, u32) {
     )
 }
 
+fn hymnal_at(r: &Row<'_>, from: usize) -> rusqlite::Result<Hymnal> {
+    Ok(Hymnal {
+        id: r.get(from)?,
+        name: r.get(from + 1)?,
+        abbrev: r.get(from + 2)?,
+        paged: r.get(from + 3)?,
+    })
+}
+
 fn summary(r: &Row<'_>) -> rusqlite::Result<HymnSummary> {
+    let number = r.get(0)?;
     Ok(HymnSummary {
-        number: r.get(0)?,
+        number,
+        mark: hymnal_at(r, 3)?.mark(number),
         first_line: r.get(1)?,
         section: json(r.get(2)?)?,
     })
@@ -79,21 +102,20 @@ pub(crate) fn failure(e: rusqlite::Error) -> RepositoryError {
 impl SqliteRepository {
     fn load_hymnals(&self) -> rusqlite::Result<Vec<Hymnal>> {
         self.db
-            .prepare("SELECT id, name, abbrev FROM hymnals ORDER BY ord")?
-            .query_map([], |r| {
-                Ok(Hymnal {
-                    id: r.get(0)?,
-                    name: r.get(1)?,
-                    abbrev: r.get(2)?,
-                })
-            })?
+            .prepare(
+                "SELECT id, name, abbrev, paged FROM hymnals
+                 WHERE id IN (SELECT id FROM shown) ORDER BY ord",
+            )?
+            .query_map([], |r| hymnal_at(r, 0))?
             .collect()
     }
 
     fn load_hymn_index(&self, hymnal: &str) -> rusqlite::Result<Vec<HymnSummary>> {
         self.db
             .prepare(
-                "SELECT number, first_line, section FROM hymns WHERE hymnal = ?1 ORDER BY number",
+                "SELECT h.number, h.first_line, h.section, l.id, l.name, l.abbrev, l.paged
+                 FROM hymns h JOIN hymnals l ON l.id = h.hymnal
+                 WHERE h.hymnal = ?1 ORDER BY h.number",
             )?
             .query_map([hymnal], summary)?
             .collect()
@@ -102,22 +124,26 @@ impl SqliteRepository {
     fn load_hymn(&self, hymnal: &str, number: u32) -> rusqlite::Result<Option<Hymn>> {
         self.db
             .query_row(
-                "SELECT h.hymnal, l.name, h.number, h.title, h.subtitle, h.note, h.first_line, h.stanzas, h.refrain,
-                        h.section
+                "SELECT l.id, l.name, l.abbrev, l.paged, h.number, h.title, h.subtitle, h.note,
+                        h.first_line, h.stanzas, h.refrain, h.section, h.refrain_first
                  FROM hymns h JOIN hymnals l ON l.id = h.hymnal WHERE h.hymnal = ?1 AND h.number = ?2",
                 params![hymnal, number],
                 |r| {
+                    let hymnal = hymnal_at(r, 0)?;
+                    let number = r.get(4)?;
                     Ok(Hymn {
-                        hymnal: r.get(0)?,
-                        hymnal_name: r.get(1)?,
-                        number: r.get(2)?,
-                        title: r.get(3)?,
-                        subtitle: r.get(4)?,
-                        note: r.get(5)?,
-                        first_line: r.get(6)?,
-                        stanzas: json::<Vec<Stanza>>(r.get(7)?)?.unwrap_or_default(),
-                        refrain: json(r.get(8)?)?,
-                        section: json(r.get(9)?)?,
+                        mark: hymnal.mark(number),
+                        hymnal: hymnal.id,
+                        hymnal_name: hymnal.name,
+                        number,
+                        title: r.get(5)?,
+                        subtitle: r.get(6)?,
+                        note: r.get(7)?,
+                        first_line: r.get(8)?,
+                        stanzas: json::<Vec<Stanza>>(r.get(9)?)?.unwrap_or_default(),
+                        refrain: json(r.get(10)?)?,
+                        section: json(r.get(11)?)?,
+                        refrain_first: r.get(12)?,
                     })
                 },
             )
@@ -182,8 +208,9 @@ impl SqliteRepository {
             self.db
                 .query_row(
                     &format!(
-                        "SELECT number, first_line, section FROM hymns
-                         WHERE hymnal = ?1 AND number {condition} LIMIT 1"
+                        "SELECT h.number, h.first_line, h.section, l.id, l.name, l.abbrev, l.paged
+                         FROM hymns h JOIN hymnals l ON l.id = h.hymnal
+                         WHERE h.hymnal = ?1 AND h.number {condition} LIMIT 1"
                     ),
                     params![hymnal, number],
                     summary,
@@ -191,23 +218,24 @@ impl SqliteRepository {
                 .optional()
         };
         Ok((
-            find("< ?2 ORDER BY number DESC")?,
-            find("> ?2 ORDER BY number")?,
+            find("< ?2 ORDER BY h.number DESC")?,
+            find("> ?2 ORDER BY h.number")?,
         ))
     }
 
     fn load_hits(&self, terms: &str, kind: &str, limit: u32) -> rusqlite::Result<HitGroup> {
         let total = self.db.query_row(
-            "SELECT COUNT(*) FROM search WHERE search MATCH ?1 AND kind = ?2",
+            &format!("SELECT COUNT(*) FROM search WHERE search MATCH ?1 AND kind = ?2 AND {SHOWN}"),
             params![terms, kind],
             |r| r.get(0),
         )?;
         let hits = self
             .db
-            .prepare(
+            .prepare(&format!(
                 "SELECT target, label, snippet(search, 3, char(2), char(3), '…', 14)
-                 FROM search WHERE search MATCH ?1 AND kind = ?2 ORDER BY rank LIMIT ?3",
-            )?
+                     FROM search WHERE search MATCH ?1 AND kind = ?2 AND {SHOWN}
+                     ORDER BY rank LIMIT ?3"
+            ))?
             .query_map(params![terms, kind, limit], |r| {
                 Ok(Hit {
                     target: r.get(0)?,
@@ -233,6 +261,15 @@ impl SqliteRepository {
             hymns: self.load_hits(&terms, "hymn", limit)?,
             verses: self.load_hits(&terms, "verse", limit)?,
         })
+    }
+
+    fn restrict(&self, hymnals: &[String]) -> rusqlite::Result<()> {
+        self.db.execute("DELETE FROM shown", [])?;
+        let mut show = self.db.prepare("INSERT INTO shown VALUES (?1)")?;
+        for id in hymnals {
+            show.execute([id])?;
+        }
+        Ok(())
     }
 
     fn load_document(&self, id: &str) -> rusqlite::Result<Option<String>> {
@@ -279,6 +316,10 @@ impl ContentRepository for SqliteRepository {
 
     fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults> {
         self.load_search(query, limit).map_err(failure)
+    }
+
+    fn show_only(&mut self, hymnals: &[String]) -> RepositoryResult<()> {
+        self.restrict(hymnals).map_err(failure)
     }
 
     fn document(&self, id: &str) -> RepositoryResult<Option<String>> {

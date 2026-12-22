@@ -53,8 +53,9 @@ impl EchoRepository for SqliteRepository {
     fn hymns_singing(&self, range: &Range) -> RepositoryResult<Vec<HymnId>> {
         let (from, to) = verse_bounds(range);
         self.rows(
-            "SELECT hymnal, number FROM hymn_echoes
+            "SELECT hymnal, number FROM hymn_echoes JOIN hymns USING (hymnal, number)
              WHERE book = ?1 AND chapter * 1000 + verse BETWEEN ?2 AND ?3
+             AND twin = 0 AND hymnal IN (SELECT id FROM shown)
              GROUP BY hymnal, number ORDER BY SUM(score) DESC",
             params![range.book, from, to],
             hymn,
