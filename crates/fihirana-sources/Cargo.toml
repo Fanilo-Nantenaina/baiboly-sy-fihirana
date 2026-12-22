@@ -1,0 +1,9 @@
+[package]
+name = "fihirana-sources"
+edition.workspace = true
+version.workspace = true
+description = "Lit les périkopa publiés par les Églises et en fait des lectures de l’app."
+
+[dependencies]
+fihirana-core = { path = "../fihirana-core" }
+regex-lite = "0.1"
