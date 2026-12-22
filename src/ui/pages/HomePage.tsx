@@ -1,5 +1,7 @@
 import { formatDate, today } from "../../application/calendar";
 import { useNavigation } from "../../application/navigation/store";
+import { readingOf } from "../../application/plan/model";
+import { usePlan } from "../../application/plan/store";
 import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { useShelf } from "../../application/shelf/store";
@@ -10,6 +12,7 @@ import { Heading } from "../atoms/Heading";
 import { Icon } from "../atoms/Icon";
 import { Message } from "../atoms/Message";
 import { ListRow } from "../molecules/ListRow";
+import { PlanCard } from "../molecules/PlanCard";
 import { SearchBar } from "../molecules/SearchBar";
 import { SettingsButton } from "../molecules/SettingsButton";
 import { EntryList } from "../organisms/EntryList";
@@ -22,6 +25,7 @@ export function HomePage() {
   const series = useSettings().settings.series ?? UNKNOWN_SERIES;
   const sunday = useAsync(() => api.sunday(today(), "forward", series), [series]);
   const celebration = sunday.data?.celebration;
+  const { plan } = usePlan();
   const isNew = favorites.length + history.length + collections.length === 0;
   return (
     <Screen
@@ -48,6 +52,9 @@ export function HomePage() {
             <span className="sunday-card__date">{formatDate(celebration.date)}</span>
           </span>
         </button>
+      )}
+      {plan && plan.current !== null && (
+        <PlanCard plan={plan} onOpen={() => go(readingOf(plan.steps[plan.current ?? 0]))} />
       )}
       <FavoriteList
         title="Ankafiziko"

@@ -7,7 +7,8 @@ Tauri 2 (Rust) + React/TypeScript. Le contenu est embarqué : aucune connexion n
 - `crates/fihirana-core` — domaine, sans dépendance technique : livres et références, chants, calendrier
   liturgique, périkopa (`lectionary`), liturgie, profil d’église (`profile`), requête unique (`query`,
   avec l’entrée précédente et suivante), citation de versets (`quote`), ports `ContentRepository` et
-  `ShelfRepository` (favoris, historique, listes).
+  `ShelfRepository` (favoris, historique, listes), plan de lecture (`plan`) : étapes équilibrées en
+  nombre de versets, étape du jour = première non lue, date de fin recalculée.
 - `crates/fihirana-store` — adaptateurs SQLite des ports : le pack en lecture seule, et `user.sqlite`
   pour les données de l’utilisateur.
 - `crates/tauri-plugin-device` — partage Android et écran maintenu allumé.

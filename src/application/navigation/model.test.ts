@@ -9,6 +9,12 @@ describe("navigation", () => {
     expect(parentOf(parentOf(chapter))).toEqual({ tab: "bible" });
   });
 
+  it("returns from a planned reading to the plan", () => {
+    const reading: Location = { tab: "bible", plan: true, query: "Marka 1" };
+    expect(parentOf(reading)).toEqual({ tab: "bible", plan: true });
+    expect(parentOf(parentOf(reading))).toEqual({ tab: "bible" });
+  });
+
   it("resumes a tab where it was left, then returns to its root", () => {
     const reading = move(INITIAL, chapter);
     const elsewhere = move(reading, { tab: "sunday" });

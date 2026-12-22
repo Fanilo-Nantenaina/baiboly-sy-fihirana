@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactElement } from "react";
 import type { Tab } from "./application/navigation/model";
 import { NavigationProvider, useNavigation } from "./application/navigation/store";
+import { PlanProvider } from "./application/plan/store";
 import { SettingsProvider, useSettings } from "./application/settings/store";
 import { ShelfProvider } from "./application/shelf/store";
 import { ToastProvider } from "./application/toast";
@@ -47,11 +48,13 @@ export function App() {
   return (
     <SettingsProvider>
       <ShelfProvider>
-        <ToastProvider>
-          <NavigationProvider>
-            <Shell />
-          </NavigationProvider>
-        </ToastProvider>
+        <PlanProvider>
+          <ToastProvider>
+            <NavigationProvider>
+              <Shell />
+            </NavigationProvider>
+          </ToastProvider>
+        </PlanProvider>
       </ShelfProvider>
     </SettingsProvider>
   );

@@ -1,4 +1,5 @@
 use fihirana_core::model::Answer;
+use fihirana_core::plan::{self, Pace, PlanSpec, draft};
 use fihirana_core::query::{Reply, Scope, reply};
 use fihirana_core::quote::{self, VerseId};
 use fihirana_store::{SqliteRepository, schema};
@@ -162,4 +163,17 @@ fn a_tab_only_answers_with_its_own_content() {
         panic!("recherche attendue");
     };
     assert_eq!((verses.hymns.total, verses.verses.total), (0, 12));
+}
+
+#[test]
+fn plan_steps_open_from_the_search_bar() {
+    let spec = PlanSpec {
+        scope: plan::Scope::Bible,
+        pace: Pace::ChaptersPerDay(3),
+    };
+    let steps = draft(&repository(), &spec).unwrap().steps;
+    assert_eq!(steps.len(), 1);
+    assert_eq!(steps[0].verses, 12);
+    let entry = ask(&steps[0].query).entry.unwrap();
+    assert_eq!(entry.query, steps[0].query);
 }

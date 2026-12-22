@@ -193,3 +193,36 @@ export interface Hymnal {
   name: string;
   abbrev: string;
 }
+
+export type PlanScope =
+  { type: "bible" } | { type: "testament"; value: "OT" | "NT" } | { type: "book"; value: string };
+
+export type PlanPace =
+  { type: "days"; value: number } | { type: "chapters_per_day"; value: number };
+
+export interface PlanSpec {
+  scope: PlanScope;
+  pace: PlanPace;
+}
+
+export interface PlanPreview {
+  title: string;
+  steps: number;
+  verses_per_step: number;
+  finishes: CalendarDate | null;
+}
+
+export interface PlanStep {
+  query: string;
+  verses: number;
+  done: boolean;
+}
+
+export interface PlanProgress {
+  title: string;
+  steps: PlanStep[];
+  done: number;
+  current: number | null;
+  read_today: boolean;
+  finishes: CalendarDate | null;
+}

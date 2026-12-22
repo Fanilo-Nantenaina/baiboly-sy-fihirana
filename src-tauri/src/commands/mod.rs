@@ -1,4 +1,5 @@
 pub mod content;
+pub mod plan;
 pub mod shelf;
 
 use fihirana_core::repository::RepositoryResult;

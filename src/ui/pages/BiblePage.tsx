@@ -1,16 +1,19 @@
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { usePlan } from "../../application/plan/store";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
 import { hymnRefOf } from "../../domain/hymnEntry";
 import type { Entry } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { Heading } from "../atoms/Heading";
+import { Icon } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
 import { NumberGrid } from "../molecules/NumberGrid";
 import { RecentChips } from "../molecules/RecentChips";
 import { SettingsButton } from "../molecules/SettingsButton";
 import { FavoriteList } from "../organisms/FavoriteList";
 import { Screen } from "../templates/Screen";
+import { PlanPage } from "./PlanPage";
 import { ReaderPage } from "./ReaderPage";
 
 const RECENT = 4;
@@ -25,12 +28,14 @@ export function BiblePage() {
   const { go, up } = useNavigation();
   const books = useAsync(api.books, []);
   const { favorites, history } = useShelf();
+  const { plan } = usePlan();
   const { query } = location;
   const isPassage = (entry: Entry) => hymnRefOf(entry) === null;
   const liked = favorites.filter(isPassage);
   const recent = history.filter(isPassage).slice(0, RECENT);
   const book = books.data?.find((b) => b.id === location.book);
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
+  if (location.plan) return <PlanPage />;
   return (
     <Screen
       title={book?.name ?? "Baiboly"}
@@ -53,6 +58,18 @@ export function BiblePage() {
             items={recent.map((entry) => ({ entry, label: entry.label }))}
             onOpen={(entry) => go({ tab: "bible", query: entry.query })}
           />
+          <ul className="list">
+            <ListRow
+              lead={<Icon name="calendar" />}
+              title="Drafitra famakiana"
+              detail={
+                plan
+                  ? `${plan.title} · ${plan.done} / ${plan.steps.length}`
+                  : "Vakio tsikelikely ny Baiboly"
+              }
+              onSelect={() => go({ tab: "bible", plan: true })}
+            />
+          </ul>
           <FavoriteList
             title="Andinin-teny tiako"
             entries={liked}

@@ -7,6 +7,9 @@ import type {
   Entry,
   Hymnal,
   HymnSummary,
+  PlanPreview,
+  PlanProgress,
+  PlanSpec,
   Profile,
   Quote,
   Reply,
@@ -38,4 +41,11 @@ export const api = {
     invoke<number>("create_collection", { name, entries }),
   saveCollection: (collection: Collection) => invoke<void>("save_collection", { collection }),
   deleteCollection: (id: number) => invoke<void>("delete_collection", { id }),
+  plan: (today: CalendarDate) => invoke<PlanProgress | null>("plan", { today }),
+  previewPlan: (spec: PlanSpec, today: CalendarDate) =>
+    invoke<PlanPreview>("preview_plan", { spec, today }),
+  startPlan: (spec: PlanSpec, today: CalendarDate) => invoke<void>("start_plan", { spec, today }),
+  markPlanStep: (step: number, done: CalendarDate | null) =>
+    invoke<void>("mark_plan_step", { step, done }),
+  stopPlan: () => invoke<void>("stop_plan"),
 };

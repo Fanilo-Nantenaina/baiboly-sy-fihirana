@@ -2,6 +2,7 @@ use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{Direction, Lectionary, SeriesSetting, Sunday, SundayReadings};
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
+use fihirana_core::plan::{self, PlanDraft, PlanSpec};
 use fihirana_core::profile::{self, Profile};
 use fihirana_core::query::{self, Reply, Scope};
 use fihirana_core::quote::{self, Quote, VerseId};
@@ -89,6 +90,10 @@ impl Library {
         setting: SeriesSetting,
     ) -> SundayReadings {
         self.lectionary.nearest(from, direction, setting)
+    }
+
+    pub fn draft_plan(&self, spec: &PlanSpec) -> RepositoryResult<PlanDraft> {
+        plan::draft(self.repository.as_ref(), spec)
     }
 
     pub fn liturgy(&self) -> &[Service] {

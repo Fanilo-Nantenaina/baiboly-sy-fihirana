@@ -2,6 +2,7 @@ use fihirana_core::model::{
     Book, Hit, HitGroup, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults, Stanza,
     Verse,
 };
+use fihirana_core::plan::ChapterSize;
 use fihirana_core::reference::{BookIndex, Range};
 use fihirana_core::repository::{
     ContentRepository, HymnNeighbors, RepositoryError, RepositoryResult,
@@ -153,6 +154,22 @@ impl SqliteRepository {
         }))
     }
 
+    fn load_chapter_sizes(&self) -> rusqlite::Result<Vec<ChapterSize>> {
+        self.db
+            .prepare(
+                "SELECT v.book, v.chapter, COUNT(*) FROM verses v JOIN books b ON b.id = v.book
+                 GROUP BY v.book, v.chapter ORDER BY b.ord, v.chapter",
+            )?
+            .query_map([], |r| {
+                Ok(ChapterSize {
+                    book: r.get(0)?,
+                    chapter: r.get(1)?,
+                    verses: r.get(2)?,
+                })
+            })?
+            .collect()
+    }
+
     fn load_neighbors(&self, hymnal: &str, number: u32) -> rusqlite::Result<HymnNeighbors> {
         let find = |condition: &str| {
             self.db
@@ -243,6 +260,10 @@ impl ContentRepository for SqliteRepository {
 
     fn hymn_neighbors(&self, hymnal: &str, number: u32) -> RepositoryResult<HymnNeighbors> {
         self.load_neighbors(hymnal, number).map_err(failure)
+    }
+
+    fn chapter_sizes(&self) -> RepositoryResult<Vec<ChapterSize>> {
+        self.load_chapter_sizes().map_err(failure)
     }
 
     fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>> {

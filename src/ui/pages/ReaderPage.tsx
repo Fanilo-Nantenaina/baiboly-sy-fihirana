@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { stepInSequence, type Location } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
+import { readingOf } from "../../application/plan/model";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
 import { useNeighbors } from "../../application/useNeighbors";
@@ -11,6 +12,7 @@ import { FavoriteButton } from "../molecules/FavoriteButton";
 import { Pager } from "../molecules/Pager";
 import { AnswerView } from "../organisms/AnswerView";
 import { NeighborStrip } from "../organisms/NeighborStrip";
+import { PlanFinish } from "../organisms/PlanFinish";
 import { Projection } from "../organisms/Projection";
 import { ReaderActions } from "../organisms/ReaderActions";
 import { RelatedEntries } from "../organisms/RelatedEntries";
@@ -95,6 +97,15 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
               <RelatedEntries type={answer.type} query={entry.query} onOpen={open} />
             )}
           </div>
+          {location.plan && entry && (
+            <PlanFinish
+              query={entry.query}
+              onNext={(step) => {
+                direction.current = "next";
+                replace(readingOf(step));
+              }}
+            />
+          )}
           {answer.type === "passages" && <Pager {...around} onMove={step} />}
         </div>
       )}

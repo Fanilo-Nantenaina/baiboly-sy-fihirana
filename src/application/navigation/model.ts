@@ -14,6 +14,8 @@ export interface Location {
   hymnal?: string;
   query?: string;
   collection?: number;
+  /** Page du plan de lecture, ou lecture ouverte depuis celui-ci. */
+  plan?: true;
   sequence?: Sequence;
 }
 
@@ -31,12 +33,13 @@ export function move(state: NavigationState, to: Location, previous?: Location):
   return { current: to, previous, byTab: { ...state.byTab, [to.tab]: to } };
 }
 
-export function isRoot({ book, hymnal, query, collection }: Location): boolean {
-  return [book, hymnal, query, collection].every((part) => part === undefined);
+export function isRoot({ book, hymnal, query, collection, plan }: Location): boolean {
+  return [book, hymnal, query, collection, plan].every((part) => part === undefined);
 }
 
 export function parentOf(location: Location): Location {
-  const { tab, book, hymnal, query, collection } = location;
+  const { tab, book, hymnal, query, collection, plan } = location;
+  if (query !== undefined && plan) return { tab, plan };
   if (query !== undefined && book !== undefined) return { tab, book };
   if (query !== undefined && hymnal !== undefined) return { tab, hymnal };
   if (query !== undefined && collection !== undefined) return { tab, collection };
@@ -55,6 +58,7 @@ export function sameLocation(a: Location, b: Location): boolean {
     a.hymnal === b.hymnal &&
     a.query === b.query &&
     a.collection === b.collection &&
+    a.plan === b.plan &&
     a.sequence?.position === b.sequence?.position
   );
 }

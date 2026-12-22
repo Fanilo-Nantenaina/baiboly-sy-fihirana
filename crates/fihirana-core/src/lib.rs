@@ -4,6 +4,7 @@ pub mod citations;
 pub mod lectionary;
 pub mod liturgy;
 pub mod model;
+pub mod plan;
 pub mod profile;
 pub mod query;
 pub mod quote;

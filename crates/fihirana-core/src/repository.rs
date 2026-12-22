@@ -1,4 +1,5 @@
 use crate::model::{Book, Hymn, HymnSummary, Hymnal, Passage, SearchResults};
+use crate::plan::ChapterSize;
 use crate::reference::{BookIndex, Range};
 use std::fmt;
 
@@ -24,6 +25,7 @@ pub trait ContentRepository {
     fn hymn_index(&self, hymnal: &str) -> RepositoryResult<Vec<HymnSummary>>;
     fn hymn(&self, hymnal: &str, number: u32) -> RepositoryResult<Option<Hymn>>;
     fn hymn_neighbors(&self, hymnal: &str, number: u32) -> RepositoryResult<HymnNeighbors>;
+    fn chapter_sizes(&self) -> RepositoryResult<Vec<ChapterSize>>;
     fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>>;
     fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults>;
     fn document(&self, id: &str) -> RepositoryResult<Option<String>>;
