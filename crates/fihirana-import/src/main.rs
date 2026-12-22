@@ -1,8 +1,15 @@
-use fihirana_core::moments::{Moment, MomentHymns};
-use fihirana_core::profile::{self, Profile};
+use fihirana_core::lectionary::DatedDay;
+use fihirana_core::lectionary::merged;
+use fihirana_core::profile;
 use fihirana_import::bible::{headings::Headings, page_layout::PageLayout};
+use fihirana_import::echoes::Family;
+use fihirana_import::hymns::katolika::{self, Collection};
 use fihirana_import::hymns::{model::RawHymn, sections::Sections};
-use fihirana_import::{bible, echoes, hymns, litorjia, pack, perikopa, report::Report};
+use fihirana_import::{
+    bible, churches, echoes, hymns, litorjia, pack, perikopa, perikopa_roman, report::Report,
+};
+use fihirana_sources::fjkm;
+use fihirana_sources::references::Reader;
 use serde::Serialize;
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -22,43 +29,66 @@ const HYMNALS: [(&str, &str, &str, &str); 3] = [
     ("antema", "Antema", "ant", "03_antema.json"),
 ];
 
-const MOMENTS: [(Moment, &str, [u32; 2]); 10] = [
-    (Moment::Advent, "Ny fihaviany", [37, 52]),
-    (Moment::Christmas, "Ny fahaterahany", [53, 82]),
-    (Moment::YearEnd, "Amin’ny faran’ny taona", [742, 745]),
-    (Moment::NewYear, "Amin’ny taom-baovao", [746, 752]),
-    (
-        Moment::Passion,
-        "Ny fijaliany sy ny fahafatesany",
-        [88, 122],
-    ),
-    (Moment::Easter, "Ny fitsanganany", [123, 146]),
-    (Moment::Ascension, "Ny fiakarany", [147, 159]),
-    (Moment::Pentecost, "Ny Fanahy Masina", [174, 189]),
-    (Moment::Morning, "Amin’ny maraina", [713, 717]),
-    (Moment::Evening, "Amin’ny hariva", [718, 726]),
-];
-
-fn profiles() -> Vec<Profile> {
-    let moments = MOMENTS.map(|(moment, title, hymns)| MomentHymns {
-        moment,
-        title: title.into(),
-        hymns,
-    });
-    vec![Profile {
-        moments: moments.into(),
-        id: "flm".into(),
-        name: "Fiangonana Loterana Malagasy".into(),
-        hymnal: "ffpm".into(),
-        lectionary: "perikopa/flm".into(),
-        liturgy: "litorjia/flm".into(),
-    }]
-}
-
 fn write_json(path: &Path, value: &impl Serialize) -> Res<()> {
     fs::create_dir_all(path.parent().expect("chemin avec parent"))?;
     fs::write(path, serde_json::to_string_pretty(value)?)?;
     Ok(())
+}
+
+fn catholic_hymns(sources: &Path, report: &mut Report) -> Res<Collection> {
+    let raw: Vec<katolika::RawHymn> = serde_json::from_str(&fs::read_to_string(
+        sources.join("Fihirana-Katolika/hira.json"),
+    )?)?;
+    Ok(katolika::collect(&raw, report))
+}
+
+fn perikopa_flm(sources: &Path, out: &Path, report: &mut Report) -> Res<Vec<perikopa::Sunday>> {
+    let text = fs::read_to_string(sources.join("corrections/perikopa-flm.txt"))?;
+    let sundays = perikopa::parse(&text, report);
+    write_json(&out.join("perikopa/flm.json"), &sundays)?;
+    Ok(sundays)
+}
+
+fn fjkm_days(sources: &Path, reader: &Reader) -> Res<Vec<DatedDay>> {
+    let mut pages: Vec<PathBuf> = fs::read_dir(sources.join("Perikopa-FJKM"))?
+        .map(|entry| Ok(entry?.path()))
+        .collect::<Res<_>>()?;
+    pages.sort();
+    let mut days = Vec::new();
+    for page in pages.iter().rev() {
+        days = merged(days, fjkm::days(&fs::read_to_string(page)?, reader));
+    }
+    Ok(days)
+}
+
+type Documents = Vec<(&'static str, String)>;
+
+fn lectionaries(
+    sources: &Path,
+    out: &Path,
+    books: &[bible::model::Book],
+    report: &mut Report,
+) -> Res<Documents> {
+    let names = echoes::names(books);
+    let reader = Reader::new(&names);
+    let mut documents = Documents::new();
+    let days = fjkm_days(sources, &reader)?;
+    write_json(&out.join("perikopa/fjkm.json"), &days)?;
+    documents.push(("perikopa/fjkm", serde_json::to_string(&days)?));
+    let text = fs::read_to_string(sources.join("corrections/perikopa-katolika.txt"))?;
+    let days = perikopa_roman::parse(&text, &reader, report);
+    write_json(&out.join("perikopa/katolika.json"), &days)?;
+    documents.push(("perikopa/katolika", serde_json::to_string(&days)?));
+    for (id, document) in [
+        (churches::FLM, "litorjia/flm"),
+        (churches::KATOLIKA, "litorjia/katolika"),
+    ] {
+        let text = fs::read_to_string(sources.join(format!("corrections/litorjia-{id}.txt")))?;
+        let services = litorjia::parse(&text, report);
+        write_json(&out.join(format!("{document}.json")), &services)?;
+        documents.push((document, serde_json::to_string(&services)?));
+    }
+    Ok(documents)
 }
 
 fn run(sources: &Path, out: &Path) -> Res<()> {
@@ -115,25 +145,31 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
         hymnals.push(hymnal);
     }
 
-    let perikopa_file = sources.join("corrections/perikopa-flm.txt");
-    let mut sundays = Vec::new();
-    let profiles = profiles();
-    let mut documents = vec![(profile::DOCUMENT, serde_json::to_string(&profiles)?)];
-    if perikopa_file.exists() {
-        let parsed = perikopa::parse(&fs::read_to_string(perikopa_file)?, &mut report);
-        write_json(&out.join("perikopa/flm.json"), &parsed)?;
-        documents.push(("perikopa/flm", serde_json::to_string(&parsed)?));
-        sundays = parsed;
-    }
+    let catholic = catholic_hymns(sources, &mut report)?;
+    let mut documents = lectionaries(sources, out, &books, &mut report)?;
+    let sundays = perikopa_flm(sources, out, &mut report)?;
+    documents.push(("perikopa/flm", serde_json::to_string(&sundays)?));
+    let ids: Vec<&str> = catholic.hymnals.iter().map(|h| h.id).collect();
+    let profiles = churches::profiles(&ids, &catholic.themes);
+    documents.push((profile::DOCUMENT, serde_json::to_string(&profiles)?));
 
-    let litorjia_file = sources.join("corrections/litorjia-flm.txt");
-    if litorjia_file.exists() {
-        let parsed = litorjia::parse(&fs::read_to_string(litorjia_file)?, &mut report);
-        write_json(&out.join("litorjia/flm.json"), &parsed)?;
-        documents.push(("litorjia/flm", serde_json::to_string(&parsed)?));
-    }
-
-    let echoes = echoes::find(&books, &hymnals, &profiles[0].hymnal, &sundays);
+    let echoes = echoes::find(
+        &books,
+        &[
+            Family {
+                hymnals: &hymnals,
+                sundays: &sundays,
+                copies: &[],
+            },
+            Family {
+                hymnals: &catholic.hymnals,
+                sundays: &[],
+                copies: &catholic.copies,
+            },
+        ],
+    );
+    hymn_counts.push(format!("Hira katolika : {}", catholic.copies.len()));
+    hymnals.extend(catholic.hymnals);
     println!(
         "rapprochements : {} entre versets, {} entre chants et versets",
         echoes.verses.len(),

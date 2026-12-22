@@ -56,11 +56,12 @@ pub fn write(
                 }
             }
         }
-        let mut hymnal = tx.prepare("INSERT INTO hymnals VALUES (?1, ?2, ?3, ?4)")?;
+        let mut hymnal = tx.prepare("INSERT INTO hymnals VALUES (?1, ?2, ?3, ?4, ?5)")?;
         let mut hymn =
-            tx.prepare("INSERT INTO hymns VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)")?;
+            tx.prepare("INSERT INTO hymns VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)")?;
         for (i, h) in hymnals.iter().enumerate() {
-            hymnal.execute(params![h.id, i, h.name, h.abbrev])?;
+            hymnal.execute(params![h.id, i, h.name, h.abbrev, h.paged])?;
+            let naming = h.naming();
             for x in &h.hymns {
                 let section = x.section.as_ref().map(serde_json::to_string).transpose()?;
                 let refrain = x.refrain.as_ref().map(serde_json::to_string).transpose()?;
@@ -73,8 +74,13 @@ pub fn write(
                     x.note,
                     x.first_line,
                     refrain,
-                    serde_json::to_string(&x.stanzas)?
+                    serde_json::to_string(&x.stanzas)?,
+                    x.refrain_first,
+                    x.twin
                 ])?;
+                if x.twin {
+                    continue;
+                }
                 let body: Vec<&str> = x
                     .title
                     .iter()
@@ -88,10 +94,15 @@ pub fn write(
                     .chain(x.refrain.iter().flatten().map(String::as_str))
                     .filter(|line| !line.is_empty())
                     .collect();
+                let mark = naming.mark(x.number);
+                let places: Vec<String> = [format!("{} {mark}", h.name)]
+                    .into_iter()
+                    .chain(x.also.iter().cloned())
+                    .collect();
                 search.execute(params![
                     "hymn",
-                    format!("{} {}", h.id, x.number),
-                    format!("{} {} — {}", h.name, x.number, x.first_line),
+                    format!("{} {mark}", h.id),
+                    format!("{} — {}", places.join(" · "), x.first_line),
                     body.join(" / ")
                 ])?;
             }

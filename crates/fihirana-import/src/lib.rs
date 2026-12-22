@@ -1,4 +1,5 @@
 pub mod bible;
+pub mod churches;
 pub mod corrections;
 pub mod echoes;
 pub mod hymns;
@@ -6,5 +7,6 @@ pub mod kinship;
 pub mod litorjia;
 pub mod pack;
 pub mod perikopa;
+pub mod perikopa_roman;
 pub mod report;
 pub mod text;

@@ -1,4 +1,5 @@
 use crate::bible::model::Book;
+use crate::hymns::katolika::Copies;
 use crate::hymns::model::{Hymn, Hymnal};
 use crate::kinship::Corpus;
 use fihirana_core::citations::{self, Place};
@@ -33,6 +34,22 @@ pub struct Echoes {
     pub kindred: Vec<(HymnKey, usize, HymnKey)>,
 }
 
+pub fn names(books: &[Book]) -> Vec<model::Book> {
+    books
+        .iter()
+        .map(|b| model::Book {
+            id: b.id.into(),
+            order: b.order as u32,
+            testament: b.testament.into(),
+            name: b.name.into(),
+            title: b.title.clone(),
+            abbrev: b.abbrev.into(),
+            aliases: b.aliases.iter().map(|a| a.to_string()).collect(),
+            chapters: b.chapters.len() as u32,
+        })
+        .collect()
+}
+
 struct Bible<'a> {
     keys: Vec<VerseKey>,
     texts: Vec<String>,
@@ -53,25 +70,12 @@ impl<'a> Bible<'a> {
                 }
             }
         }
-        let named: Vec<model::Book> = books
-            .iter()
-            .map(|b| model::Book {
-                id: b.id.into(),
-                order: b.order as u32,
-                testament: b.testament.into(),
-                name: b.name.into(),
-                title: b.title.clone(),
-                abbrev: b.abbrev.into(),
-                aliases: b.aliases.iter().map(|a| a.to_string()).collect(),
-                chapters: b.chapters.len() as u32,
-            })
-            .collect();
         Self {
             ranks: keys.iter().enumerate().map(|(i, k)| (*k, i)).collect(),
             keys,
             texts,
             books,
-            index: BookIndex::new(&named),
+            index: BookIndex::new(&names(books)),
         }
     }
 
@@ -212,11 +216,7 @@ fn sung_together(sundays: &[Sunday]) -> HashMap<(u32, u32), u32> {
     together
 }
 
-fn kindred(hymnals: &[Hymnal], main: &str, sundays: &[Sunday], echoes: &mut Echoes) {
-    let hymns: Vec<(HymnKey, &Hymn)> = hymnals
-        .iter()
-        .flat_map(|h| h.hymns.iter().map(move |hymn| ((h.id, hymn.number), hymn)))
-        .collect();
+fn kindred(hymns: &[(HymnKey, &Hymn)], main: &str, sundays: &[Sunday], echoes: &mut Echoes) {
     let texts: Vec<String> = hymns
         .iter()
         .map(|(_, h)| {
@@ -259,17 +259,54 @@ fn kindred(hymnals: &[Hymnal], main: &str, sundays: &[Sunday], echoes: &mut Echo
     }
 }
 
-pub fn find(books: &[Book], hymnals: &[Hymnal], main: &str, sundays: &[Sunday]) -> Echoes {
+/// Recueils d’une même Église : on ne rapproche leurs chants qu’entre eux.
+pub struct Family<'a> {
+    pub hymnals: &'a [Hymnal],
+    pub sundays: &'a [Sunday],
+    pub copies: &'a [Copies],
+}
+
+/// Chaque exemplaire d’un chant renvoie de préférence aux chants de son propre livre.
+fn spread(copies: &[Copies], echoes: &mut Echoes) {
+    let groups: HashMap<HymnKey, &Copies> = copies.iter().map(|c| (c[0], c)).collect();
+    let mut hymns = Vec::new();
+    for ((hymn, verse), score) in &echoes.hymns {
+        for twin in groups.get(hymn).into_iter().flat_map(|c| &c[1..]) {
+            hymns.push(((*twin, *verse), *score));
+        }
+    }
+    echoes.hymns.extend(hymns);
+    let mut kindred = Vec::new();
+    for (hymn, rank, other) in &echoes.kindred {
+        for twin in groups.get(hymn).into_iter().flat_map(|c| &c[1..]) {
+            let same_book = groups
+                .get(other)
+                .and_then(|c| c.iter().find(|key| key.0 == twin.0));
+            kindred.push((*twin, *rank, *same_book.unwrap_or(other)));
+        }
+    }
+    echoes.kindred.extend(kindred);
+}
+
+pub fn find(books: &[Book], families: &[Family]) -> Echoes {
     let bible = Bible::new(books);
     let corpus = Corpus::new(&bible.texts, CROWD);
     let mut echoes = Echoes::default();
     parallels(&bible, &corpus, &mut echoes);
     printed_citations(&bible, &mut echoes);
-    for hymnal in hymnals {
-        for hymn in &hymnal.hymns {
-            sung_verses(&bible, &corpus, (hymnal.id, hymn.number), hymn, &mut echoes);
+    for family in families {
+        let hymns: Vec<(HymnKey, &Hymn)> = family
+            .hymnals
+            .iter()
+            .flat_map(|h| h.hymns.iter().map(move |hymn| ((h.id, hymn.number), hymn)))
+            .filter(|(_, hymn)| !hymn.twin)
+            .collect();
+        for (key, hymn) in &hymns {
+            sung_verses(&bible, &corpus, *key, hymn, &mut echoes);
         }
+        let main = family.hymnals.first().map_or("", |h| h.id);
+        kindred(&hymns, main, family.sundays, &mut echoes);
+        spread(family.copies, &mut echoes);
     }
-    kindred(hymnals, main, sundays, &mut echoes);
     echoes
 }

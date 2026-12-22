@@ -34,7 +34,7 @@ pub struct Stanza {
     pub refrain_after: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Hymn {
     pub number: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -49,6 +49,12 @@ pub struct Hymn {
     pub stanzas: Vec<Stanza>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub refrain: Option<Vec<String>>,
+    pub refrain_first: bool,
+    /// Autre exemplaire d’un chant déjà donné par un recueil précédent.
+    pub twin: bool,
+    /// Où l’on trouve les autres exemplaires.
+    #[serde(skip)]
+    pub also: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -56,5 +62,17 @@ pub struct Hymnal {
     pub id: &'static str,
     pub name: &'static str,
     pub abbrev: &'static str,
+    pub paged: bool,
     pub hymns: Vec<Hymn>,
+}
+
+impl Hymnal {
+    pub fn naming(&self) -> fihirana_core::model::Hymnal {
+        fihirana_core::model::Hymnal {
+            id: self.id.into(),
+            name: self.name.into(),
+            abbrev: self.abbrev.into(),
+            paged: self.paged,
+        }
+    }
 }

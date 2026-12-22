@@ -2,6 +2,7 @@ mod checks;
 mod corrections_table;
 mod credit;
 mod cuts_table;
+pub mod katolika;
 pub mod layout;
 pub mod model;
 pub mod refrain;
@@ -188,6 +189,9 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
         first_line,
         stanzas,
         refrain,
+        refrain_first: false,
+        twin: false,
+        also: Vec::new(),
     })
 }
 
@@ -227,6 +231,7 @@ pub fn build(
         id,
         name,
         abbrev,
+        paged: false,
         hymns,
     }
 }
