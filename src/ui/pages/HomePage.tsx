@@ -25,9 +25,13 @@ export function HomePage() {
   const { favorites, history, collections, clearHistory } = useShelf();
   const { verses: annotated } = useAnnotations();
   const noteCount = annotated.filter(({ note }) => note).length;
-  const series = useSettings().settings.series ?? UNKNOWN_SERIES;
+  const { settings } = useSettings();
+  const series = settings.series ?? UNKNOWN_SERIES;
   const sunday = useAsync(() => api.sunday(today(), "forward", series), [series]);
   const celebration = sunday.data?.celebration;
+  const references = settings.series
+    ? [sunday.data?.epistle, ...(sunday.data?.gospels ?? [])].map((r) => r?.reference).join(" · ")
+    : null;
   const { plan } = usePlan();
   const isNew = favorites.length + history.length + collections.length === 0;
   return (
@@ -53,6 +57,7 @@ export function HomePage() {
           <span>
             <strong>{celebration.name}</strong>
             <span className="sunday-card__date">{formatDate(celebration.date)}</span>
+            {references && <span className="sunday-card__readings">{references}</span>}
           </span>
         </button>
       )}

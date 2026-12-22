@@ -1,0 +1,162 @@
+.book-picker {
+  margin-top: 20px;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.6em), 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.book-grid .button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 26px;
+  box-shadow: var(--card-shadow);
+  line-height: 1.2;
+}
+
+.number-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.number-grid .button {
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  font-weight: 600;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.15s ease;
+}
+
+.number-grid .button:active,
+.book-grid .button:active,
+.hymn-pad__keys .button:active {
+  transform: scale(0.94);
+}
+
+.picker-hint {
+  margin: 16px 8px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.choice-bar {
+  max-height: 0;
+  padding: 0 16px;
+  overflow: hidden;
+  background: var(--surface-2);
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    max-height 0.3s ease,
+    transform 0.35s var(--ease),
+    opacity 0.2s ease;
+}
+
+.choice-bar[data-visible="true"] {
+  max-height: 140px;
+  opacity: 1;
+  transform: none;
+}
+
+.choice-bar .button {
+  margin: 10px 0;
+}
+
+.hymn-pad {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.hymn-pad__chosen {
+  border-radius: 24px;
+  animation: page-in 0.24s ease-out;
+}
+
+.hymn-pad__chosen .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.hymn-pad__display {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--card-radius);
+  background: var(--tint-soft);
+  text-align: start;
+  cursor: pointer;
+}
+
+.hymn-pad__display:disabled {
+  cursor: default;
+}
+
+.hymn-pad__number {
+  min-width: 1.8em;
+  color: var(--accent);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+.hymn-pad__line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-family: var(--display);
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.hymn-pad__open {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: opacity 0.2s ease;
+}
+
+.hymn-pad__display:disabled .hymn-pad__open {
+  opacity: 0;
+}
+
+.hymn-pad__keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.hymn-pad__keys .button {
+  min-height: 56px;
+  border: 0;
+  border-radius: 28px;
+  box-shadow: var(--card-shadow);
+  font-size: 1.25rem;
+  font-weight: 600;
+  transition:
+    transform 0.15s ease,
+    opacity 0.2s ease;
+}
+
+.hymn-pad ~ .recent {
+  margin-top: 20px;
+}

@@ -43,15 +43,31 @@
 }
 
 .verse__number {
-  margin-inline-end: 4px;
-  padding: 0;
+  display: inline-block;
+  min-width: 1.9em;
+  margin-inline-end: 5px;
+  padding: 0.28em 0.5em;
   border: 0;
-  background: none;
+  border-radius: 1em;
+  background: var(--tint-soft);
   color: var(--accent);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  vertical-align: super;
-  line-height: 1;
+  line-height: 1.1;
+  text-align: center;
+  text-indent: 0;
+  vertical-align: 0.16em;
+}
+
+.verse[data-focused="true"] .verse__text {
+  animation: verse-glow 2.4s ease-out;
+}
+
+@keyframes verse-glow {
+  0%,
+  45% {
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
+  }
 }
 
 .selection-bar {

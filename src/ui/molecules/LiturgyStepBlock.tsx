@@ -1,4 +1,5 @@
 import type { LiturgyStep, Voice } from "../../domain/types";
+import { ContentCard } from "../atoms/ContentCard";
 
 const VOICES: Record<Voice, string> = {
   rubric: "",
@@ -9,20 +10,26 @@ const VOICES: Record<Voice, string> = {
   hymn: "Hira",
 };
 
-export function LiturgyStepBlock({ step }: { step: LiturgyStep }) {
-  if (step.voice === "rubric") {
-    return <p className="rubric">{step.lines.join(" ")}</p>;
-  }
+const SPOKEN_BY_ALL: Voice[] = ["assembly", "all"];
+
+export function LiturgyStepBlock({ step: { voice, sung, key, lines } }: { step: LiturgyStep }) {
+  if (voice === "rubric") return <p className="summary summary--rubric">{lines.join(" ")}</p>;
   return (
-    <div className={`liturgy-step liturgy-step--${step.voice}`}>
-      <span className="liturgy-step__voice">
-        {VOICES[step.voice]}
-        {step.sung && " ♪"}
-        {step.key && <span className="liturgy-step__key"> {step.key}</span>}
-      </span>
-      {step.lines.map((line, index) => (
-        <p key={index}>{line}</p>
+    <ContentCard
+      label={
+        <>
+          {VOICES[voice]}
+          {sung && " ♪"}
+          {key && <small> {key}</small>}
+        </>
+      }
+      tone={SPOKEN_BY_ALL.includes(voice) ? "accent" : "plain"}
+    >
+      {lines.map((line, index) => (
+        <p key={index} className="stanza__line">
+          {line}
+        </p>
       ))}
-    </div>
+    </ContentCard>
   );
 }

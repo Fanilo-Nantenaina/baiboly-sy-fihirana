@@ -9,10 +9,13 @@ import { SearchResults } from "./SearchResults";
 interface AnswerViewProps {
   answer: Answer;
   selection: Selection;
+  focus?: number;
   onOpen: (query: string, sequence?: Sequence) => void;
+  onPeek: (query: string) => void;
+  onWhole: (query: string, verse: number) => void;
 }
 
-export function AnswerView({ answer, selection, onOpen }: AnswerViewProps) {
+export function AnswerView({ answer, selection, focus, onOpen, onPeek, onWhole }: AnswerViewProps) {
   switch (answer.type) {
     case "hymn":
       return <HymnView hymn={answer.value} />;
@@ -22,7 +25,9 @@ export function AnswerView({ answer, selection, onOpen }: AnswerViewProps) {
           key={`${passage.label}-${index}`}
           passage={passage}
           selection={selection}
-          onOpen={onOpen}
+          focus={focus}
+          onPeek={onPeek}
+          onWhole={onWhole}
         />
       ));
     case "board":

@@ -34,7 +34,7 @@ export function BoardView({ board, onOpen }: BoardViewProps) {
           />
         ))}
       </ol>
-      <Button variant="chip" onClick={keep}>
+      <Button variant="chip" className="button--wide" onClick={keep}>
         Tehirizo ho lisitra
       </Button>
     </section>

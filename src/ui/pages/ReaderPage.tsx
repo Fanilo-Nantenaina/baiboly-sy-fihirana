@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { stepInSequence, type Location } from "../../application/navigation/model";
+import {
+  stepInSequence,
+  type Location,
+  type Sequence,
+  type Tab,
+} from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
 import { readingOf } from "../../application/plan/model";
 import { useShelf } from "../../application/shelf/store";
@@ -7,11 +12,13 @@ import { useAsync } from "../../application/useAsync";
 import { useNeighbors } from "../../application/useNeighbors";
 import { useSelection } from "../../application/useSelection";
 import { useSwipe } from "../../application/useSwipe";
+import type { Scope } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { FavoriteButton } from "../molecules/FavoriteButton";
 import { Pager } from "../molecules/Pager";
 import { AnswerView } from "../organisms/AnswerView";
 import { NeighborStrip } from "../organisms/NeighborStrip";
+import { PeekSheet } from "../organisms/PeekSheet";
 import { PlanFinish } from "../organisms/PlanFinish";
 import { Projection } from "../organisms/Projection";
 import { ReaderActions } from "../organisms/ReaderActions";
@@ -21,15 +28,18 @@ import { Screen } from "../templates/Screen";
 
 const RECORD_AFTER_MS = 3000;
 
+const SCOPES: Partial<Record<Tab, Scope>> = { bible: "bible", hymns: "hymns" };
+
 interface ReaderPageProps {
   location: Location & { query: string };
   headline?: ReactNode;
 }
 
 export function ReaderPage({ location, headline }: ReaderPageProps) {
-  const { open, replace, up } = useNavigation();
+  const { go, open, replace, up } = useNavigation();
   const { record } = useShelf();
-  const reply = useAsync(() => api.ask(location.query), [location.query]);
+  const reply = useAsync(() => api.ask(location.query, SCOPES[location.tab]), [location.query]);
+  const [peeked, setPeeked] = useState<string | null>(null);
   const [projecting, setProjecting] = useState(false);
   const direction = useRef<"none" | "previous" | "next">("none");
 
@@ -49,11 +59,21 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
     return () => clearTimeout(timer);
   }, [entry?.query]);
 
+  /** Ouvre dans l’onglet courant ce qui relève de son contenu. */
+  const openHere = (query: string, sequence?: Sequence) =>
+    go({ ...location, focus: undefined, query, sequence });
   const step = (by: -1 | 1) => {
     const target = by < 0 ? around.previous : around.next;
     if (!target) return;
     direction.current = by < 0 ? "previous" : "next";
-    replace(stepInSequence(location, by) ?? { ...location, query: target.query });
+    replace(
+      stepInSequence(location, by) ?? {
+        ...location,
+        chapter: undefined,
+        focus: undefined,
+        query: target.query,
+      },
+    );
   };
   const swipe = useSwipe({
     onPrevious: around.previous ? () => step(-1) : undefined,
@@ -92,7 +112,14 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
       {answer && (
         <div className="reader" {...(entry ? swipe : {})}>
           <div key={entry?.query} className="reader__page" data-from={direction.current}>
-            <AnswerView answer={answer} selection={selection} onOpen={open} />
+            <AnswerView
+              answer={answer}
+              selection={selection}
+              focus={location.focus}
+              onOpen={openHere}
+              onPeek={setPeeked}
+              onWhole={(query, focus) => go({ ...location, sequence: undefined, query, focus })}
+            />
             {entry && (answer.type === "hymn" || answer.type === "passages") && (
               <RelatedEntries type={answer.type} query={entry.query} onOpen={open} />
             )}
@@ -106,9 +133,12 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
               }}
             />
           )}
-          {answer.type === "passages" && <Pager {...around} onMove={step} />}
+          {answer.type === "passages" && (
+            <Pager book={answer.value[0].book_name} {...around} onMove={step} />
+          )}
         </div>
       )}
+      <PeekSheet query={peeked} onOpen={openHere} onClose={() => setPeeked(null)} />
       {answer && projecting && (
         <Projection answer={answer} onMove={step} onClose={() => setProjecting(false)} />
       )}

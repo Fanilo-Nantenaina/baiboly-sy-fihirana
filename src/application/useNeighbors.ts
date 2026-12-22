@@ -55,7 +55,13 @@ async function load(location: Location, answer: Answer): Promise<Neighborhood | 
       label: String(chapter),
       name: `Toko ${chapter}`,
       current: chapter === passage.chapter,
-      target: { ...page, book: book.id, query: `${book.name} ${chapter}` },
+      target: {
+        ...page,
+        chapter: undefined,
+        focus: undefined,
+        book: book.id,
+        query: `${book.name} ${chapter}`,
+      },
     })),
   };
 }

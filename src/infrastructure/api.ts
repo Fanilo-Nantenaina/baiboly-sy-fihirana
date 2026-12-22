@@ -15,6 +15,7 @@ import type {
   Profile,
   Quote,
   Reply,
+  Scope,
   SeriesSetting,
   Service,
   Shelf,
@@ -24,7 +25,7 @@ import type {
 
 export const api = {
   profile: () => invoke<Profile>("profile"),
-  ask: (input: string) => invoke<Reply>("ask", { input }),
+  ask: (input: string, scope: Scope = "all") => invoke<Reply>("ask", { input, scope }),
   related: (input: string) => invoke<Entry[]>("related", { input }),
   quoteVerses: (selection: VerseId[]) => invoke<Quote>("quote_verses", { selection }),
   quoteHymn: (hymnal: string, number: number) => invoke<string>("quote_hymn", { hymnal, number }),

@@ -27,6 +27,22 @@ historique, listes et résultats se rouvrent donc par le même chemin (`ReaderPa
 `Location` empilée dans l’historique du navigateur, que le bouton retour d’Android dépile ; une surcouche
 ouverte (feuille, sélection, projection) se ferme avant.
 
+Dans les onglets Baiboly et Fihirana, `ask` reçoit la portée de l’onglet (`bible`, `hymns`) : la même barre
+n’y répond qu’avec leur contenu. Baiboly descend du livre au chapitre, puis au verset ou à l’intervalle ; le
+chapitre entier reste à un appui, et s’ouvre au verset déjà lu.
+
+## Présentation
+
+Un seul vocabulaire, quel que soit le contenu :
+
+- `TitleBadge` : l’étiquette de ce qui se lit (passage, chant, dimanche, office) ;
+- `ContentCard` : le texte, avec son étiquette posée sur le bord (strophe, voix, nature de la lecture) ;
+- `.summary` : les résumés du livre et les titres, en italique (`--display` : Bell MT si l’appareil l’a,
+  sinon Baskervville, sous licence OFL, embarquée) ;
+- `.list`, `LinkCard`, `Pager` : ce qui s’ouvre.
+
+Les livres numérotés s’écrivent en chiffres romains ; la saisie accepte les deux écritures.
+
 ## Construire
 
 ```

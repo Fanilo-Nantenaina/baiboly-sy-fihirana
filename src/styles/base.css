@@ -150,8 +150,6 @@ textarea {
 .heading__subtitle,
 .note,
 .list-row__detail,
-.reading-row__kind,
-.liturgy-step__voice,
 .setting-row__detail {
   color: var(--muted);
   font-size: 0.85rem;
@@ -162,6 +160,7 @@ textarea {
 }
 
 .message {
+  margin: 12px 0;
   padding: 12px;
   border-radius: var(--radius);
   background: var(--surface);

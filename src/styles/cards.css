@@ -1,0 +1,354 @@
+.list,
+.content-card {
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.list {
+  margin: 10px 0 0;
+  padding: 0 14px;
+  overflow: hidden;
+  list-style: none;
+}
+
+.list:empty {
+  display: none;
+}
+
+.list > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.list > li:last-child {
+  border-bottom: 0;
+}
+
+.title-badge {
+  margin: 14px 0 20px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.title-badge__part {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.title-badge__plate {
+  width: fit-content;
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 12px 6px;
+  border-radius: var(--card-radius);
+  background: var(--tint-soft);
+}
+
+.title-badge__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.title-badge__title span {
+  padding: 4px 18px;
+}
+
+.title-badge__mark {
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+}
+
+article:first-of-type > .title-badge .title-badge__mark,
+.title-badge:first-child .title-badge__mark {
+  view-transition-name: title-mark;
+}
+
+.title-badge__subtitle {
+  margin: 6px 14px 0;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  font-family: var(--display);
+  font-style: italic;
+}
+
+.summary {
+  margin: 24px 8px 0;
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: start;
+  text-wrap: pretty;
+}
+
+.summary--centered {
+  text-align: center;
+}
+
+.summary--rubric {
+  margin-block: 14px;
+  color: var(--muted);
+}
+
+.reading-title {
+  margin: 22px 0 0;
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-style: italic;
+  font-weight: 400;
+  text-align: center;
+}
+
+.content-card {
+  position: relative;
+  margin-top: 10px;
+  padding: 14px 16px;
+}
+
+.content-card[data-labelled="true"] {
+  margin-top: 28px;
+  padding-top: 22px;
+}
+
+.content-card[data-tone="accent"] {
+  background: var(--tint-soft);
+  box-shadow: none;
+}
+
+.content-card__label {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  padding: 3px 14px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+  transform: translateY(-50%);
+}
+
+.button--wide {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.reading-card__reference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.reading-card__reference .icon,
+.reading-card__hymns .icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.reading-card__hymns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.sunday-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 18px;
+  border: 0;
+  border-radius: var(--card-radius);
+  background: linear-gradient(
+    130deg,
+    var(--accent),
+    color-mix(in srgb, var(--accent) 80%, var(--text))
+  );
+  box-shadow: var(--card-shadow);
+  color: var(--accent-text);
+  text-align: start;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.sunday-card .icon {
+  flex: none;
+}
+
+.sunday-card strong {
+  font-size: 1.1rem;
+}
+
+.sunday-card__date,
+.sunday-card__readings {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.sunday-card__readings {
+  margin-top: 6px;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+:is(.sunday-card, .link-card, .pager-card):active {
+  transform: scale(0.97);
+}
+
+.related {
+  margin-top: 32px;
+}
+
+.related__rail {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 10px 16px 20px;
+  overflow-x: auto;
+  scroll-padding: 16px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.link-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 168px;
+  min-height: 132px;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  text-align: start;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 0.15s ease;
+}
+
+.link-card__mark {
+  color: var(--accent);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.link-card__title,
+.link-card__detail {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-height: 1.35;
+}
+
+.link-card__title {
+  font-size: 0.9rem;
+}
+
+.link-card__detail {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.pager-cards {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.pager-card {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--card-radius);
+  background: var(--tint-soft);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.pager-card .icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.pager-card--next {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+:is(
+  .sunday-card,
+  .link-card,
+  .pager-card,
+  .reading-card__reference,
+  .hymn-pad__display
+):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:root[data-contrast="high"]
+  :is(.list, .content-card, .link-card, .pager-card, .title-badge__plate, .plan-card) {
+  border: 1px solid var(--border);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) :is(.content-card, .link-card, .plan-card) {
+      animation: card-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70px;
+    }
+
+    :root:not([data-motion="reduced"]) .link-card {
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0.25;
+    transform: translateY(22px) scale(0.98);
+  }
+}

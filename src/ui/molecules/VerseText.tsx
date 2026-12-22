@@ -13,6 +13,7 @@ interface VerseTextProps {
   showChapter: boolean;
   reading: ReadingSettings;
   selected: boolean;
+  focused?: boolean;
   onOpen: (query: string) => void;
   annotation?: Annotation;
   onToggle: () => void;
@@ -28,6 +29,7 @@ export function VerseText({
   showChapter,
   reading,
   selected,
+  focused = false,
   onOpen,
   annotation,
   onToggle,
@@ -37,7 +39,13 @@ export function VerseText({
   const { color, note } = annotation ?? {};
   const mark = color ? `, marika ${colorName(color).toLowerCase()}` : "";
   return (
-    <span className="verse" data-selected={selected} data-mark={color} onClick={onToggle}>
+    <span
+      className="verse"
+      data-selected={selected}
+      data-mark={color}
+      data-focused={focused}
+      onClick={onToggle}
+    >
       {opens && (
         <button
           type="button"

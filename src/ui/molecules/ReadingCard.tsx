@@ -1,0 +1,33 @@
+import type { Reading } from "../../domain/types";
+import { Button } from "../atoms/Button";
+import { ContentCard } from "../atoms/ContentCard";
+import { Icon } from "../atoms/Icon";
+
+interface ReadingCardProps {
+  kind: string;
+  reading: Reading;
+  onOpen: (query: string) => void;
+  onOpenHymn: (hymn: number) => void;
+}
+
+export function ReadingCard({ kind, reading, onOpen, onOpenHymn }: ReadingCardProps) {
+  const { label, reference, hymns } = reading;
+  return (
+    <ContentCard label={label ?? kind}>
+      <button type="button" className="reading-card__reference" onClick={() => onOpen(reference)}>
+        {reference}
+        <Icon name="forward" />
+      </button>
+      {hymns.length > 0 && (
+        <div className="reading-card__hymns" role="group" aria-label="Hira">
+          <Icon name="music" />
+          {hymns.map((hymn) => (
+            <Button key={hymn} variant="chip" onClick={() => onOpenHymn(hymn)}>
+              {hymn}
+            </Button>
+          ))}
+        </div>
+      )}
+    </ContentCard>
+  );
+}

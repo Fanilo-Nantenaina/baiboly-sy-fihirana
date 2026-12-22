@@ -91,6 +91,9 @@ export interface Board {
   missing: string[];
 }
 
+/** Contenu dans lequel une saisie est comprise. */
+export type Scope = "all" | "bible" | "hymns";
+
 export type Answer =
   | { type: "nothing" }
   | { type: "hymn"; value: Hymn }

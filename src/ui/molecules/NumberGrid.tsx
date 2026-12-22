@@ -1,16 +1,26 @@
+import type { VerseRange } from "../../domain/chapters";
 import { Button } from "../atoms/Button";
 
 interface NumberGridProps {
-  count: number;
+  numbers: number[];
   label: (n: number) => string;
-  onSelect: (n: number) => void;
+  range?: VerseRange | null;
+  onSelect: (n: number, element: HTMLElement) => void;
 }
 
-export function NumberGrid({ count, label, onSelect }: NumberGridProps) {
+export function NumberGrid({ numbers, label, range, onSelect }: NumberGridProps) {
+  const chosen = (n: number) => !!range && n >= range.from && n <= range.to;
   return (
     <div className="number-grid">
-      {Array.from({ length: count }, (_, index) => index + 1).map((n) => (
-        <Button key={n} variant="chip" aria-label={label(n)} onClick={() => onSelect(n)}>
+      {numbers.map((n) => (
+        <Button
+          key={n}
+          variant="chip"
+          active={chosen(n)}
+          aria-label={label(n)}
+          aria-pressed={range === undefined ? undefined : chosen(n)}
+          onClick={(event) => onSelect(n, event.currentTarget)}
+        >
           {n}
         </Button>
       ))}

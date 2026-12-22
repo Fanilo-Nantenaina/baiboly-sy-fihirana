@@ -56,9 +56,11 @@ interface SearchResultsProps {
 }
 
 export function SearchResults({ results, onOpen }: SearchResultsProps) {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [chosen, setFilter] = useState<Filter>("all");
   const total = results.hymns.total + results.verses.total;
   if (total === 0) return <Message>Tsy nahitana na inona na inona.</Message>;
+  const found = GROUPS.filter(({ key }) => results[key].total > 0);
+  const filter = found.length > 1 ? chosen : found[0].key;
   const segments = [
     { value: "all" as Filter, label: `Rehetra (${total})` },
     ...GROUPS.map(({ key, label }) => ({
@@ -68,21 +70,20 @@ export function SearchResults({ results, onOpen }: SearchResultsProps) {
   ];
   return (
     <>
-      <SegmentedControl
-        label="Sivana"
-        segments={segments}
-        value={filter}
-        onChange={(value) => setFilter(value)}
-      />
-      {GROUPS.filter(({ key }) => filter === "all" || filter === key).map(({ key, label }) => (
-        <Group
-          key={key}
-          label={label}
-          group={results[key]}
-          limit={filter === "all" ? PREVIEW : results[key].hits.length}
-          onOpen={onOpen}
-        />
-      ))}
+      {found.length > 1 && (
+        <SegmentedControl label="Sivana" segments={segments} value={filter} onChange={setFilter} />
+      )}
+      {found
+        .filter(({ key }) => filter === "all" || filter === key)
+        .map(({ key, label }) => (
+          <Group
+            key={key}
+            label={label}
+            group={results[key]}
+            limit={filter === "all" ? PREVIEW : results[key].hits.length}
+            onOpen={onOpen}
+          />
+        ))}
     </>
   );
 }

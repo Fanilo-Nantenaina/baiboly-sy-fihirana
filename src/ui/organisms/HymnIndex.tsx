@@ -14,7 +14,7 @@ export function HymnIndex({ hymns, onSelect }: HymnIndexProps) {
   return groups.map(({ section, opensPart, hymns: members }) => (
     <section key={members[0]?.number} className="hymn-index">
       {section && opensPart && <Heading level={3}>{section.part}</Heading>}
-      {section?.title && <h4 className="hymn-index__title">{section.title}</h4>}
+      {section?.title && <h4 className="summary">{section.title}</h4>}
       <ul className="list">
         {members.map((hymn) => (
           <ListRow

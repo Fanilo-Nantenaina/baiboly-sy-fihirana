@@ -2,9 +2,9 @@ import { useRef } from "react";
 import { useAsync } from "../../application/useAsync";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
-import { Heading } from "../atoms/Heading";
 import { LiturgyStepBlock } from "../molecules/LiturgyStepBlock";
 import { SettingsButton } from "../molecules/SettingsButton";
+import { TitleBadge } from "../molecules/TitleBadge";
 import { Screen } from "../templates/Screen";
 
 export function LiturgyPage() {
@@ -36,7 +36,7 @@ export function LiturgyPage() {
     >
       {services.data?.map((service, s) => (
         <article key={service.title} className="liturgy">
-          <Heading level={2}>{service.title}</Heading>
+          <TitleBadge name={service.title} />
           {service.sections.map((section, i) => (
             <section
               key={i}
@@ -45,7 +45,7 @@ export function LiturgyPage() {
                 if (element) sections.current.set(`${s}-${i}`, element);
               }}
             >
-              {section.title && <Heading level={3}>{section.title}</Heading>}
+              {section.title && <h3 className="reading-title">{section.title}</h3>}
               {section.steps.map((step, stepIndex) => (
                 <LiturgyStepBlock key={stepIndex} step={step} />
               ))}

@@ -36,3 +36,19 @@ export function blocksOf(verses: Verse[]): Block[] {
   }
   return blocks;
 }
+
+export interface Section {
+  heading?: string;
+  blocks: Block[];
+}
+
+/** Un résumé du livre ouvre une section, qui court jusqu’au suivant. */
+export function sectionsOf(blocks: Block[]): Section[] {
+  const sections: Section[] = [];
+  for (const block of blocks) {
+    const { heading } = block;
+    if (heading || sections.length === 0) sections.push({ heading, blocks: [] });
+    sections[sections.length - 1].blocks.push(block);
+  }
+  return sections;
+}

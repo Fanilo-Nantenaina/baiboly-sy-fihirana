@@ -13,18 +13,19 @@ export function LinkedText({ text, start, links, onOpen }: LinkedTextProps) {
     query === undefined ? (
       part
     ) : (
-      <button
+      <a
         key={index}
-        type="button"
+        href={`#${query}`}
         className="text-link"
         aria-label={`Sokafy ${query}`}
         onClick={(event) => {
+          event.preventDefault();
           event.stopPropagation();
           onOpen(query);
         }}
       >
         {part}
-      </button>
+      </a>
     ),
   );
 }

@@ -42,6 +42,15 @@ export function reveal(change: () => void, origin?: Origin) {
     .catch(() => {});
 }
 
+const SHARED = "title-mark";
+
+/** Le prochain changement de page fait glisser `element` jusqu’au numéro de l’étiquette. */
+export function morphFrom(element: HTMLElement) {
+  if (prefersStillness()) return;
+  element.style.viewTransitionName = SHARED;
+  setTimeout(() => (element.style.viewTransitionName = ""), DURATION_MS);
+}
+
 export function crossfade(change: () => void) {
   if (prefersStillness() || typeof document.startViewTransition !== "function") {
     change();

@@ -6,10 +6,18 @@ import { TextInput } from "../atoms/TextInput";
 interface SearchBarProps {
   value: string;
   onSubmit: (value: string) => void;
+  onChange?: (value: string) => void;
+  placeholder?: string;
   compact?: boolean;
 }
 
-export function SearchBar({ value, onSubmit, compact = false }: SearchBarProps) {
+export function SearchBar({
+  value,
+  onSubmit,
+  onChange,
+  placeholder = "452 37 210 · Jao 3:16 · teny",
+  compact = false,
+}: SearchBarProps) {
   const [draft, setDraft] = useState(value);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => setDraft(value), [value]);
@@ -26,8 +34,11 @@ export function SearchBar({ value, onSubmit, compact = false }: SearchBarProps) 
         inputMode="search"
         enterKeyHint="search"
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        placeholder="452 37 210 · Jao 3:16 · teny"
+        onChange={(event) => {
+          setDraft(event.target.value);
+          onChange?.(event.target.value);
+        }}
+        placeholder={placeholder}
         aria-label="Hira, andinin-teny na teny hotadiavina"
       />
       {!compact && (

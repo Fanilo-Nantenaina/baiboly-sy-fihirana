@@ -1,16 +1,21 @@
+import { useEffect, useRef } from "react";
 import { useAnnotations } from "../../application/annotations/store";
 import { useSettings } from "../../application/settings/store";
 import type { Selection } from "../../application/useSelection";
-import { blocksOf, type Block } from "../../domain/pageLayout";
+import { chapterName } from "../../domain/chapters";
+import { blocksOf, sectionsOf, type Block } from "../../domain/pageLayout";
 import type { Passage, Verse } from "../../domain/types";
 import { Button } from "../atoms/Button";
-import { Heading } from "../atoms/Heading";
+import { ContentCard } from "../atoms/ContentCard";
+import { TitleBadge } from "../molecules/TitleBadge";
 import { VerseText } from "../molecules/VerseText";
 
 interface PassageViewProps {
   passage: Passage;
   selection: Selection;
-  onOpen: (query: string) => void;
+  focus?: number;
+  onPeek: (query: string) => void;
+  onWhole: (query: string, verse: number) => void;
 }
 
 function verseByVerse(verses: Verse[]): Block[] {
@@ -21,43 +26,58 @@ function verseByVerse(verses: Verse[]): Block[] {
   }));
 }
 
-export function PassageView({ passage, selection, onOpen }: PassageViewProps) {
+export function PassageView({ passage, selection, focus, onPeek, onWhole }: PassageViewProps) {
   const { reading } = useSettings().settings;
   const { on } = useAnnotations();
+  const page = useRef<HTMLElement>(null);
   const { book, book_name, chapter, label, verses } = passage;
   const spansChapters = verses.some((verse) => verse.chapter !== chapter);
   const wholeChapter = `${book_name} ${chapter}`;
   const blocks = reading.bookLayout ? blocksOf(verses) : verseByVerse(verses);
+  useEffect(() => {
+    if (focus === undefined) return;
+    page.current?.querySelector("[data-focused=true]")?.scrollIntoView({ block: "center" });
+  }, [focus, label]);
   return (
-    <article className={reading.bookLayout ? "passage passage--book" : "passage"}>
-      <Heading level={2}>{label}</Heading>
-      {blocks.map(({ kind, heading, segments }, index) => (
-        <div key={index}>
-          {heading && <h4 className="verse-heading">{heading}</h4>}
-          <p className={`verse-block verse-block--${kind}`}>
-            {segments.map(({ verse, ...segment }) => {
-              const id = { book, chapter: verse.chapter, n: verse.n };
-              return (
-                <VerseText
-                  key={`${verse.chapter}:${verse.n}`}
-                  verse={verse}
-                  {...segment}
-                  showChapter={spansChapters}
-                  reading={reading}
-                  selected={selection.has(id)}
-                  onOpen={onOpen}
-                  annotation={on(id)}
-                  onToggle={() => selection.toggle(id)}
-                  onNote={() => selection.annotating.annotate([id])}
-                />
-              );
-            })}
-          </p>
+    <article className={reading.bookLayout ? "passage passage--book" : "passage"} ref={page}>
+      <h2 className="visually-hidden">{label}</h2>
+      <TitleBadge name={book_name} mark={label.slice(book_name.length + 1)} />
+      {sectionsOf(blocks).map(({ heading, blocks: members }, section) => (
+        <div key={section}>
+          {heading && <h3 className="summary">{heading}</h3>}
+          <ContentCard>
+            {members.map(({ kind, segments }, index) => (
+              <p key={index} className={`verse-block verse-block--${kind}`}>
+                {segments.map(({ verse, ...segment }) => {
+                  const id = { book, chapter: verse.chapter, n: verse.n };
+                  return (
+                    <VerseText
+                      key={`${verse.chapter}:${verse.n}`}
+                      verse={verse}
+                      {...segment}
+                      showChapter={spansChapters}
+                      reading={reading}
+                      selected={selection.has(id)}
+                      focused={verse.n === focus}
+                      onOpen={onPeek}
+                      annotation={on(id)}
+                      onToggle={() => selection.toggle(id)}
+                      onNote={() => selection.annotating.annotate([id])}
+                    />
+                  );
+                })}
+              </p>
+            ))}
+          </ContentCard>
         </div>
       ))}
       {label !== wholeChapter && (
-        <Button variant="ghost" onClick={() => onOpen(wholeChapter)}>
-          Vakio manontolo ny toko {chapter}
+        <Button
+          variant="chip"
+          className="button--wide"
+          onClick={() => onWhole(wholeChapter, verses[0].n)}
+        >
+          Sokafy manontolo ny {chapterName(chapter).toLowerCase()}
         </Button>
       )}
     </article>

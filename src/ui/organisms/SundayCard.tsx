@@ -2,8 +2,8 @@ import { formatDate } from "../../application/calendar";
 import type { Sequence } from "../../application/navigation/model";
 import type { Reading, SundayReadings } from "../../domain/types";
 import { Button } from "../atoms/Button";
-import { Heading } from "../atoms/Heading";
-import { ReadingRow } from "../molecules/ReadingRow";
+import { ReadingCard } from "../molecules/ReadingCard";
+import { TitleBadge } from "../molecules/TitleBadge";
 
 interface SundayCardProps {
   sunday: SundayReadings;
@@ -11,60 +11,62 @@ interface SundayCardProps {
   onCollect: (name: string, hymns: number[]) => void;
 }
 
-function readingsOf(sunday: SundayReadings): Reading[] {
-  return [sunday.epistle, ...sunday.gospels].filter((r): r is Reading => r !== null);
+interface NamedReading {
+  kind: string;
+  reading: Reading;
+}
+
+function readingsOf({ old_testament, epistle, gospels }: SundayReadings): NamedReading[] {
+  return [
+    ...(old_testament
+      ? [{ kind: "Testamenta Taloha", reading: { reference: old_testament, hymns: [] } }]
+      : []),
+    ...(epistle ? [{ kind: "Epistily", reading: epistle }] : []),
+    ...gospels.map((reading) => ({ kind: "Filazantsara", reading })),
+  ];
 }
 
 export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
-  const { celebration, old_testament } = sunday;
+  const { celebration, series, notes } = sunday;
   const readings = readingsOf(sunday);
-  const references = [old_testament, ...readings.map((r) => r.reference)].filter(Boolean);
-  const hymns = [...new Set(readings.flatMap((r) => r.hymns))];
+  const hymns = [...new Set(readings.flatMap(({ reading }) => reading.hymns))];
   const entries = hymns.map((hymn) => ({ query: String(hymn), label: `Hira ${hymn}` }));
   const openHymn = (hymn: number) =>
     onOpen(String(hymn), { entries, position: hymns.indexOf(hymn) });
   return (
     <article className="sunday">
-      <Heading level={2} subtitle={`${formatDate(celebration.date)} · Andiany ${sunday.series}`}>
-        {celebration.name}
-      </Heading>
-      {old_testament && (
-        <ReadingRow
-          kind="Testamenta Taloha"
-          reading={{ reference: old_testament, hymns: [] }}
-          onOpen={onOpen}
-          onOpenHymn={openHymn}
-        />
-      )}
-      {sunday.epistle && (
-        <ReadingRow
-          kind="Epistily"
-          reading={sunday.epistle}
-          onOpen={onOpen}
-          onOpenHymn={openHymn}
-        />
-      )}
-      {sunday.gospels.map((gospel) => (
-        <ReadingRow
-          key={gospel.reference}
-          kind="Filazantsara"
-          reading={gospel}
+      <TitleBadge
+        name={celebration.name}
+        subtitle={`${formatDate(celebration.date)} · Andiany ${"I".repeat(series)}`}
+      />
+      {readings.map(({ kind, reading }) => (
+        <ReadingCard
+          key={`${kind} ${reading.reference}`}
+          kind={kind}
+          reading={reading}
           onOpen={onOpen}
           onOpenHymn={openHymn}
         />
       ))}
-      {sunday.notes.map((note) => (
-        <p key={note} className="note">
+      {notes.map((note) => (
+        <p key={note} className="summary summary--rubric">
           {note}
         </p>
       ))}
-      {references.length > 0 && (
-        <Button onClick={() => onOpen(references.join(" ; "))}>
+      {readings.length > 0 && (
+        <Button
+          className="button--wide"
+          onClick={() => onOpen(readings.map(({ reading }) => reading.reference).join(" ; "))}
+        >
           Vakio miaraka ireo andinin-teny
         </Button>
       )}
       {hymns.length > 0 && (
-        <Button variant="chip" onClick={() => onCollect(celebration.name, hymns)}>
+        <Button
+          variant="chip"
+          className="button--wide"
+          onClick={() => onCollect(celebration.name, hymns)}
+        >
           Ataovy lisitra ireo hira
         </Button>
       )}

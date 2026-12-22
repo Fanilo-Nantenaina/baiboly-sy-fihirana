@@ -6,52 +6,6 @@
   flex: 1;
 }
 
-.card-stack {
-  overflow: hidden;
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
-}
-
-.hymnal-card {
-  display: flex;
-  gap: 16px;
-  padding: 16px;
-}
-
-.hymnal-card + .hymnal-card {
-  border-top: 1px solid var(--border);
-}
-
-.hymnal-card > .icon {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  margin-top: 4px;
-  color: var(--accent);
-}
-
-.hymnal-card__body {
-  flex: 1;
-  min-width: 0;
-}
-
-.hymnal-card h2 {
-  margin: 0 0 4px;
-  font-size: 1.1rem;
-}
-
-.hymnal-card .button--ghost {
-  display: flex;
-  align-items: center;
-  padding: 0;
-}
-
-.hymnal-card .button--ghost .icon {
-  width: 18px;
-  height: 18px;
-}
-
 .recent__caption {
   display: flex;
   align-items: center;
@@ -79,29 +33,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.sunday-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  padding: 16px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-text);
-  text-align: start;
-  cursor: pointer;
-}
-
-.sunday-card .icon {
-  flex: none;
-}
-
-.sunday-card__date {
-  display: block;
-  font-size: 0.85rem;
 }
 
 .list-row__detail {
@@ -147,9 +78,4 @@
 .section-strip .button {
   flex: none;
   font-size: 0.85rem;
-}
-
-.sunday > .button {
-  width: 100%;
-  margin-top: 12px;
 }
