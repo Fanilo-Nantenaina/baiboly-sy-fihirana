@@ -1,5 +1,5 @@
 import { useAsync } from "../../application/useAsync";
-import { chapterName, numbersBySection, type VerseRange } from "../../domain/chapters";
+import { chapterName, type VerseRange } from "../../domain/chapters";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -38,17 +38,12 @@ export function VersePicker({
       <p className="picker-hint">
         Na safidio ny andininy voalohany, dia ny farany raha andininy maromaro.
       </p>
-      {numbersBySection(verses).map(({ heading, numbers }) => (
-        <section key={numbers[0]} className="verse-section">
-          {heading && <h3 className="summary">{heading}</h3>}
-          <NumberGrid
-            numbers={numbers}
-            label={(n) => `Andininy ${n}`}
-            range={range}
-            onSelect={onSelect}
-          />
-        </section>
-      ))}
+      <NumberGrid
+        numbers={verses.map(({ n }) => n)}
+        label={(n) => `Andininy ${n}`}
+        range={range}
+        onSelect={onSelect}
+      />
     </>
   );
 }

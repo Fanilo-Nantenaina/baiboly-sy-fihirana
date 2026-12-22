@@ -1,25 +1,36 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useAsync } from "../../application/useAsync";
+import { isSaid } from "../../domain/liturgy";
+import type { Occasion } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { LiturgyStepBlock } from "../molecules/LiturgyStepBlock";
 import { SettingsButton } from "../molecules/SettingsButton";
 import { TitleBadge } from "../molecules/TitleBadge";
+import { OccasionPicker } from "../organisms/OccasionPicker";
 import { Screen } from "../templates/Screen";
 
 export function LiturgyPage() {
   const services = useAsync(api.liturgy, []);
-  const sections = useRef(new Map<string, HTMLElement>());
-  const titled = (services.data ?? []).flatMap((service, s) =>
-    service.sections.flatMap(({ title }, i) => (title ? [{ id: `${s}-${i}`, title }] : [])),
-  );
+  const [occasion, setOccasion] = useState<Occasion | null>(null);
+  const elements = useRef(new Map<string, HTMLElement>());
+  const all = services.data ?? [];
+  const said = all.map(({ title, sections }, s) => ({
+    title,
+    sections: occasion
+      ? sections
+          .map((section, i) => ({ ...section, id: `${s}-${i}` }))
+          .filter((section) => isSaid(section, occasion))
+      : [],
+  }));
+  const titled = said.flatMap(({ sections }) => sections.filter(({ title }) => title));
   const toolbar = titled.length > 0 && (
     <nav className="section-strip" aria-label="Fizaran’ny litorjia">
       {titled.map(({ id, title }) => (
         <Button
           key={id}
           variant="chip"
-          onClick={() => sections.current.get(id)?.scrollIntoView({ block: "start" })}
+          onClick={() => elements.current.get(id)?.scrollIntoView({ block: "start" })}
         >
           {title}
         </Button>
@@ -32,27 +43,39 @@ export function LiturgyPage() {
       actions={<SettingsButton />}
       toolbar={toolbar}
       error={services.error}
-      scrollKey={services.data ? "liturgy" : "loading"}
+      scrollKey={occasion ?? "choice"}
     >
-      {services.data?.map((service, s) => (
-        <article key={service.title} className="liturgy">
-          <TitleBadge name={service.title} />
-          {service.sections.map((section, i) => (
-            <section
-              key={i}
-              className="liturgy__section"
-              ref={(element) => {
-                if (element) sections.current.set(`${s}-${i}`, element);
-              }}
-            >
-              {section.title && <h3 className="reading-title">{section.title}</h3>}
-              {section.steps.map((step, stepIndex) => (
-                <LiturgyStepBlock key={stepIndex} step={step} />
-              ))}
-            </section>
-          ))}
-        </article>
-      ))}
+      {services.data && (
+        <OccasionPicker
+          sections={all.flatMap(({ sections }) => sections)}
+          value={occasion}
+          onChange={setOccasion}
+        />
+      )}
+      {occasion &&
+        said.map((service) => (
+          <article
+            key={`${service.title} ${occasion}`}
+            className="liturgy reader__page"
+            data-from="fade"
+          >
+            <TitleBadge name={service.title} />
+            {service.sections.map(({ id, title, steps }) => (
+              <section
+                key={id}
+                className="liturgy__section"
+                ref={(element) => {
+                  if (element) elements.current.set(id, element);
+                }}
+              >
+                {title && <h3 className="reading-title">{title}</h3>}
+                {steps.map((step, index) => (
+                  <LiturgyStepBlock key={index} step={step} />
+                ))}
+              </section>
+            ))}
+          </article>
+        ))}
     </Screen>
   );
 }

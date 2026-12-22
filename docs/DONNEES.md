@@ -107,7 +107,7 @@ séparées par `;` ouvrent les passages ensemble, tout autre texte lance la rech
 - `baiboly/livres.json` : index (id OSIS, ordre, nom, titre 1865, abréviation, alias, nb de chapitres).
 - `baiboly/<OSIS>.json` : `chapters[].verses[] = { n, text, heading?, notes? }`.
 - `perikopa/flm.json` : `[{ name, old_testament?, same_as?, readings[] = { series, epistle, gospels[] }, notes? }]` ; une lecture : `{ reference, label?, hymns, hymn_ranges? }`.
-- `litorjia/flm.json` : `[{ title, sections[] = { title, steps[] = { voice, sung, key?, lines } } }]`.
+- `litorjia/flm.json` : `[{ title, sections[] = { title, occasion?, steps[] = { voice, sung, key?, lines } } }]`.
 - `fihirana/<recueil>.json` : `hymns[] = { number, first_line, stanzas[] = { n, lines, refrain_after }, refrain? }`.
 
 Les noms, titres, abréviations et alias des livres sont définis dans `bible/books.rs`.

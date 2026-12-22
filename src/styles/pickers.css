@@ -37,6 +37,12 @@
     transform 0.15s ease;
 }
 
+.number-grid .is-between {
+  background: var(--tint-soft);
+  box-shadow: none;
+  color: var(--accent);
+}
+
 .number-grid .button:active,
 .book-grid .button:active,
 .hymn-pad__keys .button:active {

@@ -219,8 +219,12 @@ export interface LiturgyStep {
   lines: string[];
 }
 
+export type Occasion = "communion" | "no_communion";
+
 export interface LiturgySection {
   title: string;
+  /** Absent : la partie est dite à chaque culte. */
+  occasion?: Occasion;
   steps: LiturgyStep[];
 }
 

@@ -32,6 +32,12 @@ Dans les onglets Baiboly et Fihirana, `ask` reçoit la portée de l’onglet (`b
 n’y répond qu’avec leur contenu. Baiboly descend du livre au chapitre, puis au verset ou à l’intervalle ; le
 chapitre entier reste à un appui, et s’ouvre au verset déjà lu.
 
+## Litorjia
+
+La page demande d’abord si la Sainte-Cène a lieu, puis ne montre que les parties de ce culte ; le choix reste
+modifiable en tête de page. L’import lit la règle dans le livre : la Sainte-Cène s’ouvre à son titre, et la fin
+du culte ordinaire commence à la rubrique « Raha tsy misy fandraisana… » (`occasion` de chaque partie).
+
 ## Rapprochements
 
 L’import compare une fois pour toutes les textes entre eux (`fihirana-import/src/kinship.rs` : mots rares et

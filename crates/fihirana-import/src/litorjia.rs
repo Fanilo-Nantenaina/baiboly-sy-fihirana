@@ -1,5 +1,6 @@
 use crate::report::Report;
-pub use fihirana_core::liturgy::{Section, Service, Step, Voice};
+pub use fihirana_core::liturgy::{Occasion, Section, Service, Step, Voice};
+use fihirana_core::text::fold;
 
 fn voice(code: &str) -> Option<Voice> {
     match code {
@@ -22,6 +23,20 @@ fn lines(text: &str) -> Vec<String> {
 fn is_picture_description(line: &str) -> bool {
     let body = line.trim_start_matches(['!', ' ']);
     body.starts_with('[') && body.ends_with(']')
+}
+
+/// Le livre ouvre la Sainte-Cène par son titre, puis annonce la fin du culte où elle n’a pas lieu.
+fn mark_occasions(service: &mut Service) {
+    let mut occasion = None;
+    for section in &mut service.sections {
+        let opening = section.steps.first().map(|s| s.lines.join(" "));
+        if fold(&section.title).contains("fanasan ny tompo") {
+            occasion = Some(Occasion::Communion);
+        } else if opening.is_some_and(|o| fold(&o).starts_with("raha tsy misy fandraisana")) {
+            occasion = Some(Occasion::NoCommunion);
+        }
+        section.occasion = occasion;
+    }
 }
 
 pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
@@ -84,6 +99,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
             report.review("Litorjia : ligne illisible", &loc, line);
         }
     }
+    services.iter_mut().for_each(mark_occasions);
     services
 }
 
@@ -97,6 +113,18 @@ mod tests {
         let s = parse("=== FANAO\n== 1. HIRA\n! [ornement]\n", &mut r);
         assert!(s[0].sections[0].steps.is_empty());
         assert_eq!(r.review_count(), 1);
+    }
+
+    #[test]
+    fn the_book_tells_which_parts_go_with_communion() {
+        let mut r = Report::default();
+        let s = parse(
+            "=== FANAO\n== 14. RAKITRA\nF: Amena.\n== 15. FANASAN’NY TOMPO\nF: Amena.\n== 16. HIRA\n== 21. TSODRANO\n! Raha tsỳ misy fandraisana ny fanasan’ny Tompo\n== 22. HIRA\n",
+            &mut r,
+        );
+        let occasions: Vec<_> = s[0].sections.iter().map(|x| x.occasion).collect();
+        let (with, without) = (Some(Occasion::Communion), Some(Occasion::NoCommunion));
+        assert_eq!(occasions, [None, with, with, without, without]);
     }
 
     #[test]

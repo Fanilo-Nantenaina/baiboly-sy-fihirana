@@ -20,9 +20,20 @@ pub struct Step {
     pub lines: Vec<String>,
 }
 
+/// Culte où une partie est dite.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Occasion {
+    Communion,
+    NoCommunion,
+}
+
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 pub struct Section {
     pub title: String,
+    /// Absent : la partie est dite à chaque culte.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub occasion: Option<Occasion>,
     pub steps: Vec<Step>,
 }
 

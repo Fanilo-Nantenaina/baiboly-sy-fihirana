@@ -1,6 +1,7 @@
 import { TEXT_LIMITS, type FontFamily, type TextAlign } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { Heading } from "../atoms/Heading";
+import { ChoiceCards, type Choice } from "../molecules/ChoiceCards";
 import { RangeField } from "../molecules/RangeField";
 import { SegmentedControl } from "../molecules/SegmentedControl";
 import { SettingRow } from "../molecules/SettingRow";
@@ -11,9 +12,15 @@ const FAMILIES: { value: FontFamily; label: string }[] = [
   { value: "readable", label: "Mora vakiana" },
 ];
 
-const ALIGNS: { value: TextAlign; label: string }[] = [
-  { value: "start", label: "Ankavia" },
-  { value: "justify", label: "Mitovy sisiny" },
+const sample = (align: TextAlign) => (
+  <span className="align-sample" style={{ textAlign: align }}>
+    Fa toy izao no nitiavan’Andriamanitra izao tontolo izao : nomeny ny Zanani-lahy Tokana…
+  </span>
+);
+
+const ALIGNS: Choice<TextAlign>[] = [
+  { value: "start", icon: "alignStart", title: "Ankavia", detail: sample("start") },
+  { value: "justify", icon: "alignJustify", title: "Mitovy sisiny", detail: sample("justify") },
 ];
 
 const percent = (value: number) => `${Math.round(value * 100)} %`;
@@ -55,9 +62,9 @@ export function TextSettings() {
         />
       </SettingRow>
       <SettingRow title="Fandaharana" stacked>
-        <SegmentedControl
+        <ChoiceCards
           label="Fandaharana"
-          segments={ALIGNS}
+          choices={ALIGNS}
           value={text.align}
           onChange={(align) => update({ text: { align } })}
         />
