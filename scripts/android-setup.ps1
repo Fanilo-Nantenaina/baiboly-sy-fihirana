@@ -92,8 +92,4 @@ Get-ChildItem $res -Recurse -Filter 'ic_launcher_foreground.png' | Remove-Item
 Copy-Item (Join-Path $root 'src-tauri/icons/android/*') $res -Recurse -Force
 Copy-Item (Join-Path $PSScriptRoot 'android/res/*') $res -Recurse -Force
 
-$release = Join-Path $app 'src/release'
-New-Item -ItemType Directory -Force $release | Out-Null
-Copy-Item (Join-Path $PSScriptRoot 'android/release/AndroidManifest.xml') $release -Force
-
 Write-Output "Projet Android configuré (signature release : $([bool](Test-Path (Join-Path $android 'keystore.properties'))))."
