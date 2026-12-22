@@ -188,6 +188,9 @@ importers:
       '@fontsource/atkinson-hyperlegible':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/baskervville':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@tauri-apps/api':
         specifier: ^2.13.0
         version: 2.13.0
@@ -230,6 +233,9 @@ packages:
 
   '@fontsource/atkinson-hyperlegible@5.3.1':
     resolution: {integrity: sha512-esxZKkqE3WrZbMCaOnuFD4wJQZAfB53M2q9KRgAKrE1lQl6ZOyLwfK7sl6Jw/ZWwRnCOF65SY4NksVCAhRXA9Q==}
+
+  '@fontsource/baskervville@5.3.1':
+    resolution: {integrity: sha512-cMc6u7PDmIqCHbQKIChV7exNDyEgz3jrnX51CdM72sKdnUg8o7HdXgTOfvdGK19izx6JmPnyAmG4cPYMYw/e/Q==}
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -880,6 +886,8 @@ packages:
 snapshots:
 
   '@fontsource/atkinson-hyperlegible@5.3.1': {}
+
+  '@fontsource/baskervville@5.3.1': {}
 
   '@jridgewell/resolve-uri@3.1.3': {}
 

@@ -1,5 +1,5 @@
 use fihirana_core::model::Answer;
-use fihirana_core::query::{Reply, reply};
+use fihirana_core::query::{Reply, Scope, reply};
 use fihirana_core::quote::{self, VerseId};
 use fihirana_store::{SqliteRepository, schema};
 use rusqlite::{Connection, params};
@@ -52,7 +52,7 @@ fn repository() -> SqliteRepository {
 }
 
 fn ask(input: &str) -> Reply {
-    reply(&repository(), "ffpm", input).unwrap()
+    reply(&repository(), "ffpm", input, Scope::All).unwrap()
 }
 
 fn around(input: &str) -> (Option<String>, Option<String>) {
@@ -148,4 +148,18 @@ fn a_board_lists_hymns_and_passages_in_order() {
     }
     let first = ask("4 2");
     assert_eq!(ask(&first.entry.clone().unwrap().query), first);
+}
+
+#[test]
+fn a_tab_only_answers_with_its_own_content() {
+    let within = |input: &str, scope| reply(&repository(), "ffpm", input, scope).unwrap().answer;
+    assert!(matches!(within("2", Scope::Hymns), Answer::Hymn(_)));
+    assert!(matches!(within("Jao 2", Scope::Bible), Answer::Passages(_)));
+    for (input, scope) in [("2", Scope::Bible), ("Jao 2", Scope::Hymns)] {
+        assert!(matches!(within(input, scope), Answer::Search(_)));
+    }
+    let Answer::Search(verses) = within("fitiavana", Scope::Bible) else {
+        panic!("recherche attendue");
+    };
+    assert_eq!((verses.hymns.total, verses.verses.total), (0, 12));
 }

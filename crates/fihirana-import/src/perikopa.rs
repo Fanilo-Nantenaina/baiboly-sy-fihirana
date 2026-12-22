@@ -1,5 +1,21 @@
 use crate::report::Report;
 pub use fihirana_core::lectionary::{Reading, Series, Sunday};
+use fihirana_core::reference::BOOK_NUMBERS;
+
+/// « 1 Kor. 12.2-11 » s’écrit « I Kor. 12.2-11 » dans le livre.
+fn with_roman_books(references: &str) -> String {
+    let roman = |part: &str| {
+        BOOK_NUMBERS.iter().enumerate().find_map(|(i, number)| {
+            let rest = part.strip_prefix(&format!("{} ", i + 1))?;
+            Some(format!("{number} {rest}"))
+        })
+    };
+    references
+        .split(" ; ")
+        .map(|part| roman(part).unwrap_or_else(|| part.to_owned()))
+        .collect::<Vec<_>>()
+        .join(" ; ")
+}
 
 fn uncertain(s: &str) -> bool {
     s.contains('?')
@@ -7,7 +23,7 @@ fn uncertain(s: &str) -> bool {
 
 fn reading(col: &str, loc: &str, report: &mut Report) -> Option<Reading> {
     let (reference, hymns) = col.split_once(';').unwrap_or((col, ""));
-    let reference = reference.trim().trim_end_matches('?').trim().to_owned();
+    let reference = with_roman_books(reference.trim().trim_end_matches('?').trim());
     if reference.is_empty() {
         return None;
     }
@@ -78,7 +94,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
                 );
             }
             let ot = ot.trim().trim_end_matches('?').trim();
-            sunday.old_testament = (!ot.is_empty()).then(|| ot.to_owned());
+            sunday.old_testament = (!ot.is_empty()).then(|| with_roman_books(ot));
         } else if let Some(other) = line.strip_prefix('=') {
             sunday.same_as = Some(other.trim().to_owned());
         } else if let Some(note) = line.strip_prefix('>') {

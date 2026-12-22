@@ -1,6 +1,7 @@
 use crate::model::Book;
 use crate::text::fold;
 
+pub const BOOK_NUMBERS: [&str; 3] = ["I", "II", "III"];
 const VERSES_MAX: u32 = 1000;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -60,9 +61,14 @@ pub struct BookIndex {
 
 fn key(name: &str) -> String {
     let trimmed = name.trim();
-    let roman = [("III ", "3 "), ("II ", "2 "), ("I ", "1 ")]
-        .iter()
-        .find_map(|(r, n)| trimmed.strip_prefix(r).map(|rest| format!("{n}{rest}")))
+    let roman = trimmed
+        .split_once(' ')
+        .and_then(|(number, rest)| {
+            let n = BOOK_NUMBERS
+                .iter()
+                .position(|r| r.eq_ignore_ascii_case(number))?;
+            Some(format!("{} {rest}", n + 1))
+        })
         .unwrap_or_else(|| trimmed.to_owned());
     fold(&roman).replace(' ', "")
 }

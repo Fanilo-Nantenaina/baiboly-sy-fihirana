@@ -3,7 +3,7 @@ use fihirana_core::lectionary::{Direction, Lectionary, SeriesSetting, Sunday, Su
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::profile::{self, Profile};
-use fihirana_core::query::{self, Reply};
+use fihirana_core::query::{self, Reply, Scope};
 use fihirana_core::quote::{self, Quote, VerseId};
 use fihirana_core::related::{self, Pairings};
 use fihirana_core::repository::{ContentRepository, RepositoryError, RepositoryResult};
@@ -50,8 +50,8 @@ impl Library {
         &self.profile
     }
 
-    pub fn ask(&self, input: &str) -> RepositoryResult<Reply> {
-        query::reply(self.repository.as_ref(), &self.profile.hymnal, input)
+    pub fn ask(&self, input: &str, scope: Scope) -> RepositoryResult<Reply> {
+        query::reply(self.repository.as_ref(), &self.profile.hymnal, input, scope)
     }
 
     pub fn related(&self, input: &str) -> RepositoryResult<Vec<Entry>> {

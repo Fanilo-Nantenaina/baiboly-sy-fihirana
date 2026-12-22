@@ -5,7 +5,7 @@ use fihirana_core::lectionary::{Direction, SeriesSetting, SundayReadings};
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::profile::Profile;
-use fihirana_core::query::Reply;
+use fihirana_core::query::{Reply, Scope};
 use fihirana_core::quote::{Quote, VerseId};
 use fihirana_core::shelf::Entry;
 use std::sync::Mutex;
@@ -19,8 +19,8 @@ pub fn profile(state: Shared<'_>) -> CommandResult<Profile> {
 }
 
 #[tauri::command]
-pub fn ask(state: Shared<'_>, input: String) -> CommandResult<Reply> {
-    with(&state, |l| l.ask(&input))
+pub fn ask(state: Shared<'_>, input: String, scope: Option<Scope>) -> CommandResult<Reply> {
+    with(&state, |l| l.ask(&input, scope.unwrap_or_default()))
 }
 
 #[tauri::command]

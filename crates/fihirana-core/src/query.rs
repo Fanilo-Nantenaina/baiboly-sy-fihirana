@@ -1,12 +1,12 @@
 use crate::board;
 use crate::citations::{self, Place};
-use crate::model::{Answer, Hymn, HymnSummary, Hymnal, Passage};
+use crate::model::{Answer, HitGroup, Hymn, HymnSummary, Hymnal, Passage};
 use crate::quote::join_labels;
 use crate::reference::{self, Range};
 use crate::repository::{ContentRepository, RepositoryResult};
 use crate::shelf::Entry;
 use crate::text::fold;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 const HITS_PER_GROUP: u32 = 100;
 
@@ -139,22 +139,47 @@ fn passages_reply(
     })
 }
 
+/// Ce que la saisie peut désigner : tout, ou le seul contenu de l’onglet où elle est faite.
+#[derive(Deserialize, Clone, Copy, Default, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Scope {
+    #[default]
+    All,
+    Bible,
+    Hymns,
+}
+
+fn search(store: &dyn ContentRepository, input: &str, scope: Scope) -> RepositoryResult<Reply> {
+    let mut results = store.search(input, HITS_PER_GROUP)?;
+    match scope {
+        Scope::All => {}
+        Scope::Bible => results.hymns = HitGroup::default(),
+        Scope::Hymns => results.verses = HitGroup::default(),
+    }
+    Ok(Reply::alone(Answer::Search(results)))
+}
+
 pub fn reply(
     store: &dyn ContentRepository,
     default_hymnal: &str,
     input: &str,
+    scope: Scope,
 ) -> RepositoryResult<Reply> {
     let input = input.trim();
     if input.is_empty() {
         return Ok(Reply::alone(Answer::Nothing));
     }
     let hymnals = store.hymnals()?;
-    if let Some((hymnal, number)) = hymn_request(input, &hymnals, default_hymnal)
+    if scope != Scope::Bible
+        && let Some((hymnal, number)) = hymn_request(input, &hymnals, default_hymnal)
         && let Some(hymn) = store.hymn(&hymnal, number)?
     {
         return hymn_reply(store, hymn);
     }
-    let ranges = reference::parse(input, store.book_index()).unwrap_or_default();
+    let ranges = match scope {
+        Scope::Hymns => Vec::new(),
+        _ => reference::parse(input, store.book_index()).unwrap_or_default(),
+    };
     let mut passages = Vec::new();
     for range in &ranges {
         passages.extend(store.passage(range)?);
@@ -164,7 +189,9 @@ pub fn reply(
     {
         return Ok(reply);
     }
-    if let Some(board) = board::read(store, &hymnals, default_hymnal, input)? {
+    if scope != Scope::Bible
+        && let Some(board) = board::read(store, &hymnals, default_hymnal, input)?
+    {
         return Ok(Reply {
             entry: Some(board.entry()),
             ..Reply::alone(Answer::Board(board))
@@ -173,9 +200,7 @@ pub fn reply(
     if let Some(reply) = passages_reply(store, &ranges, passages) {
         return Ok(reply);
     }
-    Ok(Reply::alone(Answer::Search(
-        store.search(input, HITS_PER_GROUP)?,
-    )))
+    search(store, input, scope)
 }
 
 #[cfg(test)]
