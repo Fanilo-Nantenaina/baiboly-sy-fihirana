@@ -30,9 +30,16 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
   const { celebration, series, notes } = sunday;
   const readings = readingsOf(sunday);
   const hymns = [...new Set(readings.flatMap(({ reading }) => reading.hymns))];
-  const entries = hymns.map((hymn) => ({ query: String(hymn), label: `Hira ${hymn}` }));
-  const openHymn = (hymn: number) =>
-    onOpen(String(hymn), { entries, position: hymns.indexOf(hymn) });
+  const openAmong = (numbers: number[], hymn: number) =>
+    onOpen(String(hymn), {
+      entries: numbers.map((n) => ({ query: String(n), label: `Hira ${n}` })),
+      position: numbers.indexOf(hymn),
+    });
+  const openRange = (first: number, last: number) =>
+    openAmong(
+      Array.from({ length: last - first + 1 }, (_, index) => first + index),
+      first,
+    );
   return (
     <article className="sunday">
       <TitleBadge
@@ -45,7 +52,8 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
           kind={kind}
           reading={reading}
           onOpen={onOpen}
-          onOpenHymn={openHymn}
+          onOpenHymn={(hymn) => openAmong(hymns, hymn)}
+          onOpenRange={openRange}
         />
       ))}
       {notes.map((note) => (

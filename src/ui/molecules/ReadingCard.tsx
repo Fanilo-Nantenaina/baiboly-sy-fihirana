@@ -8,19 +8,30 @@ interface ReadingCardProps {
   reading: Reading;
   onOpen: (query: string) => void;
   onOpenHymn: (hymn: number) => void;
+  onOpenRange: (first: number, last: number) => void;
 }
 
-export function ReadingCard({ kind, reading, onOpen, onOpenHymn }: ReadingCardProps) {
-  const { label, reference, hymns } = reading;
+export function ReadingCard({ kind, reading, onOpen, onOpenHymn, onOpenRange }: ReadingCardProps) {
+  const { label, reference, hymns, hymn_ranges: ranges = [] } = reading;
   return (
     <ContentCard label={label ?? kind}>
       <button type="button" className="reading-card__reference" onClick={() => onOpen(reference)}>
         {reference}
         <Icon name="forward" />
       </button>
-      {hymns.length > 0 && (
+      {hymns.length + ranges.length > 0 && (
         <div className="reading-card__hymns" role="group" aria-label="Hira">
           <Icon name="music" />
+          {ranges.map(([first, last]) => (
+            <Button
+              key={first}
+              variant="chip"
+              aria-label={`Hira ${first} ka hatramin’ny ${last}`}
+              onClick={() => onOpenRange(first, last)}
+            >
+              {first}-{last}
+            </Button>
+          ))}
           {hymns.map((hymn) => (
             <Button key={hymn} variant="chip" onClick={() => onOpenHymn(hymn)}>
               {hymn}
