@@ -27,6 +27,7 @@ export interface Passage {
 
 export interface Stanza {
   n: number;
+  heading?: string;
   lines: string[];
   refrain_after: boolean;
 }
@@ -36,6 +37,7 @@ export interface Hymn {
   hymnal_name: string;
   number: number;
   title: string | null;
+  subtitle: string | null;
   note: string | null;
   first_line: string;
   stanzas: Stanza[];
