@@ -99,7 +99,7 @@ Essai en ligne de commande :
 cargo run --release -p fihirana-store --example ask -- content/fihirana.sqlite "Jao 3:16-21; Sal 23"
 ```
 
-Une seule saisie suffit : un numéro (`452`, `fan 12`, `a 3`) ouvre le chant, une ou plusieurs références
+Une seule saisie suffit : un numéro (`452`, `fan 12` ou `ff 12`, `a 3`) ouvre le chant, une ou plusieurs références
 séparées par `;` ouvrent les passages ensemble, tout autre texte lance la recherche.
 
 ## Format canonique

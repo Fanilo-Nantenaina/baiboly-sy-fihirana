@@ -1,7 +1,7 @@
 use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{Direction, Lectionary, SeriesSetting, Sunday, SundayReadings};
 use fihirana_core::liturgy::Service;
-use fihirana_core::model::{Book, HymnSummary};
+use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::profile::{self, Profile};
 use fihirana_core::query::{self, Reply};
 use fihirana_core::quote::{self, Quote, VerseId};
@@ -65,7 +65,7 @@ impl Library {
         self.repository.books().to_vec()
     }
 
-    pub fn hymnals(&self) -> RepositoryResult<Vec<(String, String)>> {
+    pub fn hymnals(&self) -> RepositoryResult<Vec<Hymnal>> {
         self.repository.hymnals()
     }
 

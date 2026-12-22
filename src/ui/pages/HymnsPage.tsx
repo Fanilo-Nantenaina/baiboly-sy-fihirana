@@ -18,12 +18,12 @@ export function HymnsPage() {
   const { query, hymnal } = location;
   const liked = favorites.filter(hymnRefOf);
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
-  const chosen = hymnals.data?.find(([id]) => id === hymnal);
-  if (chosen) return <HymnListPage hymnal={chosen[0]} name={chosen[1]} />;
+  const chosen = hymnals.data?.find(({ id }) => id === hymnal);
+  if (chosen) return <HymnListPage hymnal={chosen.id} name={chosen.name} />;
   return (
     <Screen title="Fihirana" actions={<SettingsButton />} error={hymnals.error} scrollKey="hymnals">
       <div className="card-stack">
-        {hymnals.data?.map(([id, name]) => (
+        {hymnals.data?.map(({ id, name }) => (
           <HymnalCard
             key={id}
             id={id}

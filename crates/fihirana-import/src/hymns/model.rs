@@ -55,5 +55,6 @@ pub struct Hymn {
 pub struct Hymnal {
     pub id: &'static str,
     pub name: &'static str,
+    pub abbrev: &'static str,
     pub hymns: Vec<Hymn>,
 }

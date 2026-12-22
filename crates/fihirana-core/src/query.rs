@@ -1,4 +1,4 @@
-use crate::model::{Answer, Hymn, HymnSummary, Passage};
+use crate::model::{Answer, Hymn, HymnSummary, Hymnal, Passage};
 use crate::quote::join_labels;
 use crate::reference::{self, Range};
 use crate::repository::{ContentRepository, RepositoryResult};
@@ -27,24 +27,22 @@ impl Reply {
     }
 }
 
-fn hymnal_for(prefix: &str, hymnals: &[(String, String)]) -> Option<String> {
+fn hymnal_for(prefix: &str, hymnals: &[Hymnal]) -> Option<String> {
     let p = fold(prefix);
+    let named = |h: &&Hymnal| h.id == p || h.abbrev == p;
+    let begins = |h: &&Hymnal| {
+        fold(&h.name)
+            .split(' ')
+            .any(|w| w.starts_with(&p) && w != "fihirana")
+    };
     hymnals
         .iter()
-        .find(|(id, name)| {
-            *id == p
-                || fold(name)
-                    .split(' ')
-                    .any(|w| w.starts_with(&p) && w != "fihirana")
-        })
-        .map(|(id, _)| id.clone())
+        .find(named)
+        .or_else(|| hymnals.iter().find(begins))
+        .map(|h| h.id.clone())
 }
 
-fn hymn_request(
-    input: &str,
-    hymnals: &[(String, String)],
-    default_hymnal: &str,
-) -> Option<(String, u32)> {
+fn hymn_request(input: &str, hymnals: &[Hymnal], default_hymnal: &str) -> Option<(String, u32)> {
     let digits = input.trim_start_matches(|c: char| !c.is_ascii_digit());
     let number: u32 = digits.trim().parse().ok()?;
     let prefix = input[..input.len() - digits.len()].trim();
@@ -159,12 +157,18 @@ pub fn reply(
 mod tests {
     use super::*;
 
-    fn hymnals() -> Vec<(String, String)> {
-        vec![
-            ("ffpm".into(), "Fihirana FFPM".into()),
-            ("fanampiny".into(), "Fihirana Fanampiny".into()),
-            ("antema".into(), "Antema".into()),
+    fn hymnals() -> Vec<Hymnal> {
+        [
+            ("ffpm", "Fihirana FFPM", "ffpm"),
+            ("fanampiny", "Fihirana Fanampiny", "ff"),
+            ("antema", "Antema", "ant"),
         ]
+        .map(|(id, name, abbrev)| Hymnal {
+            id: id.into(),
+            name: name.into(),
+            abbrev: abbrev.into(),
+        })
+        .into()
     }
 
     #[test]
@@ -174,6 +178,14 @@ mod tests {
         assert_eq!(
             hymn_request("fan 12", &h, "ffpm"),
             Some(("fanampiny".into(), 12))
+        );
+        assert_eq!(
+            hymn_request("FF 17", &h, "ffpm"),
+            Some(("fanampiny".into(), 17))
+        );
+        assert_eq!(
+            hymn_request("ffpm 17", &h, "ffpm"),
+            Some(("ffpm".into(), 17))
         );
         assert_eq!(hymn_request("a3", &h, "ffpm"), Some(("antema".into(), 3)));
         assert_eq!(hymn_request("Sal 23", &h, "ffpm"), None);

@@ -12,6 +12,13 @@ pub struct Book {
     pub chapters: u32,
 }
 
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Hymnal {
+    pub id: String,
+    pub name: String,
+    pub abbrev: String,
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum BreakKind {

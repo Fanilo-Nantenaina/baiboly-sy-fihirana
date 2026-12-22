@@ -54,11 +54,11 @@ pub fn write(
                 }
             }
         }
-        let mut hymnal = tx.prepare("INSERT INTO hymnals VALUES (?1, ?2, ?3)")?;
+        let mut hymnal = tx.prepare("INSERT INTO hymnals VALUES (?1, ?2, ?3, ?4)")?;
         let mut hymn =
             tx.prepare("INSERT INTO hymns VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)")?;
         for (i, h) in hymnals.iter().enumerate() {
-            hymnal.execute(params![h.id, i, h.name])?;
+            hymnal.execute(params![h.id, i, h.name, h.abbrev])?;
             for x in &h.hymns {
                 let section = x.section.as_ref().map(serde_json::to_string).transpose()?;
                 let refrain = x.refrain.as_ref().map(serde_json::to_string).transpose()?;

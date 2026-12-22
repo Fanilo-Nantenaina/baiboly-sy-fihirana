@@ -10,14 +10,15 @@ use std::{env, fs, process};
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
 
-const HYMNALS: [(&str, &str, &str); 3] = [
-    ("ffpm", "Fihirana FFPM", "01_fihirana_ffpm.json"),
+const HYMNALS: [(&str, &str, &str, &str); 3] = [
+    ("ffpm", "Fihirana FFPM", "ffpm", "01_fihirana_ffpm.json"),
     (
         "fanampiny",
         "Fihirana Fanampiny",
+        "ff",
         "02_fihirana_fanampiny.json",
     ),
-    ("antema", "Antema", "03_antema.json"),
+    ("antema", "Antema", "ant", "03_antema.json"),
 ];
 
 fn profiles() -> Vec<Profile> {
@@ -66,7 +67,7 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
 
     let mut hymn_counts = Vec::new();
     let mut hymnals = Vec::new();
-    for (id, name, file) in HYMNALS {
+    for (id, name, abbrev, file) in HYMNALS {
         let mut raw: BTreeMap<String, RawHymn> = serde_json::from_str(&fs::read_to_string(
             sources.join("Fihirana-FFPM").join(file),
         )?)?;
@@ -79,7 +80,7 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
             }
             raw.extend(fixes);
         }
-        let mut hymnal = hymns::build(id, name, raw, &mut report);
+        let mut hymnal = hymns::build(id, name, abbrev, raw, &mut report);
         let sections = sources.join(format!("corrections/fizarana-{id}.txt"));
         if sections.exists() {
             Sections::parse(&fs::read_to_string(sections)?, &mut report)

@@ -174,4 +174,8 @@ export interface Service {
   sections: LiturgySection[];
 }
 
-export type Hymnal = [id: string, name: string];
+export interface Hymnal {
+  id: string;
+  name: string;
+  abbrev: string;
+}

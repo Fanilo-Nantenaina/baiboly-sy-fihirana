@@ -1,5 +1,6 @@
 use fihirana_core::model::{
-    Book, Hit, HitGroup, Hymn, HymnSummary, Passage, PassageVerse, SearchResults, Stanza, Verse,
+    Book, Hit, HitGroup, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults, Stanza,
+    Verse,
 };
 use fihirana_core::reference::{BookIndex, Range};
 use fihirana_core::repository::{
@@ -67,10 +68,16 @@ fn failure(e: rusqlite::Error) -> RepositoryError {
 }
 
 impl SqliteRepository {
-    fn load_hymnals(&self) -> rusqlite::Result<Vec<(String, String)>> {
+    fn load_hymnals(&self) -> rusqlite::Result<Vec<Hymnal>> {
         self.db
-            .prepare("SELECT id, name FROM hymnals ORDER BY ord")?
-            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .prepare("SELECT id, name, abbrev FROM hymnals ORDER BY ord")?
+            .query_map([], |r| {
+                Ok(Hymnal {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    abbrev: r.get(2)?,
+                })
+            })?
             .collect()
     }
 
@@ -221,7 +228,7 @@ impl ContentRepository for SqliteRepository {
         &self.index
     }
 
-    fn hymnals(&self) -> RepositoryResult<Vec<(String, String)>> {
+    fn hymnals(&self) -> RepositoryResult<Vec<Hymnal>> {
         self.load_hymnals().map_err(failure)
     }
 

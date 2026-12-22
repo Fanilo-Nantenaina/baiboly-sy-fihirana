@@ -32,7 +32,7 @@ fn repository() -> SqliteRepository {
         }
     }
     db.execute(
-        "INSERT INTO hymnals VALUES ('ffpm', 0, 'Fihirana FFPM')",
+        "INSERT INTO hymnals VALUES ('ffpm', 0, 'Fihirana FFPM', 'ffpm')",
         [],
     )
     .unwrap();

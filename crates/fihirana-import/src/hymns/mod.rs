@@ -141,6 +141,8 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
         report.review("Fihirana : « sns » restant", &loc, "rappel non traité");
     }
     let first_line = stanzas[0].lines[0]
+        .trim_start_matches(":,:")
+        .trim_start()
         .trim_end_matches([',', ';', ':', '.', '!', '?', ' ', '\u{A0}', '\u{202F}'])
         .to_owned();
     let title = Some(clean_inline(&raw.title)).filter(|t| !t.is_empty());
@@ -159,6 +161,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
 pub fn build(
     id: &'static str,
     name: &'static str,
+    abbrev: &'static str,
     raw: BTreeMap<String, RawHymn>,
     report: &mut Report,
 ) -> Hymnal {
@@ -187,5 +190,10 @@ pub fn build(
         .iter()
         .filter_map(|(&n, h)| build_hymn(n, h, id, report))
         .collect();
-    Hymnal { id, name, hymns }
+    Hymnal {
+        id,
+        name,
+        abbrev,
+        hymns,
+    }
 }

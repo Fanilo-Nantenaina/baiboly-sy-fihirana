@@ -3,7 +3,7 @@ use crate::library::Library;
 use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{Direction, SeriesSetting, SundayReadings};
 use fihirana_core::liturgy::Service;
-use fihirana_core::model::{Book, HymnSummary};
+use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::profile::Profile;
 use fihirana_core::query::Reply;
 use fihirana_core::quote::{Quote, VerseId};
@@ -38,7 +38,7 @@ pub fn books(state: Shared<'_>) -> CommandResult<Vec<Book>> {
 }
 
 #[tauri::command]
-pub fn hymnals(state: Shared<'_>) -> CommandResult<Vec<(String, String)>> {
+pub fn hymnals(state: Shared<'_>) -> CommandResult<Vec<Hymnal>> {
     with(&state, |l| l.hymnals())
 }
 
