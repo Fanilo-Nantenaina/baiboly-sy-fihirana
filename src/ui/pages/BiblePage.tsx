@@ -3,6 +3,7 @@ import { useNavigation, useTabLocation } from "../../application/navigation/stor
 import { usePlan } from "../../application/plan/store";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
+import { useQueue } from "../../application/useQueue";
 import { booksNamed, type Testament } from "../../domain/bookGroups";
 import { hymnRefOf } from "../../domain/hymnEntry";
 import type { Book, Entry } from "../../domain/types";
@@ -14,6 +15,7 @@ import { SearchBar } from "../molecules/SearchBar";
 import { SettingsButton } from "../molecules/SettingsButton";
 import { BookGrid, BookPicker } from "../organisms/BookPicker";
 import { FavoriteList } from "../organisms/FavoriteList";
+import { ReadingQueue } from "../organisms/ReadingQueue";
 import { Screen } from "../templates/Screen";
 import { BookPage } from "./BookPage";
 import { PlanPage } from "./PlanPage";
@@ -29,11 +31,12 @@ export function BiblePage() {
   const { plan } = usePlan();
   const [draft, setDraft] = useState("");
   const [testament, setTestament] = useState<Testament>("OT");
+  const queue = useQueue();
   const { query } = location;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
   if (location.plan) return <PlanPage />;
   const book = books.find((b) => b.id === location.book);
-  if (book) return <BookPage book={book} chapter={location.chapter} />;
+  if (book) return <BookPage book={book} chapter={location.chapter} queue={queue} />;
 
   const isPassage = (entry: Entry) => hymnRefOf(entry) === null;
   const liked = favorites.filter(isPassage);
@@ -61,6 +64,7 @@ export function BiblePage() {
       }
       error={error}
       scrollKey="books"
+      footer={<ReadingQueue queue={queue} onOpen={(input) => go({ tab: "bible", query: input })} />}
     >
       {found.length > 0 ? (
         <BookGrid books={found} onSelect={openBook} />

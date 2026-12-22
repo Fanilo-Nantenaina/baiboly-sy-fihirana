@@ -17,7 +17,7 @@ export function LinkedText({ text, start, links, onOpen }: LinkedTextProps) {
         key={index}
         href={`#${query}`}
         className="text-link"
-        aria-label={`Sokafy ${query}`}
+        aria-label={`Sokafana ${query}`}
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();

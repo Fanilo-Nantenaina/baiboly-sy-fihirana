@@ -66,20 +66,26 @@ export function SundayPage() {
   );
   return (
     <Screen title="Perikopa" actions={<SettingsButton />} toolbar={toolbar} error={sunday.error}>
-      {!settings.series && sunday.data && (
+      {sunday.data && (
         <>
-          <Message>
-            Andiany fahafiry no ampiasain’ny fiangonanao amin’ity taona litorjika ity ?
-          </Message>
+          {!settings.series && (
+            <Message>
+              Andiany fahafiry no ampiasain’ny fiangonanao amin’ity taona litorjika ity ?
+            </Message>
+          )}
           <SeriesPicker
             liturgicalYear={sunday.data.celebration.liturgical_year}
-            value={null}
+            value={settings.series && sunday.data.series}
             onChange={(series) => update({ series })}
           />
         </>
       )}
       {settings.series && sunday.data && (
-        <div key={sunday.data.celebration.name} className="reader__page" data-from="fade">
+        <div
+          key={`${sunday.data.celebration.name} ${sunday.data.series}`}
+          className="reader__page"
+          data-from="fade"
+        >
           <SundayCard sunday={sunday.data} onOpen={open} onCollect={collect} />
         </div>
       )}

@@ -44,7 +44,7 @@
 
 .passage--book .verse-block--line,
 .passage--book .verse-block--stanza {
-  padding-inline-start: 2.6em;
+  padding-inline-start: 1.3em;
   text-align: start;
   text-indent: -1.3em;
 }
@@ -74,4 +74,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.refrain {
+  margin: 20px 0 0 2.4em;
+  padding: 2px 0 2px 16px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.refrain__label {
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-style: italic;
 }

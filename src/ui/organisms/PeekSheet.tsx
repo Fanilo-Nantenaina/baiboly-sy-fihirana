@@ -38,7 +38,7 @@ export function PeekSheet({ query, onOpen, onClose }: PeekSheetProps) {
           if (query !== null) onOpen(query);
         }}
       >
-        Sokafy
+        Sokafana
       </Button>
     </Sheet>
   );

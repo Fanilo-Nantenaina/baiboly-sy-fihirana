@@ -64,29 +64,57 @@
 }
 
 .choice-bar[data-visible="true"] {
-  max-height: 140px;
+  max-height: 260px;
+  padding-block: 10px;
   opacity: 1;
   transform: none;
 }
 
-.choice-bar .button {
-  margin: 10px 0;
+.choice-bar__actions,
+.whole-chapter {
+  display: flex;
+  gap: 10px;
+}
+
+.whole-chapter {
+  margin-top: 16px;
+}
+
+.choice-bar__actions .button--primary,
+.whole-chapter .button--primary {
+  flex: 1;
+}
+
+.choice-bar .picker-hint {
+  margin-top: 8px;
+}
+
+.chosen-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.choice-bar .chosen-chips {
+  margin-bottom: 10px;
+}
+
+.chosen-chips .button {
+  flex: none;
+  border-radius: 24px;
+  animation: page-in 0.24s ease-out;
+}
+
+.chosen-chips .icon {
+  width: 16px;
+  height: 16px;
 }
 
 .hymn-pad {
   display: grid;
   gap: 12px;
   margin-top: 16px;
-}
-
-.hymn-pad__chosen {
-  border-radius: 24px;
-  animation: page-in 0.24s ease-out;
-}
-
-.hymn-pad__chosen .icon {
-  width: 16px;
-  height: 16px;
 }
 
 .hymn-pad__display {

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useAsync } from "../../application/useAsync";
+import { useQueue } from "../../application/useQueue";
 import { hymnTyped, PAD_DIGITS, reachableDigits } from "../../domain/hymnPad";
 import type { Hymnal } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
+import { ChosenChips } from "../molecules/ChosenChips";
 
 interface HymnPadProps {
   hymnal: Hymnal;
@@ -15,50 +17,39 @@ interface HymnPadProps {
 export function HymnPad({ hymnal, onOpen }: HymnPadProps) {
   const index = useAsync(() => api.hymnIndex(hymnal.id), [hymnal.id]).data ?? [];
   const [digits, setDigits] = useState("");
-  const [board, setBoard] = useState<string[]>([]);
+  const board = useQueue();
   useEffect(() => setDigits(""), [hymnal.id]);
   const hymn = hymnTyped(index, digits);
   const reachable = reachableDigits(index, digits);
-  const typed = hymn ? [`${hymnal.id} ${hymn.number}`] : [];
-  const queries = [...board, ...typed];
+  const typed = hymn && `${hymnal.id} ${hymn.number}`;
+  const waiting = board.items.length;
   const add = () => {
-    setBoard(queries);
+    if (typed) board.add(typed);
     setDigits("");
   };
   const open = () => {
-    onOpen(queries.join(" ; "));
-    setBoard([]);
+    onOpen(board.take(typed));
     setDigits("");
   };
   return (
     <section className="hymn-pad">
-      {board.length > 0 && (
-        <div className="option-row" role="group" aria-label="Hira voafidy">
-          {board.map((query, position) => (
-            <Button
-              key={`${position} ${query}`}
-              variant="chip"
-              className="hymn-pad__chosen"
-              aria-label={`Esory ny ${query}`}
-              onClick={() => setBoard(board.filter((_, other) => other !== position))}
-            >
-              {query.replace(/^ffpm /, "")} <Icon name="close" />
-            </Button>
-          ))}
-        </div>
-      )}
+      <ChosenChips
+        label="Hira voafidy"
+        items={board.items.map((query) => query.replace(/^ffpm /, ""))}
+        onRemove={board.remove}
+      />
       <button
         type="button"
         className="hymn-pad__display"
-        disabled={queries.length === 0}
+        disabled={!typed && waiting === 0}
         onClick={open}
       >
         <span className="hymn-pad__number">{digits || "–"}</span>
         <span className="hymn-pad__line" aria-live="polite">
-          {hymn?.first_line ?? (board.length > 0 ? `${board.length} hira voafidy` : hymnal.name)}
+          {hymn?.first_line ?? (waiting > 0 ? `${waiting} hira voafidy` : hymnal.name)}
         </span>
         <span className="hymn-pad__open">
-          Sokafy <Icon name="forward" />
+          Sokafana <Icon name="forward" />
         </span>
       </button>
       <div className="hymn-pad__keys">

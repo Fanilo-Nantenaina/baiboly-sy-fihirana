@@ -2,6 +2,7 @@ import { useAsync } from "../../application/useAsync";
 import { chapterName, numbersBySection, type VerseRange } from "../../domain/chapters";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
+import { Icon } from "../atoms/Icon";
 import { NumberGrid } from "../molecules/NumberGrid";
 
 interface VersePickerProps {
@@ -10,17 +11,30 @@ interface VersePickerProps {
   range: VerseRange | null;
   onSelect: (n: number) => void;
   onWhole: () => void;
+  onAddWhole: () => void;
 }
 
-export function VersePicker({ book, chapter, range, onSelect, onWhole }: VersePickerProps) {
+export function VersePicker({
+  book,
+  chapter,
+  range,
+  onSelect,
+  onWhole,
+  onAddWhole,
+}: VersePickerProps) {
   const whole = `${book} ${chapter}`;
   const answer = useAsync(() => api.ask(whole, "bible"), [whole]).data?.answer;
   const verses = answer?.type === "passages" ? answer.value[0].verses : [];
   return (
     <>
-      <Button className="button--wide" onClick={onWhole}>
-        Sokafy manontolo ny {chapterName(chapter).toLowerCase()}
-      </Button>
+      <div className="whole-chapter">
+        <Button onClick={onWhole}>
+          Sokafana manontolo ny {chapterName(chapter).toLowerCase()}
+        </Button>
+        <Button variant="chip" aria-label="Ampio manontolo ny toko" onClick={onAddWhole}>
+          <Icon name="add" />
+        </Button>
+      </div>
       <p className="picker-hint">
         Na safidio ny andininy voalohany, dia ny farany raha andininy maromaro.
       </p>

@@ -27,7 +27,7 @@ function readingsOf({ old_testament, epistle, gospels }: SundayReadings): NamedR
 }
 
 export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
-  const { celebration, series, notes } = sunday;
+  const { celebration, notes } = sunday;
   const readings = readingsOf(sunday);
   const hymns = [...new Set(readings.flatMap(({ reading }) => reading.hymns))];
   const openAmong = (numbers: number[], hymn: number) =>
@@ -42,10 +42,7 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
     );
   return (
     <article className="sunday">
-      <TitleBadge
-        name={celebration.name}
-        subtitle={`${formatDate(celebration.date)} · Andiany ${"I".repeat(series)}`}
-      />
+      <TitleBadge name={celebration.name} subtitle={formatDate(celebration.date)} />
       {readings.map(({ kind, reading }) => (
         <ReadingCard
           key={`${kind} ${reading.reference}`}

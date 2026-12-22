@@ -2,27 +2,30 @@ import { useEffect, useState } from "react";
 import { morphFrom } from "../../application/appearance/reveal";
 import { useNavigation } from "../../application/navigation/store";
 import { chapterName, extendRange, rangeLabel, type VerseRange } from "../../domain/chapters";
+import type { Queue } from "../../application/useQueue";
 import type { Book } from "../../domain/types";
-import { Button } from "../atoms/Button";
 import { NumberGrid } from "../molecules/NumberGrid";
 import { SettingsButton } from "../molecules/SettingsButton";
 import { TitleBadge } from "../molecules/TitleBadge";
+import { ReadingQueue } from "../organisms/ReadingQueue";
 import { VersePicker } from "../organisms/VersePicker";
 import { Screen } from "../templates/Screen";
 
 interface BookPageProps {
   book: Book;
   chapter?: number;
+  queue: Queue;
 }
 
-export function BookPage({ book, chapter }: BookPageProps) {
+export function BookPage({ book, chapter, queue }: BookPageProps) {
   const { go, up } = useNavigation();
   const [range, setRange] = useState<VerseRange | null>(null);
   useEffect(() => setRange(null), [book.id, chapter]);
   const place = { tab: "bible", book: book.id } as const;
   const chapters = Array.from({ length: book.chapters }, (_, index) => index + 1);
   const read = (query: string) => go({ ...place, chapter, query });
-  const chosen = range && chapter !== undefined && rangeLabel(book.name, chapter, range);
+  const whole = `${book.name} ${chapter}`;
+  const chosen = range && chapter !== undefined ? rangeLabel(book.name, chapter, range) : null;
   return (
     <Screen
       title={book.name}
@@ -30,11 +33,7 @@ export function BookPage({ book, chapter }: BookPageProps) {
       actions={<SettingsButton />}
       scrollKey={`${book.id} ${chapter ?? ""}`}
       footer={
-        <div className="choice-bar" data-visible={!!chosen} inert={!chosen}>
-          <Button className="button--wide" onClick={() => chosen && read(chosen)}>
-            Sokafy ny {chosen}
-          </Button>
-        </div>
+        <ReadingQueue queue={queue} chosen={chosen} onAdded={() => setRange(null)} onOpen={read} />
       }
     >
       <TitleBadge
@@ -60,7 +59,8 @@ export function BookPage({ book, chapter }: BookPageProps) {
           chapter={chapter}
           range={range}
           onSelect={(n) => setRange(extendRange(range, n))}
-          onWhole={() => read(`${book.name} ${chapter}`)}
+          onWhole={() => read(queue.take(whole))}
+          onAddWhole={() => queue.add(whole)}
         />
       )}
     </Screen>

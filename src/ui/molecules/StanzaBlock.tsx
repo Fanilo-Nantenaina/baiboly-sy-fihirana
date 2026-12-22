@@ -7,17 +7,24 @@ interface StanzaBlockProps {
 }
 
 export function StanzaBlock({ label, lines, refrain = false }: StanzaBlockProps) {
+  const text = lines.map((line, index) => (
+    <p key={index} className="stanza__line">
+      {line}
+    </p>
+  ));
+  if (!refrain) {
+    return (
+      <ContentCard label={label} name={`Andininy ${label}`}>
+        {text}
+      </ContentCard>
+    );
+  }
   return (
-    <ContentCard
-      label={label}
-      name={refrain ? label : `Andininy ${label}`}
-      tone={refrain ? "accent" : "plain"}
-    >
-      {lines.map((line, index) => (
-        <p key={index} className="stanza__line">
-          {line}
-        </p>
-      ))}
-    </ContentCard>
+    <section className="refrain" aria-label={label}>
+      <span className="refrain__label" aria-hidden>
+        {label}
+      </span>
+      {text}
+    </section>
   );
 }

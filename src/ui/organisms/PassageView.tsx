@@ -77,7 +77,7 @@ export function PassageView({ passage, selection, focus, onPeek, onWhole }: Pass
           className="button--wide"
           onClick={() => onWhole(wholeChapter, verses[0].n)}
         >
-          Sokafy manontolo ny {chapterName(chapter).toLowerCase()}
+          Sokafana manontolo ny {chapterName(chapter).toLowerCase()}
         </Button>
       )}
     </article>
