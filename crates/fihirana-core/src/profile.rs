@@ -3,13 +3,49 @@ use serde::{Deserialize, Serialize};
 
 pub const DOCUMENT: &str = "profiles";
 
+/// Façon dont l’Église fixe ses lectures.
+#[derive(Serialize, Deserialize, Clone, Copy, Default, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Cycle {
+    #[default]
+    Series,
+    Dated,
+    Roman,
+}
+
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
+pub struct LectionarySource {
+    pub cycle: Cycle,
+    /// « Perikopa », « Vakiteny »…
+    pub title: String,
+    pub document: String,
+}
+
+/// Document de la liturgie et noms de ceux qui la disent.
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
+pub struct LiturgySource {
+    pub document: String,
+    pub pastor: String,
+    pub assembly: String,
+    pub leader: String,
+}
+
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 pub struct Profile {
     pub id: String,
     pub name: String,
-    pub hymnal: String,
-    pub lectionary: String,
-    pub liturgy: String,
+    pub short: String,
+    /// Recueils de cette Église ; le premier est celui que désigne un numéro seul.
+    pub hymnals: Vec<String>,
+    pub lectionary: LectionarySource,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub liturgy: Option<LiturgySource>,
     #[serde(default)]
     pub moments: Vec<MomentHymns>,
+}
+
+impl Profile {
+    pub fn main_hymnal(&self) -> &str {
+        self.hymnals.first().map_or("", String::as_str)
+    }
 }

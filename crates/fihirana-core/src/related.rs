@@ -1,6 +1,6 @@
 use crate::calendar::{Celebration, Date};
 use crate::echoes::{self, EchoRepository, HymnId};
-use crate::lectionary::{Direction, Lectionary, Reading, SeriesSetting, Sunday};
+use crate::lectionary::{Direction, Lectionary, Reading, SeriesSetting};
 use crate::query::hymn_request;
 use crate::reference::{self, BookIndex, Range};
 use crate::repository::{ContentRepository, RepositoryResult};
@@ -33,21 +33,15 @@ fn hymns_of(reading: &Reading) -> Vec<u32> {
 }
 
 impl Pairings {
-    pub fn new(sundays: &[Sunday], index: &BookIndex) -> Self {
+    pub fn new(lectionary: &dyn Lectionary, index: &BookIndex) -> Self {
         let mut pairings = Vec::new();
-        for sunday in sundays {
-            let readings = sunday
-                .readings
-                .iter()
-                .flat_map(|series| std::iter::once(&series.epistle).chain(&series.gospels));
-            for reading in readings {
-                for range in reference::parse(&reading.reference, index).unwrap_or_default() {
-                    pairings.push(Pairing {
-                        sunday: sunday.name.clone(),
-                        range,
-                        hymns: hymns_of(reading),
-                    });
-                }
+        for (sunday, reading) in lectionary.paired_with_hymns() {
+            for range in reference::parse(&reading.reference, index).unwrap_or_default() {
+                pairings.push(Pairing {
+                    sunday: sunday.into(),
+                    range,
+                    hymns: hymns_of(reading),
+                });
             }
         }
         Self(pairings)
@@ -219,7 +213,7 @@ pub fn around(
 
 /// Prochaines célébrations où l’on lit l’un de ces passages.
 pub fn celebrations(
-    lectionary: &Lectionary,
+    lectionary: &dyn Lectionary,
     index: &BookIndex,
     ranges: &[Range],
     from: Date,
@@ -231,11 +225,9 @@ pub fn celebrations(
         let sunday = lectionary.nearest(from, Direction::Forward, setting);
         from = sunday.celebration.date.plus(1);
         let read = sunday
-            .old_testament
+            .readings
             .iter()
-            .chain(sunday.epistle.iter().map(|r| &r.reference))
-            .chain(sunday.gospels.iter().map(|r| &r.reference))
-            .filter_map(|reference| reference::parse(reference, index))
+            .filter_map(|r| reference::parse(&r.reading.reference, index))
             .flatten()
             .any(|reading| ranges.iter().any(|range| range.overlaps(&reading)));
         if read && !found.iter().any(|c| c.name == sunday.celebration.name) {
@@ -251,7 +243,7 @@ pub fn celebrations(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::lectionary::Series;
+    use crate::lectionary::{Series, SeriesLectionary, Sunday};
     use crate::model::Book;
 
     fn index() -> BookIndex {
@@ -287,11 +279,11 @@ mod tests {
     fn pairs_hymns_and_passages_both_ways() {
         let index = index();
         let pairings = Pairings::new(
-            &[
+            &SeriesLectionary::new(vec![
                 sunday("Advento", "Mat. 21.1-9", &[44, 38]),
                 sunday("Sampankazo", "Mat. 21.1-9", &[38, 39]),
                 sunday("Noely", "Mat. 2.1-12", &[50]),
-            ],
+            ]),
             &index,
         );
         let ask = |input: &str| pairings.hymns_for(&reference::parse(input, &index).unwrap());

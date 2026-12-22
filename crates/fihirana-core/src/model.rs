@@ -19,6 +19,43 @@ pub struct Hymnal {
     pub id: String,
     pub name: String,
     pub abbrev: String,
+    /// Livre où un chant se cherche par sa page : « 123 », puis « 123b » pour le suivant.
+    #[serde(default)]
+    pub paged: bool,
+}
+
+const PAGE_ROOM: u32 = 100;
+
+impl Hymnal {
+    pub fn on_page(page: u32, rank: u32) -> u32 {
+        page * PAGE_ROOM + rank
+    }
+
+    /// Ce que l’on lit dans le livre pour ce chant.
+    pub fn mark(&self, number: u32) -> String {
+        if !self.paged {
+            return number.to_string();
+        }
+        let letter = char::from(b'a' + (number % PAGE_ROOM).min(25) as u8);
+        let page = number / PAGE_ROOM;
+        match letter {
+            'a' => page.to_string(),
+            _ => format!("{page}{letter}"),
+        }
+    }
+
+    pub fn number(&self, mark: &str) -> Option<u32> {
+        if !self.paged {
+            return mark.parse().ok();
+        }
+        let page = mark.trim_end_matches(|c: char| c.is_ascii_alphabetic());
+        let rank = match &mark.as_bytes()[page.len()..] {
+            [] => 0,
+            [letter] => u32::from(letter.to_ascii_lowercase() - b'a'),
+            _ => return None,
+        };
+        Some(Self::on_page(page.parse().ok()?, rank))
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
@@ -50,6 +87,7 @@ pub struct Verse {
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Stanza {
+    /// Zéro : le livre ne la numérote pas.
     pub n: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub heading: Option<String>,
@@ -68,6 +106,7 @@ pub struct Hymn {
     pub hymnal: String,
     pub hymnal_name: String,
     pub number: u32,
+    pub mark: String,
     pub section: Option<Section>,
     pub title: Option<String>,
     pub subtitle: Option<String>,
@@ -75,16 +114,19 @@ pub struct Hymn {
     pub first_line: String,
     pub stanzas: Vec<Stanza>,
     pub refrain: Option<Vec<String>>,
+    /// Le refrain se chante avant la première strophe.
+    #[serde(default)]
+    pub refrain_first: bool,
 }
 
 impl Hymn {
     pub fn label(&self) -> String {
-        format!("{} {}", self.hymnal_name, self.number)
+        format!("{} {}", self.hymnal_name, self.mark)
     }
 
     pub fn entry(&self) -> Entry {
         Entry {
-            query: format!("{} {}", self.hymnal, self.number),
+            query: format!("{} {}", self.hymnal, self.mark),
             label: self.label(),
             detail: Some(self.first_line.clone()),
         }
@@ -94,6 +136,7 @@ impl Hymn {
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct HymnSummary {
     pub number: u32,
+    pub mark: String,
     pub first_line: String,
     pub section: Option<Section>,
 }
@@ -159,7 +202,7 @@ pub struct SearchResults {
 #[serde(tag = "type", content = "value", rename_all = "snake_case")]
 pub enum Answer {
     Nothing,
-    Hymn(Hymn),
+    Hymn(Box<Hymn>),
     Passages(Vec<Passage>),
     Board(Board),
     Search(SearchResults),

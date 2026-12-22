@@ -1,5 +1,5 @@
-use crate::calendar::Date;
-use crate::lectionary::{Direction, Lectionary, Reading, SeriesSetting, SundayReadings};
+use crate::calendar::{Celebration, Date};
+use crate::lectionary::{DayReadings, Direction, Lectionary, SeriesSetting};
 use serde::{Deserialize, Serialize};
 
 /// Une célébration à venir, prête à afficher hors de l’application.
@@ -12,17 +12,11 @@ pub struct AgendaDay {
 }
 
 impl AgendaDay {
-    fn new(sunday: SundayReadings, series_known: bool) -> Self {
-        let series_known = series_known || sunday.same_for_all();
-        let Date { year, month, day } = sunday.celebration.date;
-        let chosen: Vec<Reading> = sunday
-            .epistle
-            .into_iter()
-            .chain(sunday.gospels)
-            .filter(|_| series_known)
-            .collect();
+    fn new(day: DayReadings, series_known: bool) -> Self {
         let mut hymns = Vec::new();
-        for reading in &chosen {
+        let mut readings = Vec::new();
+        for reading in day.known(series_known).map(|r| &r.reading) {
+            readings.push(reading.reference.clone());
             let ranges = reading.hymn_ranges.iter().map(|[a, b]| format!("{a}-{b}"));
             for hymn in reading.hymns.iter().map(u32::to_string).chain(ranges) {
                 if !hymns.contains(&hymn) {
@@ -30,14 +24,11 @@ impl AgendaDay {
                 }
             }
         }
+        let Celebration { date, name, .. } = day.celebration;
         Self {
-            date: format!("{year:04}-{month:02}-{day:02}"),
-            name: sunday.celebration.name,
-            readings: sunday
-                .old_testament
-                .into_iter()
-                .chain(chosen.into_iter().map(|r| r.reference))
-                .collect(),
+            date: format!("{:04}-{:02}-{:02}", date.year, date.month, date.day),
+            name,
+            readings,
             hymns,
         }
     }
@@ -45,7 +36,7 @@ impl AgendaDay {
 
 /// Les `count` prochaines célébrations ; sans série choisie, seulement ce qui n’en dépend pas.
 pub fn upcoming(
-    lectionary: &Lectionary,
+    lectionary: &dyn Lectionary,
     from: Date,
     count: usize,
     setting: Option<SeriesSetting>,
@@ -69,20 +60,20 @@ pub fn upcoming(
 mod tests {
     use super::*;
     use crate::calendar;
-    use crate::lectionary::{Series, Sunday};
+    use crate::lectionary::{Reading, Series, SeriesLectionary, Sunday};
 
     fn today() -> Date {
         Date::new(2026, 12, 22)
     }
 
-    fn lectionary(series: &[u8]) -> Lectionary {
+    fn lectionary(series: &[u8]) -> SeriesLectionary {
         let reading = |reference: &str, hymns: &[u32]| Reading {
             reference: reference.into(),
             hymns: hymns.into(),
             hymn_ranges: vec![[10, 12]],
             ..Default::default()
         };
-        Lectionary::new(vec![Sunday {
+        SeriesLectionary::new(vec![Sunday {
             name: calendar::next(today()).name,
             old_testament: Some("Isa. 9.1-6".into()),
             readings: vec![Series {

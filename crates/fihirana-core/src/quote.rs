@@ -99,11 +99,18 @@ pub fn verses(store: &dyn ContentRepository, selection: &[VerseId]) -> Repositor
 
 pub fn hymn(hymn: &Hymn) -> String {
     let mut blocks = vec![hymn.label()];
+    let refrain = hymn
+        .refrain
+        .as_ref()
+        .map(|r| format!("Fiv. {}", r.join("\n")));
+    blocks.extend(refrain.clone().filter(|_| hymn.refrain_first));
     for stanza in &hymn.stanzas {
-        blocks.push(format!("{}. {}", stanza.n, stanza.lines.join("\n")));
-        if let (true, Some(refrain)) = (stanza.refrain_after, &hymn.refrain) {
-            blocks.push(format!("Fiv. {}", refrain.join("\n")));
-        }
+        let text = stanza.lines.join("\n");
+        blocks.push(match stanza.n {
+            0 => text,
+            n => format!("{n}. {text}"),
+        });
+        blocks.extend(refrain.clone().filter(|_| stanza.refrain_after));
     }
     blocks.join("\n\n")
 }
@@ -131,6 +138,7 @@ mod tests {
             hymnal: "ffpm".into(),
             hymnal_name: "Fihirana FFPM".into(),
             number: 7,
+            mark: "7".into(),
             title: None,
             section: None,
             subtitle: None,
@@ -138,6 +146,7 @@ mod tests {
             first_line: "andininy 1".into(),
             stanzas: vec![stanza(1), stanza(2)],
             refrain: Some(vec!["haleloia".into()]),
+            refrain_first: false,
         });
         assert_eq!(
             text,

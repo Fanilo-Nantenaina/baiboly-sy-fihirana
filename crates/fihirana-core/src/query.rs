@@ -29,7 +29,7 @@ impl Reply {
     }
 }
 
-fn hymnal_for(prefix: &str, hymnals: &[Hymnal]) -> Option<String> {
+fn hymnal_for<'a>(prefix: &str, hymnals: &'a [Hymnal]) -> Option<&'a Hymnal> {
     let p = fold(prefix);
     let named = |h: &&Hymnal| h.id == p || h.abbrev == p;
     let begins = |h: &&Hymnal| {
@@ -41,7 +41,6 @@ fn hymnal_for(prefix: &str, hymnals: &[Hymnal]) -> Option<String> {
         .iter()
         .find(named)
         .or_else(|| hymnals.iter().find(begins))
-        .map(|h| h.id.clone())
 }
 
 pub(crate) fn hymn_request(
@@ -49,28 +48,30 @@ pub(crate) fn hymn_request(
     hymnals: &[Hymnal],
     default_hymnal: &str,
 ) -> Option<(String, u32)> {
-    let digits = input.trim_start_matches(|c: char| !c.is_ascii_digit());
-    let number: u32 = digits.trim().parse().ok()?;
-    let prefix = input[..input.len() - digits.len()].trim();
-    if prefix.is_empty() {
-        return Some((default_hymnal.to_owned(), number));
-    }
-    Some((hymnal_for(prefix, hymnals)?, number))
+    let mark = input.trim_start_matches(|c: char| !c.is_ascii_digit());
+    let prefix = input[..input.len() - mark.len()].trim();
+    let hymnal = if prefix.is_empty() {
+        hymnals.iter().find(|h| h.id == default_hymnal)?
+    } else {
+        hymnal_for(prefix, hymnals)?
+    };
+    Some((hymnal.id.clone(), hymnal.number(mark.trim())?))
 }
 
 fn hymn_reply(store: &dyn ContentRepository, hymn: Hymn) -> RepositoryResult<Reply> {
-    let entry = |number: u32, first_line: String| Entry {
-        query: format!("{} {number}", hymn.hymnal),
-        label: format!("{} {number}", hymn.hymnal_name),
+    let summary = |HymnSummary {
+                       mark, first_line, ..
+                   }: HymnSummary| Entry {
+        query: format!("{} {mark}", hymn.hymnal),
+        label: format!("{} {mark}", hymn.hymnal_name),
         detail: Some(first_line),
     };
-    let summary = |s: HymnSummary| entry(s.number, s.first_line);
     let (previous, next) = store.hymn_neighbors(&hymn.hymnal, hymn.number)?;
     Ok(Reply {
         entry: Some(hymn.entry()),
         previous: previous.map(summary),
         next: next.map(summary),
-        answer: Answer::Hymn(hymn),
+        answer: Answer::Hymn(Box::new(hymn)),
     })
 }
 
@@ -217,6 +218,7 @@ mod tests {
             id: id.into(),
             name: name.into(),
             abbrev: abbrev.into(),
+            paged: false,
         })
         .into()
     }
@@ -240,5 +242,21 @@ mod tests {
         assert_eq!(hymn_request("a3", &h, "ffpm"), Some(("antema".into(), 3)));
         assert_eq!(hymn_request("Sal 23", &h, "ffpm"), None);
         assert_eq!(hymn_request("Jao 3:16", &h, "ffpm"), None);
+    }
+
+    #[test]
+    fn hymns_found_by_their_page() {
+        let mut hymnals = hymnals();
+        hymnals.push(Hymnal {
+            id: "vh".into(),
+            name: "Vavaka sy Hira".into(),
+            abbrev: "vh".into(),
+            paged: true,
+        });
+        let ask = |input| hymn_request(input, &hymnals, "vh");
+        assert_eq!(ask("123"), Some(("vh".into(), 12300)));
+        assert_eq!(ask("VH 123b"), Some(("vh".into(), 12301)));
+        assert_eq!(ask("ffpm 123b"), None);
+        assert_eq!(hymnals[3].mark(12301), "123b");
     }
 }

@@ -77,11 +77,9 @@ impl Reader<'_> {
         Ok(Some(items))
     }
 
-    fn name<'b>(&'b self, hymnal: &'b str) -> &'b str {
-        self.hymnals
-            .iter()
-            .find(|h| h.id == hymnal)
-            .map_or(hymnal, |h| &h.name)
+    fn missing(&self, hymnal: &str, number: u32) -> String {
+        let known = self.hymnals.iter().find(|h| h.id == hymnal);
+        known.map_or_else(String::new, |h| format!("{} {}", h.name, h.mark(number)))
     }
 }
 
@@ -108,9 +106,7 @@ pub fn read(
             Item::Passages(entries) => board.entries.extend(entries),
             Item::Hymn(hymnal, number) => match store.hymn(&hymnal, number)? {
                 Some(hymn) => board.entries.push(hymn.entry()),
-                None => board
-                    .missing
-                    .push(format!("{} {number}", reader.name(&hymnal))),
+                None => board.missing.push(reader.missing(&hymnal, number)),
             },
         }
     }

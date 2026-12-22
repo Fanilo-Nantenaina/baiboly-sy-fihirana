@@ -1,0 +1,97 @@
+//! Lectures du jour, quelle que soit la façon dont une Église les fixe.
+
+mod dated;
+mod roman;
+mod series;
+
+pub use dated::{DatedDay, DatedLectionary, merged};
+pub use roman::{RomanDay, RomanLectionary};
+pub use series::{Series, SeriesLectionary, Sunday};
+
+use crate::calendar::{Celebration, Date};
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
+pub struct Reading {
+    pub reference: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    pub hymns: Vec<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hymn_ranges: Vec<[u32; 2]>,
+}
+
+/// Une lecture et sa place dans le culte : « Epistily », « Tononkira »…
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
+pub struct NamedReading {
+    pub kind: String,
+    #[serde(flatten)]
+    pub reading: Reading,
+    /// Livre que cette Baiboly ne contient pas.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub absent: bool,
+    /// Lue seulement dans la série choisie.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub in_series: bool,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct DayReadings {
+    pub celebration: Celebration,
+    pub theme: Option<String>,
+    pub series: u8,
+    pub readings: Vec<NamedReading>,
+    pub notes: Vec<String>,
+    /// Séries réunies lorsqu’elles ont les mêmes lectures ; vide si l’Église n’en a pas.
+    pub groups: Vec<Vec<u8>>,
+}
+
+impl DayReadings {
+    pub fn needs_series(&self) -> bool {
+        self.groups.len() > 1
+    }
+
+    /// Les lectures sûres : sans série choisie, seulement celles qui n’en dépendent pas.
+    pub fn known(&self, series_known: bool) -> impl Iterator<Item = &NamedReading> {
+        let all = series_known || !self.needs_series();
+        self.readings.iter().filter(move |r| all || !r.in_series)
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+pub struct SeriesSetting {
+    pub liturgical_year: i32,
+    pub series: u8,
+}
+
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Direction {
+    Forward,
+    Backward,
+}
+
+impl Direction {
+    /// Les huit jours à partir de `from` : l’un d’eux au moins est un dimanche.
+    fn week(self, from: Date) -> impl Iterator<Item = Date> + Clone {
+        (0..8).map(move |days| match self {
+            Self::Forward => from.plus(days),
+            Self::Backward => from.plus(-days),
+        })
+    }
+}
+
+pub trait Lectionary: Send {
+    /// Le jour fêté le plus proche, `from` compris.
+    fn nearest(&self, from: Date, direction: Direction, setting: SeriesSetting) -> DayReadings;
+
+    /// Dernier jour connu, pour les lectures publiées au fil du temps.
+    fn until(&self) -> Option<Date> {
+        None
+    }
+
+    /// Lectures auxquelles le livre associe des chants, avec le nom du jour.
+    fn paired_with_hymns(&self) -> Vec<(&str, &Reading)> {
+        Vec::new()
+    }
+}

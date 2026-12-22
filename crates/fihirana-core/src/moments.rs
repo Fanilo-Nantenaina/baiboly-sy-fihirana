@@ -1,4 +1,5 @@
 use crate::calendar::{self, Date};
+use crate::echoes::HymnId;
 use crate::repository::{ContentRepository, RepositoryResult};
 use crate::shelf::Entry;
 use serde::{Deserialize, Serialize};
@@ -25,7 +26,7 @@ pub enum Moment {
 pub struct MomentHymns {
     pub moment: Moment,
     pub title: String,
-    pub hymns: [u32; 2],
+    pub hymns: Vec<HymnId>,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -62,16 +63,14 @@ fn time_of_day(hour: u32) -> Option<Moment> {
 }
 
 /// La sélection avance chaque jour, pour parcourir peu à peu tous les chants du moment.
-fn turn([first, last]: [u32; 2], date: Date) -> impl Iterator<Item = u32> {
-    let count = u64::from(last - first + 1);
-    let shown = count.min(SUGGESTED as u64);
-    let start = date.days().unsigned_abs() * shown;
-    (0..shown).map(move |step| first + ((start + step) % count) as u32)
+fn turn(hymns: &[HymnId], date: Date) -> impl Iterator<Item = &HymnId> {
+    let shown = hymns.len().min(SUGGESTED);
+    let start = date.days().unsigned_abs() as usize * shown;
+    (0..shown).map(move |step| &hymns[(start + step) % hymns.len()])
 }
 
 pub fn suggestions(
     store: &dyn ContentRepository,
-    hymnal: &str,
     moments: &[MomentHymns],
     date: Date,
     hour: u32,
@@ -81,8 +80,8 @@ pub fn suggestions(
         .flatten()
         .filter_map(|now| moments.iter().find(|m| m.moment == now))
         .map(|MomentHymns { title, hymns, .. }| {
-            let entries = turn(*hymns, date)
-                .filter_map(|number| store.hymn(hymnal, number).transpose())
+            let entries = turn(hymns, date)
+                .filter_map(|(hymnal, number)| store.hymn(hymnal, *number).transpose())
                 .map(|hymn| hymn.map(|h| h.entry()))
                 .collect::<RepositoryResult<_>>()?;
             Ok(Suggestion {
@@ -121,12 +120,14 @@ mod tests {
 
     #[test]
     fn every_hymn_gets_its_turn() {
-        let mut sung: Vec<u32> = (0..9)
-            .flat_map(|day| turn([53, 82], Date::new(2026, 12, 20).plus(day)))
+        let hymns = |count| -> Vec<HymnId> { (0..count).map(|n| ("ffpm".into(), n)).collect() };
+        let christmas = hymns(30);
+        let mut sung: Vec<&HymnId> = (0..9)
+            .flat_map(|day| turn(&christmas, Date::new(2026, 12, 20).plus(day)))
             .collect();
         sung.sort_unstable();
         sung.dedup();
         assert_eq!(sung.len(), 30);
-        assert_eq!(turn([727, 728], Date::new(2026, 12, 20)).count(), 2);
+        assert_eq!(turn(&hymns(2), Date::new(2026, 12, 20)).count(), 2);
     }
 }

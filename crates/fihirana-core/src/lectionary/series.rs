@@ -1,17 +1,8 @@
+//! Périkopa en trois séries qui se suivent d’année en année.
+
+use super::{DayReadings, Direction, Lectionary, NamedReading, Reading, SeriesSetting};
 use crate::calendar::{self, Celebration, Date};
 use serde::{Deserialize, Serialize};
-
-const ALL_SERIES: usize = 3;
-
-#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
-pub struct Reading {
-    pub reference: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<String>,
-    pub hymns: Vec<u32>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub hymn_ranges: Vec<[u32; 2]>,
-}
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Series {
@@ -34,24 +25,6 @@ pub struct Sunday {
     pub notes: Vec<String>,
 }
 
-#[derive(Serialize, Clone, Debug, PartialEq)]
-pub struct SundayReadings {
-    pub celebration: Celebration,
-    pub series: u8,
-    pub old_testament: Option<String>,
-    pub epistle: Option<Reading>,
-    pub gospels: Vec<Reading>,
-    pub notes: Vec<String>,
-    /// Séries réunies lorsqu’elles ont les mêmes lectures.
-    pub groups: Vec<Vec<u8>>,
-}
-
-impl SundayReadings {
-    pub fn same_for_all(&self) -> bool {
-        matches!(self.groups.as_slice(), [group] if group.len() == ALL_SERIES)
-    }
-}
-
 fn groups(readings: &[Series]) -> Vec<Vec<u8>> {
     let mut groups: Vec<(&Series, Vec<u8>)> = Vec::new();
     for reading in readings {
@@ -66,24 +39,20 @@ fn groups(readings: &[Series]) -> Vec<Vec<u8>> {
     groups.into_iter().map(|(_, series)| series).collect()
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
-pub struct SeriesSetting {
-    pub liturgical_year: i32,
-    pub series: u8,
+fn named(kind: &str, reading: Reading, in_series: bool) -> NamedReading {
+    NamedReading {
+        kind: kind.into(),
+        reading,
+        absent: false,
+        in_series,
+    }
 }
 
-#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
-#[serde(rename_all = "snake_case")]
-pub enum Direction {
-    Forward,
-    Backward,
-}
-
-pub struct Lectionary {
+pub struct SeriesLectionary {
     sundays: Vec<Sunday>,
 }
 
-impl Lectionary {
+impl SeriesLectionary {
     pub fn new(sundays: Vec<Sunday>) -> Self {
         Self { sundays }
     }
@@ -96,36 +65,64 @@ impl Lectionary {
         }
     }
 
-    pub fn readings(&self, celebration: Celebration, setting: SeriesSetting) -> SundayReadings {
+    fn readings(&self, celebration: Celebration, setting: SeriesSetting) -> DayReadings {
         let series = calendar::series(
             celebration.liturgical_year,
             setting.liturgical_year,
             setting.series,
         );
         let sunday = self.find(&celebration.name);
-        let chosen = sunday.and_then(|s| s.readings.iter().find(|r| r.series.contains(&series)));
-        SundayReadings {
+        let old_testament = sunday.and_then(|s| s.old_testament.clone()).map(|text| {
+            let reading = Reading {
+                reference: text,
+                ..Default::default()
+            };
+            named("Testamenta Taloha", reading, false)
+        });
+        let chosen = sunday
+            .and_then(|s| s.readings.iter().find(|r| r.series.contains(&series)))
+            .into_iter()
+            .flat_map(
+                |Series {
+                     epistle, gospels, ..
+                 }| {
+                    let gospels = gospels
+                        .iter()
+                        .map(|g| named("Filazantsara", g.clone(), true));
+                    std::iter::once(named("Epistily", epistle.clone(), true)).chain(gospels)
+                },
+            );
+        DayReadings {
             series,
-            old_testament: sunday.and_then(|s| s.old_testament.clone()),
-            epistle: chosen.map(|c| c.epistle.clone()),
-            gospels: chosen.map(|c| c.gospels.clone()).unwrap_or_default(),
+            theme: None,
+            readings: old_testament.into_iter().chain(chosen).collect(),
             notes: sunday.map(|s| s.notes.clone()).unwrap_or_default(),
             groups: sunday.map(|s| groups(&s.readings)).unwrap_or_default(),
             celebration,
         }
     }
+}
 
-    pub fn nearest(
-        &self,
-        from: Date,
-        direction: Direction,
-        setting: SeriesSetting,
-    ) -> SundayReadings {
-        let celebration = match direction {
-            Direction::Forward => calendar::next(from),
-            Direction::Backward => calendar::previous(from),
-        };
+impl Lectionary for SeriesLectionary {
+    fn nearest(&self, from: Date, direction: Direction, setting: SeriesSetting) -> DayReadings {
+        let celebration = direction
+            .week(from)
+            .find_map(calendar::celebration)
+            .expect("un dimanche par semaine");
         self.readings(celebration, setting)
+    }
+
+    fn paired_with_hymns(&self) -> Vec<(&str, &Reading)> {
+        self.sundays
+            .iter()
+            .flat_map(|sunday| {
+                sunday.readings.iter().flat_map(|series| {
+                    std::iter::once(&series.epistle)
+                        .chain(&series.gospels)
+                        .map(|reading| (sunday.name.as_str(), reading))
+                })
+            })
+            .collect()
     }
 }
 
@@ -158,7 +155,7 @@ mod tests {
 
     #[test]
     fn picks_series_and_follows_same_as() {
-        let lectionary = Lectionary::new(vec![
+        let lectionary = SeriesLectionary::new(vec![
             sunday("Alahady VI manaraka ny Epifania", ["A", "B", "C"]),
             Sunday {
                 name: "Alahady XXVII manaraka ny Trinite".into(),
@@ -178,7 +175,7 @@ mod tests {
         let readings = lectionary.readings(celebration, setting);
         assert_eq!(readings.groups, [[1], [2], [3]]);
         assert_eq!(readings.series, 2);
-        assert_eq!(readings.epistle.unwrap().reference, "B");
+        assert_eq!(readings.readings[0].reading.reference, "B");
     }
 
     #[test]

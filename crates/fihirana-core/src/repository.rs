@@ -1,3 +1,4 @@
+use crate::calendar::Date;
 use crate::model::{Book, Hymn, HymnSummary, Hymnal, Passage, SearchResults};
 use crate::plan::ChapterSize;
 use crate::reference::{BookIndex, Range};
@@ -28,5 +29,19 @@ pub trait ContentRepository {
     fn chapter_sizes(&self) -> RepositoryResult<Vec<ChapterSize>>;
     fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>>;
     fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults>;
+    /// Les autres recueils restent lisibles, mais ne sont plus proposés.
+    fn show_only(&mut self, hymnals: &[String]) -> RepositoryResult<()>;
     fn document(&self, id: &str) -> RepositoryResult<Option<String>>;
+}
+
+/// Document lu en ligne, et le jour où il l’a été.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Update {
+    pub json: String,
+    pub checked: Date,
+}
+
+pub trait UpdateRepository {
+    fn update(&self, id: &str) -> RepositoryResult<Option<Update>>;
+    fn save_update(&self, id: &str, update: &Update) -> RepositoryResult<()>;
 }
