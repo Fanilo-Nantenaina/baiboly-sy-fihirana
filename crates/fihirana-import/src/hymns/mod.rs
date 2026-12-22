@@ -51,8 +51,13 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
     let mut refrain: Option<Vec<String>> = None;
     let mut seen = HashSet::new();
     let mut note = raw.note.as_deref().map(clean_inline);
-    for mut block in raw
-        .stanzas
+    let mut subtitle = layout::leading_mention(&raw.stanzas);
+    let shift = usize::from(subtitle.is_some());
+    if subtitle.is_some() {
+        report.fixed("Fihirana : mention sous le numéro séparée des strophes");
+    }
+    let mut heading = None;
+    for mut block in raw.stanzas[shift..]
         .iter()
         .map(|s| repair(s, tag, number, report))
         .collect::<Vec<_>>()
@@ -77,6 +82,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
             }
             continue;
         }
+        block.number -= shift as u32;
         if !seen.insert(block.number) {
             report.review(
                 "Fihirana : numéro de strophe en double",
@@ -88,8 +94,10 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
             report.fixed("Fihirana : titre de section ou filet du livre retiré");
         }
         note = note.or(layout::take_footnote(&mut block.lines));
+        let next_heading = layout::take_next_heading(&mut block.lines);
         stanzas.push(Stanza {
             n: block.number,
+            heading: std::mem::replace(&mut heading, next_heading),
             lines: block.lines,
             refrain_after: false,
         });
@@ -97,6 +105,9 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
     if stanzas.is_empty() {
         report.review("Fihirana : chant sans strophe", &loc, "ignoré");
         return None;
+    }
+    if stanzas.iter().any(|s| s.heading.is_some()) {
+        stanzas[0].heading = subtitle.take();
     }
     let explicit = refrain.is_some();
     let outcome = refrain::resolve(&mut stanzas, refrain.as_deref());
@@ -135,6 +146,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
     Some(Hymn {
         number,
         title,
+        subtitle,
         note,
         first_line,
         stanzas,

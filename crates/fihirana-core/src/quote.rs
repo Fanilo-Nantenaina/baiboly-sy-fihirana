@@ -123,6 +123,7 @@ mod tests {
     fn hymn_text_repeats_the_refrain() {
         let stanza = |n| Stanza {
             n,
+            heading: None,
             lines: vec![format!("andininy {n}")],
             refrain_after: true,
         };
@@ -131,6 +132,7 @@ mod tests {
             hymnal_name: "Fihirana FFPM".into(),
             number: 7,
             title: None,
+            subtitle: None,
             note: None,
             first_line: "andininy 1".into(),
             stanzas: vec![stanza(1), stanza(2)],

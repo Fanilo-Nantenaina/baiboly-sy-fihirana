@@ -93,6 +93,37 @@ pub fn strip_page_debris(lines: &mut Vec<String>) -> bool {
     debris
 }
 
+fn unwrap_mention(line: &str) -> String {
+    let inner = line.strip_prefix('(').and_then(|l| l.strip_suffix(')'));
+    inner.unwrap_or(line).trim().to_owned()
+}
+
+/// La source compte comme première strophe la mention imprimée sous le numéro du chant.
+pub fn leading_mention(stanzas: &[RawStanza]) -> Option<String> {
+    let [first, _, ..] = stanzas else {
+        return None;
+    };
+    match clean_lines(&first.text).as_slice() {
+        [line] if !first.is_refrain && !line.is_empty() => Some(unwrap_mention(line)),
+        _ => None,
+    }
+}
+
+/// L’intertitre de la strophe suivante, collé à la fin de celle qui la précède.
+pub fn take_next_heading(lines: &mut Vec<String>) -> Option<String> {
+    let [.., blank, last] = lines.as_slice() else {
+        return None;
+    };
+    let is_heading = last.starts_with("(Manaraka ") || last.starts_with("Fizarana ");
+    if !blank.is_empty() || !is_heading {
+        return None;
+    }
+    let heading = unwrap_mention(last);
+    lines.pop();
+    trim_blank_end(lines);
+    Some(heading)
+}
+
 /// Une note « * … » détachée après le rappel du refrain.
 pub fn take_footnote(lines: &mut Vec<String>) -> Option<String> {
     let recall = lines.iter().rposition(|l| sns_prefix(l).is_some())?;
@@ -161,6 +192,28 @@ mod tests {
         let blocks = split(&raw(1, "Tsy vitam-po\n\nFiv : Na onena\nNa tomany"));
         assert!(blocks[1].is_refrain);
         assert_eq!(blocks[1].lines, lines(&["Na onena", "Na tomany"]));
+    }
+
+    #[test]
+    fn single_line_opening_is_a_mention() {
+        let hymn = [raw(1, "( Hira Paska )"), raw(2, "Ry foko,\nMitsangàna")];
+        assert_eq!(leading_mention(&hymn).as_deref(), Some("Hira Paska"));
+        assert_eq!(leading_mention(&hymn[1..]), None);
+        assert_eq!(leading_mention(&hymn[..1]), None);
+    }
+
+    #[test]
+    fn heading_of_the_next_stanza_is_taken() {
+        let mut stanza = lines(&["Mihainoa", "", "Fizarana II"]);
+        assert_eq!(
+            take_next_heading(&mut stanza).as_deref(),
+            Some("Fizarana II")
+        );
+        assert_eq!(stanza, lines(&["Mihainoa"]));
+        assert_eq!(
+            take_next_heading(&mut lines(&["Amena", "", "(FEO II)"])),
+            None
+        );
     }
 
     #[test]

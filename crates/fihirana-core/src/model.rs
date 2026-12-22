@@ -25,6 +25,8 @@ pub struct Verse {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Stanza {
     pub n: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub heading: Option<String>,
     pub lines: Vec<String>,
     pub refrain_after: bool,
 }
@@ -35,6 +37,7 @@ pub struct Hymn {
     pub hymnal_name: String,
     pub number: u32,
     pub title: Option<String>,
+    pub subtitle: Option<String>,
     pub note: Option<String>,
     pub first_line: String,
     pub stanzas: Vec<Stanza>,

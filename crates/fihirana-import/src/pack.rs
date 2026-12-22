@@ -52,7 +52,7 @@ pub fn write(
             }
         }
         let mut hymnal = tx.prepare("INSERT INTO hymnals VALUES (?1, ?2, ?3)")?;
-        let mut hymn = tx.prepare("INSERT INTO hymns VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")?;
+        let mut hymn = tx.prepare("INSERT INTO hymns VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")?;
         for (i, h) in hymnals.iter().enumerate() {
             hymnal.execute(params![h.id, i, h.name])?;
             for x in &h.hymns {
@@ -61,6 +61,7 @@ pub fn write(
                     h.id,
                     x.number,
                     x.title,
+                    x.subtitle,
                     x.note,
                     x.first_line,
                     refrain,
@@ -69,6 +70,7 @@ pub fn write(
                 let body: Vec<&str> = x
                     .title
                     .iter()
+                    .chain(&x.subtitle)
                     .map(String::as_str)
                     .chain(
                         x.stanzas

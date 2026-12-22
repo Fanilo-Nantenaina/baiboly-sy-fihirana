@@ -83,7 +83,7 @@ impl SqliteRepository {
     fn load_hymn(&self, hymnal: &str, number: u32) -> rusqlite::Result<Option<Hymn>> {
         self.db
             .query_row(
-                "SELECT h.hymnal, l.name, h.number, h.title, h.note, h.first_line, h.stanzas, h.refrain
+                "SELECT h.hymnal, l.name, h.number, h.title, h.subtitle, h.note, h.first_line, h.stanzas, h.refrain
                  FROM hymns h JOIN hymnals l ON l.id = h.hymnal WHERE h.hymnal = ?1 AND h.number = ?2",
                 params![hymnal, number],
                 |r| {
@@ -92,10 +92,11 @@ impl SqliteRepository {
                         hymnal_name: r.get(1)?,
                         number: r.get(2)?,
                         title: r.get(3)?,
-                        note: r.get(4)?,
-                        first_line: r.get(5)?,
-                        stanzas: json::<Vec<Stanza>>(r.get(6)?)?.unwrap_or_default(),
-                        refrain: json(r.get(7)?)?,
+                        subtitle: r.get(4)?,
+                        note: r.get(5)?,
+                        first_line: r.get(6)?,
+                        stanzas: json::<Vec<Stanza>>(r.get(7)?)?.unwrap_or_default(),
+                        refrain: json(r.get(8)?)?,
                     })
                 },
             )

@@ -41,6 +41,8 @@ et ce qu'il faut relire à la main.
 | Espace avant une virgule ou un point retirée, espace manquante après une virgule ajoutée | « Kristy ,Tompo », « tsitoha,inty » |
 | Fautes de reconnaissance de caractères corrigées strophe par strophe dans `hymns/corrections_table.rs` | Seulement les certaines, orthographe ancienne gardée ; les autres sont listées dans `corrections/fihirana-a-relire.txt` |
 | Ligne vide dans une strophe gardée comme séparation, ignorée par l’index de recherche | Couplets longs du livre |
+| Première strophe d’une seule ligne (« (Maintimolaly) », « (Hira Paska) ») : mention `subtitle` du chant ; les strophes sont renumérotées à partir de 1 | La source compte comme strophe la mention imprimée sous le numéro |
+| « Fizarana II » ou « (Manaraka ny faharoa) » à la fin d’une strophe : intertitre `heading` de la strophe suivante | Chants 282 et 817 |
 | Strophes vides supprimées, numéros manquants ou en double listés | Contrôle de complétude |
 
 ## Règles communes (texte)

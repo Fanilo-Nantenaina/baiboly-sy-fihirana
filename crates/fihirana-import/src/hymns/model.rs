@@ -27,6 +27,8 @@ pub struct RawStanza {
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Stanza {
     pub n: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub heading: Option<String>,
     pub lines: Vec<String>,
     pub refrain_after: bool,
 }
@@ -36,6 +38,8 @@ pub struct Hymn {
     pub number: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subtitle: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
     pub first_line: String,

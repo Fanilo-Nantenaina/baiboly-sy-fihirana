@@ -148,6 +148,7 @@ mod tests {
     fn st(n: u32, lines: &[&str]) -> Stanza {
         Stanza {
             n,
+            heading: None,
             lines: lines.iter().map(|s| s.to_string()).collect(),
             refrain_after: false,
         }
