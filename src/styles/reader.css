@@ -31,15 +31,11 @@
 }
 
 .verse {
-  padding: 2px 6px;
+  padding: 2px 0;
   border-radius: 8px;
+  box-decoration-break: clone;
   cursor: pointer;
   transition: background-color 0.2s ease;
-}
-
-.passage--flowing .verse {
-  padding: 2px 0;
-  box-decoration-break: clone;
 }
 
 .verse[data-selected="true"] {

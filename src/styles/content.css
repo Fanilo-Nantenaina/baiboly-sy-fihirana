@@ -52,12 +52,28 @@
   hyphens: auto;
 }
 
-.verse {
+.verse-block {
   margin: 0 0 6px;
 }
 
-.passage--flowing .verse {
+.passage--book .verse-block {
   margin: 0;
+}
+
+.passage--book .verse-block--paragraph {
+  margin-top: 0.35em;
+  text-indent: 1.2em;
+}
+
+.passage--book .verse-block--line,
+.passage--book .verse-block--stanza {
+  padding-inline-start: 2.6em;
+  text-align: start;
+  text-indent: -1.3em;
+}
+
+.passage--book .verse-block--stanza {
+  margin-top: 0.9em;
 }
 
 .verse__note {
@@ -68,10 +84,6 @@
 .verse-heading {
   margin: 14px 0 4px;
   font-size: 0.95rem;
-}
-
-.passage--flowing .verse-heading {
-  display: block;
 }
 
 .passage + .passage {

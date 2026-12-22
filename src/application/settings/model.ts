@@ -21,7 +21,7 @@ export interface TextSettings {
 
 export interface ReadingSettings {
   verseNumbers: boolean;
-  versePerLine: boolean;
+  bookLayout: boolean;
   refrainEveryStanza: boolean;
   notes: boolean;
   keepAwake: boolean;
@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   text: { scale: 1, family: "serif", lineHeight: 1.6, align: "start" },
   reading: {
     verseNumbers: true,
-    versePerLine: true,
+    bookLayout: true,
     refrainEveryStanza: true,
     notes: true,
     keepAwake: true,

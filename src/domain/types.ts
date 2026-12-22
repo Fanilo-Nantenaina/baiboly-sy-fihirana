@@ -9,12 +9,18 @@ export interface Book {
   chapters: number;
 }
 
+export interface LineBreak {
+  at: number;
+  kind: "paragraph" | "line" | "stanza";
+}
+
 export interface Verse {
   chapter: number;
   n: number;
   text: string;
   heading?: string;
   notes?: string[];
+  breaks?: LineBreak[];
 }
 
 export interface Passage {

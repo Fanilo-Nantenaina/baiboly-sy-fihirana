@@ -6,7 +6,11 @@ import { SettingRow } from "../molecules/SettingRow";
 
 const OPTIONS: { key: keyof Reading; title: string; detail: string }[] = [
   { key: "verseNumbers", title: "Laharan’andininy", detail: "Asehoy ny laharan’ny andininy" },
-  { key: "versePerLine", title: "Andininy tsirairay", detail: "Andalana vaovao isaky ny andininy" },
+  {
+    key: "bookLayout",
+    title: "Filaharana araka ny boky",
+    detail: "Fehezan-teny sy andalana toy ny ao amin’ny Baiboly",
+  },
   { key: "notes", title: "Fanamarihana", detail: "Asehoy ny fanazavana ao anaty [ ]" },
   {
     key: "refrainEveryStanza",
