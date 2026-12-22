@@ -2,7 +2,7 @@
 
 **Malagasy** · [Français](README.fr.md)
 
-Rindrankajy Android hamakiana ny Baiboly sy hihirana ny Fihirana, **tsy mila Internet mihitsy**.
+Rindrankajy Android hamakiana ny Baiboly sy hihirana ny Fihirana, **tsy mila Internet**.
 
 ## Nahoana no natao ity?
 
@@ -23,11 +23,16 @@ Ny tanjona dia ny ho tsotra sy haingana:
 - **Perikopa sy Litorjia**: ny vakiteny sy ny hiran'ny Alahady, ary ny filaharan'ny fotoana.
 - **Efijery lehibe**: hira sy andininy aseho manerana ny efijery, isaky ny andininy.
 
-## FLM aloha
+## Fiangonana telo
 
-Natao ho an'ny **FLM (Fiangonana Loterana Malagasy)** aloha ity rindrankajy ity: ny Baiboly, ny
-Fihirana FFPM sy ny Fihirana Fanampiny, ny Antema, ary ny Perikopa FLM. Ho tonga any aoriana ny
-fiangonana hafa, nefa tsy hanova ny fototry ny rindrankajy izany.
+Safidiana ao amin'ny Fikirana ny fiangonana, dia manaraka izany ny fihirana, ny vakiteny ary ny litorjia:
+
+- **FLM**: Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FLM.
+- **FJKM**: Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa FJKM. Io perikopa io ihany no havaozina
+  avy amin'ny aterineto, satria tsikelikely no amoahan'ny FJKM azy.
+- **Katolika**: vakitenin'ny Alahady sy ny fety (taona A, B, C), ny Lamesa, ary ny hira araka ny pejin'ny boky.
+
+Tsy ao anatin'ity tahiry ity ny lahatsoratra, fa ny kaody ihany.
 
 ## Mitahiry ny taloha
 
@@ -57,6 +62,8 @@ Ireto no loharano ampiasaina, ka isaorana ireo nanomana azy:
 
 - [MG-Bible-65](https://github.com/Rohan29-AN/MG-Bible-65): Baiboly Malagasy 1865.
 - [Fihirana-FFPM](https://github.com/Rohan29-AN/Fihirana-FFPM): Fihirana FFPM, Fanampiny, Antema.
+- [fjkm.mg](https://www.fjkm.mg/perikopa/), [fjkmbrest.fr](https://fjkmbrest.fr/perikopa/): Perikopa FJKM.
+- [katolika.org](https://katolika.org): hira, vakiteny, lamesa.
 
 ## Fahazoan-dalana
 

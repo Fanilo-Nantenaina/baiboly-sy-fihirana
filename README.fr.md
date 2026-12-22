@@ -2,7 +2,7 @@
 
 [Malagasy](README.md) · **Français**
 
-Application Android pour lire la Baiboly et chanter le Fihirana, **sans aucune connexion Internet**.
+Application Android pour lire la Baiboly et chanter le Fihirana, **sans connexion Internet**.
 
 ## Pourquoi
 
@@ -22,11 +22,15 @@ L'objectif est la simplicité et la rapidité :
 - **Perikopa et Litorjia** : les lectures et les chants du dimanche, et l'ordre du culte.
 - **Grand écran** : chants et versets affichés en plein écran, strophe par strophe.
 
-## La FLM d'abord
+## Trois Églises
 
-L'application est conçue d'abord pour la **FLM (Fiangonana Loterana Malagasy)** : la Baiboly, le
-Fihirana FFPM et le Fihirana Fanampiny, les Antema et le Perikopa FLM. Les autres Églises viendront
-ensuite, sans toucher au cœur de l'application.
+L'Église se choisit dans les réglages ; les recueils, les lectures et la liturgie suivent :
+
+- **FLM** : Fihirana FFPM, Fanampiny, Antema, Perikopa et Litorjia FLM.
+- **FJKM** : Fihirana FFPM, Fanampiny, Antema, Perikopa FJKM. C'est le seul contenu mis à jour en ligne, car la
+  FJKM le publie au fil des mois.
+- **Katolika** : lectures des dimanches et des fêtes (années A, B, C), la messe, et les chants repérés par leur
+  page dans les livres.
 
 ## Fidèle aux textes anciens
 
@@ -57,6 +61,8 @@ Sources utilisées, avec nos remerciements à leurs auteurs :
 
 - [MG-Bible-65](https://github.com/Rohan29-AN/MG-Bible-65) : Baiboly Malagasy 1865.
 - [Fihirana-FFPM](https://github.com/Rohan29-AN/Fihirana-FFPM) : Fihirana FFPM, Fanampiny, Antema.
+- [fjkm.mg](https://www.fjkm.mg/perikopa/), [fjkmbrest.fr](https://fjkmbrest.fr/perikopa/) : Perikopa FJKM.
+- [katolika.org](https://katolika.org) : chants, lectures, messe.
 
 ## Licence
 

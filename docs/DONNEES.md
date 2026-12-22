@@ -79,9 +79,32 @@ I-III. <même lecture pour les trois séries>
 
 Tout élément suivi de `?` est écarté de la sortie et listé dans le rapport.
 
+`corrections/perikopa-katolika.txt`, une ligne par année ; trois colonnes quand la lecture II manque :
+
+```
+== Alahady II amin’ny Fiaviana
+A. Iz. 11:1-10 | Sal. 72:1-2,7-8 | Rom. 15:4-9 | Mt. 3:1-12
+```
+
+Les psaumes y suivent la numérotation hébraïque : le titre y compte comme verset. `references.rs` les ramène à la
+numérotation de la 1865. Un livre que la 1865 n’a pas (Fahendrena, Eklesiastika…) garde sa référence, marquée `absent`.
+
+`Perikopa-FJKM/*.html` : pages publiées par la FJKM (fjkm.mg, fjkmbrest.fr). Pour un même jour, fjkm.mg prévaut.
+
+## Hira katolika
+
+`Fihirana-Katolika/hira.json` : `[{ id, title, books: [[livre, page]], categories, text }]`.
+
+| Règle                                                                                                | Pourquoi                                         |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Un chant est repéré par sa page ; le deuxième d’une même page s’écrit « 123b »                       | Les livres catholiques n’ont pas de numéros      |
+| Le chant figure dans chacun de ses livres ; un seul exemplaire (`twin = 0`) compte dans la recherche | Un chant se trouve souvent dans plusieurs livres |
+| Bloc en gras, ou annoncé par « Fiv : » : refrain ; placé avant la strophe 1, il ouvre le chant       | Mise en page des livres                          |
+| Page inconnue : « Hira hafa », avec le numéro de la source                                           | Aucune page inventée                             |
+
 ## Litorjia
 
-`corrections/litorjia-flm.txt`, saisi depuis le livre :
+`corrections/litorjia-<église>.txt`, saisi depuis le livre :
 
 ```
 === FANAO AMIN’NY ALAHADY MARAINA
@@ -92,13 +115,13 @@ P♪: ligne chantée / ligne suivante
 F: Amena.
 ```
 
-Voix : `P` pastora, `F` fiangonana, `PF` ensemble, `K` katekista ou loholona, `♪:` chant ; `♪` après la
+Voix : `P` pastora ou pretra, `F` fiangonana ou vahoaka, `PF` ensemble, `K` katekista, loholona ou mpamaky teny, `♪:` chant ; `♪` après la
 voix : chanté, avec la tonalité de la ligne `♪` qui précède.
 
 ## Pack de l’application
 
 `content/fihirana.sqlite` regroupe tout le contenu pour l’app, hors ligne : livres et versets, recueils et
-chants, documents (`profiles`, `perikopa/flm`, `litorjia/flm`) et un index plein texte FTS5 insensible aux accents.
+chants, documents (`profiles`, `perikopa/<église>`, `litorjia/<église>`) et un index plein texte FTS5 insensible aux accents.
 Le schéma est dans `crates/fihirana-store/src/schema.rs`.
 
 Essai en ligne de commande :
@@ -115,13 +138,16 @@ séparées par `;` ouvrent les passages ensemble, tout autre texte lance la rech
 - `baiboly/livres.json` : index (id OSIS, ordre, nom, titre 1865, abréviation, alias, nb de chapitres).
 - `baiboly/<OSIS>.json` : `chapters[].verses[] = { n, text, heading?, notes? }`.
 - `perikopa/flm.json` : `[{ name, old_testament?, same_as?, readings[] = { series, epistle, gospels[] }, notes? }]` ; une lecture : `{ reference, label?, hymns, hymn_ranges? }`.
-- `litorjia/flm.json` : `[{ title, sections[] = { title, occasion?, steps[] = { voice, sung, key?, lines } } }]`.
-- `fihirana/<recueil>.json` : `hymns[] = { number, first_line, stanzas[] = { n, lines, refrain_after }, refrain? }`.
+- `perikopa/fjkm.json` : `[{ date, name, cause?, theme?, readings[] = { kind, reference } }]`.
+- `perikopa/katolika.json` : `[{ name, years[3] = readings[] }]`, dans l’ordre A, B, C.
+- `litorjia/<église>.json` : `[{ title, sections[] = { title, occasion?, steps[] = { voice, sung, key?, lines } } }]`.
+- `fihirana/<recueil>.json` : `hymns[] = { number, first_line, stanzas[] = { n, lines, refrain_after }, refrain?, refrain_first }` ;
+  `n = 0` pour une strophe sans numéro.
 
 Les noms, titres, abréviations et alias des livres sont définis dans `bible/books.rs`.
 
 Une correction ponctuelle dont le texte source n’est plus trouvé est signalée dans `RAPPORT.md`
 (« correction sans objet »).
 
-Le document `profiles` décrit les profils d’église : `[{ id, name, hymnal, lectionary, liturgy }]`, où
-`lectionary` et `liturgy` sont des identifiants de documents.
+Le document `profiles` décrit les profils d’église : `[{ id, name, short, hymnals, lectionary = { cycle,
+title, document }, liturgy? = { document, pastor, assembly, leader }, moments }]`.
