@@ -17,7 +17,7 @@ $previous = $env:GRADLE_OPTS
 $env:GRADLE_OPTS = "$previous `"-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8`"".Trim()
 Push-Location $root
 try {
-    $mode = if ($Dev) { @('--debug') } else { @() }
+    $mode = @(if ($Dev) { '--debug' })
     pnpm tauri android build --apk --split-per-abi @mode --target @Target @TauriArgs
     if ($LASTEXITCODE -ne 0) { throw 'Construction Android en échec.' }
     $variant = if ($Dev) { 'debug' } else { 'release' }
