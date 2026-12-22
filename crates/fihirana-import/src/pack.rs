@@ -23,7 +23,7 @@ pub fn write(
     )?;
     {
         let mut book = tx.prepare("INSERT INTO books VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")?;
-        let mut verse = tx.prepare("INSERT INTO verses VALUES (?1, ?2, ?3, ?4, ?5, ?6)")?;
+        let mut verse = tx.prepare("INSERT INTO verses VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")?;
         let mut search = tx.prepare("INSERT INTO search VALUES (?1, ?2, ?3, ?4)")?;
         for b in books {
             book.execute(params![
@@ -41,7 +41,10 @@ pub fn write(
                     let notes = (!v.notes.is_empty())
                         .then(|| serde_json::to_string(&v.notes))
                         .transpose()?;
-                    verse.execute(params![b.id, c.n, v.n, v.text, v.heading, notes])?;
+                    let breaks = (!v.breaks.is_empty())
+                        .then(|| serde_json::to_string(&v.breaks))
+                        .transpose()?;
+                    verse.execute(params![b.id, c.n, v.n, v.text, v.heading, notes, breaks])?;
                     search.execute(params![
                         "verse",
                         format!("{} {}:{}", b.abbrev, c.n, v.n),

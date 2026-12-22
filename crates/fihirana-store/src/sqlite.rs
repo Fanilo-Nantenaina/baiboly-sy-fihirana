@@ -112,7 +112,7 @@ impl SqliteRepository {
         let verses = self
             .db
             .prepare(
-                "SELECT chapter, verse, text, heading, notes FROM verses
+                "SELECT chapter, verse, text, heading, notes, breaks FROM verses
                  WHERE book = ?1 AND chapter * 1000 + verse BETWEEN ?2 AND ?3 ORDER BY chapter, verse",
             )?
             .query_map(params![range.book, from, to], |r| {
@@ -123,6 +123,7 @@ impl SqliteRepository {
                         text: r.get(2)?,
                         heading: r.get(3)?,
                         notes: json(r.get(4)?)?.unwrap_or_default(),
+                        breaks: json(r.get(5)?)?.unwrap_or_default(),
                     },
                 })
             })?

@@ -19,7 +19,7 @@ fn repository() -> SqliteRepository {
             for n in 1..=4 {
                 let text = format!("fitiavana {id} {chapter} {n}");
                 db.execute(
-                    "INSERT INTO verses VALUES (?1, ?2, ?3, ?4, NULL, NULL)",
+                    "INSERT INTO verses VALUES (?1, ?2, ?3, ?4, NULL, NULL, NULL)",
                     params![id, chapter, n, text],
                 )
                 .unwrap();

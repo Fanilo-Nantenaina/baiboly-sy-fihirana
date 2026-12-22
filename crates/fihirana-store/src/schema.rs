@@ -1,4 +1,4 @@
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 pub const SQL: &str = "
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -8,7 +8,7 @@ CREATE TABLE books (
 );
 CREATE TABLE verses (
     book TEXT NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL,
-    text TEXT NOT NULL, heading TEXT, notes TEXT,
+    text TEXT NOT NULL, heading TEXT, notes TEXT, breaks TEXT,
     PRIMARY KEY (book, chapter, verse)
 ) WITHOUT ROWID;
 CREATE TABLE hymnals (id TEXT PRIMARY KEY, ord INTEGER NOT NULL, name TEXT NOT NULL);

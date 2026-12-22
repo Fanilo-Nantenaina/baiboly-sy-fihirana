@@ -3,6 +3,7 @@ pub mod books;
 mod corrections_table;
 pub mod model;
 pub mod mybible;
+pub mod page_layout;
 pub mod repairs;
 
 use crate::corrections;
@@ -136,6 +137,7 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
                     text,
                     heading,
                     notes: p.notes,
+                    breaks: Vec::new(),
                 });
             }
             chapters.push(Chapter { n: c, verses });

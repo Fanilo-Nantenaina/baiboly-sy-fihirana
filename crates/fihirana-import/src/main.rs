@@ -1,4 +1,5 @@
 use fihirana_core::profile::{self, Profile};
+use fihirana_import::bible::page_layout::PageLayout;
 use fihirana_import::hymns::model::RawHymn;
 use fihirana_import::{bible, hymns, litorjia, pack, perikopa, report::Report};
 use serde::Serialize;
@@ -39,7 +40,12 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
     let mut report = Report::default();
 
     let raw_books = bible::mybible::read(&sources.join("MG-Bible-65/MG65.SQLite3"))?;
-    let books = bible::build(raw_books, &mut report);
+    let mut books = bible::build(raw_books, &mut report);
+    let layout_file = sources.join("corrections/baiboly-mise-en-page.txt");
+    if layout_file.exists() {
+        PageLayout::parse(&fs::read_to_string(layout_file)?, &mut report)
+            .apply(&mut books, &mut report);
+    }
     let mut index = Vec::new();
     for b in &books {
         write_json(&out.join(format!("baiboly/{}.json", b.id)), b)?;

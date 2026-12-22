@@ -1,3 +1,4 @@
+use fihirana_core::model::LineBreak;
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -8,6 +9,8 @@ pub struct Verse {
     pub heading: Option<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub breaks: Vec<LineBreak>,
 }
 
 #[derive(Serialize)]

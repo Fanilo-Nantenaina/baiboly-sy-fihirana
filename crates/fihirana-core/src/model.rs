@@ -12,6 +12,21 @@ pub struct Book {
     pub chapters: u32,
 }
 
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum BreakKind {
+    Paragraph,
+    Line,
+    Stanza,
+}
+
+/// Retour à la ligne avant le caractère `at` du verset.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct LineBreak {
+    pub at: u32,
+    pub kind: BreakKind,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Verse {
     pub n: u32,
@@ -20,6 +35,8 @@ pub struct Verse {
     pub heading: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub breaks: Vec<LineBreak>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
