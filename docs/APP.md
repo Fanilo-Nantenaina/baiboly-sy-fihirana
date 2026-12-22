@@ -70,6 +70,17 @@ suites de deux mots) et range le résultat dans le pack ; l’app ne fait que le
 - **Accueil** : chants du temps de l’Église et de l’heure (`moments`), renouvelés chaque jour. Les plages de
   numéros viennent du profil d’église.
 
+## Ouverture
+
+L’icône apparaît dès l’appui, dans la fenêtre Android (`splash_window`, `splash_icon`), avec la couleur de
+fond de l’apparence choisie. La page la reprend au même endroit et à la même taille (`.splash` dans
+`index.html`), tourne deux pages du livre, puis la laisse monter en s’effaçant pendant que le premier écran
+prend sa place, rang par rang (`entrance.css`).
+
+`enter()` attend la première réponse du cœur, les polices et la fin des pages, 0,9 s au plus pour les données.
+Le premier écran est dessiné d’avance, presque transparent, et ne fait que glisser. La fenêtre garde l’icône
+jusqu’à la première image de la page. Avec le mouvement réduit, l’icône cède la place sans animation.
+
 ## Présentation
 
 Un seul vocabulaire, quel que soit le contenu :
