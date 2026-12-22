@@ -5,7 +5,9 @@ import android.app.UiModeManager
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Build
+import android.view.Gravity
 import android.webkit.WebView
 import androidx.core.view.WindowCompat
 
@@ -20,10 +22,10 @@ class WindowAppearance(private val activity: Activity) {
 
     fun attach(webView: WebView) {
         this.webView = webView
+        webView.setBackgroundColor(Color.TRANSPARENT)
         if (preferences.contains(BACKGROUND)) {
-            apply(preferences.getBoolean(DARK, false), preferences.getInt(BACKGROUND, Color.WHITE))
-        } else {
-            webView.setBackgroundColor(Color.TRANSPARENT)
+            styleBars(preferences.getBoolean(DARK, false))
+            activity.window.setBackgroundDrawable(splash(preferences.getInt(BACKGROUND, Color.WHITE)))
         }
     }
 
@@ -37,13 +39,28 @@ class WindowAppearance(private val activity: Activity) {
         }
         editor.apply()
         rememberNightMode(dark, followSystem)
-        apply(dark, color)
+        styleBars(dark)
+        onceDrawn {
+            activity.window.setBackgroundDrawable(ColorDrawable(color))
+            webView?.setBackgroundColor(color)
+        }
     }
 
-    private fun apply(dark: Boolean, background: Int) {
+    private fun splash(background: Int) =
+        LayerDrawable(arrayOf(ColorDrawable(background), activity.getDrawable(R.drawable.splash_mark))).apply {
+            setLayerGravity(1, Gravity.CENTER)
+        }
+
+    /** L’icône de lancement ne quitte la fenêtre que couverte par la page. */
+    private fun onceDrawn(action: () -> Unit) {
+        val view = webView ?: return action()
+        view.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
+            override fun onComplete(requestId: Long) = action()
+        })
+    }
+
+    private fun styleBars(dark: Boolean) {
         val window = activity.window
-        window.setBackgroundDrawable(ColorDrawable(background))
-        webView?.setBackgroundColor(background)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark

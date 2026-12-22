@@ -10,6 +10,7 @@ import {
 import { verseKey } from "../../domain/annotations";
 import type { AnnotatedVerse, MarkColor, VerseId } from "../../domain/types";
 import { api } from "../../infrastructure/api";
+import { track } from "../loading";
 
 interface AnnotationsStore {
   verses: AnnotatedVerse[];
@@ -22,7 +23,7 @@ const AnnotationsContext = createContext<AnnotationsStore | null>(null);
 
 export function AnnotationsProvider({ children }: { children: ReactNode }) {
   const [verses, setVerses] = useState<AnnotatedVerse[]>([]);
-  const refresh = useCallback(() => api.annotations().then(setVerses), []);
+  const refresh = useCallback(() => track(api.annotations()).then(setVerses), []);
 
   useEffect(() => {
     refresh().catch(console.error);

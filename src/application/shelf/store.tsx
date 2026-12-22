@@ -10,6 +10,7 @@ import {
 import { isIn } from "../../domain/hymnEntry";
 import { api } from "../../infrastructure/api";
 import { useChurch } from "../church/store";
+import { track } from "../loading";
 import type { Collection, Entry, Shelf } from "../../domain/types";
 
 interface ShelfStore extends Shelf {
@@ -29,7 +30,7 @@ const ShelfContext = createContext<ShelfStore | null>(null);
 export function ShelfProvider({ children }: { children: ReactNode }) {
   const { hymnals } = useChurch().profile;
   const [shelf, setShelf] = useState(EMPTY);
-  const refresh = useCallback(() => api.shelf().then(setShelf), []);
+  const refresh = useCallback(() => track(api.shelf()).then(setShelf), []);
 
   useEffect(() => {
     refresh().catch(console.error);

@@ -1,0 +1,157 @@
+/* L’icône reste où la fenêtre Android l’a posée, tourne ses pages, puis laisse monter l’écran. */
+:root {
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Avant les réglages, la fenêtre Android et sa couleur se voient au travers. */
+:root:not([data-mode]),
+:root:not([data-mode]) body {
+  background: transparent;
+}
+
+:root[data-entrance] .app {
+  overflow: clip;
+  scrollbar-color: transparent transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-entrance] .app {
+    visibility: hidden;
+  }
+}
+
+:root[data-entrance][data-motion="reduced"] .app {
+  visibility: hidden;
+}
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.splash__mark {
+  width: 112px;
+  height: 112px;
+}
+
+.splash__leaf {
+  fill: #efe6d8;
+  transform-origin: 512px 540px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .splash__leaf {
+    animation: leaf-turn 0.56s 0.06s cubic-bezier(0.45, 0.05, 0.35, 1) both;
+  }
+
+  .splash__leaf + .splash__leaf {
+    animation-delay: 0.18s;
+  }
+
+  /* En pause, l’écran est déjà dessiné, presque invisible : l’animation n’a plus qu’à le faire glisser. */
+  :root[data-entrance]:not([data-entrance="playing"])
+    :is(.splash__mark, .tab-bar, .screen > *, .screen__content > *) {
+    animation-play-state: paused !important;
+  }
+
+  :root[data-entrance] {
+    .splash__mark {
+      animation: entrance-leave 0.3s ease-in both;
+    }
+
+    .screen__bar {
+      animation: entrance-fade 0.5s 0.14s ease-out both;
+    }
+
+    .screen > :not(.screen__bar, .screen__content),
+    .screen__content > * {
+      animation: entrance-rise 0.62s calc(0.16s + var(--rank, 0) * 0.055s) var(--settle) both;
+    }
+
+    .screen__content > * {
+      --rank: 7;
+    }
+
+    .screen__content > :nth-child(1) {
+      --rank: 1;
+    }
+
+    .screen__content > :nth-child(2) {
+      --rank: 2;
+    }
+
+    .screen__content > :nth-child(3) {
+      --rank: 3;
+    }
+
+    .screen__content > :nth-child(4) {
+      --rank: 4;
+    }
+
+    .screen__content > :nth-child(5) {
+      --rank: 5;
+    }
+
+    .screen__content > :nth-child(6) {
+      --rank: 6;
+    }
+
+    .tab-bar {
+      animation: entrance-tabs 0.6s 0.18s var(--settle) both;
+    }
+  }
+}
+
+@keyframes leaf-turn {
+  25% {
+    fill: #d3c3ad;
+    transform: scaleX(0.68) skewY(-7deg);
+  }
+
+  50% {
+    fill: #bda98f;
+    transform: scaleX(0) skewY(0deg);
+  }
+
+  75% {
+    fill: #e2d5c2;
+    transform: scaleX(-0.68) skewY(-7deg);
+  }
+
+  to {
+    fill: #fbf8f3;
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes entrance-leave {
+  80%,
+  to {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.9);
+  }
+}
+
+@keyframes entrance-fade {
+  from {
+    opacity: 0.005;
+  }
+}
+
+@keyframes entrance-rise {
+  from {
+    opacity: 0.005;
+    transform: translateY(30px);
+  }
+}
+
+@keyframes entrance-tabs {
+  from {
+    opacity: 0.005;
+    transform: translateY(100%);
+  }
+}

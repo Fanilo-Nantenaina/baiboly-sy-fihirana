@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { track } from "./loading";
 
 export interface AsyncState<T> {
   data: T | undefined;
@@ -15,7 +16,7 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[]): AsyncState
   useEffect(() => {
     let active = true;
     setState((previous) => ({ ...previous, loading: true }));
-    load().then(
+    track(load()).then(
       (data) => active && setState({ data, error: undefined, loading: false }),
       (error: unknown) =>
         active && setState({ data: undefined, error: String(error), loading: false }),

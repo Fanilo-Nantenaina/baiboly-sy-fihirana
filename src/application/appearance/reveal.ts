@@ -52,7 +52,11 @@ export function morphFrom(element: HTMLElement) {
 }
 
 export function crossfade(change: () => void) {
-  if (prefersStillness() || typeof document.startViewTransition !== "function") {
+  if (
+    prefersStillness() ||
+    document.documentElement.dataset.entrance ||
+    typeof document.startViewTransition !== "function"
+  ) {
     change();
     return;
   }

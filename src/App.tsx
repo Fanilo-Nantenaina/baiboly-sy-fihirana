@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { AnnotationsProvider } from "./application/annotations/store";
+import { enter } from "./application/appearance/entrance";
 import { ChurchProvider, useChurch } from "./application/church/store";
 import type { Tab } from "./application/navigation/model";
 import { NavigationProvider, useNavigation } from "./application/navigation/store";
@@ -39,6 +40,9 @@ function Shell() {
   const awake = settings.reading.keepAwake && reading;
   useEffect(() => keepAwake(awake), [awake]);
   useWidget();
+  useEffect(() => {
+    enter();
+  }, []);
   useEffect(() => {
     if (church.current === profile.id) return;
     church.current = profile.id;

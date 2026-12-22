@@ -10,6 +10,7 @@ import {
 import type { PlanProgress, PlanSpec } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { today } from "../calendar";
+import { track } from "../loading";
 
 interface PlanStore {
   plan: PlanProgress | null;
@@ -22,7 +23,7 @@ const PlanContext = createContext<PlanStore | null>(null);
 
 export function PlanProvider({ children }: { children: ReactNode }) {
   const [plan, setPlan] = useState<PlanProgress | null>(null);
-  const refresh = useCallback(() => api.plan(today()).then(setPlan), []);
+  const refresh = useCallback(() => track(api.plan(today())).then(setPlan), []);
 
   useEffect(() => {
     const onVisible = () => {
