@@ -1,0 +1,120 @@
+.pager__date {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+
+.pager__date .icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.month-bar .button--chip {
+  flex: 1;
+  font-weight: 700;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.month-list {
+  min-height: 330px;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.month-list__day {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+}
+
+.month-list__day[data-current="true"] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.liturgy :is(.hymn-slot, .service-reading) .title-badge__mark {
+  view-transition-name: none;
+}
+
+.hymn-slot {
+  margin: 18px 0 28px;
+}
+
+.hymn-slot .title-badge > :is(.title-badge__part, .reading-title) {
+  display: none;
+}
+
+.hymn-slot__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.service-reading {
+  margin: 20px 0 28px;
+}
+
+.service-reading .title-badge {
+  margin-top: 0;
+}
+
+.content-card .option-row .button--primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.proposals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.proposals__caption {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.pinch-bubble {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  z-index: 12;
+  padding: 10px 22px;
+  border-radius: 28px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  pointer-events: none;
+  translate: -50% -50%;
+}

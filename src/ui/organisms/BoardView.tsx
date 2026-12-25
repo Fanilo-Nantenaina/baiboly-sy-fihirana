@@ -1,7 +1,8 @@
 import type { Sequence } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
 import { useShelf } from "../../application/shelf/store";
-import { formatDate, today } from "../../application/calendar";
+import { today } from "../../application/calendar";
+import { formatDate } from "../../domain/dates";
 import type { Board } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";

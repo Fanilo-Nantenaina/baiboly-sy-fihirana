@@ -9,16 +9,18 @@ import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
 import { useToday } from "../../application/useNow";
 import { api } from "../../infrastructure/api";
+import { formatDay } from "../../domain/dates";
 import { needsSeries } from "../../domain/sunday";
 import type { CalendarDate, Direction, Entry } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { Message } from "../atoms/Message";
-import { TextInput } from "../atoms/TextInput";
 import { SettingsButton } from "../molecules/SettingsButton";
+import { MonthSheet } from "../organisms/MonthSheet";
 import { SeriesPicker } from "../organisms/SeriesPicker";
 import { SundayCard } from "../organisms/SundayCard";
 import { ReaderPage } from "./ReaderPage";
+import { WorshipPage } from "./WorshipPage";
 import { Screen } from "../templates/Screen";
 
 interface Anchor {
@@ -40,6 +42,7 @@ export function SundayPage() {
   const location = useTabLocation("sunday");
   const day = useToday();
   const [anchor, setAnchor] = useState<Anchor>({ from: day, direction: "forward" });
+  const [picking, setPicking] = useState(false);
   useEffect(() => {
     const from = location.date ? fromInputDate(location.date) : day;
     if (from) setAnchor({ from, direction: "forward" });
@@ -49,8 +52,9 @@ export function SundayPage() {
     () => api.sunday(anchor.from, anchor.direction, setting),
     [anchor, setting, revision],
   );
-  const { query } = location;
+  const { query, service } = location;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
+  if (service !== undefined) return <WorshipPage date={service} />;
   const date = sunday.data?.celebration.date;
   const shared = sunday.data && !needsSeries(sunday.data);
   const walk = (days: -1 | 1) =>
@@ -65,15 +69,14 @@ export function SundayPage() {
         <Icon name="back" />
       </Button>
       {date && (
-        <TextInput
-          type="date"
-          aria-label="Daty"
-          value={toInputDate(date)}
-          onChange={(event) => {
-            const from = fromInputDate(event.target.value);
-            if (from) setAnchor({ from, direction: "forward" });
-          }}
-        />
+        <Button
+          variant="chip"
+          className="pager__date"
+          aria-label={`Ovay ny daty : ${formatDay(date)}`}
+          onClick={() => setPicking(true)}
+        >
+          {formatDay(date)} <Icon name="down" />
+        </Button>
       )}
       <Button variant="ghost" aria-label="Manaraka" onClick={() => walk(1)}>
         <Icon name="forward" />
@@ -113,8 +116,17 @@ export function SundayPage() {
             sunday={sunday.data}
             onOpen={(query, sequence) => go({ ...location, query, sequence })}
             onCollect={collect}
+            onAttend={() => date && go({ tab: "sunday", service: toInputDate(date) })}
           />
         </div>
+      )}
+      {date && (
+        <MonthSheet
+          open={picking}
+          date={date}
+          onSelect={(from) => setAnchor({ from, direction: "forward" })}
+          onClose={() => setPicking(false)}
+        />
       )}
     </Screen>
   );

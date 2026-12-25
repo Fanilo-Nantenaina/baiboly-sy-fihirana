@@ -12,11 +12,13 @@ import { SegmentedControl } from "../molecules/SegmentedControl";
 
 interface HymnPadProps {
   hymnal: Hymnal;
+  /** Ce que fait l’appui sur le numéro écrit. */
+  action?: string;
   onOpen: (query: string) => void;
 }
 
 /** Pavé d’une main : un chant, ou tous ceux du tableau ajoutés un à un. */
-export function HymnPad({ hymnal, onOpen }: HymnPadProps) {
+export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
   const [main] = useChurch().profile.hymnals;
   const index = useAsync(() => api.hymnIndex(hymnal.id), [hymnal.id]).data ?? [];
   const [digits, setDigits] = useState("");
@@ -54,7 +56,7 @@ export function HymnPad({ hymnal, onOpen }: HymnPadProps) {
           {hymn?.first_line ?? (waiting > 0 ? `${waiting} hira voafidy` : hymnal.name)}
         </span>
         <span className="hymn-pad__open">
-          Sokafana <Icon name="forward" />
+          {action} <Icon name="forward" />
         </span>
       </button>
       {hymn && onPage.length > 1 && (

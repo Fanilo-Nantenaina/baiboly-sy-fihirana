@@ -21,6 +21,8 @@ interface Place {
   annotations?: true;
   /** Jour à montrer dans le périkopa, « 2027-12-25 ». */
   date?: string;
+  /** Jour du culte suivi pas à pas. */
+  service?: string;
 }
 
 export interface Location extends Place {
@@ -39,6 +41,7 @@ const PLACES: (keyof Place)[] = [
   "plan",
   "annotations",
   "date",
+  "service",
 ];
 
 export interface NavigationState {
@@ -49,7 +52,12 @@ export interface NavigationState {
 
 export const HOME: Location = { tab: "ask" };
 
-export const INITIAL: NavigationState = { current: HOME, byTab: { ask: HOME } };
+export function opened(tab: Tab): NavigationState {
+  const location = { tab };
+  return { current: location, byTab: { [tab]: location } };
+}
+
+export const INITIAL = opened(HOME.tab);
 
 export function move(state: NavigationState, to: Location, previous?: Location): NavigationState {
   return { current: to, previous, byTab: { ...state.byTab, [to.tab]: to } };

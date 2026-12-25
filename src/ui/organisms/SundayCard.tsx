@@ -1,20 +1,24 @@
-import { formatDate } from "../../application/calendar";
+import { useChurch } from "../../application/church/store";
 import type { Sequence } from "../../application/navigation/model";
+import { hymnChip } from "../../domain/hymnEntry";
 import { seriesLabel } from "../../domain/series";
 import { dayEntries, dayPosition, hymnEntry } from "../../domain/sunday";
-import type { DayReadings, Entry } from "../../domain/types";
+import type { Entry, Sunday } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { ReadingCard } from "../molecules/ReadingCard";
 import { TitleBadge } from "../molecules/TitleBadge";
 
 interface SundayCardProps {
-  sunday: DayReadings;
+  sunday: Sunday;
   onOpen: (query: string, sequence?: Sequence) => void;
   onCollect: (name: string, hymns: number[]) => void;
+  /** Suit le culte de ce jour pas à pas. */
+  onAttend: () => void;
 }
 
-export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
-  const { celebration, theme, readings, notes, groups } = sunday;
+export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardProps) {
+  const [mainHymnal] = useChurch().profile.hymnals;
+  const { celebration, theme, readings, notes, groups, proposed } = sunday;
   const present = readings.filter(({ absent }) => !absent);
   const hymns = [...new Set(readings.flatMap(({ hymns }) => hymns))];
   const openAt = (entries: Entry[], position: number) =>
@@ -30,13 +34,12 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
     <article className="sunday">
       <TitleBadge
         name={celebration.name}
-        subtitle={
-          groups.length === 1
-            ? `${formatDate(celebration.date)} · ${seriesLabel(groups[0])}`
-            : formatDate(celebration.date)
-        }
+        subtitle={groups.length === 1 ? seriesLabel(groups[0]) : undefined}
       />
       {theme && <p className="summary summary--centered">{theme}</p>}
+      <Button className="button--wide" onClick={onAttend}>
+        Araho ny fotoam-pivavahana
+      </Button>
       {readings.map((reading, index) => (
         <ReadingCard
           key={`${reading.kind} ${reading.reference}`}
@@ -44,6 +47,8 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
           onOpen={() => openDay(index)}
           onOpenHymn={(hymn) => openDay(index, hymn)}
           onOpenRange={openRange}
+          proposed={proposed[index]?.map((entry) => hymnChip(entry, mainHymnal))}
+          onOpenProposed={(position) => openAt(proposed[index], position)}
         />
       ))}
       {notes.map((note) => (
@@ -53,6 +58,7 @@ export function SundayCard({ sunday, onOpen, onCollect }: SundayCardProps) {
       ))}
       {present.length > 0 && (
         <Button
+          variant="chip"
           className="button--wide"
           onClick={() => onOpen(present.map(({ reference }) => reference).join(" ; "))}
         >

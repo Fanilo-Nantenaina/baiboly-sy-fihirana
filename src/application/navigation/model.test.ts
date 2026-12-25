@@ -22,6 +22,13 @@ describe("navigation", () => {
     expect(parentOf(marks)).toEqual({ tab: "ask" });
   });
 
+  it("leaves a service for the day it belongs to", () => {
+    const service: Location = { tab: "sunday", service: "2027-01-10" };
+    expect(isRoot(service)).toBe(false);
+    expect(parentOf({ ...service, query: "Jaona 1" })).toEqual(service);
+    expect(parentOf(service)).toEqual({ tab: "sunday" });
+  });
+
   it("resumes a tab where it was left, then returns to its root", () => {
     const reading = move(INITIAL, chapter);
     const elsewhere = move(reading, { tab: "sunday" });

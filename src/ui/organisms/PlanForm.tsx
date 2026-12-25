@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { formatDate, today } from "../../application/calendar";
+import { today } from "../../application/calendar";
+import { formatDate } from "../../domain/dates";
 import {
   CHAPTER_LIMITS,
   PACES,

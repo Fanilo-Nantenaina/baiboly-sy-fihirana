@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { isSaid, skippedNumbers } from "./liturgy";
+import { isSaid, saidSections, skippedNumbers } from "./liturgy";
 import type { LiturgySection } from "./types";
 
 const sections: LiturgySection[] = [
@@ -16,4 +16,10 @@ it("keeps only the parts said in the chosen service", () => {
   expect(skippedNumbers(sections, "no_communion")).toEqual(["15", "16"]);
   expect(skippedNumbers(sections, "communion")).toEqual(["21", "21"]);
   expect(skippedNumbers(sections.slice(0, 1), "communion")).toBeNull();
+});
+
+it("waits for the occasion before showing anything", () => {
+  expect(saidSections(sections, null)).toEqual([]);
+  expect(saidSections(sections, "communion")).toHaveLength(4);
+  expect(saidSections(sections.slice(0, 1), null)).toHaveLength(1);
 });

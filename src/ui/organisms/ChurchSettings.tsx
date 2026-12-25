@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatDate } from "../../application/calendar";
+import { formatDate } from "../../domain/dates";
 import { useChurch } from "../../application/church/store";
 import { useSeries } from "../../application/church/useSeries";
 import { useSettings } from "../../application/settings/store";

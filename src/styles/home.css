@@ -1,0 +1,85 @@
+.home {
+  display: flex;
+  flex-direction: column;
+}
+
+.home__block:not(:first-child, :empty) > :is(.daily-verse, .sunday-card, .plan-card) {
+  margin-top: 14px;
+}
+
+.daily-verse {
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.daily-verse__text {
+  display: block;
+  width: 100%;
+  padding: 16px 18px 4px;
+  border: 0;
+  border-radius: var(--card-radius);
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.daily-verse__caption {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.daily-verse__line {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.daily-verse__line[data-poem="true"] {
+  padding-inline-start: 1em;
+  text-indent: -1em;
+}
+
+.daily-verse__foot {
+  display: flex;
+  align-items: center;
+  padding: 0 6px 4px 18px;
+  color: var(--accent);
+}
+
+.daily-verse__foot strong {
+  flex: 1;
+}
+
+.unbroken {
+  display: inline-block;
+}
+
+.verse-image {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.verse-image[hidden] {
+  display: none;
+}
+
+.verse-image__canvas {
+  justify-self: center;
+  width: auto;
+  max-width: 100%;
+  height: min(52dvh, 480px);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.22);
+}
+
+.verse-image__actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}

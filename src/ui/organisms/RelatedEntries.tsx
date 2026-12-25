@@ -1,4 +1,5 @@
-import { formatDate, toInputDate } from "../../application/calendar";
+import { toInputDate } from "../../application/calendar";
+import { formatDate } from "../../domain/dates";
 import { useSeries } from "../../application/church/useSeries";
 import type { Sequence } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";

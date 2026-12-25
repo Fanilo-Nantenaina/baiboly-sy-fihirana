@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { formatDate } from "../../application/calendar";
 import { useNavigation } from "../../application/navigation/store";
 import { numbered, readingOf } from "../../application/plan/model";
 import { usePlan } from "../../application/plan/store";
 import { useToast } from "../../application/toast";
+import { formatDate } from "../../domain/dates";
 import type { PlanSpec } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";

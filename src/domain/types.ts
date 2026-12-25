@@ -142,7 +142,17 @@ export interface AnnotatedVerse extends Annotation {
 
 export interface Quote {
   entry: Entry;
+  /** Prêt à copier, avec sa référence. */
   text: string;
+  /** Les versets seuls, ligne par ligne. */
+  lines: string[];
+}
+
+/** Heure de chaque rappel ; `null`, il n’a pas lieu. */
+export interface ReminderHours {
+  /** Veille d’un dimanche ou d’une fête. */
+  eve: number | null;
+  verse: number | null;
 }
 
 export interface Collection {
@@ -232,6 +242,16 @@ export interface DayReadings {
   groups: number[][];
 }
 
+export interface Sunday extends DayReadings {
+  /** Chants proposés à chaque lecture ; vide si l’Église en donne. */
+  proposed: Entry[][];
+}
+
+export interface DayOutline {
+  celebration: Celebration;
+  readings: string[];
+}
+
 export interface SeriesSetting {
   liturgical_year: number;
   series: number;
@@ -248,11 +268,18 @@ export interface LiturgyStep {
 
 export type Occasion = "communion" | "no_communion";
 
+/** Place d’un chant, ou des lectures nommées, avant l’étape de rang `at`. */
+export interface LiturgySlot {
+  at: number;
+  readings?: string[];
+}
+
 export interface LiturgySection {
   title: string;
   /** Absent : la partie est dite à chaque culte. */
   occasion?: Occasion;
   steps: LiturgyStep[];
+  slots?: LiturgySlot[];
 }
 
 export interface Service {

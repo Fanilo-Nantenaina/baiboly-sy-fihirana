@@ -9,9 +9,13 @@ interface ReadingCardProps {
   /** Rang du chant touché. */
   onOpenHymn: (position: number) => void;
   onOpenRange: (first: number, last: number) => void;
+  /** Chants que l’app rapproche de cette lecture. */
+  proposed?: string[];
+  onOpenProposed: (position: number) => void;
 }
 
-export function ReadingCard({ reading, onOpen, onOpenHymn, onOpenRange }: ReadingCardProps) {
+export function ReadingCard(props: ReadingCardProps) {
+  const { reading, proposed = [], onOpen, onOpenHymn, onOpenRange, onOpenProposed } = props;
   const { kind, label, reference, absent, hymns, hymn_ranges: ranges = [] } = reading;
   return (
     <ContentCard label={label ?? kind}>
@@ -41,6 +45,16 @@ export function ReadingCard({ reading, onOpen, onOpenHymn, onOpenRange }: Readin
           ))}
           {hymns.map((hymn, position) => (
             <Button key={hymn} variant="chip" onClick={() => onOpenHymn(position)}>
+              {hymn}
+            </Button>
+          ))}
+        </div>
+      )}
+      {proposed.length > 0 && (
+        <div className="proposals" role="group" aria-label="Hira mifanaraka">
+          <span className="proposals__caption">Hira mifanaraka</span>
+          {proposed.map((hymn, position) => (
+            <Button key={hymn} variant="chip" onClick={() => onOpenProposed(position)}>
               {hymn}
             </Button>
           ))}
