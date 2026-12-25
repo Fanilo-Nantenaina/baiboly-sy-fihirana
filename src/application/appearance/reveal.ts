@@ -15,7 +15,7 @@ export function prefersStillness(): boolean {
   );
 }
 
-function begin(kind: "reveal" | "page", change: () => void): ViewTransition {
+function begin(kind: "reveal" | "page" | "list", change: () => void): ViewTransition {
   const { dataset } = document.documentElement;
   dataset.transition = kind;
   const transition = document.startViewTransition(change);
@@ -51,7 +51,7 @@ export function morphFrom(element: HTMLElement) {
   setTimeout(() => (element.style.viewTransitionName = ""), DURATION_MS);
 }
 
-export function crossfade(change: () => void) {
+function animate(kind: "page" | "list", change: () => void) {
   if (
     prefersStillness() ||
     document.documentElement.dataset.entrance ||
@@ -60,8 +60,13 @@ export function crossfade(change: () => void) {
     change();
     return;
   }
-  begin("page", () => flushSync(change));
+  begin(kind, () => flushSync(change));
 }
+
+export const crossfade = (change: () => void) => animate("page", change);
+
+/** Les lignes d’une liste glissent vers leur nouvelle place. */
+export const glide = (change: () => void) => animate("list", change);
 
 export function originOf(element: Element): Origin {
   const rect = element.getBoundingClientRect();

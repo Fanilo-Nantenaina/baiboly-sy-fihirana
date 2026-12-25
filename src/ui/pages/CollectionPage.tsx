@@ -3,8 +3,9 @@ import { useNavigation } from "../../application/navigation/store";
 import { removeAt, shift } from "../../application/shelf/collections";
 import { useShelf } from "../../application/shelf/store";
 import { Button } from "../atoms/Button";
+import { Icon } from "../atoms/Icon";
 import { Message } from "../atoms/Message";
-import { EditableEntryRow } from "../molecules/EditableEntryRow";
+import { EditableRow } from "../molecules/EditableRow";
 import { ListRow } from "../molecules/ListRow";
 import { NameForm } from "../molecules/NameForm";
 import { Screen } from "../templates/Screen";
@@ -46,14 +47,22 @@ export function CollectionPage({ id }: { id: number }) {
       <ul className="list">
         {entries.map((entry, index) =>
           editing ? (
-            <EditableEntryRow
+            <EditableRow
               key={entry.query}
-              entry={entry}
+              id={entry.query}
+              label={entry.label}
               first={index === 0}
               last={index === entries.length - 1}
               onShift={(step) => saveCollection(shift(collection, index, step))}
-              onRemove={() => saveCollection(removeAt(collection, index))}
-            />
+            >
+              <Button
+                variant="ghost"
+                aria-label={`Esory ny ${entry.label}`}
+                onClick={() => saveCollection(removeAt(collection, index))}
+              >
+                <Icon name="trash" />
+              </Button>
+            </EditableRow>
           ) : (
             <ListRow
               key={entry.query}

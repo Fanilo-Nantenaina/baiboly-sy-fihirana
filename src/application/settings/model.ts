@@ -1,4 +1,6 @@
-import type { SeriesSetting } from "../../domain/types";
+import type { ReminderHours, SeriesSetting } from "../../domain/types";
+import type { Tab } from "../navigation/model";
+import { HOME_BLOCKS, type HomeSettings } from "./home";
 
 export type ColorMode = "system" | "light" | "dark";
 export type PaletteId = "lova" | "ala" | "ranomasina" | "volamena" | "volomparasy" | "vato";
@@ -34,6 +36,10 @@ export interface Settings {
   appearance: AppearanceSettings;
   text: TextSettings;
   reading: ReadingSettings;
+  /** Onglet montré à l’ouverture. */
+  start: Tab;
+  home: HomeSettings;
+  reminders: ReminderHours;
   reducedMotion: boolean;
   series: SeriesSetting | null;
 }
@@ -50,6 +56,9 @@ export const DEFAULT_SETTINGS: Settings = {
     notes: true,
     keepAwake: true,
   },
+  start: "ask",
+  home: { order: [...HOME_BLOCKS], hidden: [] },
+  reminders: { eve: null, verse: null },
   reducedMotion: false,
   series: null,
 };
@@ -61,9 +70,11 @@ export const TEXT_LIMITS = {
   lineHeight: { min: 1.3, max: 2.2, step: 0.05 },
 };
 
-type Section = "appearance" | "text" | "reading";
+type Section = "appearance" | "text" | "reading" | "home" | "reminders";
 
-export type SettingsPatch = Partial<Pick<Settings, "profile" | "reducedMotion" | "series">> & {
+export type SettingsPatch = Partial<
+  Pick<Settings, "profile" | "start" | "reducedMotion" | "series">
+> & {
   [K in Section]?: Partial<Settings[K]>;
 };
 
@@ -74,6 +85,8 @@ export function merge(current: Settings, patch: SettingsPatch): Settings {
     appearance: { ...current.appearance, ...patch.appearance },
     text: { ...current.text, ...patch.text },
     reading: { ...current.reading, ...patch.reading },
+    home: { ...current.home, ...patch.home },
+    reminders: { ...current.reminders, ...patch.reminders },
   };
 }
 

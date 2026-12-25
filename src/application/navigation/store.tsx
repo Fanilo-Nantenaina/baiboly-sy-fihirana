@@ -14,6 +14,7 @@ import {
   INITIAL,
   isRoot,
   move,
+  opened,
   parentOf,
   sameLocation,
   tabTarget,
@@ -44,8 +45,14 @@ interface HistoryEntry {
 
 const NavigationContext = createContext<Navigation | null>(null);
 
-export function NavigationProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState(INITIAL);
+interface NavigationProviderProps {
+  /** Onglet montré à l’ouverture. */
+  start: Tab;
+  children: ReactNode;
+}
+
+export function NavigationProvider({ start, children }: NavigationProviderProps) {
+  const [state, setState] = useState(() => opened(start));
   const latest = useRef(state);
   const guards = useRef<(() => void)[]>([]);
 

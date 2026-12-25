@@ -1,13 +1,17 @@
+import { useState } from "react";
 import type { Selection } from "../../application/useSelection";
 import { useSharing } from "../../application/useSharing";
 import { useShelf } from "../../application/shelf/store";
+import type { Quote } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { AnnotationSheet } from "./AnnotationSheet";
+import { ShareVerseSheet } from "./ShareVerseSheet";
 
 export function SelectionBar({ selection }: { selection: Selection }) {
-  const { copy, share } = useSharing();
+  const { copy } = useSharing();
+  const [shared, setShared] = useState<Quote | null>(null);
   const { toggleFavorite } = useShelf();
   const { verses, open, annotate, close } = selection.annotating;
   const count = selection.verses.length;
@@ -40,10 +44,21 @@ export function SelectionBar({ selection }: { selection: Selection }) {
         <Button variant="ghost" aria-label="Adikao" onClick={() => finish(copy(shareable()))}>
           <Icon name="copy" />
         </Button>
-        <Button variant="ghost" aria-label="Zarao" onClick={() => finish(share(shareable()))}>
+        <Button
+          variant="ghost"
+          aria-label="Zarao"
+          onClick={() => void quote().then(setShared).catch(console.error)}
+        >
           <Icon name="share" />
         </Button>
       </div>
+      <ShareVerseSheet
+        quote={shared}
+        onClose={() => {
+          setShared(null);
+          selection.clear();
+        }}
+      />
       <AnnotationSheet
         verses={verses}
         open={open}

@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { AnnotationsProvider } from "./application/annotations/store";
 import { enter } from "./application/appearance/entrance";
 import { ChurchProvider, useChurch } from "./application/church/store";
 import type { Tab } from "./application/navigation/model";
 import { NavigationProvider, useNavigation } from "./application/navigation/store";
+import { openingTab } from "./application/navigation/tabs";
 import { PlanProvider } from "./application/plan/store";
 import { RestartProvider } from "./application/restart";
 import { SettingsProvider, useSettings } from "./application/settings/store";
 import { ShelfProvider } from "./application/shelf/store";
 import { ToastProvider } from "./application/toast";
-import { useWidget } from "./application/useWidget";
+import { useDestination } from "./application/useDestination";
+import { useOutside } from "./application/useOutside";
 import { keepAwake } from "./infrastructure/device";
 import { TabBar } from "./ui/organisms/TabBar";
 import { AskPage } from "./ui/pages/AskPage";
@@ -33,13 +35,14 @@ function Shell() {
   const { profile } = useChurch();
   const church = useRef(profile.id);
   const { settings } = useSettings();
-  const { tab, query } = state.current;
+  const { tab, query, service } = state.current;
   const [visited, setVisited] = useState<Tab[]>([tab]);
   if (!visited.includes(tab)) setVisited([...visited, tab]);
-  const reading = query !== undefined || tab === "liturgy";
+  const reading = query !== undefined || service !== undefined || tab === "liturgy";
   const awake = settings.reading.keepAwake && reading;
   useEffect(() => keepAwake(awake), [awake]);
-  useWidget();
+  useOutside();
+  useDestination();
   useEffect(() => {
     enter();
   }, []);
@@ -61,6 +64,12 @@ function Shell() {
   );
 }
 
+function Navigation({ children }: { children: ReactNode }) {
+  const { start } = useSettings().settings;
+  const { profile } = useChurch();
+  return <NavigationProvider start={openingTab(start, profile)}>{children}</NavigationProvider>;
+}
+
 export function App() {
   return (
     <ToastProvider>
@@ -70,9 +79,9 @@ export function App() {
             <ShelfProvider>
               <PlanProvider>
                 <AnnotationsProvider>
-                  <NavigationProvider>
+                  <Navigation>
                     <Shell />
-                  </NavigationProvider>
+                  </Navigation>
                 </AnnotationsProvider>
               </PlanProvider>
             </ShelfProvider>
