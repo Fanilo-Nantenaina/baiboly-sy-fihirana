@@ -21,6 +21,9 @@ Ny tanjona dia ny ho tsotra sy haingana:
 - **Mora vakiana**: soratra azo halehibeazina, loko mazava tsara, maizina na mazava, mandeha
   amin'ny TalkBack.
 - **Perikopa sy Litorjia**: ny vakiteny sy ny hiran'ny Alahady, ary ny filaharan'ny fotoana.
+- **Arahina ny fotoam-pivavahana**: ny litorjia, ny vakiteny sy ny hira amin'ny andro iray, ao anaty pejy iray.
+- **Andinin-teny androany**: eo amin'ny fandraisana, amin'ny widget na amin'ny fampahatsiahivana, azo zaraina ho
+  soratra na ho sary.
 - **Efijery lehibe**: hira sy andininy aseho manerana ny efijery, isaky ny andininy.
 
 ## Fiangonana telo

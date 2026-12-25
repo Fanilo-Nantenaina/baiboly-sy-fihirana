@@ -8,14 +8,15 @@ des mois, se met à jour en ligne.
 - `crates/fihirana-core` — domaine, sans dépendance technique : livres et références, chants, calendrier
   liturgique, périkopa (`lectionary`), liturgie, profil d’église (`profile`), requête unique (`query`,
   avec l’entrée précédente et suivante), tableau des chants d’un culte (`board`), renvois du livre
-  (`citations`), chants d’un passage (`related`), citation de versets (`quote`), plan de lecture
+  (`citations`), chants d’un passage (`related`), citation de versets (`quote`), verset du jour (`daily`), fêtes
+  d’un mois (`month`), chants proposés pour un jour (`proposals`), plan de lecture
   (`plan`) : étapes équilibrées en nombre de versets, étape du jour = première non lue, date de fin
   recalculée ; ports `ContentRepository`, `ShelfRepository` (favoris, historique, listes),
   `PlanRepository` et `AnnotationRepository` (couleur et note de chaque verset).
 - `crates/fihirana-store` — adaptateurs SQLite des ports : le pack en lecture seule, et `user.sqlite`
   pour les données de l’utilisateur.
-- `crates/tauri-plugin-device` — partage Android, écran maintenu allumé, choix de documents et widget du
-  dimanche à venir (il lit `agenda.json`, écrit par l’app à chaque ouverture).
+- `crates/tauri-plugin-device` — partage d’un texte ou d’une image, écran maintenu allumé, choix de documents,
+  widgets et rappels. Ces derniers lisent `agenda.json` et `verses.json`, écrits par l’app à chaque ouverture.
 - `crates/fihirana-sources` — lecture des références telles que les Églises les écrivent (abréviations,
   numérotation hébraïque des psaumes) et des pages où la FJKM publie son périkopa ; sert à l’import comme à l’app.
 - `crates/fihirana-import` — assainissement des sources et génération de `content/fihirana.sqlite`.
@@ -58,6 +59,33 @@ du culte ordinaire commence à la rubrique « Raha tsy misy fandraisana… » (`
 
 Une Église dont la liturgie n’est pas dans le pack n’a pas d’onglet Litorjia.
 
+Dans le fichier d’une liturgie, une ligne `@` marque ce que le jour y apporte (`slots`) : `@ hira` pour un
+chant, `@ vakiteny: Testamenta Taloha, Epistily` pour les lectures de ces natures.
+
+## Suivre un culte
+
+« Araho ny fotoam-pivavahana », sur la page d’un jour, réunit tout le culte sur une seule page (`WorshipPage`) :
+les paroles de la liturgie, les lectures en entier et les chants, chacun à sa place. Un chant se choisit parmi
+ceux du jour ou au pavé ; plusieurs numéros saisis d’affilée, comme au tableau, remplissent les places suivantes
+dans l’ordre. Le choix est gardé par date et par Église (`application/worship`). Sans liturgie dans le pack, la
+page présente les chants puis les lectures (`plainOrder`).
+
+## Verset du jour
+
+La liste est écrite à la main dans les sources (`corrections/andinin-teny.txt`) : une référence par ligne, sous
+`== andavanandro` ou sous un temps de l’Église (`== advent`, `== passion`…), qui prend alors sa place. L’import
+signale toute référence absente de cette Baiboly et repère le titre imprimé dans le premier verset d’un psaume.
+`daily::verse` choisit d’après la date seule : accueil, widget et rappel montrent le même verset, hors ligne.
+
+Un verset se partage en texte ou en image (`application/verseImage`) : dessin sur un canevas aux couleurs de
+l’apparence, dans la plus grande écriture qui tienne.
+
+## Rappels
+
+La veille d’un dimanche ou d’une fête, et chaque jour pour le verset, à l’heure choisie dans Fikirana. `Reminders`
+programme une alarme par rappel, la reprogramme après chaque sonnerie, au redémarrage du téléphone et après une
+mise à jour de l’app.
+
 ## Rapprochements
 
 L’import compare une fois pour toutes les textes entre eux (`fihirana-import/src/kinship.rs` : mots rares et
@@ -70,6 +98,8 @@ suites de deux mots) et range le résultat dans le pack ; l’app ne fait que le
   chants d’une Église ne renvoient qu’à ses recueils.
 - **Passages et fêtes** : prochaines dates où le périkopa les fait lire, selon l’andiany s’il y en a ; quand les
   lectures sont publiées au fil des mois, les jours passés complètent.
+- **Chants proposés** : quand l’Église ne donne pas de chants, ceux qui reprennent les lectures, puis ceux qu’une
+  Église au même recueil leur associe (`Pairings::borrowing`) ; ils sont annoncés comme « Hira mifanaraka ».
 - **Accueil** : chants du temps de l’Église et de l’heure (`moments`), renouvelés chaque jour. Les plages de
   numéros viennent du profil d’église. La date et l’heure sont relues à chaque retour à l’écran (`useNow`).
 

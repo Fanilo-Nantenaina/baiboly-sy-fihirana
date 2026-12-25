@@ -20,6 +20,8 @@ L'objectif est la simplicité et la rapidité :
 - **Listes** : les chants d'un culte, préparés à l'avance et parcourus dans l'ordre.
 - **Lisible** : texte agrandissable, contrastes nets, thème clair ou sombre, compatible TalkBack.
 - **Perikopa et Litorjia** : les lectures et les chants du dimanche, et l'ordre du culte.
+- **Suivre un culte** : la liturgie, les lectures et les chants du jour sur une seule page, chacun à sa place.
+- **Verset du jour** : à l'accueil, en widget ou en rappel, à envoyer en texte ou en image.
 - **Grand écran** : chants et versets affichés en plein écran, strophe par strophe.
 
 ## Trois Églises
