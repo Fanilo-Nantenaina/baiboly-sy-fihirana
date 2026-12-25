@@ -115,7 +115,7 @@ impl Library {
         &self,
         input: &str,
         from: Date,
-        setting: SeriesSetting,
+        setting: Option<SeriesSetting>,
     ) -> Vec<Celebration> {
         let index = self.repository.book_index();
         let ranges = reference::parse(input, index).unwrap_or_default();

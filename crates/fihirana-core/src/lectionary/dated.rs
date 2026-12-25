@@ -77,11 +77,6 @@ impl Lectionary for DatedLectionary {
 mod tests {
     use super::*;
 
-    const ANY: SeriesSetting = SeriesSetting {
-        liturgical_year: 0,
-        series: 1,
-    };
-
     #[test]
     fn follows_the_published_days_then_says_when_they_end() {
         let day = |d: u32, name: &str| DatedDay {
@@ -92,7 +87,7 @@ mod tests {
             readings: vec![NamedReading::default()],
         };
         let lectionary = DatedLectionary::new(vec![day(27, "Noely"), day(22, "Talata")]);
-        let next = |from| lectionary.nearest(from, Direction::Forward, ANY);
+        let next = |from| lectionary.nearest(from, Direction::Forward, SeriesSetting::ANY);
         assert_eq!(next(Date::new(2026, 12, 21)).celebration.name, "Talata");
         assert_eq!(next(Date::new(2026, 12, 23)).celebration.name, "Noely");
         let after = next(Date::new(2026, 12, 28));

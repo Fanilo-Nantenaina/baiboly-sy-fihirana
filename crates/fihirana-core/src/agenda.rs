@@ -42,10 +42,7 @@ pub fn upcoming(
     setting: Option<SeriesSetting>,
 ) -> Vec<AgendaDay> {
     let known = setting.is_some();
-    let setting = setting.unwrap_or(SeriesSetting {
-        liturgical_year: 0,
-        series: 1,
-    });
+    let setting = setting.unwrap_or(SeriesSetting::ANY);
     let mut from = from;
     (0..count)
         .map(|_| {

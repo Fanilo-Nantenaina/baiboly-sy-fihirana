@@ -36,7 +36,7 @@ export const api = {
   updateReadings: (today: CalendarDate) => invoke<Freshness | null>("update_readings", { today }),
   ask: (input: string, scope: Scope = "all") => invoke<Reply>("ask", { input, scope }),
   related: (input: string) => invoke<Related[]>("related", { input }),
-  celebrations: (input: string, from: CalendarDate, setting: SeriesSetting) =>
+  celebrations: (input: string, from: CalendarDate, setting: SeriesSetting | null) =>
     invoke<Celebration[]>("celebrations", { input, from, setting }),
   suggestions: (date: CalendarDate, hour: number) =>
     invoke<Suggestion[]>("suggestions", { date, hour }),

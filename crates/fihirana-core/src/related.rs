@@ -211,31 +211,37 @@ pub fn around(
     Ok(found)
 }
 
-/// Prochaines célébrations où l’on lit l’un de ces passages.
+/// Célébrations où l’on lit l’un de ces passages, les prochaines d’abord.
 pub fn celebrations(
     lectionary: &dyn Lectionary,
     index: &BookIndex,
     ranges: &[Range],
     from: Date,
-    setting: SeriesSetting,
+    setting: Option<SeriesSetting>,
 ) -> Vec<Celebration> {
-    let mut from = from;
     let mut found: Vec<Celebration> = Vec::new();
-    for _ in 0..CELEBRATIONS_AHEAD {
-        let sunday = lectionary.nearest(from, Direction::Forward, setting);
-        from = sunday.celebration.date.plus(1);
-        let read = sunday
-            .readings
-            .iter()
-            .filter_map(|r| reference::parse(&r.reading.reference, index))
-            .flatten()
-            .any(|reading| ranges.iter().any(|range| range.overlaps(&reading)));
-        if read && !found.iter().any(|c| c.name == sunday.celebration.name) {
-            found.push(sunday.celebration);
+    let mut walk = |direction: Direction, step: i64| {
+        let mut from = from;
+        for _ in 0..CELEBRATIONS_AHEAD {
+            if found.len() == CELEBRATIONS_SHOWN {
+                break;
+            }
+            let day = lectionary.nearest(from, direction, setting.unwrap_or(SeriesSetting::ANY));
+            from = day.celebration.date.plus(step);
+            let read = day
+                .known(setting.is_some())
+                .filter_map(|r| reference::parse(&r.reading.reference, index))
+                .flatten()
+                .any(|reading| ranges.iter().any(|range| range.overlaps(&reading)));
+            if read && !found.iter().any(|c| c.name == day.celebration.name) {
+                found.push(day.celebration);
+            }
         }
-        if found.len() == CELEBRATIONS_SHOWN {
-            break;
-        }
+    };
+    walk(Direction::Forward, 1);
+    // Un périkopa publié au fil des mois s’arrête vite : les jours passés complètent.
+    if lectionary.until().is_some() {
+        walk(Direction::Backward, -1);
     }
     found
 }
@@ -243,7 +249,9 @@ pub fn celebrations(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::lectionary::{Series, SeriesLectionary, Sunday};
+    use crate::lectionary::{
+        DatedDay, DatedLectionary, NamedReading, Reading, Series, SeriesLectionary, Sunday,
+    };
     use crate::model::Book;
 
     fn index() -> BookIndex {
@@ -293,5 +301,31 @@ mod tests {
         let occasions = pairings.occasions_for(38);
         assert_eq!(occasions.len(), 1);
         assert_eq!(occasions[0].sundays, ["Advento", "Sampankazo"]);
+    }
+
+    #[test]
+    fn a_church_without_series_still_names_its_days() {
+        let day = |month, day, name: &str| DatedDay {
+            date: Date::new(2026, month, day),
+            name: name.into(),
+            cause: None,
+            theme: None,
+            readings: vec![NamedReading {
+                reading: Reading {
+                    reference: "Mat. 5.1-12".into(),
+                    ..Default::default()
+                },
+                ..Default::default()
+            }],
+        };
+        let lectionary = DatedLectionary::new(vec![day(6, 7, "Taloha"), day(12, 27, "Ho avy")]);
+        let index = index();
+        let ranges = reference::parse("Mat 5:3", &index).unwrap();
+        let from = Date::new(2026, 12, 25);
+        let names: Vec<_> = celebrations(&lectionary, &index, &ranges, from, None)
+            .into_iter()
+            .map(|c| c.name)
+            .collect();
+        assert_eq!(names, ["Ho avy", "Taloha"]);
     }
 }

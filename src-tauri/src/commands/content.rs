@@ -28,7 +28,7 @@ pub fn celebrations(
     state: Shared<'_>,
     input: String,
     from: Date,
-    setting: SeriesSetting,
+    setting: Option<SeriesSetting>,
 ) -> CommandResult<Vec<Celebration>> {
     with(&state, |l| Ok(l.celebrations(&input, from, setting)))
 }

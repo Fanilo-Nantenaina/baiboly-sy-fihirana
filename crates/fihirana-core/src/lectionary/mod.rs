@@ -64,6 +64,14 @@ pub struct SeriesSetting {
     pub series: u8,
 }
 
+impl SeriesSetting {
+    /// Pour lire un jour sans série choisie : voir `DayReadings::known`.
+    pub const ANY: Self = Self {
+        liturgical_year: 0,
+        series: 1,
+    };
+}
+
 #[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum Direction {
