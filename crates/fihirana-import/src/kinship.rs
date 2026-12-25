@@ -1,5 +1,5 @@
 use fihirana_core::text::fold;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// En dessous, un mot est trop courant pour rapprocher deux textes.
 const RARE_ENOUGH: f32 = 2.2;
@@ -72,13 +72,14 @@ impl Corpus {
         corpus
     }
 
-    fn weigh(&self, words: &[String]) -> HashMap<String, f32> {
+    /// Rangés par nom : l’ordre des additions, donc l’arrondi, est le même à chaque import.
+    fn weigh(&self, words: &[String]) -> BTreeMap<String, f32> {
         let rarity = |word: &String| self.rarity.get(word).copied().unwrap_or(self.unknown);
         let mut counts: HashMap<&String, u32> = HashMap::new();
         for word in words {
             *counts.entry(word).or_default() += 1;
         }
-        let mut features: HashMap<String, f32> = counts
+        let mut features: BTreeMap<String, f32> = counts
             .into_iter()
             .filter(|(word, _)| rarity(word) > RARE_ENOUGH)
             .map(|(word, count)| (word.clone(), rarity(word) * (1.0 + (count as f32).ln())))
