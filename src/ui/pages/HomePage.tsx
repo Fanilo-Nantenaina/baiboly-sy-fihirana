@@ -1,5 +1,5 @@
 import { useAnnotations } from "../../application/annotations/store";
-import { formatDate, today } from "../../application/calendar";
+import { formatDate } from "../../application/calendar";
 import { useChurch } from "../../application/church/store";
 import { useSeries } from "../../application/church/useSeries";
 import { useNavigation } from "../../application/navigation/store";
@@ -8,6 +8,7 @@ import { usePlan } from "../../application/plan/store";
 import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
+import { useToday } from "../../application/useNow";
 import { knownReadings } from "../../domain/sunday";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
@@ -31,7 +32,8 @@ export function HomePage() {
   const series = useSeries();
   const { revision } = useChurch();
   const setting = series ?? UNKNOWN_SERIES;
-  const sunday = useAsync(() => api.sunday(today(), "forward", setting), [setting, revision]);
+  const day = useToday();
+  const sunday = useAsync(() => api.sunday(day, "forward", setting), [day, setting, revision]);
   const celebration = sunday.data?.celebration;
   const readings = sunday.data ? knownReadings(sunday.data, series !== null) : [];
   const references = readings.map(({ reference }) => reference).join(" · ");

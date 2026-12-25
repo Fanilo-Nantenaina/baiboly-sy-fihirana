@@ -9,8 +9,8 @@ import {
 } from "react";
 import type { Freshness, Profile } from "../../domain/types";
 import { api } from "../../infrastructure/api";
-import { today } from "../calendar";
 import { useSettings } from "../settings/store";
+import { useToday } from "../useNow";
 
 interface ChurchStore {
   profile: Profile;
@@ -26,17 +26,18 @@ const ChurchContext = createContext<ChurchStore | null>(null);
 
 export function ChurchProvider({ children }: { children: ReactNode }) {
   const chosen = useSettings().settings.profile;
+  const day = useToday();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [profile, setProfile] = useState<Profile>();
   const [freshness, setFreshness] = useState<Freshness | null>(null);
   const [revision, setRevision] = useState(0);
 
   const updateReadings = useCallback(async () => {
-    const next = await api.updateReadings(today());
+    const next = await api.updateReadings(day);
     setFreshness(next);
     setRevision((count) => count + 1);
     return next;
-  }, []);
+  }, [day]);
 
   useEffect(() => {
     api.profiles().then(setProfiles, console.error);
@@ -46,7 +47,7 @@ export function ChurchProvider({ children }: { children: ReactNode }) {
     let active = true;
     const follow = async () => {
       const next = await api.chooseProfile(chosen);
-      const known = await api.readingsFreshness(today());
+      const known = await api.readingsFreshness(day);
       if (!active) return;
       setProfile(next);
       setFreshness(known);
@@ -56,7 +57,7 @@ export function ChurchProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [chosen, updateReadings]);
+  }, [chosen, day, updateReadings]);
 
   const store = useMemo(
     () => profile && { profile, profiles, freshness, revision, updateReadings },

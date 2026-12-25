@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fromInputDate, plusDays, toInputDate, today } from "../../application/calendar";
+import { fromInputDate, plusDays, toInputDate } from "../../application/calendar";
 import { useChurch } from "../../application/church/store";
 import { useSeries } from "../../application/church/useSeries";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
@@ -7,6 +7,7 @@ import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
+import { useToday } from "../../application/useNow";
 import { api } from "../../infrastructure/api";
 import { needsSeries } from "../../domain/sunday";
 import type { CalendarDate, Direction, Entry } from "../../domain/types";
@@ -37,11 +38,12 @@ export function SundayPage() {
   const { createCollection } = useShelf();
   const { profile, revision } = useChurch();
   const location = useTabLocation("sunday");
-  const [anchor, setAnchor] = useState<Anchor>({ from: today(), direction: "forward" });
+  const day = useToday();
+  const [anchor, setAnchor] = useState<Anchor>({ from: day, direction: "forward" });
   useEffect(() => {
-    const from = location.date && fromInputDate(location.date);
+    const from = location.date ? fromInputDate(location.date) : day;
     if (from) setAnchor({ from, direction: "forward" });
-  }, [location.date]);
+  }, [location.date, day]);
   const setting = series ?? UNKNOWN_SERIES;
   const sunday = useAsync(
     () => api.sunday(anchor.from, anchor.direction, setting),
