@@ -47,7 +47,8 @@ Trois façons de fixer les lectures, derrière le même port `Lectionary` :
   2026-2027), les autres s’en déduisent ; le lecteur peut en choisir une autre ;
 - `RomanLectionary` (Katolika) : années A, B, C, dates calculées par `calendar/roman.rs` ;
 - `DatedLectionary` (FJKM) : jours publiés un à un. L’app lit les pages publiées une fois par semaine, et chaque
-  jour quand il lui reste moins de deux mois de lectures ; sans réseau, elle garde ce qu’elle a.
+  jour quand il lui reste moins de deux mois de lectures ; sans réseau, elle garde ce qu’elle a. L’Église abrège
+  ses titres de mille façons : `fihirana-sources/src/fjkm/title.rs` les écrit en entier, et garde le rang publié.
 
 ## Litorjia
 
@@ -67,9 +68,10 @@ suites de deux mots) et range le résultat dans le pack ; l’app ne fait que le
 - **Chants et versets** : une strophe qui reprend un verset, ou la référence donnée par le recueil.
 - **Chants entre eux** : même partie du recueil, paroles proches, ou chantés ensemble dans le périkopa. Les
   chants d’une Église ne renvoient qu’à ses recueils.
-- **Passages et fêtes** : prochaine date où le périkopa les fait lire, selon l’andiany choisi.
+- **Passages et fêtes** : prochaines dates où le périkopa les fait lire, selon l’andiany s’il y en a ; quand les
+  lectures sont publiées au fil des mois, les jours passés complètent.
 - **Accueil** : chants du temps de l’Église et de l’heure (`moments`), renouvelés chaque jour. Les plages de
-  numéros viennent du profil d’église.
+  numéros viennent du profil d’église. La date et l’heure sont relues à chaque retour à l’écran (`useNow`).
 
 ## Ouverture
 
