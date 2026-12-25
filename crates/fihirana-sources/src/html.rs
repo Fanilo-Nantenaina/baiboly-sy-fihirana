@@ -10,7 +10,7 @@ fn entity(name: &str) -> Option<char> {
         "amp" => Some('&'),
         "quot" => Some('"'),
         "nbsp" => Some(' '),
-        "rsquo" => Some('’'),
+        "lsquo" | "rsquo" => Some('’'),
         "ndash" => Some('–'),
         _ => name
             .strip_prefix('#')?

@@ -1,12 +1,13 @@
 //! Périkopa que la FJKM publie au fil des mois sur ses sites.
 
+pub mod title;
+
 use crate::html::{between, text};
 use crate::references::{Numbering, Reader};
 use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{DatedDay, NamedReading, Reading};
 use fihirana_core::text::fold;
-use regex_lite::Regex;
-use std::sync::LazyLock;
+use title::Title;
 
 /// La paroisse de Brest publie le mois entier d’avance ; le site de l’Église, lu ensuite, prévaut.
 const SITES: [&str; 2] = [
@@ -31,57 +32,6 @@ const MONTHS: [&str; 12] = [
     "novambra",
     "desambra",
 ];
-
-static DAY_NUMBER: LazyLock<Regex> = LazyLock::new(|| regex(r"^(?:[^|]*\d[^|]*\||\d+\s*\.?)\s*"));
-static NUMBERED: LazyLock<Regex> = LazyLock::new(|| {
-    regex(
-        r"(?i)^ala(?:hady)?\W*(?:faha\s*)?([IVXl]*)\W*(?:ma\w*\W+)?(?:man\W*)?(?:ny\s+)?(trinite|epifania|paska|krismasy)\b\W*(.*)$",
-    )
-});
-static SEASON: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"(?i)^(advento|karemy)\W*([IVXl]+)\b\W*(.*)$"));
-static FEAST: LazyLock<Regex> = LazyLock::new(|| regex(r"^(.*?)\s*(?:\s[–/-]|[–/-]\s)\s*(.*)$"));
-
-fn regex(pattern: &str) -> Regex {
-    Regex::new(pattern).expect("regex valide")
-}
-
-fn capitalized(name: &str) -> String {
-    let lower = name.to_lowercase();
-    let mut letters = lower.chars();
-    letters.next().map_or_else(String::new, |first| {
-        first.to_uppercase().chain(letters).collect()
-    })
-}
-
-/// « 25 | Ala. XXI man. Trinite -SAFIF » : le nom du jour, puis ce que l’Église y fête.
-fn name(title: &str) -> (String, Option<String>) {
-    let title = DAY_NUMBER.replace(title, "");
-    let ordinal = |written: &str| written.replace('l', "I");
-    let (name, cause) = if let Some(found) = NUMBERED.captures(&title) {
-        let season = capitalized(&found[2]);
-        let name = match (ordinal(&found[1]).as_str(), season.as_str()) {
-            ("", "Epifania") => season,
-            ("", "Trinite") if !fold(&title).contains("man") => format!("Alahadin’ny {season}"),
-            ("", _) => format!("Alahady manaraka ny {season}"),
-            (rank, _) => format!("Alahady {rank} manaraka ny {season}"),
-        };
-        (name, found[3].to_owned())
-    } else if let Some(found) = SEASON.captures(&title) {
-        let season = capitalized(&found[1]);
-        let rank = ordinal(&found[2]);
-        (
-            format!("Alahady {rank} amin’ny {season}"),
-            found[3].to_owned(),
-        )
-    } else if let Some(found) = FEAST.captures(&title) {
-        (capitalized(&found[1]), found[2].to_owned())
-    } else {
-        (capitalized(&title), String::new())
-    };
-    let cause = cause.trim().to_owned();
-    (name, (!cause.is_empty()).then_some(cause))
-}
 
 /// « Alahady, faha 29 Novambra 2026 »
 fn date(written: &str) -> Option<Date> {
@@ -121,8 +71,10 @@ fn day(article: &str, reader: &Reader<'_>) -> Option<DatedDay> {
             })
         })
         .collect();
-    let (name, cause) = name(&title);
-    (!readings.is_empty()).then_some(DatedDay {
+    let Title { day, name, cause } = title::read(&title);
+    let misdated = day.is_some_and(|day| day != date.day)
+        || (name.starts_with("Alahad") && date.weekday() != 0);
+    (!readings.is_empty() && !misdated).then_some(DatedDay {
         date,
         name,
         cause,
@@ -201,56 +153,11 @@ mod tests {
     }
 
     #[test]
-    fn day_names() {
-        for (title, expected, cause) in [
-            ("22 | Talata Sambatra", "Talata sambatra", None),
-            ("25. KRISMASY", "Krismasy", None),
-            (
-                "Alak. 24 Des | Alakamisy Sambatra",
-                "Alakamisy sambatra",
-                None,
-            ),
-            (
-                "Ala. 27 Des. | Ala. man. Krismasy – SEFALA",
-                "Alahady manaraka ny Krismasy",
-                Some("SEFALA"),
-            ),
-            ("04 Ala. Epifania", "Epifania", None),
-            ("15. Ala. Trinite", "Alahadin’ny Trinite", None),
-            ("16. Ala.ImanPaska", "Alahady I manaraka ny Paska", None),
-            (
-                "16. Ala. Ill man. Trinite",
-                "Alahady III manaraka ny Trinite",
-                None,
-            ),
-            (
-                "05. Alahady faha V manaraka ny Paska",
-                "Alahady V manaraka ny Paska",
-                None,
-            ),
-            (
-                "29. Ala. man Krismasy – SeFaLa",
-                "Alahady manaraka ny Krismasy",
-                Some("SeFaLa"),
-            ),
-            (
-                "18 | Ala. II man. Epifania / FFKM",
-                "Alahady II manaraka ny Epifania",
-                Some("FFKM"),
-            ),
-            (
-                "28. PENTEKOSTA -Alahady FFPM",
-                "Pentekosta",
-                Some("Alahady FFPM"),
-            ),
-        ] {
-            let (name, found) = name(title);
-            assert_eq!(
-                (name.as_str(), found.as_deref()),
-                (expected, cause),
-                "{title}"
-            );
-        }
+    fn a_title_that_contradicts_its_date_is_left_out() {
+        let books = books();
+        let reader = Reader::new(&books);
+        assert!(days(&ARTICLE.replace("13 |", "06 |"), &reader).is_empty());
+        assert!(days(&ARTICLE.replace("13", "14"), &reader).is_empty());
     }
 
     #[test]

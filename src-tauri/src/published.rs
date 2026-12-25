@@ -5,7 +5,7 @@ use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{DatedDay, merged};
 use fihirana_core::model::Book;
 use fihirana_core::repository::{RepositoryError, RepositoryResult, Update, UpdateRepository};
-use fihirana_sources::fjkm;
+use fihirana_sources::fjkm::{self, title};
 use fihirana_sources::references::Reader;
 use serde::Serialize;
 use std::time::Duration;
@@ -53,11 +53,20 @@ pub fn download(books: &[Book], today: Date) -> RepositoryResult<Vec<DatedDay>> 
     fjkm::published(&Reader::new(books), today, |address| page(&agent, address))
 }
 
-pub fn saved(updates: &dyn UpdateRepository, id: &str) -> RepositoryResult<Vec<DatedDay>> {
-    match updates.update(id)? {
-        Some(update) => document::parse(&update.json),
-        None => Ok(Vec::new()),
+/// Les jours lus par une version antérieure gardent leur titre abrégé.
+fn renamed(day: DatedDay) -> DatedDay {
+    DatedDay {
+        name: title::read(&day.name).name,
+        ..day
     }
+}
+
+pub fn saved(updates: &dyn UpdateRepository, id: &str) -> RepositoryResult<Vec<DatedDay>> {
+    let days: Vec<DatedDay> = match updates.update(id)? {
+        Some(update) => document::parse(&update.json)?,
+        None => Vec::new(),
+    };
+    Ok(days.into_iter().map(renamed).collect())
 }
 
 pub fn save(
