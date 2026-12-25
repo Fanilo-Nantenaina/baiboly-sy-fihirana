@@ -10,7 +10,7 @@ const REMINDERS: { key: keyof ReminderHours; title: string; detail: string; hour
   {
     key: "eve",
     title: "Vakiteny ho an’ny ampitso",
-    detail: "Ny hariva mialoha ny alahady sy ny fety",
+    detail: "Ny hariva mialoha ny Alahady sy ny fety",
     hours: [16, 18, 19, 20],
   },
   {
