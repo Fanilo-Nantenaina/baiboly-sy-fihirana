@@ -5,7 +5,7 @@ use regex_lite::Regex;
 use std::sync::LazyLock;
 
 /// Toujours en capitales, même dans un titre qui ne l’est pas.
-const ACRONYMS: [&str; 3] = ["FJKM", "FFPM", "FFKM"];
+pub(super) const ACRONYMS: [&str; 3] = ["FJKM", "FFPM", "FFKM"];
 const LINKS: [&str; 5] = ["ny", "sy", "amin’ny", "manaraka", "ho"];
 
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| regex(r"^(?:[^|]*?(\d+)[^|]*\||(\d+)\s*\.?)\s*"));
@@ -72,7 +72,7 @@ pub struct Title {
     pub cause: Option<String>,
 }
 
-fn capitalized(word: &str) -> String {
+pub(super) fn capitalized(word: &str) -> String {
     let mut letters = word.chars();
     letters.next().map_or_else(String::new, |first| {
         first.to_uppercase().chain(letters).collect()

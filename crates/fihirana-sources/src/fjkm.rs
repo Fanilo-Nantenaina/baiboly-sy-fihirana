@@ -1,5 +1,6 @@
 //! Périkopa que la FJKM publie au fil des mois sur ses sites.
 
+pub mod theme;
 pub mod title;
 
 use crate::html::{between, text};
@@ -54,7 +55,7 @@ fn day(article: &str, reader: &Reader<'_>) -> Option<DatedDay> {
     let theme = between(article, "perikopa-themes", "</div>").and_then(|block| {
         let theme = text(block.split_once('>')?.1);
         let theme = theme.rsplit_once('–').map_or(theme.as_str(), |(t, _)| t);
-        Some(theme.trim().to_owned()).filter(|t| !t.is_empty())
+        Some(theme::read(theme.trim())).filter(|t| !t.is_empty())
     });
     let references = text(between(article, "<p>", "</p>")?);
     let readings: Vec<NamedReading> = references
@@ -146,7 +147,7 @@ mod tests {
         assert_eq!(day.date, Date::new(2026, 12, 13));
         assert_eq!(day.name, "Alahady III amin’ny Advento");
         assert_eq!(day.cause.as_deref(), Some("Sampana Sekoly Alahady"));
-        assert_eq!(day.theme.as_deref(), Some("IAINO NY FIADANAN’NY TOMPO"));
+        assert_eq!(day.theme.as_deref(), Some("Iaino ny fiadanan’ny Tompo"));
         let kinds: Vec<_> = day.readings.iter().map(|r| r.kind.as_str()).collect();
         assert_eq!(kinds, ["Testamenta Taloha", "Filazantsara", "Epistily"]);
         assert_eq!(day.readings[1].reading.reference, "Lio. 13.22-30");

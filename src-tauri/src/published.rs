@@ -5,7 +5,7 @@ use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{DatedDay, merged};
 use fihirana_core::model::Book;
 use fihirana_core::repository::{RepositoryError, RepositoryResult, Update, UpdateRepository};
-use fihirana_sources::fjkm::{self, title};
+use fihirana_sources::fjkm::{self, theme, title};
 use fihirana_sources::references::Reader;
 use serde::Serialize;
 use std::time::Duration;
@@ -53,10 +53,11 @@ pub fn download(books: &[Book], today: Date) -> RepositoryResult<Vec<DatedDay>> 
     fjkm::published(&Reader::new(books), today, |address| page(&agent, address))
 }
 
-/// Les jours lus par une version antérieure gardent leur titre abrégé.
+/// Les jours lus par une version antérieure gardent leur titre abrégé et leur thème en capitales.
 fn renamed(day: DatedDay) -> DatedDay {
     DatedDay {
         name: title::read(&day.name).name,
+        theme: day.theme.as_deref().map(theme::read),
         ..day
     }
 }
