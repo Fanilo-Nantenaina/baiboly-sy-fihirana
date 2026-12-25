@@ -21,7 +21,16 @@
   height: 18px;
 }
 
+.recent .option-row {
+  flex-wrap: nowrap;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
 .recent .button {
+  flex: none;
   max-width: 100%;
   overflow: hidden;
   border-radius: 24px;
@@ -68,6 +77,7 @@
 }
 
 .section-strip {
+  position: relative;
   display: flex;
   gap: 8px;
   padding: 8px 12px;
@@ -78,4 +88,10 @@
 .section-strip .button {
   flex: none;
   font-size: 0.85rem;
+}
+
+.section-strip .button[aria-current] {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-text);
 }

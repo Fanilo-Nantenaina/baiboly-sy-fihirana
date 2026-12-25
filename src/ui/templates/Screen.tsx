@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { usePinch } from "../../application/gestures/usePinch";
+import { percent } from "../../domain/percent";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { Message } from "../atoms/Message";
@@ -8,6 +10,8 @@ interface ScreenProps {
   onBack?: () => void;
   /** Remplace visuellement le titre dans la barre, qui reste lu par TalkBack. */
   headline?: ReactNode;
+  /** Le contenu porte déjà ce titre : la barre le montre quand il a défilé. */
+  repeated?: boolean;
   actions?: ReactNode;
   toolbar?: ReactNode;
   footer?: ReactNode;
@@ -21,6 +25,7 @@ export function Screen({
   title,
   onBack,
   headline,
+  repeated = false,
   actions,
   toolbar,
   footer,
@@ -30,6 +35,7 @@ export function Screen({
 }: ScreenProps) {
   const content = useRef<HTMLElement>(null);
   const positions = useRef(new Map<string, number>());
+  const pinched = usePinch(content);
   useLayoutEffect(() => {
     const element = content.current;
     if (!element) return;
@@ -39,7 +45,7 @@ export function Screen({
     return () => element.removeEventListener("scroll", remember);
   }, [scrollKey]);
   return (
-    <div className="screen">
+    <div className={repeated ? "screen screen--repeated" : "screen"}>
       <header className="screen__bar">
         {onBack && (
           <Button variant="ghost" aria-label="Hiverina" onClick={onBack}>
@@ -56,6 +62,7 @@ export function Screen({
         {children}
       </main>
       {footer}
+      {pinched !== null && <output className="pinch-bubble">{percent(pinched)}</output>}
     </div>
   );
 }

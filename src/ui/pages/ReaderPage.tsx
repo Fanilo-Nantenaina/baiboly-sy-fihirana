@@ -85,6 +85,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
     <Screen
       title={severalPassages ? "Vakiteny" : (entry?.label ?? location.query)}
       headline={headline}
+      repeated={!headline && (answer?.type === "hymn" || answer?.type === "passages")}
       onBack={up}
       scrollKey={entry?.query ?? location.query}
       error={reply.error}

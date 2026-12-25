@@ -34,8 +34,14 @@ export function useSwipe({ onPrevious, onNext }: SwipeOptions) {
 
   return {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      if (!event.isPrimary) {
+        // Un second doigt agrandit le texte.
+        if (gesture.current?.locked) settle(event.currentTarget, 0);
+        gesture.current = null;
+        return;
+      }
       swiped.current = false;
-      if (event.pointerType === "mouse" || !event.isPrimary) return;
+      if (event.pointerType === "mouse") return;
       const { pointerId: id, clientX: x, clientY: y } = event;
       gesture.current = { id, x, y, time: event.timeStamp, locked: false };
     },

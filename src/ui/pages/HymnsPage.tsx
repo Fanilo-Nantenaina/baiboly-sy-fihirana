@@ -42,7 +42,7 @@ export function HymnsPage() {
       actions={<SettingsButton />}
       toolbar={
         <div className="toolbar">
-          <SearchBar value="" placeholder="Laharana na teny ao amin’ny hira" onSubmit={read} />
+          <SearchBar value="" placeholder="Laharana na teny" onSubmit={read} />
         </div>
       }
       error={error}

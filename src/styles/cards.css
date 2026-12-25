@@ -32,7 +32,7 @@
 }
 
 .title-badge {
-  margin: 14px 0 20px;
+  margin: 4px 0 14px;
   text-align: center;
   text-wrap: balance;
 }
@@ -46,8 +46,8 @@
 .title-badge__plate {
   width: fit-content;
   max-width: 100%;
-  margin: 10px auto 0;
-  padding: 12px 6px;
+  margin: 6px auto 0;
+  padding: 8px 6px;
   border-radius: var(--card-radius);
   background: var(--tint-soft);
 }
@@ -76,8 +76,8 @@ article:first-of-type > .title-badge .title-badge__mark,
 }
 
 .title-badge__subtitle {
-  margin: 6px 14px 0;
-  padding-top: 6px;
+  margin: 4px 14px 0;
+  padding-top: 4px;
   border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   font-family: var(--display);
   font-style: italic;
@@ -112,6 +112,10 @@ article:first-of-type > .title-badge .title-badge__mark,
   font-style: italic;
   font-weight: 400;
   text-align: center;
+}
+
+.title-badge > .reading-title {
+  margin-top: 4px;
 }
 
 .content-card {

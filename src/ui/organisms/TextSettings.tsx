@@ -1,5 +1,6 @@
 import { TEXT_LIMITS, type FontFamily, type TextAlign } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
+import { percent } from "../../domain/percent";
 import { Heading } from "../atoms/Heading";
 import { ChoiceCards, type Choice } from "../molecules/ChoiceCards";
 import { RangeField } from "../molecules/RangeField";
@@ -22,8 +23,6 @@ const ALIGNS: Choice<TextAlign>[] = [
   { value: "start", icon: "alignStart", title: "Ankavia", detail: sample("start") },
   { value: "justify", icon: "alignJustify", title: "Mitovy sisiny", detail: sample("justify") },
 ];
-
-const percent = (value: number) => `${Math.round(value * 100)} %`;
 
 export function TextSettings() {
   const { settings, update } = useSettings();

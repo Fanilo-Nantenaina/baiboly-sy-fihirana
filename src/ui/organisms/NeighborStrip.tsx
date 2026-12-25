@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { prefersStillness } from "../../application/appearance/reveal";
 import type { Location } from "../../application/navigation/model";
 import type { Neighborhood } from "../../application/useNeighbors";
@@ -12,6 +12,10 @@ interface NeighborStripProps {
   onSelect: (target: Location, step: -1 | 1) => void;
 }
 
+/** Défilement qui met l’élément ouvert au milieu de la bande. */
+const centered = (strip: HTMLElement, chip: HTMLElement) =>
+  chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
+
 export function NeighborStrip({ neighborhood, arrows = false, onSelect }: NeighborStripProps) {
   const strip = useRef<HTMLElement>(null);
   const settled = useRef<string | null>(null);
@@ -23,7 +27,7 @@ export function NeighborStrip({ neighborhood, arrows = false, onSelect }: Neighb
     if (!element || !chip) return;
     const glide = settled.current === title && !prefersStillness();
     settled.current = title;
-    const left = chip.offsetLeft - (element.clientWidth - chip.offsetWidth) / 2;
+    const left = centered(element, chip);
     const distance = left - element.scrollLeft;
     if (!glide) {
       element.scrollTo({ left, behavior: "instant" });
@@ -34,6 +38,19 @@ export function NeighborStrip({ neighborhood, arrows = false, onSelect }: Neighb
       element.scrollTo({ left: approach, behavior: "instant" });
     }
     element.scrollTo({ left, behavior: "smooth" });
+  }, [title, current]);
+  useEffect(() => {
+    const element = strip.current;
+    const chip = element?.querySelector<HTMLElement>("[aria-current]");
+    if (!element || !chip) return;
+    let width = chip.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (chip.offsetWidth === width) return;
+      width = chip.offsetWidth;
+      element.scrollTo({ left: centered(element, chip), behavior: "instant" });
+    });
+    observer.observe(chip);
+    return () => observer.disconnect();
   }, [title, current]);
   const chips = (
     <nav className="neighbor-strip" aria-label={title} ref={strip}>
