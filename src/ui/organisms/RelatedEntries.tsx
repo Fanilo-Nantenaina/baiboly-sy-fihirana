@@ -1,7 +1,7 @@
 import { formatDate, toInputDate, today } from "../../application/calendar";
+import { useSeries } from "../../application/church/useSeries";
 import type { Sequence } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
-import { useSettings } from "../../application/settings/store";
 import { useAsync } from "../../application/useAsync";
 import type { Kinship } from "../../domain/types";
 import { api } from "../../infrastructure/api";
@@ -24,7 +24,7 @@ const TITLES: Record<Kinship, string> = {
 
 export function RelatedEntries({ query, onOpen }: RelatedEntriesProps) {
   const { go } = useNavigation();
-  const { series } = useSettings().settings;
+  const series = useSeries();
   const related = useAsync(() => api.related(query), [query]).data ?? [];
   const celebrations = useAsync(
     () => (series ? api.celebrations(query, today(), series) : Promise.resolve([])),

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatDate } from "../../application/calendar";
 import { useChurch } from "../../application/church/store";
+import { useSeries } from "../../application/church/useSeries";
 import { useSettings } from "../../application/settings/store";
 import { useToast } from "../../application/toast";
 import { Button } from "../atoms/Button";
@@ -10,7 +11,7 @@ import { SettingRow } from "../molecules/SettingRow";
 
 function SeriesRow() {
   const { settings, update } = useSettings();
-  const { series } = settings;
+  const series = useSeries();
   return (
     <SettingRow
       title="Andiany perikopa"
@@ -20,9 +21,9 @@ function SeriesRow() {
           : "Tsy mbola voafidy"
       }
     >
-      {series && (
+      {settings.series && (
         <Button variant="ghost" onClick={() => update({ series: null })}>
-          Ovay
+          Avereno
         </Button>
       )}
     </SettingRow>

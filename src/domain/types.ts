@@ -169,7 +169,7 @@ export interface Profile {
   name: string;
   short: string;
   hymnals: string[];
-  lectionary: { cycle: Cycle; title: string };
+  lectionary: { cycle: Cycle; title: string; series?: SeriesSetting };
   /** Absent : l’app n’a pas la liturgie de cette Église. */
   liturgy?: { pastor: string; assembly: string; leader: string };
 }

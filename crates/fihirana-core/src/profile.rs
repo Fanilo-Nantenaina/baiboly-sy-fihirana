@@ -1,3 +1,4 @@
+use crate::lectionary::SeriesSetting;
 use crate::moments::MomentHymns;
 use serde::{Deserialize, Serialize};
 
@@ -19,6 +20,9 @@ pub struct LectionarySource {
     /// « Perikopa », « Vakiteny »…
     pub title: String,
     pub document: String,
+    /// Série lue une année connue : les autres années s’en déduisent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub series: Option<SeriesSetting>,
 }
 
 /// Document de la liturgie et noms de ceux qui la disent.

@@ -43,7 +43,8 @@ montre plus que ses recueils (`show_only`). Aucun nom d’Église n’est écrit
 
 Trois façons de fixer les lectures, derrière le même port `Lectionary` :
 
-- `SeriesLectionary` (FLM) : trois séries, une par an ;
+- `SeriesLectionary` (FLM) : trois séries, une par an. Le profil donne la série d’une année connue (III en
+  2026-2027), les autres s’en déduisent ; le lecteur peut en choisir une autre ;
 - `RomanLectionary` (Katolika) : années A, B, C, dates calculées par `calendar/roman.rs` ;
 - `DatedLectionary` (FJKM) : jours publiés un à un. L’app lit les pages publiées une fois par semaine, et chaque
   jour quand il lui reste moins de deux mois de lectures ; sans réseau, elle garde ce qu’elle a.

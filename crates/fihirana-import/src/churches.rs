@@ -1,6 +1,7 @@
 //! Églises proposées par l’app : leurs recueils, leurs lectures, leur liturgie.
 
 use fihirana_core::echoes::HymnId;
+use fihirana_core::lectionary::SeriesSetting;
 use fihirana_core::moments::{Moment, MomentHymns};
 use fihirana_core::profile::{Cycle, LectionarySource, LiturgySource, Profile};
 use std::collections::BTreeMap;
@@ -32,6 +33,12 @@ const THEMES: [(Moment, &str, &str); 7] = [
     (Moment::Morning, "Amin’ny maraina", "Vavaka maraina"),
     (Moment::Evening, "Amin’ny hariva", "Vavaka hariva"),
 ];
+
+/// Relevé sur les lectures FLM publiées de 2019-2020 à 2023-2024 : II, III, I, II, III.
+const FLM_SERIES: SeriesSetting = SeriesSetting {
+    liturgical_year: 2026,
+    series: 3,
+};
 
 pub const FLM: &str = "flm";
 pub const FJKM: &str = "fjkm";
@@ -75,6 +82,7 @@ fn lectionary(cycle: Cycle, title: &str, id: &str) -> LectionarySource {
         cycle,
         title: title.into(),
         document: format!("perikopa/{id}"),
+        series: None,
     }
 }
 
@@ -87,7 +95,10 @@ pub fn profiles(catholic_hymnals: &[&str], themes: &Themes) -> Vec<Profile> {
             name: "Fiangonana Loterana Malagasy".into(),
             short: "FLM".into(),
             hymnals: owned(&protestant),
-            lectionary: lectionary(Cycle::Series, "Perikopa", FLM),
+            lectionary: LectionarySource {
+                series: Some(FLM_SERIES),
+                ..lectionary(Cycle::Series, "Perikopa", FLM)
+            },
             liturgy: Some(LiturgySource {
                 document: "litorjia/flm".into(),
                 pastor: "Pastora".into(),

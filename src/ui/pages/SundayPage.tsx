@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fromInputDate, plusDays, toInputDate, today } from "../../application/calendar";
 import { useChurch } from "../../application/church/store";
+import { useSeries } from "../../application/church/useSeries";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
@@ -30,7 +31,8 @@ async function hymnEntries(numbers: number[]): Promise<Entry[]> {
 }
 
 export function SundayPage() {
-  const { settings, update } = useSettings();
+  const { update } = useSettings();
+  const series = useSeries();
   const { go, up } = useNavigation();
   const { createCollection } = useShelf();
   const { profile, revision } = useChurch();
@@ -40,7 +42,7 @@ export function SundayPage() {
     const from = location.date && fromInputDate(location.date);
     if (from) setAnchor({ from, direction: "forward" });
   }, [location.date]);
-  const setting = settings.series ?? UNKNOWN_SERIES;
+  const setting = series ?? UNKNOWN_SERIES;
   const sunday = useAsync(
     () => api.sunday(anchor.from, anchor.direction, setting),
     [anchor, setting, revision],
@@ -86,7 +88,7 @@ export function SundayPage() {
     >
       {sunday.data && !shared && (
         <>
-          {!settings.series && (
+          {!series && (
             <Message>
               Andiany fahafiry no ampiasain’ny fiangonanao amin’ity taona litorjika ity ?
             </Message>
@@ -94,12 +96,12 @@ export function SundayPage() {
           <SeriesPicker
             liturgicalYear={sunday.data.celebration.liturgical_year}
             groups={sunday.data.groups}
-            value={settings.series && sunday.data.series}
-            onChange={(series) => update({ series })}
+            value={series && sunday.data.series}
+            onChange={(chosen) => update({ series: chosen })}
           />
         </>
       )}
-      {sunday.data && (shared || settings.series) && (
+      {sunday.data && (shared || series) && (
         <div
           key={`${sunday.data.celebration.name} ${sunday.data.series}`}
           className="reader__page"
