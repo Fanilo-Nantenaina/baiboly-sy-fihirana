@@ -103,3 +103,17 @@ pub trait Lectionary: Send {
         Vec::new()
     }
 }
+
+/// Les jours fêtés à partir de `from`, l’un après l’autre.
+pub fn upcoming(
+    lectionary: &dyn Lectionary,
+    from: Date,
+    setting: SeriesSetting,
+) -> impl Iterator<Item = DayReadings> {
+    let mut from = from;
+    std::iter::repeat_with(move || {
+        let day = lectionary.nearest(from, Direction::Forward, setting);
+        from = day.celebration.date.plus(1);
+        day
+    })
+}

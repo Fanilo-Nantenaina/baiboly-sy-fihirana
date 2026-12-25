@@ -1,6 +1,11 @@
 use crate::calendar::{Celebration, Date};
-use crate::lectionary::{DayReadings, Direction, Lectionary, SeriesSetting};
+use crate::lectionary::{self, DayReadings, Lectionary, SeriesSetting};
+use crate::quote::Quote;
 use serde::{Deserialize, Serialize};
+
+fn written(date: Date) -> String {
+    format!("{:04}-{:02}-{:02}", date.year, date.month, date.day)
+}
 
 /// Une célébration à venir, prête à afficher hors de l’application.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -26,7 +31,7 @@ impl AgendaDay {
         }
         let Celebration { date, name, .. } = day.celebration;
         Self {
-            date: format!("{:04}-{:02}-{:02}", date.year, date.month, date.day),
+            date: written(date),
             name,
             readings,
             hymns,
@@ -42,15 +47,28 @@ pub fn upcoming(
     setting: Option<SeriesSetting>,
 ) -> Vec<AgendaDay> {
     let known = setting.is_some();
-    let setting = setting.unwrap_or(SeriesSetting::ANY);
-    let mut from = from;
-    (0..count)
-        .map(|_| {
-            let sunday = lectionary.nearest(from, Direction::Forward, setting);
-            from = sunday.celebration.date.plus(1);
-            AgendaDay::new(sunday, known)
-        })
+    lectionary::upcoming(lectionary, from, setting.unwrap_or(SeriesSetting::ANY))
+        .take(count)
+        .map(|day| AgendaDay::new(day, known))
         .collect()
+}
+
+/// Verset du jour, prêt à afficher hors de l’application.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct AgendaVerse {
+    pub date: String,
+    pub label: String,
+    pub text: String,
+}
+
+impl AgendaVerse {
+    pub fn new(date: Date, quote: &Quote) -> Self {
+        Self {
+            date: written(date),
+            label: quote.entry.label.clone(),
+            text: quote.lines.join(" "),
+        }
+    }
 }
 
 #[cfg(test)]

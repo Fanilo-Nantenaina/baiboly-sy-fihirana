@@ -25,7 +25,12 @@ pub struct Occasion<'a> {
 }
 
 /// Lien entre passages et chants, tel que le périkopa l’établit.
-pub struct Pairings(Vec<Pairing>);
+#[derive(Default)]
+pub struct Pairings {
+    own: Vec<Pairing>,
+    /// Ceux d’une Église au même recueil, quand la sienne n’en publie pas.
+    borrowed: Vec<Pairing>,
+}
 
 fn hymns_of(reading: &Reading) -> Vec<u32> {
     let ranges = reading.hymn_ranges.iter().flat_map(|[a, b]| *a..=*b);
@@ -44,15 +49,30 @@ impl Pairings {
                 });
             }
         }
-        Self(pairings)
+        Self {
+            own: pairings,
+            borrowed: Vec::new(),
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.own.is_empty()
+    }
+
+    pub fn borrowing(self, other: Self) -> Self {
+        Self {
+            borrowed: other.own,
+            ..self
+        }
     }
 
     /// Les chants les plus souvent associés d’abord, puis dans l’ordre du périkopa.
     pub fn hymns_for(&self, ranges: &[Range]) -> Vec<u32> {
         let mut found: BTreeMap<u32, (usize, usize)> = BTreeMap::new();
         let matching = self
-            .0
+            .own
             .iter()
+            .chain(&self.borrowed)
             .filter(|p| ranges.iter().any(|range| range.overlaps(&p.range)));
         for (rank, hymn) in matching.flat_map(|p| &p.hymns).enumerate() {
             found.entry(*hymn).or_insert((0, rank)).0 += 1;
@@ -64,7 +84,7 @@ impl Pairings {
 
     pub fn occasions_for(&self, hymn: u32) -> Vec<Occasion<'_>> {
         let mut occasions: Vec<Occasion> = Vec::new();
-        for pairing in self.0.iter().filter(|p| p.hymns.contains(&hymn)) {
+        for pairing in self.own.iter().filter(|p| p.hymns.contains(&hymn)) {
             match occasions.iter_mut().find(|o| *o.range == pairing.range) {
                 Some(known) if known.sundays.contains(&pairing.sunday.as_str()) => {}
                 Some(known) => known.sundays.push(&pairing.sunday),
@@ -165,6 +185,23 @@ fn around_hymn(
     ])
 }
 
+/// Chants qui reprennent ces passages, puis ceux que le périkopa leur associe.
+pub(crate) fn hymns_for(
+    store: &dyn ContentRepository,
+    echoes: &dyn EchoRepository,
+    pairings: &Pairings,
+    default_hymnal: &str,
+    ranges: &[Range],
+) -> RepositoryResult<Vec<Entry>> {
+    let mut singing = Vec::new();
+    for range in ranges {
+        singing.extend(echoes.hymns_singing(range)?);
+    }
+    let paired = pairings.hymns_for(ranges).into_iter();
+    singing.extend(paired.map(|number| (default_hymnal.to_owned(), number)));
+    hymn_entries(store, singing)
+}
+
 fn around_passages(
     store: &dyn ContentRepository,
     echoes: &dyn EchoRepository,
@@ -172,14 +209,10 @@ fn around_passages(
     default_hymnal: &str,
     ranges: &[Range],
 ) -> RepositoryResult<Vec<Related>> {
-    let mut singing = Vec::new();
     let mut alike = Vec::new();
     for range in ranges {
-        singing.extend(echoes.hymns_singing(range)?);
         alike.extend(echoes.echoes_of(range)?);
     }
-    let paired = pairings.hymns_for(ranges).into_iter();
-    singing.extend(paired.map(|number| (default_hymnal.to_owned(), number)));
     Ok(vec![
         Related {
             kind: Kinship::Parallels,
@@ -187,7 +220,7 @@ fn around_passages(
         },
         Related {
             kind: Kinship::Hymns,
-            entries: hymn_entries(store, singing)?,
+            entries: hymns_for(store, echoes, pairings, default_hymnal, ranges)?,
         },
     ])
 }

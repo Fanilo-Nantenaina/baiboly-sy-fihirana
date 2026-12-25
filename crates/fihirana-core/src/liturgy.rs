@@ -28,6 +28,15 @@ pub enum Occasion {
     NoCommunion,
 }
 
+/// Ce que le jour apporte à la liturgie, avant l’étape de rang `at`.
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
+pub struct Slot {
+    pub at: usize,
+    /// Nature des lectures faites là ; vide : on y chante.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub readings: Vec<String>,
+}
+
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 pub struct Section {
     pub title: String,
@@ -35,6 +44,8 @@ pub struct Section {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub occasion: Option<Occasion>,
     pub steps: Vec<Step>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub slots: Vec<Slot>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]

@@ -1,4 +1,5 @@
-use crate::model::{Hymn, Verse};
+use crate::excerpt;
+use crate::model::{Hymn, Passage, Verse};
 use crate::reference::Range;
 use crate::repository::{ContentRepository, RepositoryResult};
 use crate::shelf::Entry;
@@ -17,7 +18,10 @@ pub struct VerseId {
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Quote {
     pub entry: Entry,
+    /// Texte à copier ou à envoyer, avec sa référence.
     pub text: String,
+    /// Les versets seuls, ligne par ligne, pour les montrer.
+    pub lines: Vec<String>,
 }
 
 pub fn join_labels(labels: &[String]) -> String {
@@ -44,6 +48,29 @@ fn verse_list(numbers: &[u32]) -> String {
         .join(", ")
 }
 
+fn block(verses: &[&Verse], label: &str, numbered: bool) -> String {
+    let lines: Vec<String> = verses
+        .iter()
+        .map(|v| {
+            if numbered {
+                format!("{} {}", v.n, v.text)
+            } else {
+                v.text.clone()
+            }
+        })
+        .collect();
+    format!("{}\n\n{label} ({EDITION})", lines.join("\n"))
+}
+
+pub fn passage(passage: &Passage) -> Quote {
+    let verses: Vec<&Verse> = passage.verses.iter().map(|v| &v.verse).collect();
+    Quote {
+        entry: passage.entry(),
+        text: block(&verses, &passage.label, verses.len() > 1),
+        lines: excerpt::lines(&verses),
+    }
+}
+
 pub fn verses(store: &dyn ContentRepository, selection: &[VerseId]) -> RepositoryResult<Quote> {
     let mut groups: Vec<(usize, u32, Vec<u32>)> = Vec::new();
     let mut sorted: Vec<(usize, u32, u32)> = selection
@@ -64,26 +91,23 @@ pub fn verses(store: &dyn ContentRepository, selection: &[VerseId]) -> Repositor
     let numbered = selection.len() > 1;
     let mut labels = Vec::new();
     let mut blocks = Vec::new();
+    let mut lines = Vec::new();
     let mut first_text = None;
     for (order, chapter, numbers) in &groups {
         let book = &store.books()[*order];
         let label = format!("{} {chapter}:{}", book.name, verse_list(numbers));
         let passage = store.passage(&Range::chapter(&book.id, *chapter))?;
-        let lines: Vec<String> = passage
+        let chosen: Vec<&Verse> = passage
             .iter()
             .flat_map(|p| &p.verses)
             .map(|v| &v.verse)
             .filter(|v| numbers.contains(&v.n))
-            .map(|v: &Verse| {
-                first_text.get_or_insert_with(|| v.text.clone());
-                if numbered {
-                    format!("{} {}", v.n, v.text)
-                } else {
-                    v.text.clone()
-                }
-            })
             .collect();
-        blocks.push(format!("{}\n\n{label} ({EDITION})", lines.join("\n")));
+        if first_text.is_none() {
+            first_text = chosen.first().map(|v| v.text.clone());
+        }
+        blocks.push(block(&chosen, &label, numbered));
+        lines.extend(excerpt::lines(&chosen));
         labels.push(label);
     }
     let label = join_labels(&labels);
@@ -94,6 +118,7 @@ pub fn verses(store: &dyn ContentRepository, selection: &[VerseId]) -> Repositor
             detail: first_text,
         },
         text: blocks.join("\n\n"),
+        lines,
     })
 }
 

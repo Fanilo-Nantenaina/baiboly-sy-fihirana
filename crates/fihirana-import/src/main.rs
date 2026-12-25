@@ -2,12 +2,13 @@ use fihirana_core::calendar;
 use fihirana_core::lectionary::DatedDay;
 use fihirana_core::lectionary::merged;
 use fihirana_core::profile;
+use fihirana_core::reference::BookIndex;
 use fihirana_import::bible::{headings::Headings, page_layout::PageLayout};
 use fihirana_import::echoes::Family;
 use fihirana_import::hymns::katolika::{self, Collection};
 use fihirana_import::hymns::{model::RawHymn, sections::Sections};
 use fihirana_import::{
-    bible, churches, echoes, hymns, litorjia, pack, perikopa, perikopa_roman, report::Report,
+    bible, churches, daily, echoes, hymns, litorjia, pack, perikopa, perikopa_roman, report::Report,
 };
 use fihirana_sources::fjkm;
 use fihirana_sources::references::Reader;
@@ -90,6 +91,13 @@ fn lectionaries(
         write_json(&out.join(format!("{document}.json")), &services)?;
         documents.push((document, serde_json::to_string(&services)?));
     }
+    let text = fs::read_to_string(sources.join("corrections/andinin-teny.txt"))?;
+    let picks = daily::parse(&text, books, &BookIndex::new(&names), report);
+    write_json(&out.join("andininy.json"), &picks)?;
+    documents.push((
+        fihirana_core::daily::DOCUMENT,
+        serde_json::to_string(&picks)?,
+    ));
     Ok(documents)
 }
 

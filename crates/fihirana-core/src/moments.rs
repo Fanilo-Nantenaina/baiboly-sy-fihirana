@@ -35,7 +35,7 @@ pub struct Suggestion {
     pub entries: Vec<Entry>,
 }
 
-fn season(date: Date) -> Option<Moment> {
+pub fn season(date: Date) -> Option<Moment> {
     let easter = calendar::easter(date.year).days();
     let from_easter = date.days() - easter;
     match (date.month, date.day) {

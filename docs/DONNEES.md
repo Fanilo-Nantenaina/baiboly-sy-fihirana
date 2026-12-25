@@ -120,10 +120,28 @@ F: Amena.
 Voix : `P` pastora ou pretra, `F` fiangonana ou vahoaka, `PF` ensemble, `K` katekista, loholona ou mpamaky teny, `♪:` chant ; `♪` après la
 voix : chanté, avec la tonalité de la ligne `♪` qui précède.
 
+`@ hira` marque la place d’un chant du jour, `@ vakiteny: Testamenta Taloha, Epistily` celle des lectures de ces
+natures, écrites comme dans le périkopa de la même Église.
+
+## Versets du jour
+
+`corrections/andinin-teny.txt`, une référence par ligne :
+
+```
+== andavanandro
+Jaona 3:16
+== advent
+Isaia 40:3
+```
+
+Les listes portent le nom d’un temps de l’Église (`advent`, `christmas`, `year_end`, `new_year`, `passion`,
+`easter`, `ascension`, `pentecost`) ; `andavanandro` sert le reste de l’année. L’ordre du fichier est celui des
+jours. Une référence absente de la 1865 est listée dans le rapport.
+
 ## Pack de l’application
 
 `content/fihirana.sqlite` regroupe tout le contenu pour l’app, hors ligne : livres et versets, recueils et
-chants, documents (`profiles`, `perikopa/<église>`, `litorjia/<église>`) et un index plein texte FTS5 insensible aux accents.
+chants, documents (`profiles`, `perikopa/<église>`, `litorjia/<église>`, `andininy`) et un index plein texte FTS5 insensible aux accents.
 Le schéma est dans `crates/fihirana-store/src/schema.rs`.
 
 Essai en ligne de commande :

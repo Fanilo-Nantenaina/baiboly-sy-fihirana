@@ -1,5 +1,5 @@
 use crate::report::Report;
-pub use fihirana_core::liturgy::{Occasion, Section, Service, Step, Voice};
+pub use fihirana_core::liturgy::{Occasion, Section, Service, Slot, Step, Voice};
 use fihirana_core::text::fold;
 
 fn voice(code: &str) -> Option<Voice> {
@@ -18,6 +18,20 @@ fn lines(text: &str) -> Vec<String> {
         .map(|l| l.trim().to_owned())
         .filter(|l| !l.is_empty())
         .collect()
+}
+
+/// « @ hira », « @ vakiteny : Testamenta Taloha, Epistily »
+fn slot(line: &str, at: usize) -> Option<Slot> {
+    let (place, kinds) = line.split_once(':').unwrap_or((line, ""));
+    let readings: Vec<String> = kinds
+        .split(',')
+        .map(|kind| kind.trim().to_owned())
+        .filter(|kind| !kind.is_empty())
+        .collect();
+    match (place.trim(), readings.is_empty()) {
+        ("hira", true) | ("vakiteny", false) => Some(Slot { at, readings }),
+        _ => None,
+    }
 }
 
 fn is_picture_description(line: &str) -> bool {
@@ -74,6 +88,11 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
         }
         if is_picture_description(line) {
             report.review("Litorjia : description d’image, retirée", &loc, line);
+        } else if let Some(place) = line.strip_prefix('@') {
+            match slot(place, section.steps.len()) {
+                Some(slot) => section.slots.push(slot),
+                None => report.review("Litorjia : place illisible", &loc, line),
+            }
         } else if let Some(k) = line.strip_prefix('♪')
             && !k.starts_with(':')
         {
@@ -125,6 +144,20 @@ mod tests {
         let occasions: Vec<_> = s[0].sections.iter().map(|x| x.occasion).collect();
         let (with, without) = (Some(Occasion::Communion), Some(Occasion::NoCommunion));
         assert_eq!(occasions, [None, with, with, without, without]);
+    }
+
+    #[test]
+    fn tells_where_the_hymns_and_readings_of_the_day_go() {
+        let mut r = Report::default();
+        let s = parse(
+            "=== FANAO\n== 2. HIRA\n@ hira\n== 6. LEKSIONA\nP: Toy izao\n@ vakiteny: Testamenta Taloha, Epistily\n! Rehefa vakina\n@ inona\n",
+            &mut r,
+        );
+        let slots = |section: usize| &s[0].sections[section].slots;
+        assert_eq!(slots(0), &[Slot::default()]);
+        assert_eq!(slots(1)[0].at, 1);
+        assert_eq!(slots(1)[0].readings, ["Testamenta Taloha", "Epistily"]);
+        assert_eq!(r.review_count(), 1);
     }
 
     #[test]

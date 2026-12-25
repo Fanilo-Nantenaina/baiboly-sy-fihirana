@@ -1,6 +1,7 @@
 pub mod bible;
 pub mod churches;
 pub mod corrections;
+pub mod daily;
 pub mod echoes;
 pub mod hymns;
 pub mod kinship;

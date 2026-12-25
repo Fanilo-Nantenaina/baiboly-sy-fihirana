@@ -85,6 +85,23 @@ pub struct Verse {
     pub breaks: Vec<LineBreak>,
 }
 
+impl Verse {
+    /// Le verset à partir de son caractère `start`.
+    pub fn starting_at(&self, start: u32) -> Self {
+        let breaks = self.breaks.iter().filter(|b| b.at >= start);
+        Self {
+            text: self.text.chars().skip(start as usize).collect(),
+            breaks: breaks
+                .map(|b| LineBreak {
+                    at: b.at - start,
+                    kind: b.kind,
+                })
+                .collect(),
+            ..self.clone()
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Stanza {
     /// Zéro : le livre ne la numérote pas.
