@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import java.util.Calendar
 import java.util.Date
 
@@ -30,12 +31,17 @@ class Reminders(private val context: Context) {
 
     fun schedule(reminder: Reminder) {
         val hour = hours.getInt(reminder.name, NEVER)
-        if (hour == NEVER) {
-            alarms.cancel(ringing(reminder))
-        } else {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next(hour), ringing(reminder))
+        val ringing = ringing(reminder)
+        when {
+            hour == NEVER -> alarms.cancel(ringing)
+            punctual() -> alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next(hour), ringing)
+            else -> alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next(hour), ringing)
         }
     }
+
+    /** Sans cette permission, le système retarde l’alarme jusqu’à une heure. */
+    private fun punctual() =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
 
     private fun next(hour: Int): Long {
         val ring = Calendar.getInstance().apply {

@@ -54,14 +54,22 @@ class Notifications(private val context: Context) {
             .setColor(ContextCompat.getColor(context, R.color.widget_accent))
             .setContentTitle(title)
             .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(destination.opening(context))
             .setAutoCancel(true)
-            .build()
+            .setGroup(GROUP)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
         try {
-            manager.notify(reminder.ordinal + 1, notification)
+            val whole = NotificationCompat.BigTextStyle().bigText(text)
+            manager.notify(reminder.ordinal + 1, notification.setStyle(whole).build())
+            // Le groupe formé par le système ouvrirait l’application sans la page demandée.
+            manager.notify(GROUP_ID, notification.setStyle(null).setGroupSummary(true).build())
         } catch (_: SecurityException) {
             // L’autorisation a été retirée entre-temps.
         }
+    }
+
+    private companion object {
+        const val GROUP = "reminders"
+        const val GROUP_ID = 0
     }
 }

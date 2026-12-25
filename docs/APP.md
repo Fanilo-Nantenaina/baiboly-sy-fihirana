@@ -83,8 +83,9 @@ l’apparence, dans la plus grande écriture qui tienne.
 ## Rappels
 
 La veille d’un dimanche ou d’une fête, et chaque jour pour le verset, à l’heure choisie dans Fikirana. `Reminders`
-programme une alarme par rappel, la reprogramme après chaque sonnerie, au redémarrage du téléphone et après une
-mise à jour de l’app.
+programme une alarme exacte par rappel, la reprogramme après chaque sonnerie, au redémarrage du téléphone et après
+une mise à jour de l’app. Les rappels forment un groupe qui ouvre la page du dernier : celui qu’Android crée de
+lui-même ouvrirait l’app sans page.
 
 ## Rapprochements
 

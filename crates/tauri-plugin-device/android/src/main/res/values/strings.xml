@@ -2,7 +2,7 @@
 <resources>
     <string name="widget_empty">Sokafana ny app</string>
     <string name="widget_sunday_label">Alahady ho avy</string>
-    <string name="widget_sunday_description">Ny vakiteny sy ny hira amin’ny alahady ho avy</string>
+    <string name="widget_sunday_description">Ny vakiteny sy ny hira amin’ny Alahady ho avy</string>
     <string name="widget_sunday_hymns">Hira %1$s</string>
     <string name="widget_verse_label">Andinin-teny androany</string>
     <string name="widget_verse_description">Andinin-teny iray isan’andro avy amin’ny Baiboly</string>
