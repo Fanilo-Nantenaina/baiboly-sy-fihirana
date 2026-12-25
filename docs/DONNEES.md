@@ -78,6 +78,8 @@ I-III. <même lecture pour les trois séries>
 ```
 
 Tout élément suivi de `?` est écarté de la sortie et listé dans le rapport.
+Une fête du calendrier absente du fichier est aussi signalée. Le livre ne dit rien du dimanche entre le Nouvel An et
+l’Épiphanie : « Alahadin’ny Epifania » y reprend les lectures d’« Epifania », comme les FLM les publient.
 
 `corrections/perikopa-katolika.txt`, une ligne par année ; trois colonnes quand la lecture II manque :
 

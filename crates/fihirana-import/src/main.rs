@@ -1,3 +1,4 @@
+use fihirana_core::calendar;
 use fihirana_core::lectionary::DatedDay;
 use fihirana_core::lectionary::merged;
 use fihirana_core::profile;
@@ -45,6 +46,7 @@ fn catholic_hymns(sources: &Path, report: &mut Report) -> Res<Collection> {
 fn perikopa_flm(sources: &Path, out: &Path, report: &mut Report) -> Res<Vec<perikopa::Sunday>> {
     let text = fs::read_to_string(sources.join("corrections/perikopa-flm.txt"))?;
     let sundays = perikopa::parse(&text, report);
+    perikopa::check_calendar(&sundays, calendar::advent(2026), report);
     write_json(&out.join("perikopa/flm.json"), &sundays)?;
     Ok(sundays)
 }

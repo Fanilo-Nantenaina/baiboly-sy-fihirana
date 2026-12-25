@@ -1,6 +1,11 @@
 use crate::report::Report;
+use fihirana_core::calendar::{self, Date};
 pub use fihirana_core::lectionary::{Reading, Series, Sunday};
 use fihirana_core::reference::BOOK_NUMBERS;
+use std::collections::BTreeMap;
+
+/// Assez pour voir toutes les places possibles de Pâques et de Noël dans la semaine.
+const CHECKED_DAYS: i64 = 366 * 60;
 
 /// « 1 Kor. 12.2-11 » s’écrit « I Kor. 12.2-11 » dans le livre.
 fn with_roman_books(references: &str) -> String {
@@ -128,6 +133,20 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
     sundays
 }
 
+/// Signale les fêtes du calendrier que le périkopa ne contient pas.
+pub fn check_calendar(sundays: &[Sunday], from: Date, report: &mut Report) {
+    let missing: BTreeMap<String, Date> = (0..CHECKED_DAYS)
+        .rev()
+        .filter_map(|days| calendar::celebration(from.plus(days)))
+        .filter(|day| !sundays.iter().any(|sunday| sunday.name == day.name))
+        .map(|day| (day.name, day.date))
+        .collect();
+    for (name, Date { year, month, day }) in missing {
+        let detail = format!("à partir du {day:02}/{month:02}/{year}");
+        report.review("Perikopa : fête du calendrier sans lectures", name, detail);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -159,6 +178,27 @@ mod tests {
         assert_eq!(g[1].label.as_deref(), Some("Toriteny"));
         assert_eq!(g[1].hymns, vec![701, 14, 67]);
         assert_eq!(r.review_count(), 0);
+    }
+
+    #[test]
+    fn a_feast_without_readings_is_reported() {
+        let named = |name: String| Sunday {
+            name,
+            ..Default::default()
+        };
+        let from = Date::new(2026, 11, 29);
+        let mut all: Vec<Sunday> = (0..CHECKED_DAYS)
+            .filter_map(|days| calendar::celebration(from.plus(days)))
+            .map(|day| named(day.name))
+            .collect();
+        let mut complete = Report::default();
+        check_calendar(&all, from, &mut complete);
+        assert_eq!(complete.review_count(), 0);
+        all.retain(|sunday| sunday.name != "Alahadin’ny Epifania");
+        let mut report = Report::default();
+        check_calendar(&all, from, &mut report);
+        assert_eq!(report.review_count(), 1);
+        assert!(report.to_markdown("").contains("à partir du 03/01/2027"));
     }
 
     #[test]

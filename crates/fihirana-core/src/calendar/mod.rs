@@ -166,6 +166,9 @@ fn movable(date: Date) -> Option<String> {
     if (Date::new(year, 12, 27).days()..=Date::new(year, 12, 31).days()).contains(&today) {
         return Some("Alahady manaraka ny Noely".to_owned());
     }
+    if (Date::new(year + 1, 1, 2).days()..epiphany).contains(&today) {
+        return Some("Alahadin’ny Epifania".to_owned());
+    }
     None
 }
 
@@ -226,6 +229,8 @@ mod tests {
         assert_eq!(name(2026, 12, 20), "Alahady IV amin’ny Advento");
         assert_eq!(name(2026, 12, 25), "Andro Noely I");
         assert_eq!(name(2026, 12, 27), "Alahady manaraka ny Noely");
+        assert_eq!(name(2027, 1, 3), "Alahadin’ny Epifania");
+        assert_eq!(name(2027, 1, 6), "Epifania");
         assert_eq!(name(2027, 1, 10), "Alahady I manaraka ny Epifania");
         assert_eq!(name(2027, 1, 24), "Alahady IX alohan’ny Paska");
         assert_eq!(name(2027, 3, 21), "Alahadin’ny Sampan-drofia");
@@ -260,6 +265,16 @@ mod tests {
             previous(Date::new(2026, 12, 24)).name,
             "Alahady IV amin’ny Advento"
         );
+    }
+
+    #[test]
+    fn every_sunday_has_a_name() {
+        let first = advent(2026);
+        let unnamed: Vec<Date> = (0..52 * 60)
+            .map(|week| first.plus(week * 7))
+            .filter(|sunday| celebration(*sunday).is_none())
+            .collect();
+        assert_eq!(unnamed, []);
     }
 
     #[test]
