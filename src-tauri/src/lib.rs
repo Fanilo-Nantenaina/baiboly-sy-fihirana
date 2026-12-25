@@ -53,6 +53,8 @@ pub fn run() {
             commands::content::hymnals,
             commands::content::hymn_index,
             commands::content::sunday,
+            commands::content::month,
+            commands::content::daily_verse,
             commands::content::liturgy,
             commands::annotations::annotations,
             commands::annotations::set_color,

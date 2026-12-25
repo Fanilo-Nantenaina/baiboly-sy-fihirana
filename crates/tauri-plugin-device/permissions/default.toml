@@ -1,5 +1,5 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Partage de texte, écran allumé, barres système et page demandée par le widget."
-permissions = ["allow-share", "allow-keep-awake", "allow-system-bars", "allow-safe-area", "allow-take-destination"]
+description = "Partage de texte et d’image, rappels, écran allumé, barres système et page demandée par le widget."
+permissions = ["allow-share", "allow-share-image", "allow-set-reminders", "allow-allow-notifications", "allow-keep-awake", "allow-system-bars", "allow-safe-area", "allow-take-destination"]

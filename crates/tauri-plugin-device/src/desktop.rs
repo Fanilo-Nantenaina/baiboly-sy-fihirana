@@ -1,4 +1,4 @@
-use crate::models::{Document, SharedText, SystemBars};
+use crate::models::{Document, Reminders, SharedText, SystemBars};
 use rfd::FileDialog;
 use serde::de::DeserializeOwned;
 use std::fs;
@@ -16,6 +16,11 @@ impl<R: Runtime> Device<R> {
 
     pub fn share(&self, _: SharedText) -> Result<bool, String> {
         Ok(false)
+    }
+
+    /// Sans menu de partage, l’image s’enregistre.
+    pub fn share_image(&self, image: Document) -> Result<bool, String> {
+        self.save_document(image)
     }
 
     pub fn keep_awake(&self, _: bool) -> Result<(), String> {
@@ -50,8 +55,16 @@ impl<R: Runtime> Device<R> {
         }
     }
 
-    pub fn publish_agenda(&self, _: String) -> Result<(), String> {
+    pub fn publish_agenda(&self, _: String, _: String) -> Result<(), String> {
         Ok(())
+    }
+
+    pub fn set_reminders(&self, _: Reminders) -> Result<(), String> {
+        Ok(())
+    }
+
+    pub fn allow_notifications(&self) -> Result<bool, String> {
+        Ok(false)
     }
 
     pub fn take_destination(&self) -> Result<Option<String>, String> {

@@ -9,6 +9,7 @@ links = "tauri-plugin-device"
 tauri-plugin = { version = "2", features = ["build"] }
 
 [dependencies]
+base64 = "0.22"
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }
 

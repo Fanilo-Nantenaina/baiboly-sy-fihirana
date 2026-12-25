@@ -13,7 +13,8 @@ pub fn publish_agenda(
     from: Date,
     setting: Option<SeriesSetting>,
 ) -> CommandResult<()> {
-    let days = with(&state, |l| Ok(l.agenda(from, setting)))?;
-    let json = serde_json::to_string(&days).map_err(|e| e.to_string())?;
-    app.device().publish_agenda(json)
+    let agenda = with(&state, |l| l.agenda(from, setting))?;
+    let days = serde_json::to_string(&agenda.days).map_err(|e| e.to_string())?;
+    let verses = serde_json::to_string(&agenda.verses).map_err(|e| e.to_string())?;
+    app.device().publish_agenda(days, verses)
 }

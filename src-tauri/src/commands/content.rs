@@ -1,10 +1,11 @@
 use super::{CommandResult, with};
-use crate::library::Library;
+use crate::library::{Library, Sunday};
 use fihirana_core::calendar::{Celebration, Date};
-use fihirana_core::lectionary::{DayReadings, Direction, SeriesSetting};
+use fihirana_core::lectionary::{Direction, SeriesSetting};
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::moments::Suggestion;
+use fihirana_core::month::DayOutline;
 use fihirana_core::query::{Reply, Scope};
 use fihirana_core::quote::{Quote, VerseId};
 use fihirana_core::related::Related;
@@ -69,8 +70,23 @@ pub fn sunday(
     from: Date,
     direction: Direction,
     setting: SeriesSetting,
-) -> CommandResult<DayReadings> {
-    with(&state, |l| Ok(l.sunday(from, direction, setting)))
+) -> CommandResult<Sunday> {
+    with(&state, |l| l.sunday(from, direction, setting))
+}
+
+#[tauri::command]
+pub fn month(
+    state: Shared<'_>,
+    year: i32,
+    month: u32,
+    setting: Option<SeriesSetting>,
+) -> CommandResult<Vec<DayOutline>> {
+    with(&state, |l| Ok(l.month(year, month, setting)))
+}
+
+#[tauri::command]
+pub fn daily_verse(state: Shared<'_>, date: Date) -> CommandResult<Option<Quote>> {
+    with(&state, |l| l.daily_verse(date))
 }
 
 #[tauri::command]

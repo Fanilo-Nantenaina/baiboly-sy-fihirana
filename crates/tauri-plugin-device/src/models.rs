@@ -8,6 +8,13 @@ pub struct Document {
     pub name: String,
 }
 
+/// Heure de chaque rappel ; absente, il n’a pas lieu.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Reminders {
+    pub eve: Option<u8>,
+    pub verse: Option<u8>,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct SharedText {
     pub text: String,

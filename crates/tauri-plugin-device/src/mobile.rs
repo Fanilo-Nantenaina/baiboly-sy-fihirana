@@ -1,4 +1,4 @@
-use crate::models::{Document, SharedText, SystemBars};
+use crate::models::{Document, Reminders, SharedText, SystemBars};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -16,6 +16,7 @@ struct KeepAwake {
 #[derive(Serialize)]
 struct Agenda {
     days: String,
+    verses: String,
 }
 
 #[derive(Serialize)]
@@ -50,6 +51,10 @@ impl<R: Runtime> Device<R> {
         self.run::<()>("share", shared).map(|()| true)
     }
 
+    pub fn share_image(&self, image: Document) -> Result<bool, String> {
+        self.run::<()>("shareImage", image).map(|()| true)
+    }
+
     pub fn keep_awake(&self, enabled: bool) -> Result<(), String> {
         self.run("keepAwake", KeepAwake { enabled })
     }
@@ -74,8 +79,18 @@ impl<R: Runtime> Device<R> {
             .map(|outcome| outcome.done)
     }
 
-    pub fn publish_agenda(&self, days: String) -> Result<(), String> {
-        self.run("publishAgenda", Agenda { days })
+    pub fn publish_agenda(&self, days: String, verses: String) -> Result<(), String> {
+        self.run("publishAgenda", Agenda { days, verses })
+    }
+
+    pub fn set_reminders(&self, reminders: Reminders) -> Result<(), String> {
+        self.run("setReminders", reminders)
+    }
+
+    /// Demande l’autorisation si le système l’exige ; `false` si elle est refusée.
+    pub fn allow_notifications(&self) -> Result<bool, String> {
+        self.run::<Outcome>("allowNotifications", ())
+            .map(|outcome| outcome.done)
     }
 
     pub fn take_destination(&self) -> Result<Option<String>, String> {

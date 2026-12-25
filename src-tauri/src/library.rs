@@ -1,16 +1,19 @@
 use crate::church::Church;
 use crate::document;
 use crate::published::{self, Freshness};
-use fihirana_core::agenda::{self, AgendaDay};
+use fihirana_core::agenda::{self, AgendaDay, AgendaVerse};
 use fihirana_core::annotations::{self, AnnotatedVerse, Annotation};
 use fihirana_core::calendar::{Celebration, Date};
+use fihirana_core::daily::{self, Picks};
 use fihirana_core::echoes::EchoRepository;
 use fihirana_core::lectionary::{DatedDay, DayReadings, Direction, SeriesSetting};
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::moments::{self, Suggestion};
+use fihirana_core::month::{self, DayOutline};
 use fihirana_core::plan::{self, PlanDraft, PlanSpec};
 use fihirana_core::profile::{self, Cycle, Profile};
+use fihirana_core::proposals;
 use fihirana_core::query::{self, Reply, Scope};
 use fihirana_core::quote::{self, Quote, VerseId};
 use fihirana_core::reference;
@@ -18,8 +21,11 @@ use fihirana_core::related::{self, Related};
 use fihirana_core::repository::{
     ContentRepository, RepositoryError, RepositoryResult, UpdateRepository,
 };
+use fihirana_core::shelf::Entry;
+use serde::Serialize;
 
 const AGENDA_DAYS: usize = 60;
+const AGENDA_VERSES: i64 = 120;
 
 pub trait Contents: ContentRepository + EchoRepository + Send {}
 
@@ -29,11 +35,27 @@ pub trait Updates: UpdateRepository + Send {}
 
 impl<T: UpdateRepository + Send> Updates for T {}
 
+/// Un jour et, si son Église n’y associe aucun chant, ceux que l’app propose à chaque lecture.
+#[derive(Serialize)]
+pub struct Sunday {
+    #[serde(flatten)]
+    day: DayReadings,
+    proposed: Vec<Vec<Entry>>,
+}
+
+/// Ce que l’écran d’accueil et les rappels montrent sans ouvrir l’app.
+#[derive(Serialize)]
+pub struct Agenda {
+    pub days: Vec<AgendaDay>,
+    pub verses: Vec<AgendaVerse>,
+}
+
 pub struct Library {
     repository: Box<dyn Contents>,
     updates: Box<dyn Updates>,
     profiles: Vec<Profile>,
     church: Church,
+    picks: Vec<Picks>,
 }
 
 impl Library {
@@ -49,7 +71,8 @@ impl Library {
         repository.show_only(&first.hymnals)?;
         let published = published::saved(updates.as_ref(), &first.lectionary.document)?;
         Ok(Self {
-            church: Church::open(repository.as_ref(), first, published)?,
+            church: Church::open(repository.as_ref(), first, &profiles, published)?,
+            picks: document::read(repository.as_ref(), daily::DOCUMENT)?,
             profiles,
             updates,
             repository,
@@ -70,7 +93,7 @@ impl Library {
             .ok_or_else(|| RepositoryError("aucun profil d’église".into()))?;
         self.repository.show_only(&profile.hymnals)?;
         let published = published::saved(self.updates.as_ref(), &profile.lectionary.document)?;
-        self.church = Church::open(self.repository.as_ref(), profile, published)?;
+        self.church = Church::open(self.repository.as_ref(), profile, &self.profiles, published)?;
         Ok(&self.church.profile)
     }
 
@@ -160,16 +183,47 @@ impl Library {
         self.repository.hymn_index(hymnal)
     }
 
-    pub fn sunday(&self, from: Date, direction: Direction, setting: SeriesSetting) -> DayReadings {
-        self.church.lectionary.nearest(from, direction, setting)
+    pub fn sunday(
+        &self,
+        from: Date,
+        direction: Direction,
+        setting: SeriesSetting,
+    ) -> RepositoryResult<Sunday> {
+        let day = self.church.lectionary.nearest(from, direction, setting);
+        let contents = self.repository.as_ref();
+        let proposed = proposals::for_day(
+            contents,
+            contents,
+            &self.church.pairings,
+            self.church.profile.main_hymnal(),
+            &day,
+        )?;
+        Ok(Sunday { day, proposed })
+    }
+
+    pub fn month(&self, year: i32, month: u32, setting: Option<SeriesSetting>) -> Vec<DayOutline> {
+        month::outline(self.church.lectionary.as_ref(), year, month, setting)
+    }
+
+    pub fn daily_verse(&self, date: Date) -> RepositoryResult<Option<Quote>> {
+        daily::verse(self.repository.as_ref(), &self.picks, date)
     }
 
     pub fn draft_plan(&self, spec: &PlanSpec) -> RepositoryResult<PlanDraft> {
         plan::draft(self.repository.as_ref(), spec)
     }
 
-    pub fn agenda(&self, from: Date, setting: Option<SeriesSetting>) -> Vec<AgendaDay> {
-        agenda::upcoming(self.church.lectionary.as_ref(), from, AGENDA_DAYS, setting)
+    pub fn agenda(&self, from: Date, setting: Option<SeriesSetting>) -> RepositoryResult<Agenda> {
+        let mut verses = Vec::new();
+        for date in (0..AGENDA_VERSES).map(|days| from.plus(days)) {
+            let verse = self.daily_verse(date)?;
+            verses.extend(verse.map(|quote| AgendaVerse::new(date, &quote)));
+        }
+        let lectionary = self.church.lectionary.as_ref();
+        Ok(Agenda {
+            days: agenda::upcoming(lectionary, from, AGENDA_DAYS, setting),
+            verses,
+        })
     }
 
     pub fn liturgy(&self) -> &[Service] {

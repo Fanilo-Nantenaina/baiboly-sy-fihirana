@@ -9,7 +9,7 @@ mod models;
 pub use desktop::Device;
 #[cfg(mobile)]
 pub use mobile::Device;
-pub use models::{Document, SharedText, SystemBars};
+pub use models::{Document, Reminders, SharedText, SystemBars};
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::{Manager, Runtime, State};
 
@@ -30,6 +30,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         .js_init_script(SAFE_AREA_REQUEST.to_owned())
         .invoke_handler(tauri::generate_handler![
             commands::share,
+            commands::share_image,
+            commands::set_reminders,
+            commands::allow_notifications,
             commands::keep_awake,
             commands::system_bars,
             commands::safe_area,

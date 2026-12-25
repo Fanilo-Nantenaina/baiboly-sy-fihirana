@@ -32,10 +32,35 @@ fn lectionary(
     })
 }
 
+/// Chants associés aux lectures ; une Église qui n’en publie pas suit celle qui a le même recueil.
+fn pairings(
+    contents: &dyn ContentRepository,
+    lectionary: &dyn Lectionary,
+    profile: &Profile,
+    profiles: &[Profile],
+) -> RepositoryResult<Pairings> {
+    let own = Pairings::new(lectionary, contents.book_index());
+    if !own.is_empty() {
+        return Ok(own);
+    }
+    let neighbors = profiles
+        .iter()
+        .filter(|other| other.id != profile.id && other.main_hymnal() == profile.main_hymnal());
+    for other in neighbors {
+        let theirs = self::lectionary(contents, &other.lectionary, Vec::new())?;
+        let theirs = Pairings::new(theirs.as_ref(), contents.book_index());
+        if !theirs.is_empty() {
+            return Ok(own.borrowing(theirs));
+        }
+    }
+    Ok(own)
+}
+
 impl Church {
     pub fn open(
         contents: &dyn ContentRepository,
         profile: Profile,
+        profiles: &[Profile],
         published: Vec<DatedDay>,
     ) -> RepositoryResult<Self> {
         let lectionary = lectionary(contents, &profile.lectionary, published)?;
@@ -44,7 +69,7 @@ impl Church {
             None => Vec::new(),
         };
         Ok(Self {
-            pairings: Pairings::new(lectionary.as_ref(), contents.book_index()),
+            pairings: pairings(contents, lectionary.as_ref(), &profile, profiles)?,
             lectionary,
             liturgy,
             profile,
