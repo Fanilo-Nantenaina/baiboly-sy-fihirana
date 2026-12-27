@@ -37,10 +37,20 @@ Dans les onglets Baiboly et Fihirana, `ask` reçoit la portée de l’onglet (`b
 n’y répond qu’avec leur contenu. Baiboly descend du livre au chapitre, puis au verset ou à l’intervalle ; le
 chapitre entier reste à un appui, et s’ouvre au verset déjà lu.
 
-La barre du bas reste visible sur chaque page. Son dernier onglet, Menio (`MenuList`), réunit tout ce qui n’a pas
-le sien : culte à suivre, cérémonies de l’Église, plan de lecture, lectures récentes, favoris, listes, marques,
-réglages. Il s’ouvre toujours en entier, et la flèche d’une page de menu ramène d’où l’on vient (`isDetour`), au
-même endroit : une lecture ouverte depuis une cérémonie la recouvre sans la fermer (`covered` de `Screen`).
+La barre du bas (`Dock`) reste visible sur chaque page ; pendant une lecture, elle se réduit à ses icônes dès que
+l’on avance, et revient quand on remonte (`useQuietChrome`). Son dernier bouton, Rehetra, ouvre par-dessus la page
+un panneau (`MenuPanel`) qui réunit tout ce qui n’a pas d’onglet : culte à suivre, cérémonies de l’Église, plan de
+lecture, lectures récentes, favoris, listes, marques, réglages. Une lecture ouverte depuis une page la recouvre sans
+la fermer (`covered` de `Screen`).
+
+### Dernière position
+
+`application/navigation/session.ts` garde la page de chaque onglet, et `scroll.ts` la hauteur de défilement de chaque
+page. Revenir sur un onglet y ramène donc exactement, même après un passage par les autres. Rouverte moins de deux
+heures après, l’app reprend la page quittée ; plus tard, elle s’ouvre sur l’onglet choisi, ou sur le dernier si
+« Toerana farany » est coché dans Fikirana, les autres gardant leur place. Un culte dont la date est passée est oublié.
+
+Le jour montré par Alahady, le recueil et le testament affichés sont gardés aussi (`shownDay.ts`, `useKept`).
 
 ## Églises
 
@@ -51,7 +61,8 @@ montre plus que ses recueils (`show_only`). Aucun nom d’Église n’est écrit
 Trois façons de fixer les lectures, derrière le même port `Lectionary` :
 
 - `SeriesLectionary` (FLM) : trois séries, une par an. Le profil donne la série d’une année connue (III en
-  2026-2027), les autres s’en déduisent ; le lecteur peut en choisir une autre ;
+  2026-2027), les autres s’en déduisent ; le lecteur peut en choisir une autre. L’évangile de la série en cours est le
+  Toriteny ; le Filazantsara se choisit entre ceux des deux autres séries (`alternative`) ;
 - `RomanLectionary` (Katolika) : années A, B, C, dates calculées par `calendar/roman.rs` ;
 - `DatedLectionary` (FJKM) : jours publiés un à un. L’app lit les pages publiées une fois par semaine, et chaque
   jour quand il lui reste moins de deux mois de lectures ; sans réseau, elle garde ce qu’elle a. L’Église abrège
@@ -65,8 +76,8 @@ du culte ordinaire commence à la rubrique « Raha tsy misy fandraisana… » 
 
 Une Église dont la liturgie n’est pas dans le pack n’a pas d’onglet Litorjia.
 
-Une cérémonie à part du culte, comme l’enterrement (Fandevenana), est un `rite` du profil : elle a sa ligne dans
-Menio et la même présentation que la liturgie (`BookletPage`).
+Une cérémonie à part du culte, comme l’enterrement (Fandevenana), est un `rite` du profil : elle a sa tuile dans
+Rehetra et la même présentation que la liturgie (`BookletPage`).
 
 Les passages cités par le livre s’ouvrent en aperçu (`links` de chaque parole, posés à l’import par
 `liturgy_sources.rs`).
@@ -78,7 +89,7 @@ un appui.
 
 ## Suivre un culte
 
-« Araho ny fotoam-pivavahana », sur la page d’un jour, réunit tout le culte sur une seule page (`WorshipPage`) :
+« Hanaraka ny fotoam-pivavahana », sur la page d’un jour, réunit tout le culte sur une seule page (`WorshipPage`) :
 les paroles de la liturgie, les lectures en entier et les chants, chacun à sa place. Un chant se choisit parmi
 ceux du jour ou au pavé ; plusieurs numéros saisis d’affilée, comme au tableau, remplissent les places suivantes
 dans l’ordre. Le choix est gardé par date et par Église (`application/worship`). Sans liturgie dans le pack, la
@@ -131,13 +142,34 @@ jusqu’à la première image de la page. Avec le mouvement réduit, l’icône 
 
 ## Présentation
 
+Des surfaces teintées, sans bordure ; seuls la barre du bas et les panneaux portent une ombre, légère. Les couleurs,
+rayons et espaces viennent de `tokens.css`, les encres de `appearance/palettes.ts` : chaque palette a son accent, une
+encre chaude pour les ornements et une encre d’écriture.
+
+Deux polices embarquées sous licence OFL : Bricolage Grotesque pour les titres et les commandes, Allison pour les mots
+manuscrits. Le texte lu garde la police choisie par le lecteur.
+
+Les dessins sont en SVG dans `ui/art` : paysage des Hautes Terres (`Landscape`, jour ou nuit), ravinala, rosace, traits
+de pinceau (`Stroke`). Les icônes forment une seule famille au trait (`glyphs.ts`), avec une tache de couleur (`inked`).
+
 Un seul vocabulaire, quel que soit le contenu :
 
-- `TitleBadge` : l’étiquette de ce qui se lit (passage, chant, dimanche, office) ;
-- `ContentCard` : le texte, avec son étiquette posée sur le bord (strophe, voix, nature de la lecture) ;
-- `.summary` : les résumés du livre et les titres, en italique (`--display` : Bell MT si l’appareil l’a,
-  sinon Baskervville, sous licence OFL, embarquée) ;
-- `.list`, `LinkCard`, `Pager` : ce qui s’ouvre.
+- `TitleBadge` : ce qui se lit (passage, chant, dimanche, office), souligné d’un coup de pinceau ;
+- `StanzaBlock`, `LiturgyStepBlock` : strophe numérotée dans la marge, refrain et réponses de l’assemblée sur fond
+  teinté ;
+- `ContentCard` : un texte et son étiquette ;
+- `EmptyState` : le paysage, quand une liste est vide ;
+- `.summary` : les résumés du livre, en italique (`--display` : Bell MT si l’appareil l’a, sinon Baskervville, sous
+  licence OFL, embarquée).
+
+Les textes affichés emploient le verbe (« sokafana », « vakiana », « hanaraka »), jamais l’impératif, et la ponctuation
+française : `ui/wording.test.ts` y veille.
+
+### Grand écran
+
+`Projection` aligne le texte à gauche, première ligne toujours au même endroit, avec le numéro de la strophe ou du
+verset dans la marge. `useProjectionSize` mesure les diapositives et retient un corps commun ; un texte isolé, bien plus
+long que les autres, est seul à se réduire (`commonSize`).
 
 Les livres numérotés s’écrivent en chiffres romains ; la saisie accepte les deux écritures.
 
@@ -150,12 +182,25 @@ transaction les tables communes, puis les relit ; une table absente de la sauv
 ## Mise à jour
 
 À chaque ouverture, puis chaque jour au retour à l’écran, l’app lit la dernière release du dépôt GitHub. Une
-version plus récente, avec un APK pour ce processeur, s’annonce en tête de l’accueil et par un point sur Menio ; sans
-réseau, rien ne se dit. Menio › Fanavaozana permet aussi de vérifier à la main. Rien ne se télécharge sans un appui.
+version plus récente, avec un APK pour ce processeur, s’annonce en tête de l’accueil et par un point sur Rehetra ; sans
+réseau, rien ne se dit. Rehetra › Fanavaozana permet aussi de vérifier à la main. Rien ne se télécharge sans un appui.
 
-Le téléchargement reprend là où une coupure l’a laissé, même après une fermeture de l’app (`updates/download.rs`). Le
-fichier doit avoir la taille et l’empreinte SHA-256 données par GitHub ; l’installateur d’Android (`Installer.kt`) vérifie
-ensuite la signature, la même que celle de l’app installée, et demande l’accord de l’utilisateur. Les données restent.
+« Havaozina » fait tout d’un appui, avec une seule barre : téléchargement, installation, réouverture de l’app sur la
+page quittée. Le téléchargement reprend là où une coupure l’a laissé, même après une fermeture (`updates/download.rs`),
+et le fichier doit avoir la taille et l’empreinte SHA-256 données par GitHub.
+
+L’interface, les règles et les textes tiennent dans une seule bibliothèque du paquet, `libbaiboly_app.so`. À partir
+d’Android 10, l’app la sort du paquet reçu, la range dans ses données et la charge à la place de la sienne (`Engine.kt`,
+`ShellFactory`) ; `RestartActivity` relance ensuite l’app dans un processus neuf. `Shell.kt` vérifie deux conditions :
+
+- le paquet reçu porte la même signature que l’app installée, contrôlée par Android ;
+- il ne change rien d’autre : code Kotlin, ressources, permissions et composants sont identiques.
+
+Quand le code Android change aussi, ou avant Android 10, `Installer.kt` confie le paquet à l’installateur du système, qui
+demande l’accord de l’utilisateur. Les données restent dans tous les cas.
+
+Une version posée qui ne parvient pas à s’afficher deux fois de suite est abandonnée pour celle du paquet. Installer un
+paquet efface la version posée. Android affiche le numéro du paquet installé, l’app celui de la version chargée.
 
 Publier une version : l’augmenter dans `package.json` et `Cargo.toml`, envoyer le commit, puis
 

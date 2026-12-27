@@ -16,14 +16,16 @@ Ny tanjona dia ny ho tsotra sy haingana :
   manokatra ny andininy, `fitiavana` dia mitady.
 - **Andininy maromaro miaraka** : `Jao 3:16-21; Sal 23; 1 Kor 13:4-7` dia vakiana misesy.
 - **Kosehina ny efijery** : mifindra amin’ny toko na hira manaraka.
-- **Andininy voafidy** : tsindrio ny andininy, dia adikao, zarao na tehirizo.
+- **Andininy voafidy** : tsindriana ny andininy, dia adikaina, zaraina na tehirizina.
 - **Lisitra** : ny hiran’ny fotoam-pivavahana, omanina mialoha ary arahina araka ny filaharany.
 - **Mora vakiana** : soratra azo halehibeazina, loko mazava tsara, maizina na mazava, mandeha
   amin’ny TalkBack.
 - **Perikopa sy Litorjia** : ny vakiteny sy ny hiran’ny Alahady, ary ny filaharan’ny fotoana.
-- **Menio** : ny ankafiziko, ny lisitra, ny drafitra famakiana, ny marika ary ny fikirana, azo sokafana avy amin’ny
+- **Rehetra** : ny ankafiziko, ny lisitra, ny drafitra famakiana, ny marika ary ny fikirana, azo sokafana avy amin’ny
   pejy rehetra.
-- **Fanavaozana** : jeren’ny app isaky ny misokatra raha misy kinova vaovao, ary azo apetraka avy hatrany.
+- **Toerana farany** : miverina eo amin’ny pejy nilaozana ny fizarana tsirairay, na dia nakatona aza ny app.
+- **Fanavaozana** : jeren’ny app isaky ny misokatra raha misy kinova vaovao, dia alaina, apetraka, ary misokatra indray
+  ny app.
 - **Arahina ny fotoam-pivavahana** : ny litorjia, ny vakiteny sy ny hira amin’ny andro iray, ao anaty pejy iray.
 - **Andinin-teny androany** : eo amin’ny fandraisana, amin’ny widget na amin’ny fampahatsiahivana, azo zaraina ho
   soratra na ho sary.
