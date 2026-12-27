@@ -33,7 +33,7 @@ textarea {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: calc(100 * var(--vh));
   padding: var(--inset-top) var(--inset-right) 0 var(--inset-left);
 }
 
@@ -43,7 +43,7 @@ textarea {
   inset: auto 0 0;
   z-index: 4;
   height: calc(var(--dock-space) + 18px);
-  background: linear-gradient(to top, var(--bg) 38%, transparent);
+  background: linear-gradient(to top, var(--bg) 38%, var(--bg-clear));
   pointer-events: none;
   content: "";
 }
@@ -193,7 +193,7 @@ textarea {
   display: block;
   height: 14px;
   margin: -8px calc(-1 * var(--gutter)) -6px;
-  background: linear-gradient(to bottom, var(--bg), transparent);
+  background: linear-gradient(to bottom, var(--bg), var(--bg-clear));
   pointer-events: none;
   content: "";
 }

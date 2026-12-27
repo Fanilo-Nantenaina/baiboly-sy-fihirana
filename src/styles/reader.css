@@ -38,7 +38,7 @@
 }
 
 .verse[data-selected="true"] {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: var(--accent-veil);
 }
 
 .verse__number {
@@ -64,7 +64,7 @@
 @keyframes verse-glow {
   0%,
   45% {
-    background: color-mix(in srgb, var(--warm) 38%, transparent);
+    background: var(--warm-glow);
   }
 }
 
@@ -80,7 +80,7 @@
   position: absolute;
   inset: -22px -12px -40px;
   z-index: -1;
-  background: linear-gradient(to top, var(--bg) 55%, transparent);
+  background: linear-gradient(to top, var(--bg) 55%, var(--bg-clear));
   content: "";
 }
 

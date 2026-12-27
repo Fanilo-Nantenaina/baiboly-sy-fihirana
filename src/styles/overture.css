@@ -1,11 +1,12 @@
 .overture {
   --book: 112px;
-  --horizon: clamp(212px, 33dvh, 290px);
-  --lift: -21dvh;
+  --horizon: clamp(212px, 33 * var(--vh), 290px);
+  --lift: calc(-21 * var(--vh));
 
   position: fixed;
   inset: 0;
   z-index: 90;
+  overflow: hidden;
   overflow: clip;
 }
 
@@ -41,9 +42,9 @@
 .overture__dawn {
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--warm) 46%, var(--bg)),
-    color-mix(in srgb, var(--warm) 20%, var(--bg)) 17%,
-    color-mix(in srgb, var(--warm) 8%, var(--bg)) 36%,
+    var(--dawn-near),
+    var(--dawn-mid) 17%,
+    var(--dawn-far) 36%,
     var(--bg) 58%
   );
 }
@@ -52,11 +53,7 @@
   width: 150vmin;
   height: 150vmin;
   margin: -75vmin;
-  background: repeating-conic-gradient(
-    color-mix(in srgb, var(--warm) 34%, transparent) 0 5deg,
-    transparent 7deg 18deg,
-    color-mix(in srgb, var(--warm) 34%, transparent) 20deg
-  );
+  background: repeating-conic-gradient(var(--ray) 0 5deg, transparent 7deg 18deg, var(--ray) 20deg);
   mask-image: radial-gradient(circle, black 16%, transparent 68%);
 }
 
@@ -73,7 +70,8 @@
 .overture__earth {
   inset: auto 0 0;
   height: calc(var(--horizon) * 0.34);
-  background: linear-gradient(to top, var(--hill-near) 48%, transparent);
+  background: var(--hill-near);
+  mask-image: linear-gradient(to top, black 48%, transparent);
 }
 
 .overture__flights {
@@ -208,7 +206,7 @@
 
 @keyframes overture-lift {
   to {
-    transform: translateY(-21dvh);
+    transform: translateY(calc(-21 * var(--vh)));
   }
 }
 

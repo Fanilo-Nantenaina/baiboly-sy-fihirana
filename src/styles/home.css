@@ -1,6 +1,6 @@
 .hero {
   position: relative;
-  height: clamp(212px, 33dvh, 290px);
+  height: clamp(212px, 33 * var(--vh), 290px);
   margin: -8px calc(-1 * var(--gutter)) 0;
   padding: 16px var(--gutter);
 }
@@ -128,7 +128,7 @@
   justify-self: center;
   width: auto;
   max-width: 100%;
-  height: min(52dvh, 480px);
+  height: min(52 * var(--vh), 480px);
   border-radius: 28px;
 }
 

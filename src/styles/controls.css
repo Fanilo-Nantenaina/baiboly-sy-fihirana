@@ -4,6 +4,7 @@
 }
 
 .text-input {
+  appearance: none;
   min-height: 50px;
   padding: 0 20px;
   border: 0;
@@ -123,7 +124,7 @@
   padding: 0;
   border: 0;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--muted) 34%, var(--bg));
+  background: var(--switch-off);
   cursor: pointer;
   transition: background-color 0.25s ease;
 }

@@ -27,6 +27,7 @@
 }
 
 :root[data-contrast="high"] .verse[data-mark] .verse__text {
+  text-decoration: underline 2px var(--text);
   text-decoration: underline 2px color-mix(in srgb, var(--tint) 35%, var(--text));
   text-underline-offset: 0.25em;
 }

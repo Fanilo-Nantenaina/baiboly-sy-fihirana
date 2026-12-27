@@ -1,3 +1,15 @@
+/* Hauteur d’écran sans la barre du navigateur, là où elle est connue. */
+:root {
+  --vh: 1vh;
+}
+
+@supports (height: 1dvh) {
+  :root {
+    --vh: 1dvh;
+  }
+}
+
+/* Les mélanges de couleurs se font tous ici : `platform/web/colors.ts` les calcule là où ils manquent. */
 :root {
   --hue: 14;
   --accent-light: #7a1f2b;
@@ -43,6 +55,15 @@
   --script: var(--script-light);
   --tint-soft: color-mix(in srgb, var(--accent) 9%, var(--bg));
   --tint-warm: color-mix(in srgb, var(--warm) 17%, var(--bg));
+  /* Le fond, invisible : Safari 15 grise un dégradé vers `transparent`. */
+  --bg-clear: color-mix(in srgb, var(--bg) 0.01%, transparent);
+  --switch-off: color-mix(in srgb, var(--muted) 34%, var(--bg));
+  --accent-veil: color-mix(in srgb, var(--accent) 18%, transparent);
+  --warm-glow: color-mix(in srgb, var(--warm) 38%, transparent);
+  --ray: color-mix(in srgb, var(--warm) 34%, transparent);
+  --dawn-near: color-mix(in srgb, var(--warm) 46%, var(--bg));
+  --dawn-mid: color-mix(in srgb, var(--warm) 20%, var(--bg));
+  --dawn-far: color-mix(in srgb, var(--warm) 8%, var(--bg));
   --veil: hsl(var(--hue) 30% 14% / 0.28);
   --lift: 0 10px 30px hsl(var(--hue) 40% 25% / 0.13);
 

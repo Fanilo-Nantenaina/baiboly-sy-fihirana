@@ -1,7 +1,7 @@
 .sheet {
   width: calc(100% - 16px);
   max-width: 560px;
-  max-height: 86dvh;
+  max-height: calc(86 * var(--vh));
   margin: auto auto 8px;
   padding: 0;
   overflow-y: auto;
@@ -23,6 +23,19 @@
 
 @starting-style {
   .sheet[open] {
+    transform: translateY(calc(100% + 16px));
+  }
+}
+
+/* Avant `@starting-style`, une animation fait monter la feuille. */
+@supports not (transition-behavior: allow-discrete) {
+  .sheet[open] {
+    animation: sheet-rise 0.42s var(--glide);
+  }
+}
+
+@keyframes sheet-rise {
+  from {
     transform: translateY(calc(100% + 16px));
   }
 }
