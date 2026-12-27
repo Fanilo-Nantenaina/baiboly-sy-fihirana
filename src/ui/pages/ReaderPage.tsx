@@ -8,6 +8,7 @@ import {
 import { useNavigation } from "../../application/navigation/store";
 import { readingOf } from "../../application/plan/model";
 import { useShelf } from "../../application/shelf/store";
+import { useAllArrived } from "../../application/useArrivals";
 import { useAsync } from "../../application/useAsync";
 import { useNeighbors } from "../../application/useNeighbors";
 import { useSelection } from "../../application/useSelection";
@@ -38,7 +39,11 @@ interface ReaderPageProps {
 export function ReaderPage({ location, headline }: ReaderPageProps) {
   const { go, open, replace, up } = useNavigation();
   const { record } = useShelf();
-  const reply = useAsync(() => api.ask(location.query, SCOPES[location.tab]), [location.query]);
+  const allArrived = useAllArrived();
+  const reply = useAsync(
+    () => api.ask(location.query, SCOPES[location.tab]),
+    [location.query, allArrived],
+  );
   const [peeked, setPeeked] = useState<string | null>(null);
   const [projecting, setProjecting] = useState(false);
   const direction = useRef<"none" | "previous" | "next">("none");

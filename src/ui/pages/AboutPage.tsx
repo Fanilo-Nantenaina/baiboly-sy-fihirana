@@ -1,4 +1,5 @@
-import { NOTICES, type NoticeId } from "../../application/about/notices";
+import type { NoticeId } from "../../application/about/notices";
+import { isShown, noticeOf } from "../../application/about/shownNotices";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { APP_VERSION } from "../../infrastructure/updates";
 import { Emblem } from "../art/Emblem";
@@ -27,7 +28,7 @@ const SOURCES: { title: string; detail: string }[] = [
 export function AboutPage() {
   const { notice } = useTabLocation("menu");
   const { go, up } = useNavigation();
-  if (notice) return <NoticePage notice={NOTICES[notice]} onBack={up} />;
+  if (notice) return <NoticePage notice={noticeOf(notice)} onBack={up} />;
   return (
     <Screen title="Momba ny app" onBack={up} scrollKey="about">
       <header className="about">
@@ -42,12 +43,12 @@ export function AboutPage() {
         aiza, na tsy misy aterineto aza.
       </p>
       <ul className="list">
-        {NOTICE_ICONS.map(([id, icon]) => (
+        {NOTICE_ICONS.filter(([id]) => isShown(id)).map(([id, icon]) => (
           <ListRow
             key={id}
             lead={<Icon name={icon} inked />}
-            title={NOTICES[id].title}
-            detail={NOTICES[id].summary}
+            title={noticeOf(id).title}
+            detail={noticeOf(id).summary}
             onSelect={() => go({ tab: "menu", page: "about", notice: id })}
           />
         ))}

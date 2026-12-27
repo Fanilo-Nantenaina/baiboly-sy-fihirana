@@ -15,7 +15,9 @@ import { ToastProvider } from "./application/toast";
 import { UpdatesProvider } from "./application/updates/store";
 import { useDestination } from "./application/useDestination";
 import { useOutside } from "./application/useOutside";
+import { HAS_ARRIVALS } from "./infrastructure/arrivals";
 import { keepAwake } from "./infrastructure/device";
+import { ArrivalNotice } from "./ui/organisms/ArrivalNotice";
 import { Dock } from "./ui/organisms/Dock";
 import { MenuPanel } from "./ui/organisms/MenuPanel";
 import { Overture } from "./ui/organisms/Overture";
@@ -70,6 +72,7 @@ function Shell() {
           <TabScope value={page}>{PAGES[page]()}</TabScope>
         </div>
       ))}
+      {HAS_ARRIVALS && <ArrivalNotice />}
       <MenuPanel open={unfolded} onClose={() => setUnfolded(false)} />
       <Dock
         current={tab}

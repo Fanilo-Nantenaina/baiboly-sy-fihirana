@@ -3,6 +3,7 @@ import type { HitGroup, SearchResults as Results } from "../../domain/types";
 import { Heading } from "../atoms/Heading";
 import { Message } from "../atoms/Message";
 import { ListRow } from "../molecules/ListRow";
+import { MissingTexts } from "../molecules/MissingTexts";
 import { SegmentedControl } from "../molecules/SegmentedControl";
 
 type Filter = "all" | keyof Results;
@@ -59,7 +60,13 @@ interface SearchResultsProps {
 export function SearchResults({ results, onOpen }: SearchResultsProps) {
   const [chosen, setFilter] = useState<Filter>("all");
   const total = GROUPS.reduce((sum, { key }) => sum + results[key].total, 0);
-  if (total === 0) return <Message>Tsy nahitana na inona na inona.</Message>;
+  if (total === 0)
+    return (
+      <>
+        <MissingTexts />
+        <Message>Tsy nahitana na inona na inona.</Message>
+      </>
+    );
   const found = GROUPS.filter(({ key }) => results[key].total > 0);
   const filter = found.length > 1 ? chosen : found[0].key;
   const segments = [
@@ -71,6 +78,7 @@ export function SearchResults({ results, onOpen }: SearchResultsProps) {
   ];
   return (
     <>
+      <MissingTexts />
       {found.length > 1 && (
         <SegmentedControl label="Sivana" segments={segments} value={filter} onChange={setFilter} />
       )}

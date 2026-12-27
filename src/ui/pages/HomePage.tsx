@@ -5,6 +5,7 @@ import { usePlan } from "../../application/plan/store";
 import { shownBlocks, type HomeBlock } from "../../application/settings/home";
 import { useSettings } from "../../application/settings/store";
 import { useShelf } from "../../application/shelf/store";
+import { HAS_ARRIVALS } from "../../infrastructure/arrivals";
 import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";
 import { PlanCard } from "../molecules/PlanCard";
@@ -13,6 +14,7 @@ import { DailyVerse } from "../organisms/DailyVerse";
 import { EntryList } from "../organisms/EntryList";
 import { FavoriteList } from "../organisms/FavoriteList";
 import { HomeHero } from "../organisms/HomeHero";
+import { InstallNotice } from "../organisms/InstallNotice";
 import { MomentHymns } from "../organisms/MomentHymns";
 import { NextSundayCard } from "../organisms/NextSundayCard";
 import { AnnotationLink, CollectionLinks } from "../organisms/ShelfLinks";
@@ -87,6 +89,7 @@ export function HomePage() {
       )}
       <div className="home">
         <UpdateNotice />
+        {HAS_ARRIVALS && <InstallNotice />}
         {shownBlocks(home).map((block) => (
           <div key={block} className="home__block">
             {BLOCKS[block]()}
