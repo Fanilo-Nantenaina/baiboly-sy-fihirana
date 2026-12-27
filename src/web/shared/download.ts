@@ -99,7 +99,7 @@ export async function complete(arrival: Arrival, reception: Reception = {}): Pro
   for (let failures = 0; !signal?.aborted;) {
     const before = arrival.received;
     try {
-      await receive(arrival, reception);
+      if (arrival.received < arrival.file.size) await receive(arrival, reception);
       if (arrival.received === arrival.file.size && (await isGenuine(arrival))) return true;
     } catch (error) {
       if (error instanceof Gone) throw error;

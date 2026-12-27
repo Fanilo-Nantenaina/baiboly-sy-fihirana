@@ -111,7 +111,7 @@ async function openReceived() {
 }
 
 const CALM_MS = 1500;
-let calm: ReturnType<typeof setTimeout>;
+let calm: ReturnType<typeof setTimeout> | undefined;
 let arrived: () => void;
 /** Plus aucune page n’attend de texte depuis un moment. */
 const firstTexts = new Promise<void>((resolve) => (arrived = resolve));
@@ -126,8 +126,11 @@ function start(address: string, received: { engine?: ArrayBuffer; base?: ArrayBu
   worker.addEventListener("message", ({ data }: MessageEvent<Notice>) => {
     if ("arrivals" in data) {
       follow(data.arrivals);
-      clearTimeout(calm);
-      if (!data.arrivals.waiting) calm = setTimeout(arrived, CALM_MS);
+      if (!data.arrivals.waiting) calm ??= setTimeout(arrived, CALM_MS);
+      else {
+        clearTimeout(calm);
+        calm = undefined;
+      }
     }
     if ("outdated" in data) void renew(root);
   });

@@ -28,8 +28,7 @@ function answers(...responses: (() => Response)[]) {
   return asked;
 }
 
-async function arrive(reception = {}) {
-  const arrival = new Arrival(file);
+async function arrive(reception = {}, arrival = new Arrival(file)) {
   let pending = true;
   const done = complete(arrival, reception).finally(() => (pending = false));
   done.catch(() => {});
@@ -75,6 +74,14 @@ describe("complete", () => {
     const { arrival, done } = await arrive();
     expect(done).toBe(true);
     expect(arrival.bytes).toEqual(content);
+  });
+
+  it("asks for nothing more once every byte is there", async () => {
+    const asked = answers();
+    const arrival = new Arrival(file);
+    arrival.append(content);
+    expect((await arrive({}, arrival)).done).toBe(true);
+    expect(asked).toEqual([]);
   });
 
   it("does not insist on a file the site no longer has", async () => {

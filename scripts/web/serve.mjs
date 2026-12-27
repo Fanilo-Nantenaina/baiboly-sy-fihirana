@@ -85,6 +85,9 @@ createServer((request, response) => {
   if (COMPRESSED.has(extension)) {
     body = gzipSync(body);
     headers["Content-Encoding"] = "gzip";
+  } else if (range && Number(range[1]) >= body.length) {
+    response.writeHead(416);
+    return response.end();
   } else if (range) {
     status = 206;
     headers["Content-Range"] = `bytes ${range[1]}-${body.length - 1}/${body.length}`;
