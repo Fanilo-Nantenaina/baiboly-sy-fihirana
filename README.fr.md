@@ -2,7 +2,14 @@
 
 [Malagasy](README.md) · **Français**
 
-Application Android pour lire la Baiboly et chanter le Fihirana, **sans connexion Internet**.
+Application Android et web pour lire la Baiboly et chanter le Fihirana, **sans connexion Internet**.
+
+## L’essayer
+
+- **Android** : l’APK de la [dernière version](https://github.com/Fanilo-Nantenaina/baiboly-sy-fihirana/releases/latest).
+- **iPhone, ordinateur, ou sans rien installer** : <https://fanilo-nantenaina.github.io/baiboly-sy-fihirana/>. La
+  première ouverture télécharge environ 0,5 Mo, puis les textes arrivent (moins de 2 Mo en tout) et l’app s’ouvre sans
+  réseau. Sur iPhone, Partager › Sur l’écran d’accueil l’installe.
 
 ## Pourquoi
 
@@ -54,7 +61,7 @@ juge les plus exacts et qui n’ont pas besoin des « améliorations » d’au
 
 - `crates/fihirana-import` : outil qui nettoie les sources et produit les textes propres, avec un
   rapport (ce qui a été corrigé, ce qui doit être relu).
-- `crates/fihirana-core`, `crates/fihirana-store`, `src-tauri`, `src` : l’application
+- `crates`, `src-tauri`, `src` : l’application, sur Android et dans un navigateur
   (voir `docs/APP.md`).
 - `docs/DONNEES.md` : les règles de nettoyage.
 

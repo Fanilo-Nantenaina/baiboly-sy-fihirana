@@ -202,6 +202,15 @@ cargo run --release -p fihirana-store --example ask -- content/fihirana.sqlite "
 Une seule saisie suffit : un numéro (`452`, `fan 12` ou `ff 12`, `a 3`) ouvre le chant, une ou plusieurs références
 séparées par `;` ouvrent les passages ensemble, tout autre texte lance la recherche.
 
+## Morceaux de l’app web
+
+L’import écrit aussi `content/web` : le même contenu en une cinquantaine de fichiers compressés (PPMd), de 5 à 60 Ko, et
+leur liste dans `parts.json`. Un chant repris d’un autre recueil renvoie à l’original au lieu d’être répété. Le nom de
+chaque fichier porte l’empreinte de son contenu.
+
+`cargo test --release -p fihirana-import --test parity -- --ignored` compare les deux formes : textes, renvois et
+recherches doivent être identiques.
+
 ## Format canonique
 
 - `baiboly/livres.json` : index (id OSIS, ordre, nom, titre 1865, abréviation, alias, nb de chapitres).

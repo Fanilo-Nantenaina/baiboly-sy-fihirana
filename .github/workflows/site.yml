@@ -1,0 +1,37 @@
+# Met en ligne l’app web. Les textes ne sont pas dans Git : le site, construit sur le poste
+# qui les a importés, attend dans la préversion « web ». Voir scripts/web/publish.mjs.
+name: Site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Fetch the built site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release download web --pattern site.tar.gz
+          mkdir site
+          tar --extract --gzip --file site.tar.gz --directory site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,6 +1,6 @@
 # Application
 
-Tauri 2 (Rust) + React/TypeScript. Le contenu est embarqué ; seuls le périkopa de la FJKM, publié au fil
+Tauri 2 (Rust) + React/TypeScript sur Android, et la même app dans un navigateur ([App web](#app-web)). Le contenu est embarqué ; seuls le périkopa de la FJKM, publié au fil
 des mois, et l’app elle-même se mettent à jour en ligne.
 
 ## Architecture
@@ -20,11 +20,16 @@ des mois, et l’app elle-même se mettent à jour en ligne.
 - `crates/fihirana-sources` — lecture des références telles que les Églises les écrivent (abréviations,
   numérotation hébraïque des psaumes) et des pages où la FJKM publie son périkopa ; sert à l’import comme à l’app.
 - `crates/fihirana-import` — assainissement des sources et génération de `content/fihirana.sqlite`.
-- `src-tauri` — couche application (`Library`) et commandes Tauri ; le pack est intégré au binaire puis
-  installé dans le dossier de données de l’app à chaque nouvelle version du contenu.
+- `crates/fihirana-library` — couche application (`Library`) commune aux deux apps : église choisie, culte, périkopa publié.
+- `crates/fihirana-parts` — le même contenu en petits morceaux compressés, lu en mémoire, pour l’app web.
+- `crates/fihirana-web` — le moteur en WebAssembly : mêmes commandes que Tauri, données de l’utilisateur en mémoire.
+- `src-tauri` — commandes Tauri ; le pack est intégré au binaire puis installé dans le dossier de données de l’app à
+  chaque nouvelle version du contenu.
 - `src-tauri/src/updates` — nouvelles versions de l’app : lecture de la dernière release, téléchargement, vérification.
-- `src` — interface : `domain` (types), `infrastructure` (appels Tauri), `application` (réglages,
-  navigation, étagère, annotations, gestes), `ui` en atomic design (`atoms`, `molecules`, `organisms`, `templates`, `pages`).
+- `src` — interface : `domain` (types), `infrastructure` (`platform/tauri` ou `platform/web`, que `contract.ts` tient
+  semblables), `application` (réglages, navigation, étagère, annotations, gestes), `ui` en atomic design (`atoms`,
+  `molecules`, `organisms`, `templates`, `pages`).
+- `src/web` — ce qui n’existe que dans le navigateur : lancement, téléchargements, travailleurs.
 
 ## Navigation
 
@@ -240,3 +245,37 @@ pnpm tauri dev
 
 Android : SDK Android, NDK et cibles Rust Android installés, puis `pnpm tauri android init` et
 `pnpm tauri android dev`.
+
+## App web
+
+La même interface dans un navigateur, à l’adresse <https://fanilo-nantenaina.github.io/baiboly-sy-fihirana/>, et sur
+l’écran d’accueil d’un iPhone (Safari 15 ou plus récent). Elle est faite pour les connexions lentes ou qui tombent :
+
+- **Peu à télécharger.** La page tient en 5 Ko. Elle va chercher un seul fichier de 233 Ko qui contient l’interface, les
+  scripts, le moteur et le catalogue, compressés ensemble (LZMA). Preact y remplace React. Les textes suivent un à un,
+  ceux que la page attend d’abord, puis ceux de l’Église choisie ; moins de 2 Mo en tout.
+- **Rien ne se perd.** Un téléchargement coupé reprend où il en était ; celui de l’app, même après avoir fermé la page.
+  Chaque fichier porte l’empreinte de son contenu et se vérifie à l’arrivée.
+- **Les textes avant les polices** quand la première ouverture traîne (`SLOW_MS`).
+- **Hors ligne ensuite.** Un service worker sert l’app sans réseau. À chaque ouverture, il cherche une version plus récente
+  et n’en télécharge que les fichiers changés ; elle s’affiche à l’ouverture suivante.
+- **Économie de données.** Si le navigateur la demande, seuls les textes ouverts se téléchargent ; Fikirana › Tsy misy
+  aterineto propose le reste.
+
+Un morceau manquant arrête la question en cours : le moteur dit lesquels il lui faut (`needed`, sans quoi rien ne s’affiche ;
+`useful`, dont il peut se passer), le travailleur les apporte et la repose. Une recherche faite avant l’arrivée de tous
+les textes le dit, puis se complète.
+
+Favoris, listes, marques et plan restent dans le navigateur (IndexedDB). Le navigateur n’offre ni widget ni rappel, et les
+sauvegardes des deux apps ne sont pas interchangeables. Le périkopa de la FJKM se met à jour avec le site.
+
+Safari 15 ne connaît pas `color-mix` : tous les mélanges sont dans `tokens.css`, et `platform/web/colors.ts` les y calcule.
+
+```
+pnpm web            # construit le site dans dist-web, à partir de content/web
+pnpm web:serve --rate 8 --latency 600 --drop 40    # le sert comme une mauvaise connexion
+pnpm web:publish    # le construit et le met en ligne, une fois le commit envoyé
+```
+
+Les textes ne sont pas dans Git : `web:publish` dépose le site dans la préversion « web », que le workflow
+`site.yml` met en ligne.

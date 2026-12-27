@@ -2,7 +2,14 @@
 
 **Malagasy** · [Français](README.fr.md)
 
-Rindrankajy Android hamakiana ny Baiboly sy hihirana ny Fihirana, **tsy mila Internet**.
+Rindrankajy Android sy web hamakiana ny Baiboly sy hihirana ny Fihirana, **tsy mila Internet**.
+
+## Hanandramana azy
+
+- **Android** : ny APK ao amin’ny [kinova farany](https://github.com/Fanilo-Nantenaina/baiboly-sy-fihirana/releases/latest).
+- **iPhone, solosaina, na tsy mametraka na inona na inona** : <https://fanilo-nantenaina.github.io/baiboly-sy-fihirana/>.
+  Manodidina ny 0,5 Mo no alaina amin’ny fanokafana voalohany, dia manaraka ny soratra (latsaky ny 2 Mo ny fitambarany),
+  ka misokatra na tsy misy aterineto aza ny app. Amin’ny iPhone, Partager › Sur l’écran d’accueil no mametraka azy.
 
 ## Nahoana no natao ity ?
 
@@ -59,7 +66,7 @@ marina indrindra ary tsy mila ireo « fanavaozana » ankehitriny :
 
 - `crates/fihirana-import` : fitaovana manadio ny loharano sy mamoaka ny lahatsoratra madio miaraka
   amin’ny tatitra (izay voahitsy sy izay mila jerena).
-- `crates/fihirana-core`, `crates/fihirana-store`, `src-tauri`, `src` : ny rindrankajy (`docs/APP.md`).
+- `crates`, `src-tauri`, `src` : ny rindrankajy, amin’ny Android sy amin’ny navigateur (`docs/APP.md`).
 - `docs/DONNEES.md` : ny fitsipika fanadiovana (amin’ny teny frantsay).
 
 ```
