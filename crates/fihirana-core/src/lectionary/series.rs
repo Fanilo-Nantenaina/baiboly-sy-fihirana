@@ -149,6 +149,15 @@ impl Lectionary for SeriesLectionary {
         self.readings(celebration, setting)
     }
 
+    fn cycle(&self, liturgical_year: i32, setting: Option<SeriesSetting>) -> Option<String> {
+        let SeriesSetting {
+            liturgical_year: known,
+            series,
+        } = setting?;
+        let series = calendar::series(liturgical_year, known, series);
+        Some(format!("Andiany {}", calendar::roman(series.into())))
+    }
+
     fn paired_with_hymns(&self) -> Vec<(&str, &Reading)> {
         self.sundays
             .iter()

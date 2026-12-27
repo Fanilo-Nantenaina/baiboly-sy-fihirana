@@ -21,7 +21,15 @@ impl RomanLectionary {
     }
 }
 
+fn label(year: usize) -> String {
+    format!("Taona {}", roman::YEARS[year])
+}
+
 impl Lectionary for RomanLectionary {
+    fn cycle(&self, liturgical_year: i32, _: Option<SeriesSetting>) -> Option<String> {
+        Some(label(roman::year(liturgical_year)))
+    }
+
     fn nearest(&self, from: Date, direction: Direction, _: SeriesSetting) -> DayReadings {
         let celebration = direction
             .week(from)
@@ -30,7 +38,7 @@ impl Lectionary for RomanLectionary {
         let year = roman::year(celebration.liturgical_year);
         let day = self.days.iter().find(|day| day.name == celebration.name);
         DayReadings {
-            theme: Some(format!("Taona {}", roman::YEARS[year])),
+            theme: Some(label(year)),
             series: 1,
             readings: day.map(|day| day.years[year].clone()).unwrap_or_default(),
             notes: Vec::new(),

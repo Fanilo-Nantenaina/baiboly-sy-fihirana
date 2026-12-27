@@ -1,6 +1,7 @@
 use crate::calendar::Date;
 use crate::model::{Book, Hymn, HymnSummary, Hymnal, Passage, SearchResults};
 use crate::plan::ChapterSize;
+use crate::prayers::PrayerGroup;
 use crate::reference::{BookIndex, Range};
 use std::fmt;
 
@@ -29,8 +30,10 @@ pub trait ContentRepository {
     fn chapter_sizes(&self) -> RepositoryResult<Vec<ChapterSize>>;
     fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>>;
     fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults>;
-    /// Les autres recueils restent lisibles, mais ne sont plus proposés.
-    fn show_only(&mut self, hymnals: &[String]) -> RepositoryResult<()>;
+    /// Vide si l’Église n’a pas de livre de prières.
+    fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>>;
+    /// Recueils et Église à proposer ; les autres restent lisibles.
+    fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()>;
     fn document(&self, id: &str) -> RepositoryResult<Option<String>>;
 }
 

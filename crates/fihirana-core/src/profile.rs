@@ -1,5 +1,7 @@
 use crate::lectionary::SeriesSetting;
+use crate::liturgy::Voice;
 use crate::moments::MomentHymns;
+use crate::themes::HymnTheme;
 use serde::{Deserialize, Serialize};
 
 pub const DOCUMENT: &str = "profiles";
@@ -36,6 +38,19 @@ pub struct LiturgySource {
     pub leader: String,
 }
 
+impl LiturgySource {
+    /// Nom de qui parle ; absent pour une prière que le livre n’attribue à personne.
+    pub fn name(&self, voice: Voice) -> Option<&str> {
+        match voice {
+            Voice::Pastor => Some(&self.pastor),
+            Voice::Assembly => Some(&self.assembly),
+            Voice::All => Some(&self.all),
+            Voice::Leader => Some(&self.leader),
+            Voice::Rubric | Voice::Hymn | Voice::Prayer => None,
+        }
+    }
+}
+
 /// Cérémonie que l’Église célèbre à part de ses cultes : l’enterrement.
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 pub struct Rite {
@@ -58,10 +73,18 @@ pub struct Profile {
     pub rites: Vec<Rite>,
     #[serde(default)]
     pub moments: Vec<MomentHymns>,
+    /// Thèmes où choisir le chant de chaque place du culte.
+    #[serde(default)]
+    pub themes: Vec<HymnTheme>,
 }
 
 impl Profile {
     pub fn main_hymnal(&self) -> &str {
         self.hymnals.first().map_or("", String::as_str)
+    }
+
+    /// Ce que la recherche propose : ses recueils et son livre de prières.
+    pub fn sources(&self) -> Vec<String> {
+        self.hymnals.iter().chain([&self.id]).cloned().collect()
     }
 }

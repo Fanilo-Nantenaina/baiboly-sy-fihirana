@@ -1,15 +1,28 @@
 use crate::bible::model::Book;
 use crate::echoes::Echoes;
 use crate::hymns::model::Hymnal;
+use fihirana_core::liturgy::Voice;
+use fihirana_core::prayers::{self, Prayer, PrayerGroup};
 use fihirana_store::schema;
 use rusqlite::{Connection, params};
 use std::fs;
 use std::path::Path;
 
+fn words(prayer: &Prayer) -> String {
+    let said = prayer.steps.iter().filter(|s| s.voice != Voice::Rubric);
+    let titles = [&prayer.title].into_iter().chain(&prayer.subtitle);
+    let lines: Vec<&str> = titles
+        .chain(said.flat_map(|step| &step.lines))
+        .map(String::as_str)
+        .collect();
+    lines.join(" / ")
+}
+
 pub fn write(
     path: &Path,
     books: &[Book],
     hymnals: &[Hymnal],
+    prayer_books: &[(String, Vec<PrayerGroup>)],
     documents: &[(String, String)],
     echoes: &Echoes,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -110,6 +123,20 @@ pub fn write(
         let mut doc = tx.prepare("INSERT INTO documents VALUES (?1, ?2)")?;
         for (id, json) in documents {
             doc.execute(params![id, json])?;
+        }
+        for (church, groups) in prayer_books {
+            doc.execute(params![
+                prayers::document(church),
+                serde_json::to_string(groups)?
+            ])?;
+            for prayer in groups.iter().flat_map(|group| &group.prayers) {
+                search.execute(params![
+                    "prayer",
+                    prayer.query(church),
+                    prayer.title,
+                    words(prayer)
+                ])?;
+            }
         }
         let mut verse =
             tx.prepare("INSERT INTO verse_echoes VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")?;

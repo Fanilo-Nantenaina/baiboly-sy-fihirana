@@ -1,5 +1,6 @@
 //! Églises proposées par l’app : leurs recueils, leurs lectures, leur liturgie.
 
+use crate::hymn_places::{catholic_themes, protestant_themes};
 use fihirana_core::echoes::HymnId;
 use fihirana_core::lectionary::SeriesSetting;
 use fihirana_core::moments::{Moment, MomentHymns};
@@ -40,6 +41,7 @@ const FLM_SERIES: SeriesSetting = SeriesSetting {
     series: 3,
 };
 
+pub const FFPM: &str = "ffpm";
 pub const FLM: &str = "flm";
 pub const FJKM: &str = "fjkm";
 pub const KATOLIKA: &str = "katolika";
@@ -48,7 +50,7 @@ pub type Themes = BTreeMap<String, Vec<(&'static str, u32)>>;
 
 fn protestant_moments() -> Vec<MomentHymns> {
     let numbered = |[first, last]: [u32; 2]| -> Vec<HymnId> {
-        (first..=last).map(|n| ("ffpm".to_owned(), n)).collect()
+        (first..=last).map(|n| (FFPM.to_owned(), n)).collect()
     };
     MOMENTS
         .into_iter()
@@ -88,7 +90,7 @@ fn lectionary(cycle: Cycle, title: &str, id: &str) -> LectionarySource {
 
 pub fn profiles(catholic_hymnals: &[&str], themes: &Themes) -> Vec<Profile> {
     let owned = |ids: &[&str]| ids.iter().map(|id| (*id).to_owned()).collect::<Vec<_>>();
-    let protestant = ["ffpm", "fanampiny", "antema"];
+    let protestant = [FFPM, "fanampiny", "antema"];
     vec![
         Profile {
             id: FLM.into(),
@@ -108,6 +110,7 @@ pub fn profiles(catholic_hymnals: &[&str], themes: &Themes) -> Vec<Profile> {
             }),
             rites: Vec::new(),
             moments: protestant_moments(),
+            themes: protestant_themes(),
         },
         Profile {
             id: FJKM.into(),
@@ -128,6 +131,7 @@ pub fn profiles(catholic_hymnals: &[&str], themes: &Themes) -> Vec<Profile> {
                 document: "fandevenana/fjkm".into(),
             }],
             moments: protestant_moments(),
+            themes: protestant_themes(),
         },
         Profile {
             id: KATOLIKA.into(),
@@ -144,6 +148,7 @@ pub fn profiles(catholic_hymnals: &[&str], themes: &Themes) -> Vec<Profile> {
             }),
             rites: Vec::new(),
             moments: catholic_moments(themes),
+            themes: catholic_themes(themes),
         },
     ]
 }

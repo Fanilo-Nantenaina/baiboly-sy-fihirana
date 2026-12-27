@@ -1,6 +1,7 @@
 use crate::board;
 use crate::citations::{self, Place};
 use crate::model::{Answer, HitGroup, Hymn, HymnSummary, Hymnal, Passage};
+use crate::prayers;
 use crate::quote::join_labels;
 use crate::reference::{self, Range};
 use crate::repository::{ContentRepository, RepositoryResult};
@@ -65,6 +66,9 @@ pub(crate) fn opening(
     default_hymnal: &str,
     input: &str,
 ) -> RepositoryResult<Option<String>> {
+    if let Some(prayer) = prayers::reply(store, input)? {
+        return Ok(prayer.entry.and_then(|entry| entry.detail));
+    }
     if let Some((hymnal, number)) = hymn_request(input, hymnals, default_hymnal)
         && let Some(hymn) = store.hymn(&hymnal, number)?
     {
@@ -177,6 +181,9 @@ fn search(store: &dyn ContentRepository, input: &str, scope: Scope) -> Repositor
         Scope::Bible => results.hymns = HitGroup::default(),
         Scope::Hymns => results.verses = HitGroup::default(),
     }
+    if scope != Scope::All {
+        results.prayers = HitGroup::default();
+    }
     Ok(Reply::alone(Answer::Search(results)))
 }
 
@@ -189,6 +196,9 @@ pub fn reply(
     let input = input.trim();
     if input.is_empty() {
         return Ok(Reply::alone(Answer::Nothing));
+    }
+    if let Some(reply) = prayers::reply(store, input)? {
+        return Ok(reply);
     }
     let hymnals = store.hymnals()?;
     if scope != Scope::Bible

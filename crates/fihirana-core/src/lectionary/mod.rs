@@ -3,10 +3,12 @@
 mod dated;
 mod roman;
 mod series;
+mod year;
 
 pub use dated::{DatedDay, DatedLectionary, merged};
 pub use roman::{RomanDay, RomanLectionary};
 pub use series::{Series, SeriesLectionary, Sunday};
+pub use year::{LectionaryYear, days as whole_year, years};
 
 use crate::calendar::{Celebration, Date};
 use serde::{Deserialize, Serialize};
@@ -115,6 +117,16 @@ pub trait Lectionary: Send {
 
     /// Dernier jour connu, pour les lectures publiées au fil du temps.
     fn until(&self) -> Option<Date> {
+        None
+    }
+
+    /// Années liturgiques à feuilleter à partir de celle en cours : par défaut, un cycle entier.
+    fn years(&self, current: i32) -> Vec<i32> {
+        (current..current + 3).collect()
+    }
+
+    /// Place d’une année dans le cycle ; absente si les lectures n’en suivent pas.
+    fn cycle(&self, _liturgical_year: i32, _setting: Option<SeriesSetting>) -> Option<String> {
         None
     }
 

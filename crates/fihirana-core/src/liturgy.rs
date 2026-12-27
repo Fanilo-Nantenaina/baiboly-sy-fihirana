@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum Voice {
     Rubric,
@@ -61,6 +61,9 @@ pub struct Slot {
     pub readings: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hymns: Vec<ProposedHymn>,
+    /// Thèmes où choisir un autre chant : voir `themes`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub themes: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]

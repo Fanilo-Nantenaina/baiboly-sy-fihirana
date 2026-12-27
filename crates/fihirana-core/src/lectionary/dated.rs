@@ -3,7 +3,7 @@
 use super::{DayReadings, Direction, Lectionary, NamedReading, SeriesSetting};
 use crate::calendar::{Celebration, Date, liturgical_year};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const UNNAMED: &str = "Alahady";
 const UNPUBLISHED: &str = "Tsy mbola ao anatin’ny app ny perikopa amin’ity daty ity.";
@@ -50,6 +50,12 @@ fn on(date: Date, name: &str) -> Celebration {
 impl Lectionary for DatedLectionary {
     fn until(&self) -> Option<Date> {
         self.days.iter().map(|day| day.date).max()
+    }
+
+    fn years(&self, _: i32) -> Vec<i32> {
+        let years = self.days.iter().map(|day| liturgical_year(day.date));
+        let years: BTreeSet<i32> = years.collect();
+        years.into_iter().rev().collect()
     }
 
     fn nearest(&self, from: Date, direction: Direction, _: SeriesSetting) -> DayReadings {

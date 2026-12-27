@@ -3,6 +3,7 @@ use fihirana_core::model::{
     Verse,
 };
 use fihirana_core::plan::ChapterSize;
+use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
 use fihirana_core::repository::{
     ContentRepository, HymnNeighbors, RepositoryError, RepositoryResult,
@@ -11,7 +12,7 @@ use fihirana_core::text::fold;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, params};
 use std::path::Path;
 
-/// Recueils proposés ; la table reste en mémoire, la base du contenu n’est jamais écrite.
+/// Recueils et Église proposés ; la table reste en mémoire, la base du contenu n’est jamais écrite.
 const EVERY_HYMNAL: &str = "
 PRAGMA temp_store = MEMORY;
 CREATE TEMP TABLE shown (id TEXT PRIMARY KEY);
@@ -64,9 +65,10 @@ impl SqliteRepository {
     }
 }
 
-/// Un résultat vient de la Baiboly, ou d’un recueil proposé.
+/// Un résultat vient de la Baiboly, d’un recueil ou d’une Église proposés, dont le nom ouvre sa cible.
 const SHOWN: &str =
     "(kind = 'verse' OR substr(target, 1, instr(target, ' ') - 1) IN (SELECT id FROM shown))";
+const ANYWHERE: &str = "TRUE";
 
 /// Bornes d’une plage, un verset valant `chapitre * 1000 + verset`.
 pub(crate) fn verse_bounds(range: &Range) -> (u32, u32) {
@@ -223,9 +225,17 @@ impl SqliteRepository {
         ))
     }
 
-    fn load_hits(&self, terms: &str, kind: &str, limit: u32) -> rusqlite::Result<HitGroup> {
+    fn load_hits(
+        &self,
+        terms: &str,
+        kind: &str,
+        within: &str,
+        limit: u32,
+    ) -> rusqlite::Result<HitGroup> {
         let total = self.db.query_row(
-            &format!("SELECT COUNT(*) FROM search WHERE search MATCH ?1 AND kind = ?2 AND {SHOWN}"),
+            &format!(
+                "SELECT COUNT(*) FROM search WHERE search MATCH ?1 AND kind = ?2 AND {within}"
+            ),
             params![terms, kind],
             |r| r.get(0),
         )?;
@@ -233,7 +243,7 @@ impl SqliteRepository {
             .db
             .prepare(&format!(
                 "SELECT target, label, snippet(search, 3, char(2), char(3), '…', 14)
-                     FROM search WHERE search MATCH ?1 AND kind = ?2 AND {SHOWN}
+                     FROM search WHERE search MATCH ?1 AND kind = ?2 AND {within}
                      ORDER BY rank LIMIT ?3"
             ))?
             .query_map(params![terms, kind, limit], |r| {
@@ -257,16 +267,21 @@ impl SqliteRepository {
             return Ok(SearchResults::default());
         }
         let terms = terms.join(" ");
+        let mut prayers = self.load_hits(&terms, "prayer", SHOWN, limit)?;
+        if prayers.total == 0 {
+            prayers = self.load_hits(&terms, "prayer", ANYWHERE, limit)?;
+        }
         Ok(SearchResults {
-            hymns: self.load_hits(&terms, "hymn", limit)?,
-            verses: self.load_hits(&terms, "verse", limit)?,
+            hymns: self.load_hits(&terms, "hymn", SHOWN, limit)?,
+            prayers,
+            verses: self.load_hits(&terms, "verse", SHOWN, limit)?,
         })
     }
 
-    fn restrict(&self, hymnals: &[String]) -> rusqlite::Result<()> {
+    fn restrict(&self, sources: &[String]) -> rusqlite::Result<()> {
         self.db.execute("DELETE FROM shown", [])?;
-        let mut show = self.db.prepare("INSERT INTO shown VALUES (?1)")?;
-        for id in hymnals {
+        let mut show = self.db.prepare("INSERT OR IGNORE INTO shown VALUES (?1)")?;
+        for id in sources {
             show.execute([id])?;
         }
         Ok(())
@@ -278,6 +293,11 @@ impl SqliteRepository {
                 r.get(0)
             })
             .optional()
+    }
+
+    fn load_prayers(&self, church: &str) -> rusqlite::Result<Vec<PrayerGroup>> {
+        let book = self.load_document(&prayers::document(church))?;
+        Ok(json(book)?.unwrap_or_default())
     }
 }
 
@@ -318,8 +338,12 @@ impl ContentRepository for SqliteRepository {
         self.load_search(query, limit).map_err(failure)
     }
 
-    fn show_only(&mut self, hymnals: &[String]) -> RepositoryResult<()> {
-        self.restrict(hymnals).map_err(failure)
+    fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>> {
+        self.load_prayers(church).map_err(failure)
+    }
+
+    fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()> {
+        self.restrict(sources).map_err(failure)
     }
 
     fn document(&self, id: &str) -> RepositoryResult<Option<String>> {

@@ -1,6 +1,7 @@
 use fihirana_core::calendar;
 use fihirana_core::lectionary::DatedDay;
 use fihirana_core::lectionary::merged;
+use fihirana_core::prayers::{self as prayer_books, PrayerGroup};
 use fihirana_core::profile::{self, Profile};
 use fihirana_core::reference::BookIndex;
 use fihirana_import::bible::{headings::Headings, page_layout::PageLayout};
@@ -9,7 +10,8 @@ use fihirana_import::hymns::katolika::{self, Collection};
 use fihirana_import::hymns::{model::RawHymn, sections::Sections};
 use fihirana_import::liturgy_sources::Library;
 use fihirana_import::{
-    bible, churches, daily, echoes, hymns, litorjia, pack, perikopa, perikopa_roman, report::Report,
+    bible, churches, daily, echoes, feast_dates, hymn_places, hymns, litorjia, pack, perikopa,
+    perikopa_roman, prayers, report::Report,
 };
 use fihirana_sources::fjkm;
 use fihirana_sources::references::Reader;
@@ -60,7 +62,9 @@ fn fjkm_days(sources: &Path, reader: &Reader) -> Res<Vec<DatedDay>> {
     pages.sort();
     let mut days = Vec::new();
     for page in pages.iter().rev() {
-        days = merged(days, fjkm::days(&fs::read_to_string(page)?, reader));
+        let published = fjkm::days(&fs::read_to_string(page)?, reader);
+        let published = published.into_iter().map(feast_dates::corrected).collect();
+        days = merged(days, published);
     }
     Ok(days)
 }
@@ -109,10 +113,26 @@ fn ceremonies(
         let text = fs::read_to_string(sources.join(file))?;
         let mut services = litorjia::parse(&text, report);
         library.complete(&mut services, report);
+        hymn_places::assign(document, &mut services, report);
         write_json(&out.join(format!("{document}.json")), &services)?;
         documents.push((document.clone(), serde_json::to_string(&services)?));
     }
     Ok(documents)
+}
+
+/// Le livre de prières d’une Église ; toutes en ont un.
+fn prayer_book(
+    sources: &Path,
+    out: &Path,
+    church: &str,
+    library: &Library,
+    report: &mut Report,
+) -> Res<Vec<PrayerGroup>> {
+    let text = fs::read_to_string(sources.join(format!("corrections/vavaka-{church}.txt")))?;
+    let groups = prayers::parse(&text, library, report);
+    let document = prayer_books::document(church);
+    write_json(&out.join(format!("{document}.json")), &groups)?;
+    Ok(groups)
 }
 
 fn run(sources: &Path, out: &Path) -> Res<()> {
@@ -177,6 +197,7 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
     let profiles = churches::profiles(&ids, &catholic.themes);
     documents.push((profile::DOCUMENT.into(), serde_json::to_string(&profiles)?));
     let index = BookIndex::new(&echoes::names(&books));
+    let mut prayers = Vec::new();
     for profile in &profiles {
         let known = hymnals.iter().chain(&catholic.hymnals);
         let library = Library {
@@ -185,6 +206,8 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
             hymnal: known.into_iter().find(|h| h.id == profile.main_hymnal()),
         };
         documents.extend(ceremonies(sources, out, profile, &library, &mut report)?);
+        let book = prayer_book(sources, out, &profile.id, &library, &mut report)?;
+        prayers.push((profile.id.clone(), book));
     }
 
     let echoes = echoes::find(
@@ -213,6 +236,7 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
         &out.join("fihirana.sqlite"),
         &books,
         &hymnals,
+        &prayers,
         &documents,
         &echoes,
     )?;

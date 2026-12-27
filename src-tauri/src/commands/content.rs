@@ -1,14 +1,16 @@
 use super::{CommandResult, with};
 use crate::library::{Library, Sunday};
 use fihirana_core::calendar::{Celebration, Date};
-use fihirana_core::lectionary::{Direction, SeriesSetting};
+use fihirana_core::lectionary::{DayReadings, Direction, LectionaryYear, SeriesSetting};
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
 use fihirana_core::moments::Suggestion;
 use fihirana_core::month::DayOutline;
+use fihirana_core::prayers::PrayerGroup;
 use fihirana_core::query::{Reply, Scope};
 use fihirana_core::quote::{Quote, VerseId};
 use fihirana_core::related::Related;
+use fihirana_core::themes::ThemeEntries;
 use std::sync::Mutex;
 use tauri::State;
 
@@ -50,6 +52,16 @@ pub fn quote_hymn(state: Shared<'_>, hymnal: String, number: u32) -> CommandResu
 }
 
 #[tauri::command]
+pub fn prayers(state: Shared<'_>, church: String) -> CommandResult<Vec<PrayerGroup>> {
+    with(&state, |l| l.prayers(&church))
+}
+
+#[tauri::command]
+pub fn quote_prayer(state: Shared<'_>, church: String, id: String) -> CommandResult<String> {
+    with(&state, |l| l.quote_prayer(&church, &id))
+}
+
+#[tauri::command]
 pub fn books(state: Shared<'_>) -> CommandResult<Vec<Book>> {
     with(&state, |l| Ok(l.books()))
 }
@@ -72,6 +84,33 @@ pub fn sunday(
     setting: SeriesSetting,
 ) -> CommandResult<Sunday> {
     with(&state, |l| l.sunday(from, direction, setting))
+}
+
+#[tauri::command]
+pub fn hymn_themes(
+    state: Shared<'_>,
+    from: Date,
+    setting: Option<SeriesSetting>,
+) -> CommandResult<Vec<ThemeEntries>> {
+    with(&state, |l| l.themes(from, setting))
+}
+
+#[tauri::command]
+pub fn lectionary_years(
+    state: Shared<'_>,
+    today: Date,
+    setting: Option<SeriesSetting>,
+) -> CommandResult<Vec<LectionaryYear>> {
+    with(&state, |l| Ok(l.lectionary_years(today, setting)))
+}
+
+#[tauri::command]
+pub fn lectionary_year(
+    state: Shared<'_>,
+    year: i32,
+    setting: Option<SeriesSetting>,
+) -> CommandResult<Vec<DayReadings>> {
+    with(&state, |l| Ok(l.lectionary_year(year, setting)))
 }
 
 #[tauri::command]

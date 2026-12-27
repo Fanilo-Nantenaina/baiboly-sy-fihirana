@@ -72,7 +72,7 @@ pub fn advent(year: i32) -> Date {
     Date::new(year, 11, 27).sunday_on_or_after()
 }
 
-fn roman(n: i64) -> String {
+pub(crate) fn roman(n: i64) -> String {
     const R: [(i64, &str); 5] = [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")];
     let mut n = n;
     let mut s = String::new();

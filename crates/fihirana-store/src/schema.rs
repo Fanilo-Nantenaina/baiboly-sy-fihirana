@@ -1,4 +1,4 @@
-pub const VERSION: u32 = 7;
+pub const VERSION: u32 = 8;
 
 pub const SQL: &str = "
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);

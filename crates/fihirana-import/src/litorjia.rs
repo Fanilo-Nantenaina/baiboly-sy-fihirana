@@ -142,7 +142,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
         }
         let section = service.sections.last_mut().expect("section présente");
         let loc = format!("{} › {}", service.title, section.title);
-        if line.contains('?') {
+        if line.contains("(?)") {
             report.review("Litorjia : à vérifier dans le livre", &loc, line);
         }
         if is_picture_description(line) {

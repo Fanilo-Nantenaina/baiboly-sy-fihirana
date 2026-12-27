@@ -1,5 +1,8 @@
 use crate::excerpt;
+use crate::liturgy::Voice;
 use crate::model::{Hymn, Passage, Verse};
+use crate::prayers::Prayer;
+use crate::profile::LiturgySource;
 use crate::reference::Range;
 use crate::repository::{ContentRepository, RepositoryResult};
 use crate::shelf::Entry;
@@ -136,6 +139,20 @@ pub fn hymn(hymn: &Hymn) -> String {
             n => format!("{n}. {text}"),
         });
         blocks.extend(refrain.clone().filter(|_| stanza.refrain_after));
+    }
+    blocks.join("\n\n")
+}
+
+/// Les paroles de chacun, précédées de son nom quand la prière est dite à plusieurs voix.
+pub fn prayer(prayer: &Prayer, voices: Option<&LiturgySource>) -> String {
+    let mut blocks = vec![prayer.title.clone()];
+    for step in &prayer.steps {
+        let text = step.lines.join("\n");
+        blocks.push(match voices.and_then(|v| v.name(step.voice)) {
+            Some(name) => format!("{name}\u{a0}: {text}"),
+            None if step.voice == Voice::Rubric => format!("({text})"),
+            None => text,
+        });
     }
     blocks.join("\n\n")
 }

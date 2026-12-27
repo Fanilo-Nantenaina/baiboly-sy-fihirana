@@ -1,4 +1,5 @@
 use crate::board::Board;
+use crate::prayers::ReadPrayer;
 use crate::shelf::Entry;
 use serde::{Deserialize, Serialize};
 
@@ -212,6 +213,7 @@ pub struct HitGroup {
 #[derive(Serialize, Clone, Default, Debug, PartialEq)]
 pub struct SearchResults {
     pub hymns: HitGroup,
+    pub prayers: HitGroup,
     pub verses: HitGroup,
 }
 
@@ -221,6 +223,7 @@ pub enum Answer {
     Nothing,
     Hymn(Box<Hymn>),
     Passages(Vec<Passage>),
+    Prayer(Box<ReadPrayer>),
     Board(Board),
     Search(SearchResults),
 }
