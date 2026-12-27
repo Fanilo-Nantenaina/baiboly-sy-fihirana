@@ -1,12 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useBackGuard } from "../../application/navigation/store";
-import { slidesOf } from "../../application/projection";
+import { slideshowsOf } from "../../application/projection";
+import { useProjectionSize } from "../../application/useProjectionSize";
 import type { Answer } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
-
-const FONT_RANGE = { min: 16, max: 220 };
 
 interface ProjectionProps {
   answer: Answer;
@@ -14,36 +13,20 @@ interface ProjectionProps {
   onClose: () => void;
 }
 
-function fit(stage: HTMLElement, text: HTMLElement) {
-  let { min, max } = FONT_RANGE;
-  while (max - min > 1) {
-    const size = (min + max) / 2;
-    text.style.fontSize = `${size}px`;
-    const fits = text.scrollHeight <= stage.clientHeight && text.scrollWidth <= stage.clientWidth;
-    if (fits) min = size;
-    else max = size;
-  }
-  text.style.fontSize = `${min}px`;
-}
+const FORWARD = ["ArrowRight", "ArrowDown", "PageDown", " "];
+const BACKWARD = ["ArrowLeft", "ArrowUp", "PageUp"];
 
+/** Texte en grand : le repère à gauche, les lignes toujours au même endroit et au même corps. */
 export function Projection({ answer, onMove, onClose }: ProjectionProps) {
-  const slides = useMemo(() => slidesOf(answer), [answer]);
+  const shows = useMemo(() => slideshowsOf(answer), [answer]);
+  const slides = useMemo(() => shows.flatMap(({ slides }) => slides), [shows]);
   const [index, setIndex] = useState(0);
   const root = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const text = useRef<HTMLDivElement>(null);
   const slide = slides[Math.min(index, slides.length - 1)];
+  const show = shows.find(({ slides }) => slides.includes(slide));
+  const { stage, ruler, size, ready } = useProjectionSize(slides, slide);
   useBackGuard(true, onClose);
   useEffect(() => setIndex(0), [slides]);
-
-  useLayoutEffect(() => {
-    if (!stage.current || !text.current) return;
-    const [area, content] = [stage.current, text.current];
-    const observer = new ResizeObserver(() => fit(area, content));
-    observer.observe(area);
-    fit(area, content);
-    return () => observer.disconnect();
-  }, [slide]);
 
   useEffect(() => {
     root.current?.focus();
@@ -61,11 +44,12 @@ export function Projection({ answer, onMove, onClose }: ProjectionProps) {
     else onMove(by);
   };
   const onKey = (key: string) => {
-    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(key)) step(1);
-    else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(key)) step(-1);
+    if (FORWARD.includes(key)) step(1);
+    else if (BACKWARD.includes(key)) step(-1);
     else if (key === "Escape") onClose();
   };
-  if (!slide) return null;
+  if (!slide || !show) return null;
+  const { number, lines, refrain = false } = slide;
   return createPortal(
     <div
       ref={root}
@@ -74,27 +58,40 @@ export function Projection({ answer, onMove, onClose }: ProjectionProps) {
       aria-modal="true"
       aria-label="Fampisehoana"
       tabIndex={-1}
+      data-refrain={refrain}
       onKeyDown={(event) => onKey(event.key)}
       onClick={(event) => step(event.clientX < innerWidth / 3 ? -1 : 1)}
     >
+      <header className="projection__title">
+        {show.name} <strong>{show.mark}</strong>
+      </header>
+      <span className="projection__number">{refrain ? "Fiverenana" : number}</span>
       <div className="projection__stage" ref={stage}>
         <div
-          key={slide.caption}
+          key={index}
           className="projection__text"
-          data-verse={slide.lines.length > 1}
-          ref={text}
+          data-verse={lines.length > 1}
+          data-ready={ready}
+          style={{ fontSize: size }}
           aria-live="polite"
         >
-          {slide.lines.map((line, lineIndex) => (
-            <p key={lineIndex}>{line}</p>
+          {lines.map((line, position) => (
+            <p key={position}>{line}</p>
           ))}
         </div>
+        <div ref={ruler} className="projection__text projection__ruler" aria-hidden />
       </div>
       <footer className="projection__footer">
-        <span>{slide.caption}</span>
+        <span className="projection__count">
+          {index + 1} / {slides.length}
+        </span>
+        <span
+          className="projection__progress"
+          style={{ transform: `scaleX(${(index + 1) / slides.length})` }}
+        />
         <Button
           variant="ghost"
-          aria-label="Akatony"
+          aria-label="Akatona"
           onClick={(event) => {
             event.stopPropagation();
             onClose();
