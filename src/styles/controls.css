@@ -195,7 +195,7 @@
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: min(0.7rem, 3.4vw);
   cursor: pointer;
 }
 

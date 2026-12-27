@@ -10,13 +10,14 @@ interface OrderOfServiceProps {
   sections: OrderedSection[];
   voices: Profile["liturgy"];
   onPlace: (id: number, element: HTMLElement | null) => void;
+  onPeek: (query: string) => void;
   /** Chant ou lectures du jour, là où la liturgie les attend. */
   renderSlot?: (slot: LiturgySlot, id: string) => ReactNode;
 }
 
 /** Déroulement d’un culte : les paroles de chacun, partie après partie. */
 export function OrderOfService(props: OrderOfServiceProps) {
-  const { title, subtitle, sections, voices, onPlace, renderSlot } = props;
+  const { title, subtitle, sections, voices, onPlace, onPeek, renderSlot } = props;
   return (
     <article className="liturgy reader__page" data-from="fade">
       <TitleBadge name={title} subtitle={subtitle} />
@@ -35,7 +36,7 @@ export function OrderOfService(props: OrderOfServiceProps) {
             {steps.map((step, index) => (
               <Fragment key={index}>
                 {slotsAt(index)}
-                {voices && <LiturgyStepBlock step={step} voices={voices} />}
+                {voices && <LiturgyStepBlock step={step} voices={voices} onPeek={onPeek} />}
               </Fragment>
             ))}
             {slotsAt(steps.length)}

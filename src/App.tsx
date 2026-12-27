@@ -18,7 +18,7 @@ import { AskPage } from "./ui/pages/AskPage";
 import { BiblePage } from "./ui/pages/BiblePage";
 import { HymnsPage } from "./ui/pages/HymnsPage";
 import { LiturgyPage } from "./ui/pages/LiturgyPage";
-import { SettingsPage } from "./ui/pages/SettingsPage";
+import { MenuPage } from "./ui/pages/MenuPage";
 import { SundayPage } from "./ui/pages/SundayPage";
 
 const PAGES: Record<Tab, () => ReactElement> = {
@@ -27,7 +27,7 @@ const PAGES: Record<Tab, () => ReactElement> = {
   hymns: () => <HymnsPage />,
   sunday: () => <SundayPage />,
   liturgy: () => <LiturgyPage />,
-  settings: () => <SettingsPage />,
+  menu: () => <MenuPage />,
 };
 
 function Shell() {
@@ -35,10 +35,10 @@ function Shell() {
   const { profile } = useChurch();
   const church = useRef(profile.id);
   const { settings } = useSettings();
-  const { tab, query, service } = state.current;
+  const { tab, query, service, rite } = state.current;
   const [visited, setVisited] = useState<Tab[]>([tab]);
   if (!visited.includes(tab)) setVisited([...visited, tab]);
-  const reading = query !== undefined || service !== undefined || tab === "liturgy";
+  const reading = [query, service, rite].some((place) => place !== undefined) || tab === "liturgy";
   const awake = settings.reading.keepAwake && reading;
   useEffect(() => keepAwake(awake), [awake]);
   useOutside();

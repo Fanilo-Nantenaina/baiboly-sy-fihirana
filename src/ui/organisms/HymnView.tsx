@@ -3,12 +3,19 @@ import type { Hymn } from "../../domain/types";
 import { StanzaBlock } from "../molecules/StanzaBlock";
 import { TitleBadge } from "../molecules/TitleBadge";
 
-export function HymnView({ hymn }: { hymn: Hymn }) {
+interface HymnViewProps {
+  hymn: Hymn;
+  /** Strophes à chanter ; absent, le chant entier. */
+  only?: number[];
+}
+
+export function HymnView({ hymn, only }: HymnViewProps) {
   const { refrainEveryStanza } = useSettings().settings.reading;
   const { hymnal_name, mark, first_line, section, title, subtitle, note } = hymn;
+  const stanzas = only ? hymn.stanzas.filter(({ n }) => only.includes(n)) : hymn.stanzas;
   const firstRefrain = hymn.refrain_first
     ? undefined
-    : hymn.stanzas.findIndex((stanza) => stanza.refrain_after);
+    : stanzas.findIndex((stanza) => stanza.refrain_after);
   const refrain = hymn.refrain && <StanzaBlock label="Fiverenana" lines={hymn.refrain} refrain />;
   return (
     <article className="hymn">
@@ -25,7 +32,7 @@ export function HymnView({ hymn }: { hymn: Hymn }) {
       {title && <p className="summary summary--centered">{title}</p>}
       {note && <p className="hymn__note">{note}</p>}
       {hymn.refrain_first && refrain}
-      {hymn.stanzas.map((stanza, index) => (
+      {stanzas.map((stanza, index) => (
         <div key={index}>
           {stanza.heading && <h3 className="summary summary--centered">{stanza.heading}</h3>}
           <StanzaBlock label={stanza.n > 0 ? String(stanza.n) : undefined} lines={stanza.lines} />

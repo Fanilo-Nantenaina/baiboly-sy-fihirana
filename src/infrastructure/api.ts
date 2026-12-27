@@ -52,6 +52,7 @@ export const api = {
     invoke<DayOutline[]>("month", { year, month, setting }),
   dailyVerse: (date: CalendarDate) => invoke<Quote | null>("daily_verse", { date }),
   liturgy: () => invoke<Service[]>("liturgy"),
+  rite: (id: string) => invoke<Service[]>("rite", { id }),
   shelf: () => invoke<Shelf>("shelf"),
   setFavorite: (entry: Entry, favorite: boolean) =>
     invoke<void>("set_favorite", { entry, favorite }),

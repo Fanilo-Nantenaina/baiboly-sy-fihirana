@@ -12,6 +12,7 @@ import { crossfade } from "../appearance/reveal";
 import {
   HOME,
   INITIAL,
+  isDetour,
   isRoot,
   move,
   opened,
@@ -96,8 +97,7 @@ export function NavigationProvider({ start, children }: NavigationProviderProps)
       open: (query, sequence) => go({ tab: "ask", query, sequence }),
       up: () => {
         const { current, previous } = latest.current;
-        const detour = isRoot(current) || current.date !== undefined;
-        if (previous && (previous.tab === current.tab || detour)) history.back();
+        if (previous && (previous.tab === current.tab || isDetour(current))) history.back();
         else crossfade(() => replace(isRoot(current) ? HOME : parentOf(current)));
       },
       forget: () => {

@@ -5,7 +5,6 @@ import { chapterName, extendRange, rangeLabel, type VerseRange } from "../../dom
 import type { Queue } from "../../application/useQueue";
 import type { Book } from "../../domain/types";
 import { NumberGrid } from "../molecules/NumberGrid";
-import { SettingsButton } from "../molecules/SettingsButton";
 import { TitleBadge } from "../molecules/TitleBadge";
 import { ReadingQueue } from "../organisms/ReadingQueue";
 import { VersePicker } from "../organisms/VersePicker";
@@ -34,7 +33,6 @@ export function BookPage({ book, chapter, queue }: BookPageProps) {
     <Screen
       title={book.name}
       onBack={up}
-      actions={<SettingsButton />}
       scrollKey={`${book.id} ${chapter ?? ""}`}
       footer={<ReadingQueue queue={queue} chosen={chosen} onAdded={chooseNext} onOpen={read} />}
     >

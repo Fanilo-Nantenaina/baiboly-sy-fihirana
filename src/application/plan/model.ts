@@ -49,5 +49,9 @@ export function nextUnread(plan: PlanProgress, after: number): NumberedStep | nu
 }
 
 export function readingOf(step: PlanStep): Location {
-  return { tab: "bible", plan: true, query: step.query };
+  return { tab: "menu", page: "plan", query: step.query };
 }
+
+/** Avancement en une ligne, ou ce que le plan propose. */
+export const outline = (plan: PlanProgress | null) =>
+  plan ? `${plan.title} · ${plan.done} / ${plan.steps.length}` : "Vakio tsikelikely ny Baiboly";

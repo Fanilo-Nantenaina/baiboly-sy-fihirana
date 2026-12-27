@@ -70,6 +70,13 @@
   margin: 0;
 }
 
+.stanza__line--gesture {
+  margin-block: 6px;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-style: italic;
+}
+
 .option-row {
   display: flex;
   flex-wrap: wrap;

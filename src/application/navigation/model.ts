@@ -1,6 +1,10 @@
 import type { Entry } from "../../domain/types";
 
-export type Tab = "ask" | "bible" | "hymns" | "sunday" | "liturgy" | "settings";
+export type Tab = "ask" | "bible" | "hymns" | "sunday" | "liturgy" | "menu";
+
+/** Page que le menu ouvre de partout. */
+export type MenuEntry =
+  "plan" | "history" | "favorites" | "collections" | "annotations" | "settings";
 
 /** Suite d’entrées parcourue par balayage, par exemple les chants d’une liste. */
 export interface Sequence {
@@ -16,9 +20,10 @@ interface Place {
   /** Chapitre dont on choisit les versets. */
   chapter?: number;
   hymnal?: string;
+  page?: MenuEntry;
   collection?: number;
-  plan?: true;
-  annotations?: true;
+  /** Cérémonie de l’Église, hors du culte. */
+  rite?: string;
   /** Jour à montrer dans le périkopa, « 2027-12-25 ». */
   date?: string;
   /** Jour du culte suivi pas à pas. */
@@ -37,9 +42,9 @@ const PLACES: (keyof Place)[] = [
   "book",
   "chapter",
   "hymnal",
+  "page",
   "collection",
-  "plan",
-  "annotations",
+  "rite",
   "date",
   "service",
 ];
@@ -67,16 +72,23 @@ export function isRoot(location: Location): boolean {
   return location.query === undefined && PLACES.every((place) => location[place] === undefined);
 }
 
-export function parentOf({ tab, query, focus, sequence, chapter, ...place }: Location): Location {
-  if (query !== undefined) {
-    return chapter === undefined ? { tab, ...place } : { tab, ...place, chapter };
-  }
-  return chapter !== undefined ? { tab, ...place } : { tab };
+/** Un chapitre est dans son livre, une liste parmi les listes. */
+export function parentOf(location: Location): Location {
+  const { tab, query, focus, sequence, chapter, collection, ...place } = location;
+  if (query !== undefined) return { tab, ...place, chapter, collection };
+  return (chapter ?? collection) !== undefined ? { tab, ...place } : { tab };
 }
 
-/** Un nouvel appui sur l’onglet actif ramène à sa racine. */
+/** Page ouverte d’un peu partout : en sortir ramène d’où l’on vient. */
+export function isDetour(location: Location): boolean {
+  const fromMenu = location.tab === "menu" && location.query === undefined;
+  return fromMenu || isRoot(location) || location.date !== undefined;
+}
+
+/** Un nouvel appui sur l’onglet actif ramène à sa racine ; le menu s’ouvre toujours en entier. */
 export function tabTarget(state: NavigationState, tab: Tab): Location {
-  return tab === state.current.tab ? { tab } : (state.byTab[tab] ?? { tab });
+  if (tab === state.current.tab || tab === "menu") return { tab };
+  return state.byTab[tab] ?? { tab };
 }
 
 export function sameLocation(a: Location, b: Location): boolean {

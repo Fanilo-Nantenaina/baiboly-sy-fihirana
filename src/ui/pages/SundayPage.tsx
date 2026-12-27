@@ -5,6 +5,7 @@ import { useSeries } from "../../application/church/useSeries";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
+import { placeOf } from "../../application/shelf/collections";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
 import { useToday } from "../../application/useNow";
@@ -15,7 +16,6 @@ import type { CalendarDate, Direction, Entry } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { Message } from "../atoms/Message";
-import { SettingsButton } from "../molecules/SettingsButton";
 import { MonthSheet } from "../organisms/MonthSheet";
 import { SeriesPicker } from "../organisms/SeriesPicker";
 import { SundayCard } from "../organisms/SundayCard";
@@ -53,15 +53,15 @@ export function SundayPage() {
     [anchor, setting, revision],
   );
   const { query, service } = location;
+  if (service !== undefined) return <WorshipPage date={service} location={location} />;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
-  if (service !== undefined) return <WorshipPage date={service} />;
   const date = sunday.data?.celebration.date;
   const shared = sunday.data && !needsSeries(sunday.data);
   const walk = (days: -1 | 1) =>
     date && setAnchor({ from: plusDays(date, days), direction: days > 0 ? "forward" : "backward" });
   const collect = async (name: string, hymns: number[]) => {
     const collection = await createCollection(name, await hymnEntries(hymns));
-    go({ tab: "ask", collection });
+    go(placeOf(collection));
   };
   const toolbar = (
     <div className="pager">
@@ -87,7 +87,6 @@ export function SundayPage() {
     <Screen
       title={profile.lectionary.title}
       onBack={location.date ? up : undefined}
-      actions={<SettingsButton />}
       toolbar={toolbar}
       error={sunday.error}
     >

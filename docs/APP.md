@@ -36,6 +36,11 @@ Dans les onglets Baiboly et Fihirana, `ask` reçoit la portée de l’onglet (`b
 n’y répond qu’avec leur contenu. Baiboly descend du livre au chapitre, puis au verset ou à l’intervalle ; le
 chapitre entier reste à un appui, et s’ouvre au verset déjà lu.
 
+La barre du bas reste visible sur chaque page. Son dernier onglet, Menio (`MenuList`), réunit tout ce qui n’a pas
+le sien : culte à suivre, cérémonies de l’Église, plan de lecture, lectures récentes, favoris, listes, marques,
+réglages. Il s’ouvre toujours en entier, et la flèche d’une page de menu ramène d’où l’on vient (`isDetour`), au
+même endroit : une lecture ouverte depuis une cérémonie la recouvre sans la fermer (`covered` de `Screen`).
+
 ## Églises
 
 Le document `profiles` du pack décrit chaque Église : ses recueils (le premier répond à un numéro seul), ses
@@ -59,8 +64,16 @@ du culte ordinaire commence à la rubrique « Raha tsy misy fandraisana… » (`
 
 Une Église dont la liturgie n’est pas dans le pack n’a pas d’onglet Litorjia.
 
+Une cérémonie à part du culte, comme l’enterrement (Fandevenana), est un `rite` du profil : elle a sa ligne dans
+Menio et la même présentation que la liturgie (`BookletPage`).
+
+Les passages cités par le livre s’ouvrent en aperçu (`links` de chaque parole, posés à l’import par
+`liturgy_sources.rs`).
+
 Dans le fichier d’une liturgie, une ligne `@` marque ce que le jour y apporte (`slots`) : `@ hira` pour un
-chant, `@ vakiteny: Testamenta Taloha, Epistily` pour les lectures de ces natures.
+chant, `@ vakiteny: Testamenta Taloha, Epistily` pour les lectures de ces natures. `@ hira: 242:4 ; 473` donne en
+plus les chants que le livre propose, et la strophe à chanter : seule celle-ci s’affiche, le chant entier reste à
+un appui.
 
 ## Suivre un culte
 

@@ -1,5 +1,6 @@
 import type { Sequence } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
+import { placeOf } from "../../application/shelf/collections";
 import { useShelf } from "../../application/shelf/store";
 import { today } from "../../application/calendar";
 import { formatDate } from "../../domain/dates";
@@ -19,7 +20,7 @@ export function BoardView({ board, onOpen }: BoardViewProps) {
   const { entries, missing } = board;
   const keep = async () => {
     const collection = await createCollection(formatDate(today()), entries);
-    go({ tab: "ask", collection });
+    go(placeOf(collection));
   };
   return (
     <section className="board">

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigation } from "../../application/navigation/store";
-import { removeAt, shift } from "../../application/shelf/collections";
+import { placeOf, removeAt, shift } from "../../application/shelf/collections";
 import { useShelf } from "../../application/shelf/store";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -71,10 +71,9 @@ export function CollectionPage({ id }: { id: number }) {
               detail={entry.detail}
               onSelect={() =>
                 go({
-                  tab: "ask",
-                  collection: id,
+                  ...placeOf(id),
                   query: entry.query,
-                  sequence: { entries, position: index },
+                  sequence: { title: name, entries, position: index },
                 })
               }
             />

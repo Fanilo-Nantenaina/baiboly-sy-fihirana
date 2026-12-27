@@ -8,7 +8,6 @@ import { Icon } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
 import { RecentChips } from "../molecules/RecentChips";
 import { SearchBar } from "../molecules/SearchBar";
-import { SettingsButton } from "../molecules/SettingsButton";
 import { HymnalPicker } from "../molecules/HymnalPicker";
 import { FavoriteList } from "../organisms/FavoriteList";
 import { HymnPad } from "../organisms/HymnPad";
@@ -39,7 +38,6 @@ export function HymnsPage() {
   return (
     <Screen
       title="Fihirana"
-      actions={<SettingsButton />}
       toolbar={
         <div className="toolbar">
           <SearchBar value="" placeholder="Laharana na teny" onSubmit={read} />

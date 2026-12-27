@@ -21,6 +21,8 @@ Ny tanjona dia ny ho tsotra sy haingana:
 - **Mora vakiana**: soratra azo halehibeazina, loko mazava tsara, maizina na mazava, mandeha
   amin'ny TalkBack.
 - **Perikopa sy Litorjia**: ny vakiteny sy ny hiran'ny Alahady, ary ny filaharan'ny fotoana.
+- **Menio**: ny ankafiziko, ny lisitra, ny drafitra famakiana, ny marika ary ny fikirana, azo sokafana avy amin'ny
+  pejy rehetra.
 - **Arahina ny fotoam-pivavahana**: ny litorjia, ny vakiteny sy ny hira amin'ny andro iray, ao anaty pejy iray.
 - **Andinin-teny androany**: eo amin'ny fandraisana, amin'ny widget na amin'ny fampahatsiahivana, azo zaraina ho
   soratra na ho sary.
@@ -31,8 +33,8 @@ Ny tanjona dia ny ho tsotra sy haingana:
 Safidiana ao amin'ny Fikirana ny fiangonana, dia manaraka izany ny fihirana, ny vakiteny ary ny litorjia:
 
 - **FLM**: Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FLM.
-- **FJKM**: Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa FJKM. Io perikopa io ihany no havaozina
-  avy amin'ny aterineto, satria tsikelikely no amoahan'ny FJKM azy.
+- **FJKM**: Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FJKM, Fandevenana. Ny Perikopa ihany no
+  havaozina avy amin'ny aterineto, satria tsikelikely no amoahan'ny FJKM azy.
 - **Katolika**: vakitenin'ny Alahady sy ny fety (taona A, B, C), ny Lamesa, ary ny hira araka ny pejin'ny boky.
 
 Tsy ao anatin'ity tahiry ity ny lahatsoratra, fa ny kaody ihany.

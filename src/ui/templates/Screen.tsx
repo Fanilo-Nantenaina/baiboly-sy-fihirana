@@ -18,6 +18,8 @@ interface ScreenProps {
   error?: string;
   /** Le défilement est mémorisé pour chaque clé. */
   scrollKey?: string;
+  /** Une lecture ouverte d’ici la recouvre : elle garde sa place pour le retour. */
+  covered?: boolean;
   children: ReactNode;
 }
 
@@ -31,6 +33,7 @@ export function Screen({
   footer,
   error,
   scrollKey = "",
+  covered = false,
   children,
 }: ScreenProps) {
   const content = useRef<HTMLElement>(null);
@@ -45,7 +48,7 @@ export function Screen({
     return () => element.removeEventListener("scroll", remember);
   }, [scrollKey]);
   return (
-    <div className={repeated ? "screen screen--repeated" : "screen"}>
+    <div className={repeated ? "screen screen--repeated" : "screen"} hidden={covered}>
       <header className="screen__bar">
         {onBack && (
           <Button variant="ghost" aria-label="Hiverina" onClick={onBack}>

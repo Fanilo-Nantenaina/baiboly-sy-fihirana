@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { outline } from "../../application/plan/model";
 import { usePlan } from "../../application/plan/store";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
@@ -12,13 +13,11 @@ import { Icon } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
 import { RecentChips } from "../molecules/RecentChips";
 import { SearchBar } from "../molecules/SearchBar";
-import { SettingsButton } from "../molecules/SettingsButton";
 import { BookGrid, BookPicker } from "../organisms/BookPicker";
 import { FavoriteList } from "../organisms/FavoriteList";
 import { ReadingQueue } from "../organisms/ReadingQueue";
 import { Screen } from "../templates/Screen";
 import { BookPage } from "./BookPage";
-import { PlanPage } from "./PlanPage";
 import { ReaderPage } from "./ReaderPage";
 
 const RECENT = 4;
@@ -34,7 +33,6 @@ export function BiblePage() {
   const queue = useQueue();
   const { query } = location;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
-  if (location.plan) return <PlanPage />;
   const book = books.find((b) => b.id === location.book);
   if (book) return <BookPage book={book} chapter={location.chapter} queue={queue} />;
 
@@ -51,7 +49,6 @@ export function BiblePage() {
   return (
     <Screen
       title="Baiboly"
-      actions={<SettingsButton />}
       toolbar={
         <div className="toolbar">
           <SearchBar
@@ -80,12 +77,8 @@ export function BiblePage() {
             <ListRow
               lead={<Icon name="calendar" />}
               title="Drafitra famakiana"
-              detail={
-                plan
-                  ? `${plan.title} · ${plan.done} / ${plan.steps.length}`
-                  : "Vakio tsikelikely ny Baiboly"
-              }
-              onSelect={() => go({ tab: "bible", plan: true })}
+              detail={outline(plan)}
+              onSelect={() => go({ tab: "menu", page: "plan" })}
             />
           </ul>
           <BookPicker

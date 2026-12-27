@@ -33,7 +33,7 @@ function filterContent(filter: AnnotationFilter) {
 }
 
 export function AnnotationsPage() {
-  const { open, up } = useNavigation();
+  const { go, up } = useNavigation();
   const { verses } = useAnnotations();
   const [chosen, setChosen] = useState<AnnotationFilter>("all");
   const filters = useMemo(() => availableFilters(verses), [verses]);
@@ -72,7 +72,7 @@ export function AnnotationsPage() {
                       {text}
                     </>
                   }
-                  onSelect={() => open(label)}
+                  onSelect={() => go({ tab: "menu", page: "annotations", query: label })}
                 />
               ))}
             </ul>

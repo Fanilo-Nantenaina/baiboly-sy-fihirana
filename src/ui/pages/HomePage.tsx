@@ -9,7 +9,6 @@ import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";
 import { PlanCard } from "../molecules/PlanCard";
 import { SearchBar } from "../molecules/SearchBar";
-import { SettingsButton } from "../molecules/SettingsButton";
 import { DailyVerse } from "../organisms/DailyVerse";
 import { EntryList } from "../organisms/EntryList";
 import { FavoriteList } from "../organisms/FavoriteList";
@@ -75,7 +74,6 @@ export function HomePage() {
   return (
     <Screen
       title="Baiboly sy Fihirana"
-      actions={<SettingsButton />}
       toolbar={
         <div className="toolbar">
           <SearchBar value="" onSubmit={open} />

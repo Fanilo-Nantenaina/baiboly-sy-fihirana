@@ -181,7 +181,14 @@ export interface Profile {
   hymnals: string[];
   lectionary: { cycle: Cycle; title: string; series?: SeriesSetting };
   /** Absent : l’app n’a pas la liturgie de cette Église. */
-  liturgy?: { pastor: string; assembly: string; leader: string };
+  liturgy?: { pastor: string; assembly: string; all: string; leader: string };
+  /** Cérémonies célébrées à part des cultes. */
+  rites?: Rite[];
+}
+
+export interface Rite {
+  id: string;
+  title: string;
 }
 
 /** État d’un perikopa publié au fil du temps. */
@@ -257,13 +264,27 @@ export interface SeriesSetting {
   series: number;
 }
 
-export type Voice = "rubric" | "pastor" | "assembly" | "all" | "leader" | "hymn";
+export type Voice = "rubric" | "pastor" | "assembly" | "all" | "leader" | "hymn" | "prayer";
+
+/** Passage cité dans la ligne de rang `line`. */
+export interface QuotedPassage extends PassageLink {
+  line: number;
+}
 
 export interface LiturgyStep {
   voice: Voice;
   sung: boolean;
   key?: string;
   lines: string[];
+  /** Rang des lignes qui décrivent un geste fait au milieu d’une parole. */
+  gestures?: number[];
+  links?: QuotedPassage[];
+}
+
+/** Chant que le livre propose, et les strophes à chanter s’il en nomme. */
+export interface ProposedHymn {
+  number: number;
+  stanzas?: number[];
 }
 
 export type Occasion = "communion" | "no_communion";
@@ -272,6 +293,7 @@ export type Occasion = "communion" | "no_communion";
 export interface LiturgySlot {
   at: number;
   readings?: string[];
+  hymns?: ProposedHymn[];
 }
 
 export interface LiturgySection {

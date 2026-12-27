@@ -127,7 +127,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
               <RelatedEntries query={entry.query} onOpen={open} />
             )}
           </div>
-          {location.plan && entry && (
+          {location.page === "plan" && entry && (
             <PlanFinish
               query={entry.query}
               onNext={(step) => {

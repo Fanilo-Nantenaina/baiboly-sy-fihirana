@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { INITIAL, isRoot, move, parentOf, stepInSequence, tabTarget, type Location } from "./model";
+import {
+  INITIAL,
+  isDetour,
+  isRoot,
+  move,
+  parentOf,
+  stepInSequence,
+  tabTarget,
+  type Location,
+} from "./model";
 
 const chapter: Location = { tab: "bible", book: "JHN", query: "Jaona 3" };
 
@@ -10,16 +19,34 @@ describe("navigation", () => {
   });
 
   it("returns from a planned reading to the plan", () => {
-    const reading: Location = { tab: "bible", plan: true, query: "Marka 1" };
-    expect(parentOf(reading)).toEqual({ tab: "bible", plan: true });
-    expect(parentOf(parentOf(reading))).toEqual({ tab: "bible" });
+    const reading: Location = { tab: "menu", page: "plan", query: "Marka 1" };
+    expect(parentOf(reading)).toEqual({ tab: "menu", page: "plan" });
+    expect(parentOf(parentOf(reading))).toEqual({ tab: "menu" });
   });
 
   it("climbs from a marked verse back to the marks", () => {
-    const marks: Location = { tab: "ask", annotations: true };
+    const marks: Location = { tab: "menu", page: "annotations" };
     expect(isRoot(marks)).toBe(false);
     expect(parentOf({ ...marks, query: "Jaona 3:16" })).toEqual(marks);
-    expect(parentOf(marks)).toEqual({ tab: "ask" });
+    expect(parentOf(marks)).toEqual({ tab: "menu" });
+  });
+
+  it("climbs from a hymn to its list, then to all the lists", () => {
+    const list: Location = { tab: "menu", page: "collections", collection: 3 };
+    expect(parentOf({ ...list, query: "ffpm 1" })).toEqual(list);
+    expect(parentOf(list)).toEqual({ tab: "menu", page: "collections" });
+  });
+
+  it("leaves a page of the menu for the page it was opened from", () => {
+    expect(isDetour({ tab: "menu", page: "settings" })).toBe(true);
+    expect(isDetour({ tab: "menu", rite: "fandevenana" })).toBe(true);
+    expect(isDetour({ tab: "menu", page: "plan", query: "Marka 1" })).toBe(false);
+    expect(isDetour(chapter)).toBe(false);
+  });
+
+  it("always opens the whole menu", () => {
+    const settings = move(INITIAL, { tab: "menu", page: "settings" });
+    expect(tabTarget(move(settings, chapter), "menu")).toEqual({ tab: "menu" });
   });
 
   it("leaves a service for the day it belongs to", () => {

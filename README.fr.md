@@ -20,6 +20,7 @@ L'objectif est la simplicité et la rapidité :
 - **Listes** : les chants d'un culte, préparés à l'avance et parcourus dans l'ordre.
 - **Lisible** : texte agrandissable, contrastes nets, thème clair ou sombre, compatible TalkBack.
 - **Perikopa et Litorjia** : les lectures et les chants du dimanche, et l'ordre du culte.
+- **Menio** : favoris, listes, plan de lecture, marques et réglages, à un appui depuis chaque page.
 - **Suivre un culte** : la liturgie, les lectures et les chants du jour sur une seule page, chacun à sa place.
 - **Verset du jour** : à l'accueil, en widget ou en rappel, à envoyer en texte ou en image.
 - **Grand écran** : chants et versets affichés en plein écran, strophe par strophe.
@@ -29,8 +30,8 @@ L'objectif est la simplicité et la rapidité :
 L'Église se choisit dans les réglages ; les recueils, les lectures et la liturgie suivent :
 
 - **FLM** : Fihirana FFPM, Fanampiny, Antema, Perikopa et Litorjia FLM.
-- **FJKM** : Fihirana FFPM, Fanampiny, Antema, Perikopa FJKM. C'est le seul contenu mis à jour en ligne, car la
-  FJKM le publie au fil des mois.
+- **FJKM** : Fihirana FFPM, Fanampiny, Antema, Perikopa et Litorjia FJKM, Fandevenana (enterrement). Le Perikopa
+  est le seul contenu mis à jour en ligne, car la FJKM le publie au fil des mois.
 - **Katolika** : lectures des dimanches et des fêtes (années A, B, C), la messe, et les chants repérés par leur
   page dans les livres.
 

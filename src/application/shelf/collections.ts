@@ -1,4 +1,11 @@
 import type { Collection, Entry } from "../../domain/types";
+import type { Location } from "../navigation/model";
+
+export const placeOf = (collection: number): Location => ({
+  tab: "menu",
+  page: "collections",
+  collection,
+});
 
 export function append(collection: Collection, entry: Entry): Collection {
   if (collection.entries.some((e) => e.query === entry.query)) return collection;

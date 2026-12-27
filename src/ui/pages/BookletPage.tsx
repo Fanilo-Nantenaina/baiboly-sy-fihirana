@@ -1,0 +1,90 @@
+import { useState } from "react";
+import { useChurch } from "../../application/church/store";
+import type { Location } from "../../application/navigation/model";
+import { useNavigation } from "../../application/navigation/store";
+import { useAnchors } from "../../application/useAnchors";
+import { useAsync } from "../../application/useAsync";
+import { asksOccasion, saidSections } from "../../domain/liturgy";
+import type { LiturgySlot, Occasion, ProposedHymn, Service } from "../../domain/types";
+import { ordered } from "../../domain/worship";
+import { ContentCard } from "../atoms/ContentCard";
+import { ProposedHymns } from "../molecules/ProposedHymns";
+import { SectionStrip } from "../molecules/SectionStrip";
+import { OccasionPicker } from "../organisms/OccasionPicker";
+import { OrderOfService } from "../organisms/OrderOfService";
+import { PeekSheet } from "../organisms/PeekSheet";
+import { ProposedHymnSheet } from "../organisms/ProposedHymnSheet";
+import { ServicePicker } from "../organisms/ServicePicker";
+import { Screen } from "../templates/Screen";
+import { ReaderPage } from "./ReaderPage";
+
+interface BookletPageProps {
+  title: string;
+  location: Location;
+  load: () => Promise<Service[]>;
+  onBack?: () => void;
+}
+
+/** Une cérémonie telle que le livre la donne : liturgie du culte, enterrement. */
+export function BookletPage({ title, location, load, onBack }: BookletPageProps) {
+  const { go } = useNavigation();
+  const { liturgy: voices } = useChurch().profile;
+  const services = useAsync(load, []);
+  const [occasion, setOccasion] = useState<Occasion | null>(null);
+  const [chosen, setChosen] = useState(0);
+  const [peeked, setPeeked] = useState<string | null>(null);
+  const [hymn, setHymn] = useState<ProposedHymn | null>(null);
+  const { current, place, reach } = useAnchors();
+  const { query } = location;
+  const all = services.data ?? [];
+  const service = all[chosen] ?? all[0];
+  const sections = ordered(service?.sections ?? []);
+  const said = saidSections(sections, occasion);
+  const read = (query: string) => go({ ...location, query });
+  const renderSlot = ({ hymns }: LiturgySlot) =>
+    hymns && (
+      <ContentCard label="Hira">
+        <div className="option-row">
+          <ProposedHymns hymns={hymns} onSelect={setHymn} />
+        </div>
+      </ContentCard>
+    );
+  return (
+    <>
+      {query !== undefined && <ReaderPage location={{ ...location, query }} />}
+      <Screen
+        title={title}
+        covered={query !== undefined}
+        onBack={onBack}
+        toolbar={
+          <SectionStrip
+            label={`Fizaran’ny ${title.toLowerCase()}`}
+            sections={said}
+            current={current}
+            onSelect={reach}
+          />
+        }
+        error={services.error}
+        scrollKey={`${occasion ?? "choice"} ${chosen}`}
+      >
+        <ServicePicker label={title} services={all} value={chosen} onChange={setChosen} />
+        {asksOccasion(sections) && (
+          <OccasionPicker sections={sections} value={occasion} onChange={setOccasion} />
+        )}
+        {voices && said.length > 0 && (
+          <OrderOfService
+            key={`${chosen} ${occasion}`}
+            title={service.title}
+            sections={said}
+            voices={voices}
+            onPlace={place}
+            onPeek={setPeeked}
+            renderSlot={renderSlot}
+          />
+        )}
+        <PeekSheet query={peeked} onOpen={read} onClose={() => setPeeked(null)} />
+        <ProposedHymnSheet hymn={hymn} onOpen={read} onClose={() => setHymn(null)} />
+      </Screen>
+    </>
+  );
+}

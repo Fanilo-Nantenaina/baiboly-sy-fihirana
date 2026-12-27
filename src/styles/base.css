@@ -40,7 +40,7 @@ textarea {
   min-height: 0;
 }
 
-.app__page[hidden] {
+:is(.app__page, .screen)[hidden] {
   display: none;
 }
 
