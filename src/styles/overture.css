@@ -249,6 +249,7 @@
 
 @keyframes overture-grow {
   from {
+    opacity: 0.005;
     transform: translateY(74px);
   }
 }
