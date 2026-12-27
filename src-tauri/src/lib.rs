@@ -1,9 +1,11 @@
 mod commands;
+mod crash;
 mod http;
 mod pack;
 mod published;
 mod updates;
 
+use crash::Crash;
 use fihirana_library::Library;
 use fihirana_store::{
     SqliteAnnotations, SqlitePlans, SqliteRepository, SqliteShelf, SqliteUpdates,
@@ -36,6 +38,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_device::init())
         .setup(|app| {
+            app.manage(Crash::watch(&app.path().app_data_dir()?)?);
             let (library, shelf, plans, annotations) = open_services(app)?;
             app.manage(Mutex::new(library));
             app.manage(Mutex::new(shelf));
@@ -90,6 +93,7 @@ pub fn run() {
             commands::backup::choose_backup,
             commands::backup::restore_backup,
             commands::agenda::publish_agenda,
+            commands::crash::last_crash,
             commands::updates::check_update,
             commands::updates::download_update,
             commands::updates::stop_update,

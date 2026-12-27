@@ -1,20 +1,19 @@
 import { useEffect, useState } from "react";
 import { fromInputDate, plusDays, toInputDate } from "../../application/calendar";
 import { shownFrom, stillShown, type ShownDay } from "../../application/church/shownDay";
+import { useSunday } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
 import { useSeries } from "../../application/church/useSeries";
+import { hymnEntries } from "../../application/content/texts";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
-import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { placeOf } from "../../application/shelf/collections";
 import { useShelf } from "../../application/shelf/store";
-import { useAsync } from "../../application/useAsync";
 import { useKept } from "../../application/useKept";
 import { useToday } from "../../application/useNow";
-import { api } from "../../infrastructure/api";
 import { formatDay } from "../../domain/dates";
 import { needsSeries } from "../../domain/sunday";
-import type { CalendarDate, Entry } from "../../domain/types";
+import type { CalendarDate } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { Message } from "../atoms/Message";
@@ -25,17 +24,12 @@ import { ReaderPage } from "./ReaderPage";
 import { WorshipPage } from "./WorshipPage";
 import { Screen } from "../templates/Screen";
 
-async function hymnEntries(numbers: number[]): Promise<Entry[]> {
-  const replies = await Promise.all(numbers.map((number) => api.ask(String(number))));
-  return replies.flatMap(({ entry }) => entry ?? []);
-}
-
 export function SundayPage() {
   const { update } = useSettings();
   const series = useSeries();
   const { go, up, replace } = useNavigation();
   const { createCollection } = useShelf();
-  const { profile, revision } = useChurch();
+  const { profile } = useChurch();
   const location = useTabLocation("sunday");
   const day = useToday();
   const [kept, keep] = useKept<ShownDay | null>("sunday", null);
@@ -51,11 +45,7 @@ export function SundayPage() {
     if (asked) replace({ tab: "sunday" });
     keep(shownFrom(from, day, direction));
   };
-  const setting = series ?? UNKNOWN_SERIES;
-  const sunday = useAsync(
-    () => api.sunday(shown.from, shown.direction, setting),
-    [toInputDate(shown.from), shown.direction, setting, revision],
-  );
+  const sunday = useSunday(shown);
   const { query, service } = location;
   if (service !== undefined) return <WorshipPage date={service} location={location} />;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;

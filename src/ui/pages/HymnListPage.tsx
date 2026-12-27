@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigation } from "../../application/navigation/store";
-import { useAsync } from "../../application/useAsync";
+import { useHymnIndex } from "../../application/content/texts";
 import type { Hymnal } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { TextInput } from "../atoms/TextInput";
 import { HymnIndex } from "../organisms/HymnIndex";
 import { Screen } from "../templates/Screen";
@@ -10,7 +9,7 @@ import { Screen } from "../templates/Screen";
 export function HymnListPage({ hymnal: { id, name, paged } }: { hymnal: Hymnal }) {
   const { go, up } = useNavigation();
   const [filter, setFilter] = useState("");
-  const index = useAsync(() => api.hymnIndex(id), [id]);
+  const index = useHymnIndex(id);
   const visible = useMemo(() => {
     const term = filter.trim().toLowerCase();
     if (!term) return index.data ?? [];

@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { Freshness, Profile } from "../../domain/types";
 import { api } from "../../infrastructure/api";
+import { report } from "../journal";
 import { useSettings } from "../settings/store";
 import { useToday } from "../useNow";
 
@@ -31,6 +32,7 @@ export function ChurchProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile>();
   const [freshness, setFreshness] = useState<Freshness | null>(null);
   const [revision, setRevision] = useState(0);
+  const [failure, setFailure] = useState<unknown>();
 
   const updateReadings = useCallback(async () => {
     const next = await api.updateReadings(day);
@@ -40,7 +42,7 @@ export function ChurchProvider({ children }: { children: ReactNode }) {
   }, [day]);
 
   useEffect(() => {
-    api.profiles().then(setProfiles, console.error);
+    api.profiles().then(setProfiles, setFailure);
   }, []);
 
   useEffect(() => {
@@ -51,13 +53,16 @@ export function ChurchProvider({ children }: { children: ReactNode }) {
       if (!active) return;
       setProfile(next);
       setFreshness(known);
-      if (known?.due) await updateReadings();
+      if (known?.due) updateReadings().catch(report);
     };
-    follow().catch(console.error);
+    follow().catch(setFailure);
     return () => {
       active = false;
     };
   }, [chosen, day, updateReadings]);
+
+  /** Sans Église, aucune page ne peut s’afficher. */
+  if (failure !== undefined) throw failure;
 
   const store = useMemo(
     () => profile && { profile, profiles, freshness, revision, updateReadings },

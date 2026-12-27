@@ -1,5 +1,7 @@
 /** Le moteur Rust, derrière sa frontière d’octets : voir `crates/fihirana-web/src/abi.rs`. */
 
+import { failureOf, type PlainFailure } from "../../domain/failure";
+
 const PREFIX = 4;
 
 interface Exports {
@@ -14,7 +16,9 @@ interface Exports {
 }
 
 export type Answer =
-  { value: unknown; changed: boolean } | { needed: string[]; useful: string[] } | { error: string };
+  | { value: unknown; changed: boolean }
+  | { needed: string[]; useful: string[] }
+  | { error: PlainFailure };
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -68,7 +72,7 @@ export class Engine {
   }
 
   private outcome(start: number) {
-    const { error } = JSON.parse(this.take(start)) as { error?: string };
-    if (error) throw new Error(error);
+    const { error } = JSON.parse(this.take(start)) as { error?: PlainFailure };
+    if (error) throw failureOf(error);
   }
 }

@@ -2,12 +2,13 @@ import type { NoticeId } from "../../application/about/notices";
 import { isShown, noticeOf } from "../../application/about/shownNotices";
 import { DEVICE_NAME } from "../../application/deviceName";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
-import { APP_VERSION } from "../../infrastructure/updates";
+import { APP_VERSION } from "../../application/platform";
 import { Emblem } from "../art/Emblem";
 import { Scene } from "../art/Scene";
 import { Heading } from "../atoms/Heading";
 import { Icon, type IconName } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
+import { JournalNotice } from "../organisms/JournalNotice";
 import { Screen } from "../templates/Screen";
 import { NoticePage } from "./NoticePage";
 
@@ -63,6 +64,7 @@ export function AboutPage() {
           </div>
         ))}
       </dl>
+      <JournalNotice />
     </Screen>
   );
 }

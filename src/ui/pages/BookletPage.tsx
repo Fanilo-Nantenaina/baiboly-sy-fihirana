@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { useHymnThemes } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
-import { useSeries } from "../../application/church/useSeries";
 import type { Location } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
 import { useAnchors } from "../../application/useAnchors";
@@ -9,7 +9,6 @@ import { useToday } from "../../application/useNow";
 import { asksOccasion, saidSections } from "../../domain/liturgy";
 import type { LiturgySlot, Occasion, ProposedHymn, Service } from "../../domain/types";
 import { isSung, ordered, themesAt } from "../../domain/worship";
-import { api } from "../../infrastructure/api";
 import { ContentCard } from "../atoms/ContentCard";
 import { ProposedHymns } from "../molecules/ProposedHymns";
 import { SectionStrip } from "../molecules/SectionStrip";
@@ -35,9 +34,7 @@ export function BookletPage({ title, flourish, location, load, onBack }: Booklet
   const { go } = useNavigation();
   const { liturgy: voices } = useChurch().profile;
   const services = useAsync(load, []);
-  const series = useSeries();
-  const today = useToday();
-  const themes = useAsync(() => api.hymnThemes(today, series), [today, series]);
+  const themes = useHymnThemes(useToday());
   const [occasion, setOccasion] = useState<Occasion | null>(null);
   const [chosen, setChosen] = useState(0);
   const [peeked, setPeeked] = useState<string | null>(null);
@@ -57,10 +54,7 @@ export function BookletPage({ title, flourish, location, load, onBack }: Booklet
             <ProposedHymns hymns={slot.hymns} onSelect={setHymn} />
           </div>
         )}
-        <HymnOffer
-          themes={themesAt(slot, themes.data ?? [])}
-          onChoose={({ query }) => read(query)}
-        />
+        <HymnOffer themes={themesAt(slot, themes)} onChoose={({ query }) => read(query)} />
       </ContentCard>
     );
   return (

@@ -14,7 +14,7 @@ fn app() -> MutexGuard<'static, Option<App>> {
     APP.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-#[unsafe(no_mangle)]
+#[cfg_attr(target_family = "wasm", unsafe(no_mangle))]
 pub extern "C" fn reserve(length: usize) -> *mut u8 {
     Box::into_raw(vec![0u8; length].into_boxed_slice()).cast()
 }
@@ -43,7 +43,7 @@ fn outcome(result: RepositoryResult<()>) -> *mut u8 {
 
 /// # Safety
 /// Voir `taken`.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_family = "wasm", unsafe(no_mangle))]
 pub unsafe extern "C" fn release(start: *mut u8, length: usize) {
     // SAFETY: garanti par l’appelant.
     drop(unsafe { taken(start, length) });
@@ -51,7 +51,7 @@ pub unsafe extern "C" fn release(start: *mut u8, length: usize) {
 
 /// # Safety
 /// Voir `taken`, pour chacune des deux zones.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_family = "wasm", unsafe(no_mangle))]
 pub unsafe extern "C" fn open(
     base: *mut u8,
     base_length: usize,
@@ -66,7 +66,7 @@ pub unsafe extern "C" fn open(
 
 /// # Safety
 /// Voir `taken`, pour chacune des deux zones.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_family = "wasm", unsafe(no_mangle))]
 pub unsafe extern "C" fn load(
     name: *mut u8,
     name_length: usize,
@@ -83,7 +83,7 @@ pub unsafe extern "C" fn load(
 
 /// # Safety
 /// Voir `taken`.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_family = "wasm", unsafe(no_mangle))]
 pub unsafe extern "C" fn ask(question: *mut u8, length: usize) -> *mut u8 {
     // SAFETY: garanti par l’appelant.
     let question = unsafe { taken(question, length) };
@@ -100,7 +100,7 @@ pub unsafe extern "C" fn ask(question: *mut u8, length: usize) -> *mut u8 {
 
 /// # Safety
 /// Voir `taken`.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_family = "wasm", unsafe(no_mangle))]
 pub unsafe extern "C" fn restore(kept: *mut u8, length: usize) -> *mut u8 {
     // SAFETY: garanti par l’appelant.
     let kept = unsafe { taken(kept, length) };
@@ -110,7 +110,7 @@ pub unsafe extern "C" fn restore(kept: *mut u8, length: usize) -> *mut u8 {
 }
 
 /// Ce que l’utilisateur garde, à enregistrer.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_family = "wasm", unsafe(no_mangle))]
 pub extern "C" fn written() -> *mut u8 {
     let written = app().as_ref().map(App::written);
     reply(&written.and_then(Result::ok).unwrap_or_default())

@@ -8,15 +8,16 @@ import { NavigationProvider, useNavigation } from "./application/navigation/stor
 import { openingTab } from "./application/navigation/tabs";
 import { TabScope } from "./application/navigation/useScrollMemory";
 import { PlanProvider } from "./application/plan/store";
+import { HAS_ARRIVALS } from "./application/platform";
 import { RestartProvider } from "./application/restart";
 import { SettingsProvider, useSettings } from "./application/settings/store";
 import { ShelfProvider } from "./application/shelf/store";
 import { ToastProvider } from "./application/toast";
 import { UpdatesProvider } from "./application/updates/store";
+import { useAwake } from "./application/useAwake";
 import { useDestination } from "./application/useDestination";
+import { useFailures } from "./application/useFailures";
 import { useOutside } from "./application/useOutside";
-import { HAS_ARRIVALS } from "./infrastructure/arrivals";
-import { keepAwake } from "./infrastructure/device";
 import { ArrivalNotice } from "./ui/organisms/ArrivalNotice";
 import { Dock } from "./ui/organisms/Dock";
 import { MenuPanel } from "./ui/organisms/MenuPanel";
@@ -27,6 +28,7 @@ import { HymnsPage } from "./ui/pages/HymnsPage";
 import { LiturgyPage } from "./ui/pages/LiturgyPage";
 import { MenuPage } from "./ui/pages/MenuPage";
 import { SundayPage } from "./ui/pages/SundayPage";
+import { Boundary } from "./ui/templates/Boundary";
 
 const PAGES: Record<Tab, () => ReactElement> = {
   ask: () => <AskPage />,
@@ -47,8 +49,7 @@ function Shell() {
   const [opened, setOpened] = useState(false);
   const [visited, setVisited] = useState<Tab[]>([tab]);
   if (!visited.includes(tab)) setVisited([...visited, tab]);
-  const awake = settings.reading.keepAwake && (isReading(state.current) || tab === "liturgy");
-  useEffect(() => keepAwake(awake), [awake]);
+  useAwake(settings.reading.keepAwake && (isReading(state.current) || tab === "liturgy"));
   useOutside();
   useDestination();
   useEffect(() => {
@@ -69,7 +70,9 @@ function Shell() {
       {!opened && <Overture />}
       {visited.map((page) => (
         <div key={page} className="app__page" hidden={page !== tab}>
-          <TabScope value={page}>{PAGES[page]()}</TabScope>
+          <TabScope value={page}>
+            <Boundary>{PAGES[page]()}</Boundary>
+          </TabScope>
         </div>
       ))}
       {HAS_ARRIVALS && <ArrivalNotice />}
@@ -97,26 +100,34 @@ function Navigation({ children }: { children: ReactNode }) {
   );
 }
 
+/** Autour de tout le reste : même l’ouverture peut échouer. */
+function Failures({ children }: { children: ReactNode }) {
+  useFailures();
+  return <Boundary>{children}</Boundary>;
+}
+
 export function App() {
   return (
     <ToastProvider>
-      <UpdatesProvider>
-        <RestartProvider>
-          <SettingsProvider>
-            <ChurchProvider>
-              <ShelfProvider>
-                <PlanProvider>
-                  <AnnotationsProvider>
-                    <Navigation>
-                      <Shell />
-                    </Navigation>
-                  </AnnotationsProvider>
-                </PlanProvider>
-              </ShelfProvider>
-            </ChurchProvider>
-          </SettingsProvider>
-        </RestartProvider>
-      </UpdatesProvider>
+      <Failures>
+        <UpdatesProvider>
+          <RestartProvider>
+            <SettingsProvider>
+              <ChurchProvider>
+                <ShelfProvider>
+                  <PlanProvider>
+                    <AnnotationsProvider>
+                      <Navigation>
+                        <Shell />
+                      </Navigation>
+                    </AnnotationsProvider>
+                  </PlanProvider>
+                </ShelfProvider>
+              </ChurchProvider>
+            </SettingsProvider>
+          </RestartProvider>
+        </UpdatesProvider>
+      </Failures>
     </ToastProvider>
   );
 }

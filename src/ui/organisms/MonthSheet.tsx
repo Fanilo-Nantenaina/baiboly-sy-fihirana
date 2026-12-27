@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
 import { today } from "../../application/calendar";
-import { useChurch } from "../../application/church/store";
-import { useSeries } from "../../application/church/useSeries";
-import { useAsync } from "../../application/useAsync";
+import { useMonth } from "../../application/church/readings";
 import { formatMonth, MONTHS, plusMonths, type Month } from "../../domain/dates";
 import type { CalendarDate } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { ReferenceLine } from "../atoms/ReferenceLine";
@@ -22,8 +19,6 @@ interface MonthSheetProps {
 
 /** Les dimanches et fêtes d’un mois d’un coup d’œil ; le titre mène aux autres mois. */
 export function MonthSheet({ open, date, onSelect, onClose }: MonthSheetProps) {
-  const series = useSeries();
-  const { revision } = useChurch();
   const [shown, setShown] = useState<Month>(date);
   const [choosing, setChoosing] = useState(false);
   useEffect(() => {
@@ -32,10 +27,7 @@ export function MonthSheet({ open, date, onSelect, onClose }: MonthSheetProps) {
     setChoosing(false);
   }, [open]);
   const { year, month } = shown;
-  const days = useAsync(
-    () => (open ? api.month(year, month, series) : Promise.resolve([])),
-    [open, year, month, series, revision],
-  );
+  const days = useMonth(open ? shown : null);
   const walk = (step: -1 | 1) => setShown(plusMonths(shown, choosing ? step * 12 : step));
   const select = (day: CalendarDate) => {
     onClose();
@@ -74,7 +66,7 @@ export function MonthSheet({ open, date, onSelect, onClose }: MonthSheetProps) {
         </div>
       ) : (
         <ul key={`${year} ${month}`} className="list month-list reader__page" data-from="fade">
-          {(days.data ?? []).map(({ celebration, readings }) => (
+          {days.map(({ celebration, readings }) => (
             <ListRow
               key={celebration.date.day}
               lead={

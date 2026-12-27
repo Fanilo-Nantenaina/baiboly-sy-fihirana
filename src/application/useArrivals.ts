@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { arrivals, HAS_ARRIVALS, type Arrivals } from "../infrastructure/arrivals";
 
+/** Télécharge tous les textes malgré l’économie de données. */
+export const gatherEverything = () => arrivals.everything();
+
 /** Où en sont les textes ; rien tant que tout est sur place. */
 export function useArrivals(): Arrivals | null {
   const [state, setState] = useState(arrivals.latest);

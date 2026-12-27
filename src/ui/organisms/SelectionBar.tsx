@@ -1,9 +1,9 @@
 import { useState } from "react";
+import { quote } from "../../application/content/texts";
 import type { Selection } from "../../application/useSelection";
 import { useSharing } from "../../application/useSharing";
 import { useShelf } from "../../application/shelf/store";
 import type { Quote } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { AnnotationSheet } from "./AnnotationSheet";
@@ -15,8 +15,8 @@ export function SelectionBar({ selection }: { selection: Selection }) {
   const { toggleFavorite } = useShelf();
   const { verses, open, annotate, close } = selection.annotating;
   const count = selection.verses.length;
-  const quote = () => api.quoteVerses(selection.verses);
-  const shareable = () => quote().then(({ entry, text }) => ({ title: entry.label, text }));
+  const quoted = () => quote(selection.verses);
+  const shareable = () => quoted().then(({ entry, text }) => ({ title: entry.label, text }));
   const finish = (action: Promise<unknown>) => action.then(selection.clear);
   return (
     <>
@@ -37,18 +37,14 @@ export function SelectionBar({ selection }: { selection: Selection }) {
         <Button
           variant="ghost"
           aria-label="Ampiana amin’ny ankafiziko"
-          onClick={() => finish(quote().then(({ entry }) => toggleFavorite(entry)))}
+          onClick={() => finish(quoted().then(({ entry }) => toggleFavorite(entry)))}
         >
           <Icon name="heart" />
         </Button>
         <Button variant="ghost" aria-label="Adikaina" onClick={() => finish(copy(shareable()))}>
           <Icon name="copy" />
         </Button>
-        <Button
-          variant="ghost"
-          aria-label="Zaraina"
-          onClick={() => void quote().then(setShared).catch(console.error)}
-        >
+        <Button variant="ghost" aria-label="Zaraina" onClick={() => void quoted().then(setShared)}>
           <Icon name="share" />
         </Button>
       </div>

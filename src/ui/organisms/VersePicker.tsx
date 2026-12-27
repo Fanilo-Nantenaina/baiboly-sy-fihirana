@@ -1,6 +1,5 @@
-import { useAsync } from "../../application/useAsync";
+import { usePassages } from "../../application/content/texts";
 import { chapterName, type VerseRange } from "../../domain/chapters";
-import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { NumberGrid } from "../molecules/NumberGrid";
@@ -23,8 +22,7 @@ export function VersePicker({
   onAddWhole,
 }: VersePickerProps) {
   const whole = `${book} ${chapter}`;
-  const answer = useAsync(() => api.ask(whole, "bible"), [whole]).data?.answer;
-  const verses = answer?.type === "passages" ? answer.value[0].verses : [];
+  const [passage] = usePassages(whole).passages;
   return (
     <>
       <div className="whole-chapter">
@@ -39,7 +37,7 @@ export function VersePicker({
         Na fidina ny andininy voalohany, dia ny farany raha andininy maromaro.
       </p>
       <NumberGrid
-        numbers={verses.map(({ n }) => n)}
+        numbers={passage?.verses.map(({ n }) => n) ?? []}
         label={(n) => `Andininy ${n}`}
         range={range}
         onSelect={onSelect}

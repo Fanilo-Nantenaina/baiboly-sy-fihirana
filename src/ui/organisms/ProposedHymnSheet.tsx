@@ -1,7 +1,6 @@
 import { proposalName } from "../../domain/proposedHymn";
 import type { ProposedHymn } from "../../domain/types";
-import { useAsync } from "../../application/useAsync";
-import { api } from "../../infrastructure/api";
+import { useHymn } from "../../application/content/texts";
 import { Button } from "../atoms/Button";
 import { Sheet } from "../molecules/Sheet";
 import { HymnView } from "./HymnView";
@@ -15,11 +14,10 @@ interface ProposedHymnSheetProps {
 /** Ce qui se chante d’un chant proposé, sans quitter la cérémonie. */
 export function ProposedHymnSheet({ hymn, onOpen, onClose }: ProposedHymnSheetProps) {
   const query = hymn && String(hymn.number);
-  const answer = useAsync(() => (query ? api.ask(query, "hymns") : Promise.resolve(null)), [query])
-    .data?.answer;
+  const sung = useHymn(query);
   return (
     <Sheet title={hymn ? proposalName(hymn) : ""} open={hymn !== null} onClose={onClose}>
-      {hymn && answer?.type === "hymn" && <HymnView hymn={answer.value} only={hymn.stanzas} />}
+      {hymn && sung && <HymnView hymn={sung} only={hymn.stanzas} />}
       <Button
         className="button--wide"
         onClick={() => {

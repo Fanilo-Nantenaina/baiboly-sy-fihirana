@@ -1,10 +1,8 @@
 import { useState } from "react";
+import { useDailyVerse } from "../../application/content/suggestions";
 import { verseLocation } from "../../application/navigation/verse";
 import { useNavigation } from "../../application/navigation/store";
-import { useAsync } from "../../application/useAsync";
-import { useToday } from "../../application/useNow";
 import type { Quote } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Stroke } from "../art/Stroke";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -14,8 +12,7 @@ import { ShareVerseSheet } from "./ShareVerseSheet";
 /** Verset du jour, à lire d’un regard, à ouvrir dans son chapitre ou à envoyer. */
 export function DailyVerse() {
   const { go } = useNavigation();
-  const day = useToday();
-  const verse = useAsync(() => api.dailyVerse(day), [day]).data;
+  const verse = useDailyVerse();
   const [shared, setShared] = useState<Quote | null>(null);
   if (!verse) return null;
   const { entry, lines } = verse;

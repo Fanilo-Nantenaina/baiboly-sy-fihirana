@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { today } from "../../application/calendar";
+import { useBooks } from "../../application/content/texts";
 import { formatDate } from "../../domain/dates";
 import {
   CHAPTER_LIMITS,
@@ -10,9 +10,8 @@ import {
   type PaceKind,
   type ScopeKind,
 } from "../../application/plan/model";
-import { useAsync } from "../../application/useAsync";
+import { usePlanPreview } from "../../application/plan/store";
 import type { PlanSpec } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";
 import { ConfirmButton } from "../molecules/ConfirmButton";
@@ -33,9 +32,9 @@ export function PlanForm({ replacing, onStart }: PlanFormProps) {
   const [book, setBook] = useState("MAT");
   const [pace, setPace] = useState<PaceKind>("year");
   const [chapters, setChapters] = useState(3);
-  const books = useAsync(api.books, []);
+  const books = useBooks();
   const spec = { scope: scopeOf(scope, book), pace: paceOf(pace, chapters) };
-  const preview = useAsync(() => api.previewPlan(spec, today()), [scope, book, pace, chapters]);
+  const preview = usePlanPreview(spec);
   const { steps = 0, verses_per_step = 0, finishes } = preview.data ?? {};
   return (
     <section className="plan-form">

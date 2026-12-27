@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigation } from "../../application/navigation/store";
 import { numbered, readingOf } from "../../application/plan/model";
 import { usePlan } from "../../application/plan/store";
-import { useToast } from "../../application/toast";
+import { useAttempt } from "../../application/useAttempt";
 import { formatDate } from "../../domain/dates";
 import type { PlanSpec } from "../../domain/types";
 import { Button } from "../atoms/Button";
@@ -20,16 +20,13 @@ export function PlanPage() {
   const { go, up } = useNavigation();
   const { plan, start, mark, stop } = usePlan();
   const [choosing, setChoosing] = useState(false);
-  const notify = useToast();
-  const attempt = (action: Promise<void>, message?: string) =>
-    action.then(
-      () => message && notify(message),
-      () => notify("Tsy nety ilay asa."),
-    );
+  const attempt = useAttempt();
   const begin = (spec: PlanSpec) =>
     attempt(
-      start(spec).then(() => setChoosing(false)),
-      "Tafatsangana ny drafitra",
+      start(spec).then(() => {
+        setChoosing(false);
+        return "Tafatsangana ny drafitra";
+      }),
     );
   const steps = plan ? numbered(plan) : [];
   const current = plan?.current == null ? undefined : steps[plan.current];

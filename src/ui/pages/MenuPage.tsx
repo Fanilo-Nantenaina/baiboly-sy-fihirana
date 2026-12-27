@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
+import { loadRite } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
 import type { MenuEntry } from "../../application/navigation/model";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
-import { api } from "../../infrastructure/api";
 import { AboutPage } from "./AboutPage";
 import { AnnotationsPage } from "./AnnotationsPage";
 import { BookletPage } from "./BookletPage";
@@ -37,7 +37,7 @@ export function MenuPage() {
   const { query, page = "settings", collection } = location;
   const rite = rites.find(({ id }) => id === location.rite);
   if (rite) {
-    const load = () => api.rite(rite.id);
+    const load = () => loadRite(rite.id);
     return (
       <BookletPage key={rite.id} title={rite.title} location={location} load={load} onBack={up} />
     );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAnnotations } from "../../application/annotations/store";
-import { useToast } from "../../application/toast";
+import { useAttempt } from "../../application/useAttempt";
 import { noteTarget, sharedColor } from "../../domain/annotations";
 import type { MarkColor, VerseId } from "../../domain/types";
 import { Button } from "../atoms/Button";
@@ -17,7 +17,7 @@ interface AnnotationSheetProps {
 /** Toute fermeture garde la note écrite. */
 export function AnnotationSheet({ verses, open, onClose }: AnnotationSheetProps) {
   const { on, setColor, setNote } = useAnnotations();
-  const notify = useToast();
+  const attempt = useAttempt();
   const [draft, setDraft] = useState("");
   const target = noteTarget(verses);
   const saved = (target && on(target)?.note) ?? "";
@@ -31,7 +31,7 @@ export function AnnotationSheet({ verses, open, onClose }: AnnotationSheetProps)
       if (target && draft.trim() !== saved) await setNote(target, draft);
     };
     onClose();
-    save().catch(() => notify("Tsy voatahiry ny marika."));
+    void attempt(save(), "Tsy voatahiry ny marika.");
   };
 
   return (

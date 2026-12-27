@@ -3,7 +3,7 @@ import { formatDate } from "../../domain/dates";
 import { useChurch } from "../../application/church/store";
 import { useSeries } from "../../application/church/useSeries";
 import { useSettings } from "../../application/settings/store";
-import { useToast } from "../../application/toast";
+import { useAttempt } from "../../application/useAttempt";
 import { Button } from "../atoms/Button";
 import { Heading } from "../atoms/Heading";
 import { SegmentedControl } from "../molecules/SegmentedControl";
@@ -32,18 +32,16 @@ function SeriesRow() {
 
 function FreshnessRow() {
   const { freshness, updateReadings } = useChurch();
-  const showToast = useToast();
+  const attempt = useAttempt();
   const [searching, setSearching] = useState(false);
   if (!freshness) return null;
   const { until, checked } = freshness;
   const refresh = () => {
     setSearching(true);
-    updateReadings()
-      .then(
-        () => showToast("Vaovao ny perikopa"),
-        () => showToast("Tsy azo ny tranonkalan’ny FJKM. Mila jerena ny aterineto."),
-      )
-      .finally(() => setSearching(false));
+    void attempt(
+      updateReadings().then(() => "Vaovao ny perikopa"),
+      "Tsy azo ny tranonkalan’ny FJKM. Mila jerena ny aterineto.",
+    ).finally(() => setSearching(false));
   };
   return (
     <SettingRow

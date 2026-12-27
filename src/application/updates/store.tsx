@@ -11,6 +11,7 @@ import {
 import { isLater, type Release } from "../../domain/release";
 import { APP_VERSION, HAS_UPDATES, updates } from "../../infrastructure/updates";
 import { enter } from "../appearance/entrance";
+import { report } from "../journal";
 import { useToast } from "../toast";
 import { useKept } from "../useKept";
 import { useToday } from "../useNow";
@@ -37,12 +38,20 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
   const busy = useRef(false);
 
   useEffect(() => {
-    if (HAS_UPDATES) updates.confirm().catch(console.error);
+    if (HAS_UPDATES) updates.confirm().catch(report);
     if (isLater(APP_VERSION, version)) {
       enter().then(() => notify(`Vita ny fanavaozana : kinova ${APP_VERSION}.`));
     }
     setVersion(APP_VERSION);
   }, []);
+
+  const refuse = useCallback(
+    (words: string) => (error: unknown) => {
+      report(error);
+      notify(words);
+    },
+    [notify],
+  );
 
   /** Une seule tâche à la fois. */
   const during = useCallback(async (next: Activity, task: () => Promise<void>) => {
@@ -60,7 +69,7 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
   /** À l’ouverture, puis chaque jour au retour à l’écran ; sans réseau, rien ne se dit. */
   useEffect(() => {
     if (!HAS_UPDATES) return;
-    during("checking", async () => setRelease(await updates.check())).catch(() => {});
+    during("checking", async () => setRelease(await updates.check())).catch(report);
   }, [day, during]);
 
   const check = useCallback(() => {
@@ -68,8 +77,8 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
       const found = await updates.check();
       setRelease(found);
       if (!found) notify("Efa ny kinova farany no ampiasainao.");
-    }).catch(() => notify("Tsy azo ny GitHub. Mila jerena ny aterineto."));
-  }, [during, notify]);
+    }).catch(refuse("Tsy azo ny GitHub. Mila jerena ny aterineto."));
+  }, [during, notify, refuse]);
 
   const ready = release?.ready ?? false;
   const update = useCallback(() => {
@@ -81,8 +90,8 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
       failure = "Tsy tafapetraka ny kinova vaovao.";
       setActivity("installing");
       if (await updates.install()) await updates.restart();
-    }).catch(() => notify(failure));
-  }, [ready, during, notify]);
+    }).catch((error: unknown) => refuse(failure)(error));
+  }, [ready, during, refuse]);
 
   const stop = useCallback(() => void updates.stop(), []);
 

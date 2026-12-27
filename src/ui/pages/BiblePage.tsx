@@ -1,15 +1,14 @@
 import { useState } from "react";
+import { useBooks } from "../../application/content/texts";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { outline } from "../../application/plan/model";
 import { usePlan } from "../../application/plan/store";
 import { useShelf } from "../../application/shelf/store";
-import { useAsync } from "../../application/useAsync";
 import { useKept } from "../../application/useKept";
 import { useQueue } from "../../application/useQueue";
 import { booksNamed, type Testament } from "../../domain/bookGroups";
 import { kindOf } from "../../domain/entryKind";
 import type { Book, Entry } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Icon } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
 import { RecentChips } from "../molecules/RecentChips";
@@ -26,7 +25,7 @@ const RECENT = 4;
 export function BiblePage() {
   const location = useTabLocation("bible");
   const { go } = useNavigation();
-  const { data: books = [], error } = useAsync(api.books, []);
+  const { data: books = [], error } = useBooks();
   const { favorites, history } = useShelf();
   const { plan } = usePlan();
   const [draft, setDraft] = useState("");

@@ -289,6 +289,23 @@ textarea {
   color: #b3261e;
 }
 
+.failure {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 100dvh;
+  padding: 24px;
+}
+
+.journal {
+  max-height: 40vh;
+  overflow: auto;
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 :root[data-mode="dark"] .message--error {
   color: #f2b8b5;
 }

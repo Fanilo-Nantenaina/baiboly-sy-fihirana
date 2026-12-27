@@ -1,17 +1,12 @@
 import { useNavigation } from "../../application/navigation/store";
-import { useAsync } from "../../application/useAsync";
-import { useHour, useToday } from "../../application/useNow";
-import { api } from "../../infrastructure/api";
+import { useMomentHymns } from "../../application/content/suggestions";
 import { CardRail } from "../molecules/CardRail";
 import { entryCard } from "../molecules/entryCard";
 
 /** Chants du temps de l’Église et de l’heure, renouvelés avec eux. */
 export function MomentHymns() {
   const { open } = useNavigation();
-  const day = useToday();
-  const hour = useHour();
-  const now = useAsync(() => api.suggestions(day, hour), [day, hour]);
-  return (now.data ?? []).map(({ title, entries }) => (
+  return useMomentHymns().map(({ title, entries }) => (
     <CardRail
       key={title}
       title={title}

@@ -1,7 +1,6 @@
-import { useAsync } from "../../application/useAsync";
+import { usePassages } from "../../application/content/texts";
 import type { Selection } from "../../application/useSelection";
 import type { NamedReading } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Message } from "../atoms/Message";
 import { SegmentedControl } from "../molecules/SegmentedControl";
 import { PassageView } from "./PassageView";
@@ -22,11 +21,7 @@ export function ReadingText(props: ReadingTextProps) {
   const { choices, chosen, onChoose, selection, onPeek, onWhole } = props;
   const reading = choices.find(({ reference }) => reference === chosen) ?? choices[0];
   const { kind, label, reference, absent } = reading;
-  const reply = useAsync(
-    () => (absent ? Promise.resolve(null) : api.ask(reference, "bible")),
-    [reference, absent],
-  ).data;
-  const answer = reply?.answer;
+  const { passages } = usePassages(absent ? null : reference);
   return (
     <section className="service-reading">
       <h4 className="reading-title">{label ?? kind}</h4>
@@ -39,16 +34,15 @@ export function ReadingText(props: ReadingTextProps) {
         />
       )}
       {absent && <Message>{reference} : tsy ao amin’ity Baiboly ity.</Message>}
-      {answer?.type === "passages" &&
-        answer.value.map((passage) => (
-          <PassageView
-            key={passage.label}
-            passage={passage}
-            selection={selection}
-            onPeek={onPeek}
-            onWhole={onWhole}
-          />
-        ))}
+      {passages.map((passage) => (
+        <PassageView
+          key={passage.label}
+          passage={passage}
+          selection={selection}
+          onPeek={onPeek}
+          onWhole={onWhole}
+        />
+      ))}
     </section>
   );
 }

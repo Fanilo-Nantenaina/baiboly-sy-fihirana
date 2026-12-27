@@ -1,5 +1,4 @@
-import { useAsync } from "../../application/useAsync";
-import { api } from "../../infrastructure/api";
+import { usePassages } from "../../application/content/texts";
 import { Button } from "../atoms/Button";
 import { Sheet } from "../molecules/Sheet";
 
@@ -13,14 +12,9 @@ interface PeekSheetProps {
 
 /** Aperçu d’un renvoi, sans quitter la page lue. */
 export function PeekSheet({ query, onOpen, onClose }: PeekSheetProps) {
-  const reply = useAsync(
-    () => (query === null ? Promise.resolve(null) : api.ask(query, "bible")),
-    [query],
-  );
-  const answer = reply.data?.answer;
-  const passages = answer?.type === "passages" ? answer.value : [];
+  const { label, passages } = usePassages(query);
   return (
-    <Sheet title={reply.data?.entry?.label ?? query ?? ""} open={query !== null} onClose={onClose}>
+    <Sheet title={label ?? query ?? ""} open={query !== null} onClose={onClose}>
       {passages.map(({ label, verses }) => (
         <div key={label} className="peek">
           {verses.slice(0, VERSES_SHOWN).map(({ chapter, n, text }) => (

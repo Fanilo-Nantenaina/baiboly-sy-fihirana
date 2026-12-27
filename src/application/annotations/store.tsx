@@ -26,7 +26,7 @@ export function AnnotationsProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(() => track(api.annotations()).then(setVerses), []);
 
   useEffect(() => {
-    refresh().catch(console.error);
+    void refresh();
   }, [refresh]);
 
   const store = useMemo<AnnotationsStore>(() => {

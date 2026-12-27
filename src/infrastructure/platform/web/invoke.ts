@@ -1,3 +1,4 @@
+import { failureOf } from "../../../domain/failure";
 import type { Notice, Request } from "../../../web/shared/protocol";
 import { chooseBackup, restoreBackup, saveBackup } from "./backup";
 import { worker } from "./worker";
@@ -16,7 +17,7 @@ worker.addEventListener("message", ({ data }: MessageEvent<Notice>) => {
   if (!("id" in data)) return;
   const asked = pending.get(data.id);
   pending.delete(data.id);
-  if ("error" in data) asked?.reject(new Error(data.error));
+  if ("error" in data) asked?.reject(failureOf(data.error));
   else asked?.resolve(data.value);
 });
 

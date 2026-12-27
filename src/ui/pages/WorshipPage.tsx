@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { fromInputDate } from "../../application/calendar";
+import { useHymnThemes, useLiturgy, useSunday } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
 import { useSeries } from "../../application/church/useSeries";
 import type { Location } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
-import { UNKNOWN_SERIES } from "../../application/settings/model";
 import { useAnchors } from "../../application/useAnchors";
-import { useAsync } from "../../application/useAsync";
 import { useSelection } from "../../application/useSelection";
 import { worshipKey } from "../../application/worship/model";
 import { usePreparation } from "../../application/worship/usePreparation";
@@ -23,7 +22,6 @@ import {
   readingsOf,
   themesAt,
 } from "../../domain/worship";
-import { api } from "../../infrastructure/api";
 import { Message } from "../atoms/Message";
 import { SectionStrip } from "../molecules/SectionStrip";
 import { HymnSheet } from "../organisms/HymnSheet";
@@ -46,24 +44,18 @@ interface WorshipPageProps {
 export function WorshipPage({ date, location }: WorshipPageProps) {
   const { query } = location;
   const { go, up } = useNavigation();
-  const { profile, revision } = useChurch();
+  const { profile } = useChurch();
   const series = useSeries();
-  const setting = series ?? UNKNOWN_SERIES;
   const { preparation, prepare } = usePreparation(worshipKey(date, profile.id));
   const { service: chosen, occasion, hymns, texts = {} } = preparation;
   const selection = useSelection(date);
   const { current, place, reach } = useAnchors();
   const [typing, setTyping] = useState<string | null>(null);
   const [peeked, setPeeked] = useState<string | null>(null);
-  const day = useAsync(
-    () => api.sunday(fromInputDate(date)!, "forward", setting),
-    [date, setting, revision],
-  );
-  const themes = useAsync(
-    () => api.hymnThemes(fromInputDate(date)!, series),
-    [date, series, revision],
-  );
-  const services = useAsync(api.liturgy, []);
+  const from = fromInputDate(date)!;
+  const day = useSunday({ from, direction: "forward" });
+  const themes = useHymnThemes(from);
+  const services = useLiturgy();
   const all = services.data ?? [];
   const sunday = day.data;
   const readings = sunday ? knownReadings(sunday, series !== null) : [];
@@ -86,7 +78,7 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
       <HymnSlot
         query={hymns[id]}
         proposed={slot.hymns}
-        themes={themesAt(slot, themes.data ?? [])}
+        themes={themesAt(slot, themes)}
         onChoose={(query) => put(id, [query])}
         onType={() => setTyping(id)}
         onClear={() => clear(id)}

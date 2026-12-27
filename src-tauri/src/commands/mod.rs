@@ -3,6 +3,7 @@ pub mod annotations;
 pub mod backup;
 pub mod church;
 pub mod content;
+pub mod crash;
 pub mod plan;
 pub mod shelf;
 pub mod updates;

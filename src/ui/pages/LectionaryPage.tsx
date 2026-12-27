@@ -1,15 +1,12 @@
 import { Fragment } from "react";
 import { toInputDate } from "../../application/calendar";
+import { useLectionaryYear, useLectionaryYears } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
-import { useSeries } from "../../application/church/useSeries";
 import { useNavigation } from "../../application/navigation/store";
-import { useAsync } from "../../application/useAsync";
 import { useKept } from "../../application/useKept";
-import { useToday } from "../../application/useNow";
 import { formatMonth } from "../../domain/dates";
 import { byMonth, dayReferences, hymnsOf, yearLabel } from "../../domain/sunday";
 import type { DayReadings } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Heading } from "../atoms/Heading";
 import { ReferenceLine } from "../atoms/ReferenceLine";
 import { FilterStrip } from "../molecules/FilterStrip";
@@ -32,21 +29,16 @@ function Outline({ day, year }: { day: DayReadings; year: string }) {
 /** Le perikopa entier, d’un Avent à l’autre, année après année. */
 export function LectionaryPage() {
   const { go, up } = useNavigation();
-  const { profile, revision } = useChurch();
-  const series = useSeries();
-  const today = useToday();
+  const { profile } = useChurch();
   const [kept, keep] = useKept<string | null>(`lectionary.${profile.id}`, null);
-  const years = useAsync(() => api.lectionaryYears(today, series), [today, series, revision]);
+  const years = useLectionaryYears();
   const options = (years.data ?? []).map((year) => ({
     value: String(year.liturgical_year),
     content: yearLabel(year),
   }));
   const chosen = options.find(({ value }) => value === kept) ?? options[0];
   const shown = chosen?.value;
-  const year = useAsync(
-    () => (shown ? api.lectionaryYear(Number(shown), series) : Promise.resolve([])),
-    [shown, series, revision],
-  );
+  const year = useLectionaryYear(shown);
   return (
     <Screen
       title={`${profile.lectionary.title} manontolo`}

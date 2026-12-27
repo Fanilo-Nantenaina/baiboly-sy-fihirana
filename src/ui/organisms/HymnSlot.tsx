@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { useAsync } from "../../application/useAsync";
+import { useHymn } from "../../application/content/texts";
 import { stanzasOf } from "../../domain/proposedHymn";
 import type { HymnTheme, ProposedHymn } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { ContentCard } from "../atoms/ContentCard";
 import { Icon } from "../atoms/Icon";
@@ -27,17 +26,13 @@ interface HymnSlotProps {
 export function HymnSlot(props: HymnSlotProps) {
   const { query, proposed = [], themes, onChoose, onType, onClear } = props;
   const [whole, setWhole] = useState(false);
-  const reply = useAsync(
-    () => (query ? api.ask(query, "hymns") : Promise.resolve(null)),
-    [query],
-  ).data;
+  const hymn = useHymn(query);
   if (query) {
-    const answer = reply?.answer;
-    if (answer?.type !== "hymn") return null;
+    if (!hymn) return null;
     const stanzas = stanzasOf(proposed, query);
     return (
       <div className="hymn-slot">
-        <HymnView hymn={answer.value} only={whole ? undefined : stanzas} />
+        <HymnView hymn={hymn} only={whole ? undefined : stanzas} />
         <div className="hymn-slot__actions">
           <Button variant="chip" onClick={onType}>
             Ovana ny hira

@@ -68,7 +68,7 @@ export const NOTICES: Record<NoticeId, Notice> = {
     parts: [
       {
         title: "Izay voatahiry",
-        text: "Ny ankafizinao, ny lisitrao, ny marikao, ny naotinao, ny drafitra famakiana ary ny fikirana dia ao amin’ny findainao. Raha alefanao ny tahirin’i Android, dia raisiny ho ao amin’ny kaontinao manokana koa izany.",
+        text: "Ny ankafizinao, ny lisitrao, ny marikao, ny naotinao, ny drafitra famakiana ary ny fikirana dia ao amin’ny findainao. Raha alefanao ny tahirin’i Android, dia raisiny ho ao amin’ny kaontinao manokana koa izany. Voarakitra ao koa ny olana sendra ny app : tsy misy mandray izany raha tsy zarainao.",
       },
       {
         title: "Izay alaina amin’ny aterineto",

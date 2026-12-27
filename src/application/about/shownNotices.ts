@@ -19,7 +19,7 @@ const IN_BROWSER: Partial<Record<NoticeId, Notice>> = {
     parts: [
       {
         title: "Izay voatahiry",
-        text: "Ny ankafizinao, ny lisitrao, ny marikao, ny naotinao, ny drafitra famakiana ary ny fikirana dia ao amin’ity navigateur ity ihany. Tsy alefa na aiza na aiza izy ireo.",
+        text: "Ny ankafizinao, ny lisitrao, ny marikao, ny naotinao, ny drafitra famakiana ary ny fikirana dia ao amin’ity navigateur ity ihany. Tsy alefa na aiza na aiza izy ireo. Voarakitra ao koa ny olana sendra ny app : tsy misy mandray izany raha tsy zarainao.",
       },
       {
         title: "Izay alaina amin’ny aterineto",

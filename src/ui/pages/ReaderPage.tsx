@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useReply } from "../../application/content/texts";
+import { report } from "../../application/journal";
 import {
   stepInSequence,
   type Location,
@@ -8,13 +10,10 @@ import {
 import { useNavigation } from "../../application/navigation/store";
 import { readingOf } from "../../application/plan/model";
 import { useShelf } from "../../application/shelf/store";
-import { useAllArrived } from "../../application/useArrivals";
-import { useAsync } from "../../application/useAsync";
 import { useNeighbors } from "../../application/useNeighbors";
 import { useSelection } from "../../application/useSelection";
 import { useSwipe } from "../../application/useSwipe";
 import type { Scope } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { FavoriteButton } from "../molecules/FavoriteButton";
 import { Pager } from "../molecules/Pager";
 import { AnswerView } from "../organisms/AnswerView";
@@ -39,11 +38,7 @@ interface ReaderPageProps {
 export function ReaderPage({ location, headline }: ReaderPageProps) {
   const { go, open, replace, up } = useNavigation();
   const { record } = useShelf();
-  const allArrived = useAllArrived();
-  const reply = useAsync(
-    () => api.ask(location.query, SCOPES[location.tab]),
-    [location.query, allArrived],
-  );
+  const reply = useReply(location.query, SCOPES[location.tab]);
   const [peeked, setPeeked] = useState<string | null>(null);
   const [projecting, setProjecting] = useState(false);
   const direction = useRef<"none" | "previous" | "next">("none");
@@ -62,7 +57,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
 
   useEffect(() => {
     if (!entry) return;
-    const timer = setTimeout(() => record(entry), RECORD_AFTER_MS);
+    const timer = setTimeout(() => record(entry).catch(report), RECORD_AFTER_MS);
     return () => clearTimeout(timer);
   }, [entry?.query]);
 

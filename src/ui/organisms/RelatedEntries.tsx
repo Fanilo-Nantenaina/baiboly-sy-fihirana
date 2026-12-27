@@ -1,12 +1,9 @@
 import { toInputDate } from "../../application/calendar";
 import { formatDate } from "../../domain/dates";
-import { useSeries } from "../../application/church/useSeries";
+import { useRelated } from "../../application/content/suggestions";
 import type { Sequence } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
-import { useAsync } from "../../application/useAsync";
-import { useToday } from "../../application/useNow";
 import type { Kinship } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Icon } from "../atoms/Icon";
 import { CardRail } from "../molecules/CardRail";
 import { entryCard } from "../molecules/entryCard";
@@ -26,10 +23,7 @@ const TITLES: Record<Kinship, string> = {
 
 export function RelatedEntries({ query, onOpen }: RelatedEntriesProps) {
   const { go } = useNavigation();
-  const series = useSeries();
-  const day = useToday();
-  const related = useAsync(() => api.related(query), [query]).data ?? [];
-  const celebrations = useAsync(() => api.celebrations(query, day, series), [query, day, series]);
+  const { related, celebrations } = useRelated(query);
   return (
     <>
       {related.map(({ kind, entries }) => (
@@ -43,7 +37,7 @@ export function RelatedEntries({ query, onOpen }: RelatedEntriesProps) {
       ))}
       <CardRail
         title="Vakina amin’ny"
-        cards={(celebrations.data ?? []).map(({ name, date }) => ({
+        cards={celebrations.map(({ name, date }) => ({
           id: name,
           mark: <Icon name="sunday" inked />,
           title: name,

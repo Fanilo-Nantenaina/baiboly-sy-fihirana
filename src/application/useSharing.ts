@@ -1,5 +1,5 @@
 import { copyText, HAS_SHARE_SHEET, shareImage, shareText } from "../infrastructure/device";
-import { useToast } from "./toast";
+import { useAttempt } from "./useAttempt";
 
 export interface Shareable {
   title: string;
@@ -7,12 +7,7 @@ export interface Shareable {
 }
 
 export function useSharing() {
-  const notify = useToast();
-  const attempt = (action: Promise<string | null>) =>
-    action.then(
-      (message) => message && notify(message),
-      () => notify("Tsy nety ilay asa."),
-    );
+  const attempt = useAttempt();
   return {
     shareImage: (canvas: HTMLCanvasElement, name: string) =>
       attempt(

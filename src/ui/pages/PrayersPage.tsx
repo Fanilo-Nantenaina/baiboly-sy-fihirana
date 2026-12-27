@@ -1,10 +1,9 @@
 import { useChurch } from "../../application/church/store";
+import { usePrayers } from "../../application/content/texts";
 import { useNavigation } from "../../application/navigation/store";
-import { useAsync } from "../../application/useAsync";
 import { useKept } from "../../application/useKept";
 import { firstWords, prayerQuery } from "../../domain/prayers";
 import type { Prayer } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Heading } from "../atoms/Heading";
 import { FilterStrip } from "../molecules/FilterStrip";
 import { ListRow } from "../molecules/ListRow";
@@ -17,7 +16,7 @@ export function PrayersPage() {
   const { profile, profiles } = useChurch();
   const [kept, keep] = useKept<string | null>(`prayers.${profile.id}`, null);
   const church = profiles.find(({ id }) => id === kept)?.id ?? profile.id;
-  const { data: groups = [], error } = useAsync(() => api.prayers(church), [church]);
+  const { data: groups = [], error } = usePrayers(church);
   const [featured] = groups.flatMap(({ prayers }) => prayers);
   const read = (prayer: Prayer) =>
     go({ tab: "menu", page: "prayers", query: prayerQuery(church, prayer) });

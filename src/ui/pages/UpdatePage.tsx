@@ -1,6 +1,6 @@
 import { useNavigation } from "../../application/navigation/store";
 import { useUpdates } from "../../application/updates/store";
-import { APP_VERSION } from "../../infrastructure/updates";
+import { APP_VERSION } from "../../application/platform";
 import { Button } from "../atoms/Button";
 import { TitleBadge } from "../molecules/TitleBadge";
 import { ReleaseView } from "../organisms/ReleaseView";

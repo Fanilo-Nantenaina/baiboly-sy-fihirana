@@ -4,7 +4,7 @@ import { api } from "../infrastructure/api";
 import { toInputDate, today } from "./calendar";
 import { useRestart } from "./restart";
 import { readSettings, writeSettings } from "./settings/storage";
-import { useToast } from "./toast";
+import { useAttempt } from "./useAttempt";
 
 export interface Backup {
   busy: boolean;
@@ -17,21 +17,14 @@ export interface Backup {
 }
 
 export function useBackup(): Backup {
-  const notify = useToast();
+  const attempt = useAttempt();
   const restart = useRestart();
   const [busy, setBusy] = useState(false);
   const [chosen, setChosen] = useState<BackupInfo | null>(null);
 
-  const attempt = async (action: () => Promise<void>, failure: string) => {
+  const run = (action: () => Promise<string | void>, failed: string) => {
     setBusy(true);
-    try {
-      await action();
-    } catch (error) {
-      console.error(error);
-      notify(failure);
-    } finally {
-      setBusy(false);
-    }
+    void attempt(action(), failed).finally(() => setBusy(false));
   };
 
   return {
@@ -39,22 +32,22 @@ export function useBackup(): Backup {
     chosen,
     cancel: () => setChosen(null),
     save: () =>
-      attempt(async () => {
+      run(async () => {
         const info = { created: toInputDate(today()), settings: readSettings() };
-        if (await api.saveBackup(info)) notify("Voatahiry");
+        if (await api.saveBackup(info)) return "Voatahiry";
       }, "Tsy voatahiry ny angona."),
     choose: () =>
-      attempt(
+      run(
         async () => setChosen(await api.chooseBackup()),
         "Tsy tahirin’ity app ity io rakitra io.",
       ),
     confirm: () =>
-      attempt(async () => {
+      run(async () => {
         setChosen(null);
         const { settings } = await api.restoreBackup();
         writeSettings(settings);
         restart();
-        notify("Tafaverina ny tahiry");
+        return "Tafaverina ny tahiry";
       }, "Tsy tafaverina ny tahiry. Tsy niova ny angonao."),
   };
 }

@@ -11,6 +11,7 @@ import type { PlanProgress, PlanSpec } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { today } from "../calendar";
 import { track } from "../loading";
+import { useAsync } from "../useAsync";
 
 interface PlanStore {
   plan: PlanProgress | null;
@@ -27,7 +28,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === "visible") refresh().catch(console.error);
+      if (document.visibilityState === "visible") void refresh();
     };
     onVisible();
     document.addEventListener("visibilitychange", onVisible);
@@ -46,6 +47,10 @@ export function PlanProvider({ children }: { children: ReactNode }) {
 
   return <PlanContext.Provider value={store}>{children}</PlanContext.Provider>;
 }
+
+/** Ce que donnerait ce plan, avant de le commencer. */
+export const usePlanPreview = (spec: PlanSpec) =>
+  useAsync(() => api.previewPlan(spec, today()), [JSON.stringify(spec)]);
 
 export function usePlan(): PlanStore {
   const store = useContext(PlanContext);

@@ -33,7 +33,7 @@ export function ShelfProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(() => track(api.shelf()).then(setShelf), []);
 
   useEffect(() => {
-    refresh().catch(console.error);
+    void refresh();
   }, [refresh]);
 
   const store = useMemo<ShelfStore>(() => {

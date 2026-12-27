@@ -1,7 +1,5 @@
-import { useSettings } from "../../application/settings/store";
-import { useToast } from "../../application/toast";
+import { useReminders } from "../../application/settings/useReminders";
 import type { ReminderHours } from "../../domain/types";
-import { allowNotifications } from "../../infrastructure/device";
 import { Heading } from "../atoms/Heading";
 import { SegmentedControl } from "../molecules/SegmentedControl";
 import { SettingRow } from "../molecules/SettingRow";
@@ -22,12 +20,7 @@ const REMINDERS: { key: keyof ReminderHours; title: string; detail: string; hour
 ];
 
 export function ReminderSettings() {
-  const { settings, update } = useSettings();
-  const notify = useToast();
-  const choose = async (key: keyof ReminderHours, hour: number | null) => {
-    if (hour === null || (await allowNotifications())) update({ reminders: { [key]: hour } });
-    else notify("Mila avela hampahatsiahy ny app, ao amin’ny fikiran’ny finday.");
-  };
+  const { reminders, choose } = useReminders();
   return (
     <section className="settings-group">
       <Heading level={3}>Fampahatsiahivana</Heading>
@@ -39,8 +32,8 @@ export function ReminderSettings() {
               { value: null, label: "Tsia" },
               ...hours.map((hour) => ({ value: hour, label: `${hour} ora` })),
             ]}
-            value={settings.reminders[key]}
-            onChange={(hour) => void choose(key, hour).catch(console.error)}
+            value={reminders[key]}
+            onChange={(hour) => void choose(key, hour)}
           />
         </SettingRow>
       ))}

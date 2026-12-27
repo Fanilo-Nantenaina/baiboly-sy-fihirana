@@ -1,6 +1,7 @@
-import { Channel, invoke } from "@tauri-apps/api/core";
+import { Channel } from "@tauri-apps/api/core";
 import type { Release } from "../../../domain/release";
 import { ON_PHONE } from "./device";
+import { invoke } from "./invoke";
 
 /** Seul l’APK est publié. */
 export const HAS_UPDATES: boolean = ON_PHONE;

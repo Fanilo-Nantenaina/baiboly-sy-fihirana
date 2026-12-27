@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { api } from "../infrastructure/api";
 import { takeDestination } from "../infrastructure/device";
 import { today } from "./calendar";
+import { report } from "./journal";
 import type { Location } from "./navigation/model";
 import { useNavigation } from "./navigation/store";
 import { verseLocation } from "./navigation/verse";
@@ -22,7 +23,7 @@ export function useDestination() {
       const place = await placeOf(await takeDestination());
       if (place) go(place);
     };
-    const visit = () => void follow().catch(console.error);
+    const visit = () => void follow().catch(report);
     visit();
     document.addEventListener("visibilitychange", visit);
     return () => document.removeEventListener("visibilitychange", visit);

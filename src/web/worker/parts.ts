@@ -1,5 +1,6 @@
 /** Les textes : gardés sur l’appareil, téléchargés un à un, ceux qu’une page attend d’abord. */
 
+import { Failure } from "../../domain/failure";
 import { Arrival, complete, Gone } from "../shared/download";
 import type { Arrivals } from "../shared/protocol";
 
@@ -72,7 +73,8 @@ export class Parts {
     this.background?.abort();
     const brought = this.stored(name)
       .then((bytes) => bytes ?? this.download(name))
-      .then((bytes) => bytes ?? Promise.reject(new Error(name)));
+      .then((bytes) => bytes ?? Promise.reject(new Error(name)))
+      .catch((error: unknown) => Promise.reject(new Failure("network", `${name} : ${error}`)));
     const forget = () => {
       this.urgent.delete(name);
       this.tell();

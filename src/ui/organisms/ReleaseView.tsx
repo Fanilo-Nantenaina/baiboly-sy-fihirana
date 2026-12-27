@@ -1,5 +1,5 @@
 import { noteLines, type Release } from "../../domain/release";
-import { APP_VERSION } from "../../infrastructure/updates";
+import { APP_VERSION } from "../../application/platform";
 import { ContentCard } from "../atoms/ContentCard";
 import { TitleBadge } from "../molecules/TitleBadge";
 import { UpdateAction } from "../molecules/UpdateAction";

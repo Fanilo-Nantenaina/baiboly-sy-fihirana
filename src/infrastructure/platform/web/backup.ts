@@ -1,3 +1,4 @@
+import { Failure } from "../../../domain/failure";
 import type { BackupInfo } from "../../../domain/types";
 import { deliver } from "./files";
 
@@ -31,17 +32,26 @@ function pickFile(): Promise<File | null> {
   });
 }
 
+async function read(file: File): Promise<WebBackup> {
+  try {
+    const backup = JSON.parse(await file.text()) as WebBackup;
+    if (backup.format === FORMAT) return backup;
+  } catch (error) {
+    throw new Failure("backup", String(error));
+  }
+  throw new Failure("backup", "format inconnu");
+}
+
 export async function chooseBackup(): Promise<BackupInfo | null> {
   const file = await pickFile();
   if (!file) return null;
-  const backup = JSON.parse(await file.text()) as WebBackup;
-  if (backup.format !== FORMAT) throw new Error(`Sauvegarde inconnue : ${file.name}`);
-  chosen = backup;
-  return { created: backup.created, settings: backup.settings };
+  chosen = await read(file);
+  const { created, settings } = chosen;
+  return { created, settings };
 }
 
 export async function restoreBackup(replace: (kept: string) => Promise<unknown>) {
-  if (!chosen) throw new Error("Aucune sauvegarde choisie");
+  if (!chosen) throw new Failure("backup", "aucune sauvegarde choisie");
   const { created, settings, kept } = chosen;
   await replace(kept);
   chosen = null;

@@ -1,3 +1,4 @@
+import { failureOf, plain } from "../../domain/failure";
 import type { Notice, Opening, Request } from "../shared/protocol";
 import { Engine } from "./engine";
 import { Parts, type PartList } from "./parts";
@@ -52,9 +53,20 @@ class Desk {
     this.loaded.add(name);
   }
 
+  /** Une lecture en échec arrête tout : écrire par-dessus effacerait ce qui est enregistré. */
   private async refresh() {
-    const news = await this.saved.news().catch(() => null);
+    const news = await this.saved.news();
     if (news) this.engine.restore(news);
+  }
+
+  /** L’app ne montre jamais ce qui n’est pas enregistré. */
+  private async save() {
+    try {
+      await this.saved.write(this.engine.written());
+    } catch (error) {
+      this.engine.restore(this.saved.json);
+      throw error;
+    }
   }
 
   async answer(command: string, args: Record<string, unknown>): Promise<unknown> {
@@ -74,9 +86,9 @@ class Desk {
     const without = new Set<string>();
     for (;;) {
       const answer = this.engine.ask(command, args, [...without]);
-      if ("error" in answer) throw new Error(answer.error);
+      if ("error" in answer) throw failureOf(answer.error);
       if ("value" in answer) {
-        if (answer.changed) await this.saved.write(this.engine.written()).catch(console.error);
+        if (answer.changed) await this.save();
         return answer.value;
       }
       const bring = async (name: string) => this.load(name, await this.parts.bring(name));
@@ -112,7 +124,7 @@ class Desk {
   async kept(replacement: string | null): Promise<string> {
     if (replacement !== null) {
       this.engine.restore(replacement);
-      await this.saved.write(this.engine.written());
+      await this.save();
     }
     return this.engine.written();
   }
@@ -128,7 +140,7 @@ async function reply(id: number, value: Promise<unknown>) {
   try {
     say({ id, value: await value });
   } catch (error) {
-    say({ id, error: error instanceof Error ? error.message : String(error) });
+    say({ id, error: plain(error) });
   }
 }
 

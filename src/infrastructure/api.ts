@@ -88,6 +88,8 @@ export const api = {
   saveBackup: (info: BackupInfo) => invoke<boolean>("save_backup", { info }),
   chooseBackup: () => invoke<BackupInfo | null>("choose_backup"),
   restoreBackup: () => invoke<BackupInfo>("restore_backup"),
+  /** Ce qui a arrêté le moteur la dernière fois ; dit une seule fois. */
+  lastCrash: () => invoke<string | null>("last_crash"),
   publishAgenda: (from: CalendarDate, setting: SeriesSetting | null) =>
     invoke<void>("publish_agenda", { from, setting }),
 };

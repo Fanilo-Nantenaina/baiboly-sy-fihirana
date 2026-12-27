@@ -1,9 +1,8 @@
+import { useHymnals } from "../../application/content/texts";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { useShelf } from "../../application/shelf/store";
-import { useAsync } from "../../application/useAsync";
 import { useKept } from "../../application/useKept";
 import { hymnRefOf } from "../../domain/hymnEntry";
-import { api } from "../../infrastructure/api";
 import { Icon } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
 import { RecentChips } from "../molecules/RecentChips";
@@ -21,7 +20,7 @@ export function HymnsPage() {
   const location = useTabLocation("hymns");
   const { go } = useNavigation();
   const { favorites, history } = useShelf();
-  const { data: hymnals = [], error } = useAsync(api.hymnals, []);
+  const { data: hymnals = [], error } = useHymnals();
   const [chosen, setChosen] = useKept<string | undefined>("hymnal", undefined);
   const { query } = location;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;

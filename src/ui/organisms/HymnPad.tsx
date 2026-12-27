@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { useChurch } from "../../application/church/store";
-import { useAsync } from "../../application/useAsync";
+import { useHymnIndex } from "../../application/content/texts";
 import { useQueue } from "../../application/useQueue";
 import { hymnsTyped, PAD_DIGITS, reachableDigits } from "../../domain/hymnPad";
 import type { Hymnal } from "../../domain/types";
-import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { ChosenChips } from "../molecules/ChosenChips";
@@ -20,7 +19,7 @@ interface HymnPadProps {
 /** Pavé d’une main : un chant, ou tous ceux du tableau ajoutés un à un. */
 export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
   const [main] = useChurch().profile.hymnals;
-  const index = useAsync(() => api.hymnIndex(hymnal.id), [hymnal.id]).data ?? [];
+  const index = useHymnIndex(hymnal.id).data ?? [];
   const [digits, setDigits] = useState("");
   const [picked, setPicked] = useState<string>();
   const board = useQueue();

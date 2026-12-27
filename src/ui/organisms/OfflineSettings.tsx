@@ -1,7 +1,6 @@
-import { isComplete, useArrivals } from "../../application/useArrivals";
+import { gatherEverything, isComplete, useArrivals } from "../../application/useArrivals";
 import { percent } from "../../domain/percent";
 import { inMegabytes } from "../../domain/size";
-import { arrivals } from "../../infrastructure/arrivals";
 import { Button } from "../atoms/Button";
 import { Heading } from "../atoms/Heading";
 import { ProgressBar } from "../atoms/ProgressBar";
@@ -24,7 +23,7 @@ export function OfflineSettings() {
         <ProgressBar label="Soratra efa tonga" value={arrived} total={total} />
       )}
       {thrifty && !isComplete(state) && (
-        <Button variant="ghost" onClick={arrivals.everything}>
+        <Button variant="ghost" onClick={gatherEverything}>
           Alaina avokoa ny ambiny
         </Button>
       )}

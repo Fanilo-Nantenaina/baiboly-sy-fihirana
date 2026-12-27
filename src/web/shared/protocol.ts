@@ -1,3 +1,5 @@
+import type { PlainFailure } from "../../domain/failure";
+
 /** Ce que se disent la page et le travailleur qui tient le moteur et les textes. */
 
 export interface Opening {
@@ -31,7 +33,7 @@ export interface Arrivals {
 
 export type Notice =
   | { id: number; value: unknown }
-  | { id: number; error: string }
+  | { id: number; error: PlainFailure }
   | { arrivals: Arrivals }
   /** Le site a été republié : cette page en montre l’ancienne version. */
   | { outdated: true };

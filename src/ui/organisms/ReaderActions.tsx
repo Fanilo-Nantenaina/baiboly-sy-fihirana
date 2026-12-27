@@ -1,9 +1,9 @@
 import { useState } from "react";
+import { fullText } from "../../application/content/texts";
 import { TEXT_LIMITS } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { useSharing } from "../../application/useSharing";
-import type { Answer, Entry, VerseId } from "../../domain/types";
-import { api } from "../../infrastructure/api";
+import type { Answer, Entry } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { ActionRow } from "../molecules/ActionRow";
@@ -16,16 +16,6 @@ interface ReaderActionsProps {
   entry: Entry;
   answer: Answer;
   onProject: () => void;
-}
-
-function fullText(answer: Answer): Promise<string> {
-  if (answer.type === "hymn") return api.quoteHymn(answer.value.hymnal, answer.value.number);
-  if (answer.type === "prayer") return api.quotePrayer(answer.value.church, answer.value.id);
-  const passages = answer.type === "passages" ? answer.value : [];
-  const verses: VerseId[] = passages.flatMap(({ book, verses }) =>
-    verses.map(({ chapter, n }) => ({ book, chapter, n })),
-  );
-  return api.quoteVerses(verses).then(({ text }) => text);
 }
 
 export function ReaderActions({ entry, answer, onProject }: ReaderActionsProps) {
