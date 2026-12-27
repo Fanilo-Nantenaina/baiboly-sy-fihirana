@@ -1,121 +1,121 @@
 # Application
 
-Tauri 2 (Rust) + React/TypeScript. Le contenu est embarqué ; seuls le périkopa de la FJKM, publié au fil
+Tauri 2 (Rust) + React/TypeScript. Le contenu est embarqué ; seuls le périkopa de la FJKM, publié au fil
 des mois, et l’app elle-même se mettent à jour en ligne.
 
 ## Architecture
 
-- `crates/fihirana-core` — domaine, sans dépendance technique : livres et références, chants, calendrier
+- `crates/fihirana-core` — domaine, sans dépendance technique : livres et références, chants, calendrier
   liturgique, périkopa (`lectionary`), liturgie, profil d’église (`profile`), requête unique (`query`,
   avec l’entrée précédente et suivante), tableau des chants d’un culte (`board`), renvois du livre
   (`citations`), chants d’un passage (`related`), citation de versets (`quote`), verset du jour (`daily`), fêtes
   d’un mois (`month`), chants proposés pour un jour (`proposals`), plan de lecture
-  (`plan`) : étapes équilibrées en nombre de versets, étape du jour = première non lue, date de fin
-  recalculée ; ports `ContentRepository`, `ShelfRepository` (favoris, historique, listes),
+  (`plan`) : étapes équilibrées en nombre de versets, étape du jour = première non lue, date de fin
+  recalculée ; ports `ContentRepository`, `ShelfRepository` (favoris, historique, listes),
   `PlanRepository` et `AnnotationRepository` (couleur et note de chaque verset).
-- `crates/fihirana-store` — adaptateurs SQLite des ports : le pack en lecture seule, et `user.sqlite`
+- `crates/fihirana-store` — adaptateurs SQLite des ports : le pack en lecture seule, et `user.sqlite`
   pour les données de l’utilisateur.
 - `crates/tauri-plugin-device` — partage d’un texte ou d’une image, écran maintenu allumé, choix de documents,
   widgets et rappels. Ces derniers lisent `agenda.json` et `verses.json`, écrits par l’app à chaque ouverture.
 - `crates/fihirana-sources` — lecture des références telles que les Églises les écrivent (abréviations,
-  numérotation hébraïque des psaumes) et des pages où la FJKM publie son périkopa ; sert à l’import comme à l’app.
+  numérotation hébraïque des psaumes) et des pages où la FJKM publie son périkopa ; sert à l’import comme à l’app.
 - `crates/fihirana-import` — assainissement des sources et génération de `content/fihirana.sqlite`.
-- `src-tauri` — couche application (`Library`) et commandes Tauri ; le pack est intégré au binaire puis
+- `src-tauri` — couche application (`Library`) et commandes Tauri ; le pack est intégré au binaire puis
   installé dans le dossier de données de l’app à chaque nouvelle version du contenu.
-- `src-tauri/src/updates` — nouvelles versions de l’app : lecture de la dernière release, téléchargement, vérification.
-- `src` — interface : `domain` (types), `infrastructure` (appels Tauri), `application` (réglages,
+- `src-tauri/src/updates` — nouvelles versions de l’app : lecture de la dernière release, téléchargement, vérification.
+- `src` — interface : `domain` (types), `infrastructure` (appels Tauri), `application` (réglages,
   navigation, étagère, annotations, gestes), `ui` en atomic design (`atoms`, `molecules`, `organisms`, `templates`, `pages`).
 
 ## Navigation
 
-Tout ce qui s’ouvre est une `Entry` dont `query` est une saisie valide de la barre unique : favoris,
+Tout ce qui s’ouvre est une `Entry` dont `query` est une saisie valide de la barre unique : favoris,
 historique, listes et résultats se rouvrent donc par le même chemin (`ReaderPage`). Chaque page est une
-`Location` empilée dans l’historique du navigateur, que le bouton retour d’Android dépile ; une surcouche
+`Location` empilée dans l’historique du navigateur, que le bouton retour d’Android dépile ; une surcouche
 ouverte (feuille, sélection, projection) se ferme avant.
 
-Dans les onglets Baiboly et Fihirana, `ask` reçoit la portée de l’onglet (`bible`, `hymns`) : la même barre
-n’y répond qu’avec leur contenu. Baiboly descend du livre au chapitre, puis au verset ou à l’intervalle ; le
+Dans les onglets Baiboly et Fihirana, `ask` reçoit la portée de l’onglet (`bible`, `hymns`) : la même barre
+n’y répond qu’avec leur contenu. Baiboly descend du livre au chapitre, puis au verset ou à l’intervalle ; le
 chapitre entier reste à un appui, et s’ouvre au verset déjà lu.
 
 La barre du bas reste visible sur chaque page. Son dernier onglet, Menio (`MenuList`), réunit tout ce qui n’a pas
-le sien : culte à suivre, cérémonies de l’Église, plan de lecture, lectures récentes, favoris, listes, marques,
+le sien : culte à suivre, cérémonies de l’Église, plan de lecture, lectures récentes, favoris, listes, marques,
 réglages. Il s’ouvre toujours en entier, et la flèche d’une page de menu ramène d’où l’on vient (`isDetour`), au
-même endroit : une lecture ouverte depuis une cérémonie la recouvre sans la fermer (`covered` de `Screen`).
+même endroit : une lecture ouverte depuis une cérémonie la recouvre sans la fermer (`covered` de `Screen`).
 
 ## Églises
 
-Le document `profiles` du pack décrit chaque Église : ses recueils (le premier répond à un numéro seul), ses
+Le document `profiles` du pack décrit chaque Église : ses recueils (le premier répond à un numéro seul), ses
 lectures, sa liturgie, ses chants du moment. `Church` ouvre celle que les réglages ont choisie, et le pack ne
 montre plus que ses recueils (`show_only`). Aucun nom d’Église n’est écrit dans le cœur.
 
-Trois façons de fixer les lectures, derrière le même port `Lectionary` :
+Trois façons de fixer les lectures, derrière le même port `Lectionary` :
 
-- `SeriesLectionary` (FLM) : trois séries, une par an. Le profil donne la série d’une année connue (III en
-  2026-2027), les autres s’en déduisent ; le lecteur peut en choisir une autre ;
-- `RomanLectionary` (Katolika) : années A, B, C, dates calculées par `calendar/roman.rs` ;
-- `DatedLectionary` (FJKM) : jours publiés un à un. L’app lit les pages publiées une fois par semaine, et chaque
-  jour quand il lui reste moins de deux mois de lectures ; sans réseau, elle garde ce qu’elle a. L’Église abrège
-  ses titres de mille façons : `fihirana-sources/src/fjkm/title.rs` les écrit en entier, et garde le rang publié.
+- `SeriesLectionary` (FLM) : trois séries, une par an. Le profil donne la série d’une année connue (III en
+  2026-2027), les autres s’en déduisent ; le lecteur peut en choisir une autre ;
+- `RomanLectionary` (Katolika) : années A, B, C, dates calculées par `calendar/roman.rs` ;
+- `DatedLectionary` (FJKM) : jours publiés un à un. L’app lit les pages publiées une fois par semaine, et chaque
+  jour quand il lui reste moins de deux mois de lectures ; sans réseau, elle garde ce qu’elle a. L’Église abrège
+  ses titres de mille façons : `fihirana-sources/src/fjkm/title.rs` les écrit en entier, et garde le rang publié.
 
 ## Litorjia
 
-La page demande d’abord si la Sainte-Cène a lieu, puis ne montre que les parties de ce culte ; le choix reste
-modifiable en tête de page. L’import lit la règle dans le livre : la Sainte-Cène s’ouvre à son titre, et la fin
-du culte ordinaire commence à la rubrique « Raha tsy misy fandraisana… » (`occasion` de chaque partie).
+La page demande d’abord si la Sainte-Cène a lieu, puis ne montre que les parties de ce culte ; le choix reste
+modifiable en tête de page. L’import lit la règle dans le livre : la Sainte-Cène s’ouvre à son titre, et la fin
+du culte ordinaire commence à la rubrique « Raha tsy misy fandraisana… » (`occasion` de chaque partie).
 
 Une Église dont la liturgie n’est pas dans le pack n’a pas d’onglet Litorjia.
 
-Une cérémonie à part du culte, comme l’enterrement (Fandevenana), est un `rite` du profil : elle a sa ligne dans
+Une cérémonie à part du culte, comme l’enterrement (Fandevenana), est un `rite` du profil : elle a sa ligne dans
 Menio et la même présentation que la liturgie (`BookletPage`).
 
 Les passages cités par le livre s’ouvrent en aperçu (`links` de chaque parole, posés à l’import par
 `liturgy_sources.rs`).
 
-Dans le fichier d’une liturgie, une ligne `@` marque ce que le jour y apporte (`slots`) : `@ hira` pour un
+Dans le fichier d’une liturgie, une ligne `@` marque ce que le jour y apporte (`slots`) : `@ hira` pour un
 chant, `@ vakiteny: Testamenta Taloha, Epistily` pour les lectures de ces natures. `@ hira: 242:4 ; 473` donne en
-plus les chants que le livre propose, et la strophe à chanter : seule celle-ci s’affiche, le chant entier reste à
+plus les chants que le livre propose, et la strophe à chanter : seule celle-ci s’affiche, le chant entier reste à
 un appui.
 
 ## Suivre un culte
 
-« Araho ny fotoam-pivavahana », sur la page d’un jour, réunit tout le culte sur une seule page (`WorshipPage`) :
+« Araho ny fotoam-pivavahana », sur la page d’un jour, réunit tout le culte sur une seule page (`WorshipPage`) :
 les paroles de la liturgie, les lectures en entier et les chants, chacun à sa place. Un chant se choisit parmi
-ceux du jour ou au pavé ; plusieurs numéros saisis d’affilée, comme au tableau, remplissent les places suivantes
+ceux du jour ou au pavé ; plusieurs numéros saisis d’affilée, comme au tableau, remplissent les places suivantes
 dans l’ordre. Le choix est gardé par date et par Église (`application/worship`). Sans liturgie dans le pack, la
 page présente les chants puis les lectures (`plainOrder`).
 
 ## Verset du jour
 
-La liste est écrite à la main dans les sources (`corrections/andinin-teny.txt`) : une référence par ligne, sous
+La liste est écrite à la main dans les sources (`corrections/andinin-teny.txt`) : une référence par ligne, sous
 `== andavanandro` ou sous un temps de l’Église (`== advent`, `== passion`…), qui prend alors sa place. L’import
 signale toute référence absente de cette Baiboly et repère le titre imprimé dans le premier verset d’un psaume.
-`daily::verse` choisit d’après la date seule : accueil, widget et rappel montrent le même verset, hors ligne.
+`daily::verse` choisit d’après la date seule : accueil, widget et rappel montrent le même verset, hors ligne.
 
-Un verset se partage en texte ou en image (`application/verseImage`) : dessin sur un canevas aux couleurs de
+Un verset se partage en texte ou en image (`application/verseImage`) : dessin sur un canevas aux couleurs de
 l’apparence, dans la plus grande écriture qui tienne.
 
 ## Rappels
 
 La veille d’un dimanche ou d’une fête, et chaque jour pour le verset, à l’heure choisie dans Fikirana. `Reminders`
 programme une alarme exacte par rappel, la reprogramme après chaque sonnerie, au redémarrage du téléphone et après
-une mise à jour de l’app. Les rappels forment un groupe qui ouvre la page du dernier : celui qu’Android crée de
+une mise à jour de l’app. Les rappels forment un groupe qui ouvre la page du dernier : celui qu’Android crée de
 lui-même ouvrirait l’app sans page.
 
 ## Rapprochements
 
-L’import compare une fois pour toutes les textes entre eux (`fihirana-import/src/kinship.rs` : mots rares et
-suites de deux mots) et range le résultat dans le pack ; l’app ne fait que le lire, hors ligne.
+L’import compare une fois pour toutes les textes entre eux (`fihirana-import/src/kinship.rs` : mots rares et
+suites de deux mots) et range le résultat dans le pack ; l’app ne fait que le lire, hors ligne.
 
-- **Versets entre eux** : un verset seul doit être presque identique, une suite de versets se confirme
+- **Versets entre eux** : un verset seul doit être presque identique, une suite de versets se confirme
   elle-même, les formules répétées sont écartées. Les renvois imprimés comptent dans les deux sens.
-- **Chants et versets** : une strophe qui reprend un verset, ou la référence donnée par le recueil.
-- **Chants entre eux** : même partie du recueil, paroles proches, ou chantés ensemble dans le périkopa. Les
+- **Chants et versets** : une strophe qui reprend un verset, ou la référence donnée par le recueil.
+- **Chants entre eux** : même partie du recueil, paroles proches, ou chantés ensemble dans le périkopa. Les
   chants d’une Église ne renvoient qu’à ses recueils.
-- **Passages et fêtes** : prochaines dates où le périkopa les fait lire, selon l’andiany s’il y en a ; quand les
+- **Passages et fêtes** : prochaines dates où le périkopa les fait lire, selon l’andiany s’il y en a ; quand les
   lectures sont publiées au fil des mois, les jours passés complètent.
-- **Chants proposés** : quand l’Église ne donne pas de chants, ceux qui reprennent les lectures, puis ceux qu’une
-  Église au même recueil leur associe (`Pairings::borrowing`) ; ils sont annoncés comme « Hira mifanaraka ».
-- **Accueil** : chants du temps de l’Église et de l’heure (`moments`), renouvelés chaque jour. Les plages de
+- **Chants proposés** : quand l’Église ne donne pas de chants, ceux qui reprennent les lectures, puis ceux qu’une
+  Église au même recueil leur associe (`Pairings::borrowing`) ; ils sont annoncés comme « Hira mifanaraka ».
+- **Accueil** : chants du temps de l’Église et de l’heure (`moments`), renouvelés chaque jour. Les plages de
   numéros viennent du profil d’église. La date et l’heure sont relues à chaque retour à l’écran (`useNow`).
 
 ## Ouverture
@@ -131,39 +131,39 @@ jusqu’à la première image de la page. Avec le mouvement réduit, l’icône 
 
 ## Présentation
 
-Un seul vocabulaire, quel que soit le contenu :
+Un seul vocabulaire, quel que soit le contenu :
 
-- `TitleBadge` : l’étiquette de ce qui se lit (passage, chant, dimanche, office) ;
-- `ContentCard` : le texte, avec son étiquette posée sur le bord (strophe, voix, nature de la lecture) ;
-- `.summary` : les résumés du livre et les titres, en italique (`--display` : Bell MT si l’appareil l’a,
-  sinon Baskervville, sous licence OFL, embarquée) ;
-- `.list`, `LinkCard`, `Pager` : ce qui s’ouvre.
+- `TitleBadge` : l’étiquette de ce qui se lit (passage, chant, dimanche, office) ;
+- `ContentCard` : le texte, avec son étiquette posée sur le bord (strophe, voix, nature de la lecture) ;
+- `.summary` : les résumés du livre et les titres, en italique (`--display` : Bell MT si l’appareil l’a,
+  sinon Baskervville, sous licence OFL, embarquée) ;
+- `.list`, `LinkCard`, `Pager` : ce qui s’ouvre.
 
-Les livres numérotés s’écrivent en chiffres romains ; la saisie accepte les deux écritures.
+Les livres numérotés s’écrivent en chiffres romains ; la saisie accepte les deux écritures.
 
 ## Sauvegarde
 
-« Tahiry » copie `user.sqlite` entier (`VACUUM INTO`) avec la table `backup_meta` : format, date, réglages.
+« Tahiry » copie `user.sqlite` entier (`VACUUM INTO`) avec la table `backup_meta` : format, date, réglages.
 Toute nouvelle table est donc sauvegardée sans code. La restauration vérifie le fichier, remplace en une
-transaction les tables communes, puis les relit ; une table absente de la sauvegarde garde ses données.
+transaction les tables communes, puis les relit ; une table absente de la sauvegarde garde ses données.
 
 ## Mise à jour
 
 À chaque ouverture, puis chaque jour au retour à l’écran, l’app lit la dernière release du dépôt GitHub. Une
-version plus récente, avec un APK pour ce processeur, s’annonce en tête de l’accueil et par un point sur Menio ; sans
+version plus récente, avec un APK pour ce processeur, s’annonce en tête de l’accueil et par un point sur Menio ; sans
 réseau, rien ne se dit. Menio › Fanavaozana permet aussi de vérifier à la main. Rien ne se télécharge sans un appui.
 
 Le téléchargement reprend là où une coupure l’a laissé, même après une fermeture de l’app (`updates/download.rs`). Le
-fichier doit avoir la taille et l’empreinte SHA-256 données par GitHub ; l’installateur d’Android (`Installer.kt`) vérifie
+fichier doit avoir la taille et l’empreinte SHA-256 données par GitHub ; l’installateur d’Android (`Installer.kt`) vérifie
 ensuite la signature, la même que celle de l’app installée, et demande l’accord de l’utilisateur. Les données restent.
 
-Publier une version : l’augmenter dans `package.json` et `Cargo.toml`, envoyer le commit, puis
+Publier une version : l’augmenter dans `package.json` et `Cargo.toml`, envoyer le commit, puis
 
 ```
 pwsh -Command "& ./scripts/release.ps1 -Notes <nouveautés.txt>"
 ```
 
-Le nom de chaque APK finit par son architecture (`-arm64.apk`) : l’app choisit le sien d’après cette fin. Une copie du
+Le nom de chaque APK finit par son architecture (`-arm64.apk`) : l’app choisit le sien d’après cette fin. Une copie du
 projet suit ses propres releases avec `BAIBOLY_RELEASES`, l’adresse `releases/latest` de son API, définie à la compilation.
 
 ## Construire
@@ -174,5 +174,5 @@ pnpm install
 pnpm tauri dev
 ```
 
-Android : SDK Android, NDK et cibles Rust Android installés, puis `pnpm tauri android init` et
+Android : SDK Android, NDK et cibles Rust Android installés, puis `pnpm tauri android init` et
 `pnpm tauri android dev`.

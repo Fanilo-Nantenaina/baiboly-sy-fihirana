@@ -72,7 +72,7 @@ export function SundayPage() {
         <Button
           variant="chip"
           className="pager__date"
-          aria-label={`Ovay ny daty : ${formatDay(date)}`}
+          aria-label={`Ovay ny daty : ${formatDay(date)}`}
           onClick={() => setPicking(true)}
         >
           {formatDay(date)} <Icon name="down" />
@@ -94,7 +94,7 @@ export function SundayPage() {
         <>
           {!series && (
             <Message>
-              Andiany fahafiry no ampiasain’ny fiangonanao amin’ity taona litorjika ity ?
+              Andiany fahafiry no ampiasain’ny fiangonanao amin’ity taona litorjika ity ?
             </Message>
           )}
           <SeriesPicker

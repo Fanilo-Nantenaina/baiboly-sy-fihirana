@@ -1,5 +1,6 @@
 //! Chants catholiques : un même chant se trouve souvent dans plusieurs livres, à une page donnée.
 
+mod marks;
 mod markup;
 
 use super::model::{Hymn, Hymnal, Stanza};

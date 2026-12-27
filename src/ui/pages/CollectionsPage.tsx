@@ -14,7 +14,7 @@ export function CollectionsPage() {
     <Screen title="Lisitra" onBack={up} scrollKey="collections">
       {collections.length === 0 && (
         <Message>
-          Omano mialoha ny hiran’ny fotoana : omeo anarana ny lisitra, dia ampio ny hira avy eo
+          Omano mialoha ny hiran’ny fotoana : omeo anarana ny lisitra, dia ampio ny hira avy eo
           am-pamakiana azy.
         </Message>
       )}

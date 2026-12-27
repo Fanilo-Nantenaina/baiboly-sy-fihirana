@@ -30,7 +30,7 @@ export function PlanSteps({ title, steps, preview, onOpen, onMark }: PlanStepsPr
             onSelect={() => onOpen(step)}
             trailing={
               <CheckButton
-                label={`Voavaky : ${step.query}`}
+                label={`Voavaky : ${step.query}`}
                 checked={step.done}
                 onChange={(done) => onMark(step, done)}
               />

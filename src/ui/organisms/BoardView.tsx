@@ -24,7 +24,7 @@ export function BoardView({ board, onOpen }: BoardViewProps) {
   };
   return (
     <section className="board">
-      {missing.length > 0 && <Message>Tsy hita : {missing.join(", ")}.</Message>}
+      {missing.length > 0 && <Message>Tsy hita : {missing.join(", ")}.</Message>}
       <ol className="list">
         {entries.map(({ query, label, detail }, position) => (
           <ListRow

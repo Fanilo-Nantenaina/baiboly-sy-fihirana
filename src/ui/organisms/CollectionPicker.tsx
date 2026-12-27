@@ -10,7 +10,7 @@ export function CollectionPicker({ entry, onDone }: { entry: Entry; onDone: () =
   const notify = useToast();
   const finish = (action: Promise<unknown>, name: string) =>
     action.then(() => {
-      notify(`Tafiditra ao amin’ny « ${name} »`);
+      notify(`Tafiditra ao amin’ny « ${name} »`);
       onDone();
     });
   return (

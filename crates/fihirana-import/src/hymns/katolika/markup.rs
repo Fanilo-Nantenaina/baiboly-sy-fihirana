@@ -1,6 +1,8 @@
 //! Blocs de vers d’une page du site : numéro, gras et retours à la ligne.
 
+use super::marks;
 use crate::text::{clean_inline, is_left_open};
+use fihirana_sources::html::entity;
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -8,7 +10,7 @@ const BOLD_ON: char = '\u{1}';
 const BOLD_OFF: char = '\u{2}';
 
 static NUMBERED: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"^(\d{1,2})\s*(?:[-–.)/]+\s*|\s+)(.*)$"));
+    LazyLock::new(|| regex(r"^(\d{1,2})\s*(?:[-–.…)/]+\s*|\s+)(.*)$"));
 static REFERENCE: LazyLock<Regex> =
     LazyLock::new(|| regex(r"^\(?(?:I{1,3}|[1-3])?\s?\p{L}+\.? ?\d+[^\p{L}]*\)?\.?$"));
 static REFRAIN: LazyLock<Regex> = LazyLock::new(|| {
@@ -23,6 +25,17 @@ static STRONG: LazyLock<Regex> =
     LazyLock::new(|| regex(r"(?i)<(/?)(?:strong|b|em|i)(?:\s[^>]*)?>"));
 static TAG: LazyLock<Regex> = LazyLock::new(|| regex(r"<[^>]*>"));
 static ENTITY: LazyLock<Regex> = LazyLock::new(|| regex(r"&(#?\w+);"));
+/// « miskatolika.orgondrotra » : le site met son nom jusque dans les mots.
+static OWN_NAME: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(\p{L})[\x01\x02]*katolika\.org[\x01\x02]*(\p{L})"));
+/// Un bloc ouvert à la suite d’un vers le termine.
+static OPENING: LazyLock<Regex> = LazyLock::new(|| regex(r"(?i)([^>\s])\s*<div[^>]*>"));
+/// « hadisoakoIfonako » : le site a perdu le retour à la ligne.
+static GLUED: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(\p{Ll}{3}[.,!?]?|\bRy)(\p{Lu}[\p{Ll}’'])"));
+/// « …manamasina antsika. 4. Andeha isika »
+static NUMBER_INSIDE: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(\p{Ll}{4}[.;!?]|\(indroa\))\s+(\d{1,2}\.?\s+\p{Lu})"));
 
 fn regex(pattern: &str) -> Regex {
     Regex::new(pattern).expect("regex valide")
@@ -35,42 +48,11 @@ pub struct Block {
     pub lines: Vec<String>,
 }
 
-fn entity(name: &str) -> Option<char> {
-    Some(match name {
-        "nbsp" => ' ',
-        "amp" => '&',
-        "lt" => '<',
-        "gt" => '>',
-        "quot" => '"',
-        "rsquo" | "lsquo" => '’',
-        "laquo" => '«',
-        "raquo" => '»',
-        "ldquo" | "rdquo" => '"',
-        "hellip" => '…',
-        "ndash" | "mdash" => '–',
-        "agrave" => 'à',
-        "acirc" => 'â',
-        "eacute" => 'é',
-        "egrave" => 'è',
-        "ecirc" => 'ê',
-        "icirc" => 'î',
-        "igrave" => 'ì',
-        "ocirc" => 'ô',
-        "Ocirc" => 'Ô',
-        "ograve" => 'ò',
-        "ocute" | "oacute" => 'ó',
-        "ntilde" => 'ñ',
-        "ugrave" => 'ù',
-        "ucirc" => 'û',
-        "ccedil" => 'ç',
-        _ => char::from_u32(name.strip_prefix('#')?.parse().ok()?)?,
-    })
-}
-
 fn plain(html: &str) -> String {
     let flat = html
         .replace(['\n', '\r', '\t'], " ")
         .replace("(|z ", "(Iz ");
+    let flat = OPENING.replace_all(&flat, "$1<br>");
     let broken = BREAK.replace_all(&flat, "\n");
     let paragraphs = BLOCK_END.find_iter(&broken).count();
     let one_verse_each = BREAK.find_iter(&flat).count() < paragraphs;
@@ -79,11 +61,13 @@ fn plain(html: &str) -> String {
         if tag[1].is_empty() { BOLD_ON } else { BOLD_OFF }.to_string()
     });
     let bare = TAG.replace_all(&marked, "");
-    ENTITY
-        .replace_all(&bare, |found: &regex::Captures| {
-            entity(&found[1]).map_or_else(|| found[0].to_owned(), String::from)
-        })
-        .into_owned()
+    let read = ENTITY.replace_all(&bare, |found: &regex::Captures| {
+        entity(&found[1]).map_or_else(|| found[0].to_owned(), String::from)
+    });
+    let own = OWN_NAME.replace_all(&read, "$1$2");
+    let several = GLUED.find_iter(&own).count() > 1;
+    let cut = GLUED.replace_all(&own, if several { "$1\n$2" } else { "$1 $2" });
+    NUMBER_INSIDE.replace_all(&cut, "$1\n\n$2").into_owned()
 }
 
 pub fn is_reference(line: &str) -> bool {
@@ -124,7 +108,10 @@ pub fn blocks(html: &str) -> Vec<Block> {
                 }
             }
         }
-        let text = clean_inline(&text);
+        let text = clean_inline(&marks::spelled_out(&text));
+        if text.contains("katolika.org/") {
+            continue;
+        }
         if !text.chars().any(char::is_alphanumeric) {
             open = false;
             continue;
@@ -179,5 +166,53 @@ pub fn blocks(html: &str) -> Vec<Block> {
         }
     }
     out.retain(|block| !block.lines.is_empty());
+    for block in &mut out {
+        block.lines = marks::bracketed(&block.lines);
+    }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lines(html: &str) -> Vec<Vec<String>> {
+        blocks(html).into_iter().map(|block| block.lines).collect()
+    }
+
+    #[test]
+    fn lost_line_breaks_are_restored() {
+        assert_eq!(
+            lines("Maro ny hadisoakoIfonako aminaoTsy nanaraka"),
+            [["Maro ny hadisoako", "Ifonako aminao", "Tsy nanaraka"]]
+        );
+        assert_eq!(
+            lines("Masina ny TompoAndriamanitra"),
+            [["Masina ny Tompo Andriamanitra"]]
+        );
+        assert_eq!(
+            lines("Avia manamasina antsika. 4. Andeha isika"),
+            [["Avia manamasina antsika."], ["Andeha isika"]]
+        );
+        assert_eq!(
+            lines("Derainay )<div>Ry Tompo</div>"),
+            [["Derainay", "Ry Tompo"]]
+        );
+    }
+
+    #[test]
+    fn the_site_name_leaves_the_word_it_cut() {
+        assert_eq!(
+            lines("mis<strong>katolika.org</strong>ondrotra !<br>Naoty: https://katolika.org/x"),
+            [["misondrotra\u{202F}!"]]
+        );
+    }
+
+    #[test]
+    fn accents_written_in_code_are_letters() {
+        assert_eq!(
+            lines("et&yacute; an-tany et&yacute;,"),
+            [["etý an-tany etý,"]]
+        );
+    }
 }

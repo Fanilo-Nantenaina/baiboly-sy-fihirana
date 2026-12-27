@@ -57,7 +57,7 @@ fn is_orphan(previous: &str, line: &str) -> bool {
 }
 
 fn is_syllable_break(line: &str) -> bool {
-    line.ends_with('-') && !line.ends_with("--")
+    line.ends_with('-')
 }
 
 fn continues(previous: &str, line: &str) -> bool {

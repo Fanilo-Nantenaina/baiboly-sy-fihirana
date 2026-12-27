@@ -2,7 +2,7 @@
 
 use crate::model::{BreakKind, Verse};
 
-const UNFINISHED: [char; 6] = [',', ';', ':', ' ', '\u{a0}', '\u{202f}'];
+const UNFINISHED: [char; 7] = [',', ';', ':', '–', ' ', '\u{a0}', '\u{202f}'];
 
 /// « … tia Azy (Isa. 64. 3) » : le renvoi ne se lit pas à voix haute.
 fn without_citations(text: &str) -> String {

@@ -34,7 +34,7 @@ export function OccasionPicker({ sections, value, onChange }: OccasionPickerProp
   });
   return (
     <>
-      <Message>Misy Fanasan’ny Tompo ve amin’ity fotoam-pivavahana ity ?</Message>
+      <Message>Misy Fanasan’ny Tompo ve amin’ity fotoam-pivavahana ity ?</Message>
       <ChoiceCards label="Fanasan’ny Tompo" choices={choices} value={value} onChange={onChange} />
     </>
   );

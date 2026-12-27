@@ -6,7 +6,6 @@ mod misprints_table;
 pub mod model;
 pub mod mybible;
 pub mod page_layout;
-mod punctuation;
 mod punctuation_table;
 pub mod repairs;
 
@@ -18,13 +17,8 @@ use misprints_table::MISPRINTS;
 use model::{Book, Chapter, Verse};
 use mybible::{RawBook, RawChapter};
 use punctuation_table::PUNCTUATION;
-use regex::Regex;
 use repairs::Tags;
 use std::borrow::Cow;
-use std::sync::LazyLock;
-
-static MISSING_SPACE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(\p{Ll})([.!?;:])(\p{Lu})").expect("regex valide"));
 
 /// La source recopie le dernier verset de chaque chapitre à la fin de l’avant-dernier.
 pub fn strip_duplicated_tail(chapter: &mut RawChapter) -> usize {
@@ -126,19 +120,7 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
                     report.fixed("Baiboly : intertitre séparé du texte");
                 }
                 pending = p.trail_heading;
-                let tidied = punctuation::tidy(&p.text);
-                if tidied != p.text {
-                    report.fixed("Baiboly : ponctuation resserrée");
-                }
-                let text = MISSING_SPACE.replace_all(&tidied, "$1$2 $3").into_owned();
-                if text != tidied {
-                    report.fixed("Baiboly : espace manquante après ponctuation");
-                    report.review(
-                        "Baiboly : espace ajoutée après ponctuation",
-                        &loc,
-                        text.clone(),
-                    );
-                }
+                let text = p.text;
                 if text.chars().any(|ch| "ÄÖÜäöü".contains(ch)) {
                     report.review("Baiboly : caractère inhabituel", &loc, text.clone());
                 }

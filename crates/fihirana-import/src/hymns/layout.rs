@@ -8,6 +8,8 @@ static EMBEDDED_NUMBER: LazyLock<Regex> =
 static CREDIT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\(([^()]*)\)\s*$").expect("regex valide"));
 
+/// « ----oOo---- »
+const ORNAMENT: &str = "—\u{A0}oOo";
 const NEXT_HEADINGS: [&str; 4] = ["(Manaraka ", "Fizarana ", "Vakiteny ", "Vakio "];
 
 #[derive(Debug, PartialEq)]
@@ -77,7 +79,7 @@ pub fn split(raw: &RawStanza) -> Vec<Block> {
 fn is_page_debris(line: &str) -> bool {
     let letters = line.chars().filter(|c| c.is_alphabetic()).count();
     let is_section = letters > 2 && !line.starts_with('(') && line.to_uppercase() == line;
-    letters == 0 || is_section || line.starts_with("--")
+    letters == 0 || is_section || line.starts_with(ORNAMENT)
 }
 
 /// La source colle à la fin d’un chant le titre de la section suivante du livre ou un ornement.
@@ -175,7 +177,7 @@ mod tests {
     fn embedded_stanza_is_split() {
         let blocks = split(&raw(2, "Ny trano\nDia aoka ..sns.\n\n3-Na ety\nNa maro"));
         assert_eq!(blocks.len(), 2);
-        assert_eq!(blocks[0].lines, lines(&["Ny trano", "Dia aoka ..sns."]));
+        assert_eq!(blocks[0].lines, lines(&["Ny trano", "Dia aoka… sns."]));
         assert_eq!((blocks[1].number, blocks[1].is_refrain), (3, false));
         assert_eq!(blocks[1].lines, lines(&["Na ety", "Na maro"]));
     }
@@ -225,7 +227,7 @@ mod tests {
         let mut title = lines(&["Amena", "", "", "JESOSY KRISTY", "1. NY FIHAVIANY"]);
         assert!(strip_page_debris(&mut title));
         assert_eq!(title, lines(&["Amena"]));
-        let mut ornament = lines(&["Mihainoa", "", "----oOo----"]);
+        let mut ornament = lines(&["Mihainoa", "", &clean_inline("----oOo----")]);
         assert!(strip_page_debris(&mut ornament));
         for kept in ["Vakiteny 1", "* na Haniraka", "(FEO II)"] {
             let mut stanza = lines(&["Amena", "", kept]);

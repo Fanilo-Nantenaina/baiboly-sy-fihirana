@@ -4,58 +4,58 @@
 
 Rindrankajy Android hamakiana ny Baiboly sy hihirana ny Fihirana, **tsy mila Internet**.
 
-## Nahoana no natao ity?
+## Nahoana no natao ity ?
 
-Tsy mahafa-po ireo rindrankajy efa misy: sarotra ampiasaina, sarotra vakiana, tsy afaka mamaky
-andininy maromaro indray mandeha, mitongilana amin'ny fiangonana iray, tsy misy Perikopa, mila
+Tsy mahafa-po ireo rindrankajy efa misy : sarotra ampiasaina, sarotra vakiana, tsy afaka mamaky
+andininy maromaro indray mandeha, mitongilana amin’ny fiangonana iray, tsy misy Perikopa, mila
 Internet ny ampahany, ary miadana loatra rehefa maika any am-piangonana.
 
-Ny tanjona dia ny ho tsotra sy haingana:
+Ny tanjona dia ny ho tsotra sy haingana :
 
-- **Toerana iray hanoratana ny zavatra rehetra**: `452` dia manokatra ny hira, `Jao 3:16` dia
+- **Toerana iray hanoratana ny zavatra rehetra** : `452` dia manokatra ny hira, `Jao 3:16` dia
   manokatra ny andininy, `fitiavana` dia mitady.
-- **Andininy maromaro miaraka**: `Jao 3:16-21; Sal 23; 1 Kor 13:4-7` dia vakiana misesy.
-- **Kosehina ny efijery**: mifindra amin'ny toko na hira manaraka.
-- **Andininy voafidy**: tsindrio ny andininy, dia adikao, zarao na tehirizo.
-- **Lisitra**: ny hiran'ny fotoam-pivavahana, omanina mialoha ary arahina araka ny filaharany.
-- **Mora vakiana**: soratra azo halehibeazina, loko mazava tsara, maizina na mazava, mandeha
-  amin'ny TalkBack.
-- **Perikopa sy Litorjia**: ny vakiteny sy ny hiran'ny Alahady, ary ny filaharan'ny fotoana.
-- **Menio**: ny ankafiziko, ny lisitra, ny drafitra famakiana, ny marika ary ny fikirana, azo sokafana avy amin'ny
+- **Andininy maromaro miaraka** : `Jao 3:16-21; Sal 23; 1 Kor 13:4-7` dia vakiana misesy.
+- **Kosehina ny efijery** : mifindra amin’ny toko na hira manaraka.
+- **Andininy voafidy** : tsindrio ny andininy, dia adikao, zarao na tehirizo.
+- **Lisitra** : ny hiran’ny fotoam-pivavahana, omanina mialoha ary arahina araka ny filaharany.
+- **Mora vakiana** : soratra azo halehibeazina, loko mazava tsara, maizina na mazava, mandeha
+  amin’ny TalkBack.
+- **Perikopa sy Litorjia** : ny vakiteny sy ny hiran’ny Alahady, ary ny filaharan’ny fotoana.
+- **Menio** : ny ankafiziko, ny lisitra, ny drafitra famakiana, ny marika ary ny fikirana, azo sokafana avy amin’ny
   pejy rehetra.
-- **Fanavaozana**: jeren'ny app isaky ny misokatra raha misy kinova vaovao, ary azo apetraka avy hatrany.
-- **Arahina ny fotoam-pivavahana**: ny litorjia, ny vakiteny sy ny hira amin'ny andro iray, ao anaty pejy iray.
-- **Andinin-teny androany**: eo amin'ny fandraisana, amin'ny widget na amin'ny fampahatsiahivana, azo zaraina ho
+- **Fanavaozana** : jeren’ny app isaky ny misokatra raha misy kinova vaovao, ary azo apetraka avy hatrany.
+- **Arahina ny fotoam-pivavahana** : ny litorjia, ny vakiteny sy ny hira amin’ny andro iray, ao anaty pejy iray.
+- **Andinin-teny androany** : eo amin’ny fandraisana, amin’ny widget na amin’ny fampahatsiahivana, azo zaraina ho
   soratra na ho sary.
-- **Efijery lehibe**: hira sy andininy aseho manerana ny efijery, isaky ny andininy.
+- **Efijery lehibe** : hira sy andininy aseho manerana ny efijery, isaky ny andininy.
 
 ## Fiangonana telo
 
-Safidiana ao amin'ny Fikirana ny fiangonana, dia manaraka izany ny fihirana, ny vakiteny ary ny litorjia:
+Safidiana ao amin’ny Fikirana ny fiangonana, dia manaraka izany ny fihirana, ny vakiteny ary ny litorjia :
 
-- **FLM**: Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FLM.
-- **FJKM**: Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FJKM, Fandevenana. Ny Perikopa ihany no
-  havaozina avy amin'ny aterineto, satria tsikelikely no amoahan'ny FJKM azy.
-- **Katolika**: vakitenin'ny Alahady sy ny fety (taona A, B, C), ny Lamesa, ary ny hira araka ny pejin'ny boky.
+- **FLM** : Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FLM.
+- **FJKM** : Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FJKM, Fandevenana. Ny Perikopa ihany no
+  havaozina avy amin’ny aterineto, satria tsikelikely no amoahan’ny FJKM azy.
+- **Katolika** : vakitenin’ny Alahady sy ny fety (taona A, B, C), ny Lamesa, ary ny hira araka ny pejin’ny boky.
 
-Tsy ao anatin'ity tahiry ity ny lahatsoratra, fa ny kaody ihany.
+Tsy ao anatin’ity tahiry ity ny lahatsoratra, fa ny kaody ihany.
 
 ## Mitahiry ny taloha
 
-Safidin'ny tompon'ity tahiry ity ny **mitahiry ny dikanteny sy ny fomba taloha**, izay heveriny ho
-marina indrindra ary tsy mila ireo "fanavaozana" ankehitriny:
+Safidin’ny tompon’ity tahiry ity ny **mitahiry ny dikanteny sy ny fomba taloha**, izay heveriny ho
+marina indrindra ary tsy mila ireo « fanavaozana » ankehitriny :
 
 - **Baiboly Malagasy 1865** no ampiasaina.
-- Ny **tononkiran'ny Fihirana** dia araka ny boky, tsy ovaina.
-- **Fanadiovana ihany** no atao amin'ny lahatsoratra, fa tsy fanovana ny teny: andininy voasoratra
-  indroa, fanamarihana mifangaro amin'ny lahatsoratra, fiverenany voafintina amin'ny "sns".
+- Ny **tononkiran’ny Fihirana** dia araka ny boky, tsy ovaina.
+- **Fanadiovana ihany** no atao amin’ny lahatsoratra, fa tsy fanovana ny teny : andininy voasoratra
+  indroa, fanamarihana mifangaro amin’ny lahatsoratra, fiverenany voafintina amin’ny « sns ».
 
 ## Ny ao anatiny
 
-- `crates/fihirana-import`: fitaovana manadio ny loharano sy mamoaka ny lahatsoratra madio miaraka
-  amin'ny tatitra (izay voahitsy sy izay mila jerena).
-- `crates/fihirana-core`, `crates/fihirana-store`, `src-tauri`, `src`: ny rindrankajy (`docs/APP.md`).
-- `docs/DONNEES.md`: ny fitsipika fanadiovana (amin'ny teny frantsay).
+- `crates/fihirana-import` : fitaovana manadio ny loharano sy mamoaka ny lahatsoratra madio miaraka
+  amin’ny tatitra (izay voahitsy sy izay mila jerena).
+- `crates/fihirana-core`, `crates/fihirana-store`, `src-tauri`, `src` : ny rindrankajy (`docs/APP.md`).
+- `docs/DONNEES.md` : ny fitsipika fanadiovana (amin’ny teny frantsay).
 
 ```
 cargo run --release -p fihirana-import -- <lahatahiry-loharano> content
@@ -63,14 +63,14 @@ cargo run --release -p fihirana-import -- <lahatahiry-loharano> content
 
 ## Ny lahatsoratra
 
-**Tsy ao anatin'ity tahiry ity** ny lahatsoratry ny Baiboly sy ny Fihirana: ny kaody ihany no eto.
-Ireto no loharano ampiasaina, ka isaorana ireo nanomana azy:
+**Tsy ao anatin’ity tahiry ity** ny lahatsoratry ny Baiboly sy ny Fihirana : ny kaody ihany no eto.
+Ireto no loharano ampiasaina, ka isaorana ireo nanomana azy :
 
-- [MG-Bible-65](https://github.com/Rohan29-AN/MG-Bible-65): Baiboly Malagasy 1865.
-- [Fihirana-FFPM](https://github.com/Rohan29-AN/Fihirana-FFPM): Fihirana FFPM, Fanampiny, Antema.
-- [fjkm.mg](https://www.fjkm.mg/perikopa/), [fjkmbrest.fr](https://fjkmbrest.fr/perikopa/): Perikopa FJKM.
-- [katolika.org](https://katolika.org): hira, vakiteny, lamesa.
+- [MG-Bible-65](https://github.com/Rohan29-AN/MG-Bible-65) : Baiboly Malagasy 1865.
+- [Fihirana-FFPM](https://github.com/Rohan29-AN/Fihirana-FFPM) : Fihirana FFPM, Fanampiny, Antema.
+- [fjkm.mg](https://www.fjkm.mg/perikopa/), [fjkmbrest.fr](https://fjkmbrest.fr/perikopa/) : Perikopa FJKM.
+- [katolika.org](https://katolika.org) : hira, vakiteny, lamesa.
 
 ## Fahazoan-dalana
 
-[MIT](LICENSE), ho an'ny kaody ihany.
+[MIT](LICENSE), ho an’ny kaody ihany.

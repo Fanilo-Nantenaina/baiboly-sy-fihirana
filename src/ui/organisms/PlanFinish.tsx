@@ -29,10 +29,10 @@ export function PlanFinish({ query, onNext }: PlanFinishProps) {
           <ProgressBar label={plan.title} value={plan.done} total={plan.steps.length} />
           {next ? (
             <Button variant="chip" onClick={() => onNext(next)}>
-              Manaraka : {next.query}
+              Manaraka : {next.query}
             </Button>
           ) : (
-            <strong>Vita ny drafitra : {plan.title}. Misaotra an’Andriamanitra !</strong>
+            <strong>Vita ny drafitra : {plan.title}. Misaotra an’Andriamanitra !</strong>
           )}
         </div>
       )}

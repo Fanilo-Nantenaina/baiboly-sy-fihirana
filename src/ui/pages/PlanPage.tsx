@@ -45,7 +45,7 @@ export function PlanPage() {
           {plan.finishes && (
             <p className="note">
               Vita amin’ny {formatDate(plan.finishes)} eo ho eo, raha vakina isan’andro. Azonao atao
-              ny mijanona dia manohy : tsy misy tara.
+              ny mijanona dia manohy : tsy misy tara.
             </p>
           )}
           <PlanSteps

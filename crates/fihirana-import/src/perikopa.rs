@@ -1,5 +1,6 @@
 use crate::citation_style::uniform;
 use crate::report::Report;
+use crate::text::clean_inline;
 use fihirana_core::calendar::{self, Date};
 pub use fihirana_core::lectionary::{Reading, Series, Sunday};
 use std::collections::BTreeMap;
@@ -91,7 +92,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
             if uncertain(note) {
                 report.review("Perikopa : à vérifier dans le livre", &loc, note.trim());
             }
-            sunday.notes.push(note.trim().to_owned());
+            sunday.notes.push(clean_inline(note));
         } else if let Some(more) = line.strip_prefix('|') {
             let loc = format!("{loc} (suite)");
             match (sunday.readings.last_mut(), reading(more, &loc, report)) {

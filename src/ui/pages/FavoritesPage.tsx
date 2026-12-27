@@ -23,7 +23,7 @@ export function FavoritesPage() {
   return (
     <Screen title="Ankafiziko" onBack={up} scrollKey="favorites">
       {favorites.length === 0 && (
-        <Message>Tsindrio ny fo eo am-pamakiana : ho hita eto ny hira na ny andinin-teny.</Message>
+        <Message>Tsindrio ny fo eo am-pamakiana : ho hita eto ny hira na ny andinin-teny.</Message>
       )}
       {groups.map(({ title, entries }) => (
         <FavoriteList

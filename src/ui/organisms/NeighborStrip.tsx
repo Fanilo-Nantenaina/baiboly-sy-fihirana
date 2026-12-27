@@ -75,7 +75,7 @@ export function NeighborStrip({ neighborhood, arrows = false, onSelect }: Neighb
       <Button
         variant="ghost"
         disabled={!item}
-        aria-label={`${step < 0 ? "Teo aloha" : "Manaraka"}${item ? ` : ${item.name}` : ""}`}
+        aria-label={`${step < 0 ? "Teo aloha" : "Manaraka"}${item ? ` : ${item.name}` : ""}`}
         onClick={() => onSelect(item.target, step)}
       >
         <Icon name={step < 0 ? "back" : "forward"} />

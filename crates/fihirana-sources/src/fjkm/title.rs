@@ -29,7 +29,7 @@ static OTHER: LazyLock<Regex> = LazyLock::new(|| regex(r"^(.*?)\s*(?:\s[–/,-]|
 /// Abréviations des branches et des œuvres, dans l’ordre où elles se développent.
 static SHORTENED: LazyLock<Vec<(Regex, &str)>> = LazyLock::new(|| {
     [
-        (r"([a-z]{3})([A-Z])", "$1 $2"),
+        (r"([a-z]{3})\.?([A-Z])", "$1 $2"),
         (r"\b([A-Z])\.\s?([A-Z])\.\s?([A-Z])\b\.?", "$1$2$3"),
         (r"(?i)\bsamp(?:an)?\W?\s*asa\b", "Sampan’asa"),
         (r"(?i)^s\.\s*|\bsamp\b\.?\s*", "Sampana "),

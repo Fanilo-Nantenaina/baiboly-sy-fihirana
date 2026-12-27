@@ -23,7 +23,7 @@ export function ReadingText({ reading, selection, onPeek, onWhole }: ReadingText
   return (
     <section className="service-reading">
       <h4 className="reading-title">{label ?? kind}</h4>
-      {absent && <Message>{reference} : tsy ao amin’ity Baiboly ity.</Message>}
+      {absent && <Message>{reference} : tsy ao amin’ity Baiboly ity.</Message>}
       {answer?.type === "passages" &&
         answer.value.map((passage) => (
           <PassageView

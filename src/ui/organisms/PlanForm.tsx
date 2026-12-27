@@ -39,9 +39,9 @@ export function PlanForm({ replacing, onStart }: PlanFormProps) {
   const { steps = 0, verses_per_step = 0, finishes } = preview.data ?? {};
   return (
     <section className="plan-form">
-      <SettingRow title="Inona no hovakina ?" stacked>
+      <SettingRow title="Inona no hovakina ?" stacked>
         <SegmentedControl
-          label="Inona no hovakina ?"
+          label="Inona no hovakina ?"
           segments={SCOPES}
           value={scope}
           onChange={(next) => {
@@ -64,8 +64,8 @@ export function PlanForm({ replacing, onStart }: PlanFormProps) {
           </select>
         )}
       </SettingRow>
-      <SettingRow title="Hafiriana ?" stacked>
-        <SegmentedControl label="Hafiriana ?" segments={PACES} value={pace} onChange={setPace} />
+      <SettingRow title="Hafiriana ?" stacked>
+        <SegmentedControl label="Hafiriana ?" segments={PACES} value={pace} onChange={setPace} />
         {pace === "chapters" && (
           <RangeField
             label="Toko isan’andro"

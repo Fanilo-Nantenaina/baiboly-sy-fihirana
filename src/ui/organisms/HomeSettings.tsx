@@ -43,7 +43,7 @@ export function HomeSettings() {
         />
       </SettingRow>
       <SettingRow
-        title="Ao amin’ny « Hitady »"
+        title="Ao amin’ny « Hitady »"
         detail="Safidio izay hiseho sy ny filaharany"
         stacked
       >

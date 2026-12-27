@@ -15,7 +15,7 @@ const FAMILIES: { value: FontFamily; label: string }[] = [
 
 const sample = (align: TextAlign) => (
   <span className="align-sample" style={{ textAlign: align }}>
-    Fa toy izao no nitiavan’Andriamanitra izao tontolo izao : nomeny ny Zanani-lahy Tokana…
+    Fa toy izao no nitiavan’Andriamanitra izao tontolo izao : nomeny ny Zanani-lahy Tokana…
   </span>
 );
 
@@ -32,7 +32,7 @@ export function TextSettings() {
       <Heading level={3}>Soratra</Heading>
       <p className="text-preview">
         <sup className="verse__number">16</sup>Fa toy izao no nitiavan’Andriamanitra izao tontolo
-        izao : nomeny ny Zanani-lahy Tokana…
+        izao : nomeny ny Zanani-lahy Tokana…
       </p>
       <SettingRow title="Habe" stacked>
         <RangeField

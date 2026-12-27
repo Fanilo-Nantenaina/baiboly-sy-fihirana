@@ -6,9 +6,9 @@ pub mod katolika;
 pub mod layout;
 pub mod model;
 pub mod refrain;
+mod repeat_marks;
 pub mod sections;
 mod supplement_corrections_table;
-pub mod typography;
 mod wrap;
 
 use crate::corrections;
@@ -58,12 +58,8 @@ fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) 
     let mut lines = Vec::new();
     for line in stanza.text.lines() {
         let mut line = line.to_owned();
-        if let Some(repaired) = typography::repair_repeat_marks(&line) {
+        if let Some(repaired) = repeat_marks::repaired(&line) {
             report.fixed("Fihirana : marque de reprise rétablie");
-            line = repaired;
-        }
-        if let Some(repaired) = typography::repair_comma_spacing(&line) {
-            report.fixed("Fihirana : espace autour d’une virgule ou d’un point");
             line = repaired;
         }
         lines.push(line);

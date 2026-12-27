@@ -7,6 +7,7 @@ use crate::html::{between, text};
 use crate::references::{Numbering, Reader};
 use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{DatedDay, NamedReading, Reading};
+use fihirana_core::punctuation::french;
 use fihirana_core::text::fold;
 use title::Title;
 
@@ -55,7 +56,7 @@ fn day(article: &str, reader: &Reader<'_>) -> Option<DatedDay> {
     let theme = between(article, "perikopa-themes", "</div>").and_then(|block| {
         let theme = text(block.split_once('>')?.1);
         let theme = theme.rsplit_once('–').map_or(theme.as_str(), |(t, _)| t);
-        Some(theme::read(theme.trim())).filter(|t| !t.is_empty())
+        Some(french(&theme::read(theme.trim()))).filter(|t| !t.is_empty())
     });
     let references = text(between(article, "<p>", "</p>")?);
     let readings: Vec<NamedReading> = references
@@ -77,8 +78,8 @@ fn day(article: &str, reader: &Reader<'_>) -> Option<DatedDay> {
         || (name.starts_with("Alahad") && date.weekday() != 0);
     (!readings.is_empty() && !misdated).then_some(DatedDay {
         date,
-        name,
-        cause,
+        name: french(&name),
+        cause: cause.as_deref().map(french),
         theme,
         readings,
     })

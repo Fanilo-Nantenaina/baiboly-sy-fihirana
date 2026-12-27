@@ -14,7 +14,7 @@ export function FavoriteButton({ entry, floating = false }: FavoriteButtonProps)
     <button
       type="button"
       className={floating ? "favorite favorite--floating" : "favorite"}
-      aria-label={floating ? "Ankafiziko" : `Ankafiziko : ${entry.label}`}
+      aria-label={floating ? "Ankafiziko" : `Ankafiziko : ${entry.label}`}
       aria-pressed={favorite}
       onClick={() => toggleFavorite(entry)}
     >

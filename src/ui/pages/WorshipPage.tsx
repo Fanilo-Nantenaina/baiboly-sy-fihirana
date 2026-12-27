@@ -134,7 +134,7 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
         )}
         {services.data && !liturgy && (
           <Message>
-            Mbola tsy ao amin’ny app ny litorjia {profile.short} : ny hira sy ny vakiteny no hita
+            Mbola tsy ao amin’ny app ny litorjia {profile.short} : ny hira sy ny vakiteny no hita
             eto.
           </Message>
         )}
