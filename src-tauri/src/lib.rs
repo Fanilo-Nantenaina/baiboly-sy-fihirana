@@ -87,6 +87,8 @@ pub fn run() {
             commands::updates::download_update,
             commands::updates::stop_update,
             commands::updates::install_update,
+            commands::updates::confirm_update,
+            commands::updates::restart_updated,
         ])
         .run(tauri::generate_context!())
         .expect("échec du lancement de l’application");

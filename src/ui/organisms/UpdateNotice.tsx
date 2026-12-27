@@ -1,22 +1,29 @@
 import { useNavigation } from "../../application/navigation/store";
 import { useUpdates } from "../../application/updates/store";
 import { Icon } from "../atoms/Icon";
-import { ListRow } from "../molecules/ListRow";
+import { UpdateAction } from "../molecules/UpdateAction";
 
-/** Annonce discrète, tant que la nouvelle version n’est pas installée. */
+/** Annonce sur l’accueil, d’où la mise à jour se fait sans quitter la page. */
 export function UpdateNotice() {
   const { go } = useNavigation();
   const { release } = useUpdates();
   return (
     release && (
-      <ul className="list">
-        <ListRow
-          lead={<Icon name="update" />}
-          title={`Misy kinova vaovao : ${release.version}`}
-          detail="Tsindrio hanavaozana ny app"
-          onSelect={() => go({ tab: "menu", page: "update" })}
-        />
-      </ul>
+      <section className="update-notice">
+        <button
+          type="button"
+          className="update-notice__news"
+          onClick={() => go({ tab: "menu", page: "update" })}
+        >
+          <Icon name="update" inked />
+          <span>
+            <strong>Kinova vaovao {release.version}</strong>
+            <span>Hijery izay novaina</span>
+          </span>
+          <Icon name="forward" />
+        </button>
+        <UpdateAction release={release} />
+      </section>
     )
   );
 }

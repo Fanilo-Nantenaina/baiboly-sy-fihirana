@@ -1,0 +1,1 @@
+-keep class mg.fihirana.device.ShellFactory { <init>(); }

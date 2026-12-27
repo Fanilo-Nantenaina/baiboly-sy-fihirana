@@ -55,7 +55,15 @@ impl<R: Runtime> Device<R> {
         }
     }
 
-    pub fn install(&self, _: &Path) -> Result<(), String> {
+    pub fn install(&self, _: &Path) -> Result<bool, String> {
+        Ok(false)
+    }
+
+    pub fn confirm_engine(&self) -> Result<(), String> {
+        Ok(())
+    }
+
+    pub fn restart(&self) -> Result<(), String> {
         Ok(())
     }
 

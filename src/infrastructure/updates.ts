@@ -17,5 +17,9 @@ export const updates = {
     return invoke<boolean>("download_update", { progress });
   },
   stop: () => invoke<void>("stop_update"),
-  install: () => invoke<void>("install_update"),
+  /** `true` si la version est posée et n’attend qu’un redémarrage ; sinon, le système prend le relais. */
+  install: () => invoke<boolean>("install_update"),
+  /** L’app s’est affichée : la version posée est gardée. */
+  confirm: () => invoke<void>("confirm_update"),
+  restart: () => invoke<void>("restart_updated"),
 };

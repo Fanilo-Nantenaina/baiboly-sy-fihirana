@@ -23,9 +23,19 @@ pub fn stop_update(updates: State<'_, Updates>) {
     updates.stop();
 }
 
-/// Ouvre l’installateur du système, qui demande l’accord de l’utilisateur.
+/// `true` si la version est posée et n’attend qu’un redémarrage ; sinon, le système demande l’accord.
 #[tauri::command(async)]
-pub fn install_update(app: AppHandle, updates: State<'_, Updates>) -> CommandResult<()> {
+pub fn install_update(app: AppHandle, updates: State<'_, Updates>) -> CommandResult<bool> {
     let path = updates.package().map_err(|e| e.to_string())?;
     app.device().install(&path)
+}
+
+#[tauri::command(async)]
+pub fn confirm_update(app: AppHandle) -> CommandResult<()> {
+    app.device().confirm_engine()
+}
+
+#[tauri::command(async)]
+pub fn restart_updated(app: AppHandle) -> CommandResult<()> {
+    app.device().restart()
 }

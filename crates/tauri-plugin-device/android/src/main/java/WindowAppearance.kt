@@ -23,10 +23,14 @@ class WindowAppearance(private val activity: Activity) {
     fun attach(webView: WebView) {
         this.webView = webView
         webView.setBackgroundColor(Color.TRANSPARENT)
-        if (preferences.contains(BACKGROUND)) {
-            styleBars(preferences.getBoolean(DARK, false))
-            activity.window.setBackgroundDrawable(splash(preferences.getInt(BACKGROUND, Color.WHITE)))
-        }
+        showSplash()
+    }
+
+    /** L’icône de lancement, sur la couleur de fond choisie. */
+    fun showSplash() {
+        if (!preferences.contains(BACKGROUND)) return
+        styleBars(preferences.getBoolean(DARK, false))
+        activity.window.setBackgroundDrawable(splash(preferences.getInt(BACKGROUND, Color.WHITE)))
     }
 
     fun update(dark: Boolean, followSystem: Boolean, background: String) {

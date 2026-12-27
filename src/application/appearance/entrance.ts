@@ -11,8 +11,12 @@ const running = (prefix: string) =>
 const ends = (animations: Animation[]) =>
   Promise.allSettled(animations.map(({ finished }) => finished));
 
+let entrance: Promise<void> | undefined;
+
 /** L’icône de lancement laisse la place au premier écran, une fois celui-ci rempli. */
-export async function enter() {
+export const enter = () => (entrance ??= open());
+
+async function open() {
   const { dataset } = document.documentElement;
   const splash = document.querySelector(".splash");
   if (!splash || dataset.entrance !== "waiting") return;

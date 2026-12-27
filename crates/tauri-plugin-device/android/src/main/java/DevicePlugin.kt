@@ -133,8 +133,25 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     @Command
-    fun install(invoke: Invoke) = onUiThread(invoke) {
-        installer.open(invoke.parseArgs(PathArgs::class.java).path)
+    fun install(invoke: Invoke) {
+        val path = invoke.parseArgs(PathArgs::class.java).path
+        answer(invoke) { installer.install(path) }
+    }
+
+    @Command
+    fun confirmEngine(invoke: Invoke) = answer(invoke) {
+        Engine(activity.applicationInfo).confirm()
+        true
+    }
+
+    /** Ne répond pas : l’interface attend, et disparaît avec ce processus. */
+    @Command
+    fun restart(invoke: Invoke) {
+        try {
+            RestartActivity.start(activity)
+        } catch (error: Exception) {
+            invoke.reject(error.message)
+        }
     }
 
     @Command
@@ -174,10 +191,16 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
 
     private fun finish(invoke: Invoke, result: ActivityResult, copy: (Uri) -> Unit) {
         val document = result.data?.data.takeIf { result.resultCode == Activity.RESULT_OK }
+        answer(invoke) {
+            document?.let(copy)
+            document != null
+        }
+    }
+
+    private fun answer(invoke: Invoke, task: () -> Boolean) {
         thread {
             try {
-                document?.let(copy)
-                invoke.resolve(JSObject().put("done", document != null))
+                invoke.resolve(JSObject().put("done", task()))
             } catch (error: Exception) {
                 invoke.reject(error.message)
             }

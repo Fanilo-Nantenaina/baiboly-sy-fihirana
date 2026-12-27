@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { noteLines, progressOf } from "./release";
+import { isLater, noteLines, progressOf } from "./release";
 
 it("lists what is new without the marks of the release page", () => {
   expect(noteLines("- Menio vaovao\r\n* Litorjia FJKM\n\nMisaotra")).toEqual([
@@ -7,6 +7,12 @@ it("lists what is new without the marks of the release page", () => {
     "Litorjia FJKM",
     "Misaotra",
   ]);
+});
+
+it("tells a later version from a former one", () => {
+  expect(isLater("0.10.0", "0.9.2")).toBe(true);
+  expect(isLater("0.6.0", "0.6.0")).toBe(false);
+  expect(isLater("0.6.0", "0.6.1")).toBe(false);
 });
 
 it("shows how much has arrived", () => {

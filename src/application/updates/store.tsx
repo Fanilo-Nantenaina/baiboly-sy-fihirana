@@ -8,20 +8,22 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Release } from "../../domain/release";
-import { HAS_UPDATES, updates } from "../../infrastructure/updates";
+import { isLater, type Release } from "../../domain/release";
+import { APP_VERSION, HAS_UPDATES, updates } from "../../infrastructure/updates";
+import { enter } from "../appearance/entrance";
 import { useToast } from "../toast";
+import { useKept } from "../useKept";
 import { useToday } from "../useNow";
 
-type Activity = "idle" | "checking" | "downloading";
+export type Activity = "idle" | "checking" | "downloading" | "installing";
 
 interface UpdatesStore {
   release: Release | null;
   activity: Activity;
   check: () => void;
-  download: () => void;
+  /** Téléchargement, installation puis réouverture de l’app, d’un seul geste. */
+  update: () => void;
   stop: () => void;
-  install: () => void;
 }
 
 const UpdatesContext = createContext<UpdatesStore | null>(null);
@@ -31,7 +33,16 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
   const day = useToday();
   const [release, setRelease] = useState<Release | null>(null);
   const [activity, setActivity] = useState<Activity>("idle");
+  const [version, setVersion] = useKept("version", APP_VERSION);
   const busy = useRef(false);
+
+  useEffect(() => {
+    if (HAS_UPDATES) updates.confirm().catch(console.error);
+    if (isLater(APP_VERSION, version)) {
+      enter().then(() => notify(`Vita ny fanavaozana : kinova ${APP_VERSION}.`));
+    }
+    setVersion(APP_VERSION);
+  }, []);
 
   /** Une seule tâche à la fois. */
   const during = useCallback(async (next: Activity, task: () => Promise<void>) => {
@@ -52,32 +63,32 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
     during("checking", async () => setRelease(await updates.check())).catch(() => {});
   }, [day, during]);
 
-  const install = useCallback(() => {
-    updates.install().catch(() => notify("Tsy nisokatra ny fametrahana."));
-  }, [notify]);
-
   const check = useCallback(() => {
     during("checking", async () => {
       const found = await updates.check();
       setRelease(found);
       if (!found) notify("Efa ny kinova farany no ampiasainao.");
-    }).catch(() => notify("Tsy azo ny GitHub. Jereo ny aterineto."));
+    }).catch(() => notify("Tsy azo ny GitHub. Mila jerena ny aterineto."));
   }, [during, notify]);
 
-  const download = useCallback(() => {
+  const ready = release?.ready ?? false;
+  const update = useCallback(() => {
     const follow = (received: number) => setRelease((known) => known && { ...known, received });
+    let failure = "Tapaka ny fakana. Tohizana rehefa misy aterineto.";
     during("downloading", async () => {
-      if (!(await updates.download(follow))) return;
+      if (!ready && !(await updates.download(follow))) return;
       setRelease((known) => known && { ...known, received: known.size, ready: true });
-      install();
-    }).catch(() => notify("Tapaka ny fakana. Tohizo rehefa misy aterineto."));
-  }, [during, install, notify]);
+      failure = "Tsy tafapetraka ny kinova vaovao.";
+      setActivity("installing");
+      if (await updates.install()) await updates.restart();
+    }).catch(() => notify(failure));
+  }, [ready, during, notify]);
 
   const stop = useCallback(() => void updates.stop(), []);
 
   const store = useMemo(
-    () => ({ release, activity, check, download, stop, install }),
-    [release, activity, check, download, stop, install],
+    () => ({ release, activity, check, update, stop }),
+    [release, activity, check, update, stop],
   );
   return <UpdatesContext.Provider value={store}>{children}</UpdatesContext.Provider>;
 }

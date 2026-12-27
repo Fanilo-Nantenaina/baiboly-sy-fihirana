@@ -18,7 +18,7 @@ export function UpdatePage() {
         <>
           <TitleBadge name="Kinova ampiasaina" mark={APP_VERSION} />
           <Button className="button--wide" disabled={checking} onClick={check}>
-            {checking ? "Mijery…" : "Jereo raha misy vaovao"}
+            {checking ? "Mijery…" : "Hijery raha misy vaovao"}
           </Button>
           <p className="note">
             Jeren’ny app ho azy isaky ny misokatra izy, raha misy aterineto. Tsy misy alaina raha

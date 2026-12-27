@@ -79,9 +79,20 @@ impl<R: Runtime> Device<R> {
             .map(|outcome| outcome.done)
     }
 
-    /// Ouvre l’installateur du système sur un paquet du cache.
-    pub fn install(&self, path: &Path) -> Result<(), String> {
-        self.run("install", Target { path })
+    /// `true` si la version est posée et n’attend qu’un redémarrage ; sinon, l’installateur du
+    /// système s’est ouvert.
+    pub fn install(&self, path: &Path) -> Result<bool, String> {
+        self.run::<Outcome>("install", Target { path })
+            .map(|outcome| outcome.done)
+    }
+
+    /// L’app s’est affichée : la version posée est gardée.
+    pub fn confirm_engine(&self) -> Result<(), String> {
+        self.run::<Outcome>("confirmEngine", ()).map(|_| ())
+    }
+
+    pub fn restart(&self) -> Result<(), String> {
+        self.run("restart", ())
     }
 
     pub fn publish_agenda(&self, days: String, verses: String) -> Result<(), String> {
