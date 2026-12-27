@@ -3,18 +3,21 @@
   isolation: isolate;
   display: grid;
   justify-items: center;
-  margin: 0 calc(-1 * var(--gutter)) 18px;
-  padding: 14px var(--gutter) 128px;
+  margin: 0 calc(-1 * var(--gutter-end)) 18px calc(-1 * var(--gutter));
+  padding: 14px var(--gutter-end) 128px var(--gutter);
   text-align: center;
 }
 
-.about .landscape {
-  position: absolute;
+.about .scene {
   inset: auto 0 0;
   z-index: -1;
-  width: 100%;
   height: 170px;
   mask-image: linear-gradient(to top, transparent, black 30%);
+}
+
+.about .landscape {
+  width: min(100%, 480px);
+  aspect-ratio: auto;
 }
 
 .about .landscape :is(.art__day, .art__night, .art__birds) {

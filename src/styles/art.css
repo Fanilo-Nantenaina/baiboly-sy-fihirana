@@ -1,3 +1,20 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to top, transparent, black 26%);
+}
+
+/* Village et arbres se posent au bout de la colonne de texte. */
+.scene .landscape {
+  position: absolute;
+  right: calc(var(--gutter-end) - var(--page));
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 40 / 21;
+  overflow: visible;
+}
+
 .art__night {
   display: none;
 }

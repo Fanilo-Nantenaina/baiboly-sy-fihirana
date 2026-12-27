@@ -2,6 +2,8 @@ import { settled } from "../loading";
 import { prefersStillness } from "./reveal";
 
 const PATIENCE_MS = 900;
+/** Une barre de défilement rétrécit la page d’autant. */
+const SCROLLBAR_PX = 20;
 const GLIDE: KeyframeAnimationOptions = {
   duration: 760,
   easing: "cubic-bezier(0.6, 0, 0.2, 1)",
@@ -49,12 +51,12 @@ const all = (selector: string) => [...document.querySelectorAll(selector)];
 
 /** Le paysage de l’ouverture va se poser sur celui de l’accueil ; ailleurs, il s’enfonce. */
 function leave(): Animation[] {
-  const [hero] = all(".app__page:not([hidden]) .hero .landscape");
+  const [hero] = all(".app__page:not([hidden]) .hero .scene");
   hero?.getAnimations({ subtree: true }).forEach((animation) => animation.finish());
   return [
-    ...all(".overture .landscape").map((it) => it.animate({ transform: landing(hero) }, GLIDE)),
+    ...all(".overture .scene").map((it) => it.animate({ transform: landing(hero) }, GLIDE)),
     ...all(".overture__earth").map((it) => it.animate({ transform: "translateY(100%)" }, FADE)),
-    ...all(".overture > :not(.landscape, .overture__earth), .splash").map((it) =>
+    ...all(".overture > :not(.scene, .overture__earth), .splash").map((it) =>
       it.animate({ opacity: 0 }, FADE),
     ),
   ];
@@ -63,7 +65,7 @@ function leave(): Animation[] {
 function landing(hero?: Element): string {
   const sky = document.querySelector(".overture")!.getBoundingClientRect();
   const place = hero?.getBoundingClientRect();
-  const fits = place && Math.abs(place.width - sky.width) < 1 && place.bottom > 0;
+  const fits = place && sky.width - place.width < SCROLLBAR_PX && place.bottom > 0;
   return fits
     ? `translateY(${place.bottom - sky.bottom}px) scale(1)`
     : "translateY(150%) scale(1.3)";

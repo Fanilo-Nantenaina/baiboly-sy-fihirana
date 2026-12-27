@@ -1,9 +1,10 @@
 import type { NoticeId } from "../../application/about/notices";
 import { isShown, noticeOf } from "../../application/about/shownNotices";
+import { DEVICE_NAME } from "../../application/deviceName";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { APP_VERSION } from "../../infrastructure/updates";
 import { Emblem } from "../art/Emblem";
-import { Landscape } from "../art/Landscape";
+import { Scene } from "../art/Scene";
 import { Heading } from "../atoms/Heading";
 import { Icon, type IconName } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
@@ -32,15 +33,15 @@ export function AboutPage() {
   return (
     <Screen title="Momba ny app" onBack={up} scrollKey="about">
       <header className="about">
-        <Landscape />
+        <Scene />
         <Emblem />
         <h2 className="about__name">Baiboly sy Fihirana</h2>
         <p className="about__version">Kinova {APP_VERSION}</p>
         <p className="about__author">Nataon’i Fanilo Nantenaina</p>
       </header>
       <p className="about__words">
-        Ny Baiboly, ny fihirana, ny litorjia ary ny vavaka ao anaty finday iray : vakiana na aiza na
-        aiza, na tsy misy aterineto aza.
+        Ny Baiboly, ny fihirana, ny litorjia ary ny vavaka ao anaty {DEVICE_NAME} iray : vakiana na
+        aiza na aiza, na tsy misy aterineto aza.
       </p>
       <ul className="list">
         {NOTICE_ICONS.filter(([id]) => isShown(id)).map(([id, icon]) => (

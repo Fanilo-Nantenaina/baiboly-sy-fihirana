@@ -15,7 +15,7 @@
 }
 
 /* Celui de l’accueil attend, déjà peint, que l’autre se pose sur lui. */
-:root[data-entrance] .hero .landscape {
+:root[data-entrance] .hero .scene {
   opacity: 0.005;
 }
 
@@ -57,13 +57,15 @@
   mask-image: radial-gradient(circle, black 16%, transparent 68%);
 }
 
-.overture .landscape {
+.overture .scene {
   inset: auto 0 0;
-  width: 100%;
   height: var(--horizon);
-  mask-image: linear-gradient(to top, transparent, black 26%);
   transform: translateY(0) scale(1.3);
   transform-origin: 50% 100%;
+}
+
+.overture .landscape {
+  right: calc(var(--gutter) - var(--page));
 }
 
 /* Le bas du paysage s’estompe pour l’accueil ; ici, la terre continue jusqu’au bord. */
@@ -252,11 +254,11 @@
   }
 }
 
+/* Dans un dessin, Safari 15 ne repeint pas `translate`, `rotate` ni `scale` : tout passe par `transform`. */
 @keyframes overture-sun {
   from {
     opacity: 0.005;
-    translate: -40px 108px;
-    rotate: -60deg;
+    transform: translate(-40px, 108px) rotate(-60deg);
   }
 
   30% {
@@ -274,12 +276,15 @@
 @keyframes overture-unfold {
   from {
     opacity: 0.005;
-    scale: 0.1;
-    rotate: -14deg;
+    transform: rotate(-14deg) scale(0.1) translate(0, -14px);
   }
 
   30% {
     opacity: 1;
+  }
+
+  to {
+    transform: rotate(0deg) scale(1) translate(0, -14px);
   }
 }
 

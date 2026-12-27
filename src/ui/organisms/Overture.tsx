@@ -1,4 +1,4 @@
-import { Landscape } from "../art/Landscape";
+import { Scene } from "../art/Scene";
 import { Stroke } from "../art/Stroke";
 
 const NOTE = "M9 18.2a2.8 2.2 0 1 1-1.6-2V5.4L17.6 3v12.4a2.8 2.2 0 1 1-1.6-2V7.6L9 9.2Z";
@@ -23,7 +23,7 @@ export function Overture() {
       <div className="overture__dawn" />
       <div className="overture__rays" />
       <div className="overture__earth" />
-      <Landscape />
+      <Scene />
       <div className="overture__flights">
         {FLIGHTS.map(([path, x, y, turn, size], rank) => (
           <svg
