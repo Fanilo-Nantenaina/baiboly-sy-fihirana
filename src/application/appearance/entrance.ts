@@ -20,6 +20,10 @@ const ends = (animations: Animation[]) =>
 const touched = () =>
   new Promise((resolve) => addEventListener("pointerdown", resolve, { once: true }));
 
+/** Les polices, si elles ne se font pas attendre : celles du système dépannent. */
+const letters = () =>
+  Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, PATIENCE_MS))]);
+
 let entrance: Promise<void> | undefined;
 
 /** L’icône de lancement s’anime, puis laisse la place au premier écran, déjà rempli. */
@@ -30,7 +34,7 @@ async function open() {
   const splash = document.querySelector(".splash");
   if (!splash || dataset.entrance !== "waiting") return;
   dataset.entrance = "opening";
-  await Promise.all([settled(PATIENCE_MS), document.fonts.ready, ends(running("leaf-turn"))]);
+  await Promise.all([settled(PATIENCE_MS), letters(), ends(running("leaf-turn"))]);
   if (!prefersStillness()) {
     dataset.entrance = "dawning";
     await Promise.race([ends(running("overture-")), touched()]);

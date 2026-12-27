@@ -3,6 +3,7 @@
 /ROADMAP.md
 /node_modules
 /dist
+/dist-web
 /src-tauri/gen
 /src-tauri/target
 *.tsbuildinfo
