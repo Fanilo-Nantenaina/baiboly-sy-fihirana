@@ -13,7 +13,7 @@ export function CollectionRows({ collections, onSelect }: CollectionRowsProps) {
       {collections.map(({ id, name, entries }) => (
         <ListRow
           key={id}
-          lead={<Icon name="list" />}
+          lead={<Icon name="list" inked />}
           title={name}
           detail={entries.map((entry) => entry.label).join(" · ")}
           onSelect={() => onSelect(id)}

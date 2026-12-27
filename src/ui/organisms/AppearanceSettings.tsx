@@ -33,6 +33,7 @@ export function AppearanceSettings() {
             label={palette.label}
             light={palette.light}
             dark={palette.dark}
+            warm={palette.warm.light}
             selected={palette.id === appearance.palette}
             onSelect={(element) =>
               update({ appearance: { palette: palette.id } }, originOf(element))
@@ -54,7 +55,7 @@ export function AppearanceSettings() {
           onChange={(highContrast) => update({ appearance: { highContrast } })}
         />
       </SettingRow>
-      <SettingRow title="Fihetsehana voafetra" detail="Esory ny fiovana mihetsika">
+      <SettingRow title="Fihetsehana voafetra" detail="Esorina ny fiovana mihetsika">
         <Switch
           label="Fihetsehana voafetra"
           checked={settings.reducedMotion}

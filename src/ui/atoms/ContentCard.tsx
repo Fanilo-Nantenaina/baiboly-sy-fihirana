@@ -1,21 +1,15 @@
 import type { ReactNode } from "react";
 
 interface ContentCardProps {
-  /** Étiquette posée sur le bord : numéro de strophe, voix, nature de la lecture. */
+  /** Ce que la carte contient, en petit au-dessus. */
   label?: ReactNode;
-  name?: string;
-  tone?: "plain" | "accent";
   children: ReactNode;
 }
 
-export function ContentCard({ label, name, tone = "plain", children }: ContentCardProps) {
+export function ContentCard({ label, children }: ContentCardProps) {
   return (
-    <section className="content-card" data-tone={tone} data-labelled={!!label} aria-label={name}>
-      {label && (
-        <span className="content-card__label" aria-hidden={name ? true : undefined}>
-          {label}
-        </span>
-      )}
+    <section className="content-card">
+      {label && <span className="content-card__label">{label}</span>}
       {children}
     </section>
   );

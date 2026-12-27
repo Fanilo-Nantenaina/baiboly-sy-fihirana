@@ -43,7 +43,7 @@ export function BookPage({ book, chapter, queue }: BookPageProps) {
       />
       {chapter === undefined ? (
         <>
-          <p className="picker-hint">Safidio ny toko.</p>
+          <p className="picker-hint">Fidina ny toko.</p>
           <NumberGrid
             numbers={chapters}
             label={chapterName}

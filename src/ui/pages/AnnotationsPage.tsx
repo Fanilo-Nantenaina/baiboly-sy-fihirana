@@ -11,7 +11,7 @@ import {
 import { Heading } from "../atoms/Heading";
 import { Icon } from "../atoms/Icon";
 import { MarkDot } from "../atoms/MarkDot";
-import { Message } from "../atoms/Message";
+import { EmptyState } from "../molecules/EmptyState";
 import { FilterStrip } from "../molecules/FilterStrip";
 import { ListRow } from "../molecules/ListRow";
 import { Screen } from "../templates/Screen";
@@ -55,7 +55,9 @@ export function AnnotationsPage() {
         )
       }
     >
-      {verses.length === 0 && <Message>Tsy mbola misy andininy voamarika.</Message>}
+      {verses.length === 0 && (
+        <EmptyState words="Ho tadidy">Tsy mbola misy andininy voamarika.</EmptyState>
+      )}
       <div key={filter} className="annotations">
         {groups.map(({ book, verses }) => (
           <section key={book}>

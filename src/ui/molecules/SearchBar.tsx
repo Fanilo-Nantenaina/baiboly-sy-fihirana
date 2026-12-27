@@ -42,7 +42,7 @@ export function SearchBar({
         aria-label="Hira, andinin-teny na teny hotadiavina"
       />
       {!compact && (
-        <Button type="submit" aria-label="Tadiavo">
+        <Button type="submit" aria-label="Tadiavina">
           <Icon name="search" />
         </Button>
       )}

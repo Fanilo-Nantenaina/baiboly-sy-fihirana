@@ -5,6 +5,7 @@ import { useAsync } from "../../application/useAsync";
 import { useToday } from "../../application/useNow";
 import type { Quote } from "../../domain/types";
 import { api } from "../../infrastructure/api";
+import { Stroke } from "../art/Stroke";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { FavoriteButton } from "../molecules/FavoriteButton";
@@ -21,7 +22,9 @@ export function DailyVerse() {
   return (
     <section className="daily-verse" aria-label="Andinin-teny androany">
       <button type="button" className="daily-verse__text" onClick={() => go(verseLocation(entry))}>
-        <span className="daily-verse__caption">Andinin-teny androany</span>
+        <span className="daily-verse__caption">
+          Andinin-teny androany <Stroke shape="spark" />
+        </span>
         {lines.map((line, index) => (
           <span key={index} className="daily-verse__line" data-poem={lines.length > 1}>
             {line}
@@ -29,9 +32,13 @@ export function DailyVerse() {
         ))}
       </button>
       <div className="daily-verse__foot">
-        <strong className="unbroken">{entry.label}</strong>
+        <strong>
+          <Stroke shape="wave" />
+          <span className="unbroken">{entry.label}</span>
+          <Stroke shape="wave" />
+        </strong>
         <FavoriteButton entry={entry} />
-        <Button variant="ghost" aria-label="Zarao" onClick={() => setShared(verse)}>
+        <Button variant="ghost" aria-label="Zaraina" onClick={() => setShared(verse)}>
           <Icon name="share" />
         </Button>
       </div>

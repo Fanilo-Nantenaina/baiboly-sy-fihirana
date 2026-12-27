@@ -40,7 +40,7 @@ export function PlanSteps({ title, steps, preview, onOpen, onMark }: PlanStepsPr
       </ul>
       {steps.length > preview && (
         <Button variant="ghost" onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Ahena" : `Asehoy izy ${steps.length}`}
+          {expanded ? "Ahena" : `Aseho avokoa (${steps.length})`}
         </Button>
       )}
     </section>

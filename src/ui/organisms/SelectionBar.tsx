@@ -21,7 +21,7 @@ export function SelectionBar({ selection }: { selection: Selection }) {
   return (
     <>
       <div className="selection-bar" data-visible={count > 0} inert={count === 0}>
-        <Button variant="ghost" aria-label="Esory ny fifidianana" onClick={selection.clear}>
+        <Button variant="ghost" aria-label="Esorina ny fifidianana" onClick={selection.clear}>
           <Icon name="close" />
         </Button>
         <span className="selection-bar__count" role="status">
@@ -36,17 +36,17 @@ export function SelectionBar({ selection }: { selection: Selection }) {
         </Button>
         <Button
           variant="ghost"
-          aria-label="Ampio amin’ny ankafiziko"
+          aria-label="Ampiana amin’ny ankafiziko"
           onClick={() => finish(quote().then(({ entry }) => toggleFavorite(entry)))}
         >
           <Icon name="heart" />
         </Button>
-        <Button variant="ghost" aria-label="Adikao" onClick={() => finish(copy(shareable()))}>
+        <Button variant="ghost" aria-label="Adikaina" onClick={() => finish(copy(shareable()))}>
           <Icon name="copy" />
         </Button>
         <Button
           variant="ghost"
-          aria-label="Zarao"
+          aria-label="Zaraina"
           onClick={() => void quote().then(setShared).catch(console.error)}
         >
           <Icon name="share" />

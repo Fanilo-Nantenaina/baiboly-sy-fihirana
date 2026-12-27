@@ -1,7 +1,7 @@
 import { useNavigation } from "../../application/navigation/store";
 import { useShelf } from "../../application/shelf/store";
 import { Button } from "../atoms/Button";
-import { Message } from "../atoms/Message";
+import { EmptyState } from "../molecules/EmptyState";
 import { ListRow } from "../molecules/ListRow";
 import { Screen } from "../templates/Screen";
 
@@ -16,12 +16,14 @@ export function HistoryPage() {
       actions={
         history.length > 0 && (
           <Button variant="ghost" onClick={clearHistory}>
-            Fafao
+            Fafana
           </Button>
         )
       }
     >
-      {history.length === 0 && <Message>Mbola tsy nisy novakinao.</Message>}
+      {history.length === 0 && (
+        <EmptyState words="Ny dia voalohany">Mbola tsy nisy novakinao.</EmptyState>
+      )}
       <ul className="list">
         {history.map(({ query, label, detail }) => (
           <ListRow

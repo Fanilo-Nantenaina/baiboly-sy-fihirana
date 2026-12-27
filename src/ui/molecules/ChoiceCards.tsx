@@ -32,7 +32,7 @@ export function ChoiceCards<T extends string>({
           aria-pressed={choice.value === value}
           onClick={() => onChange(choice.value)}
         >
-          <Icon name={choice.icon} />
+          <Icon name={choice.icon} inked />
           <span className="choice-card__title">{choice.title}</span>
           <span className="choice-card__detail">{choice.detail}</span>
         </button>

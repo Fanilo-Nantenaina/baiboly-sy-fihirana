@@ -2,7 +2,7 @@ import { useNavigation } from "../../application/navigation/store";
 import { useShelf } from "../../application/shelf/store";
 import { hymnRefOf } from "../../domain/hymnEntry";
 import type { Entry } from "../../domain/types";
-import { Message } from "../atoms/Message";
+import { EmptyState } from "../molecules/EmptyState";
 import { FavoriteList } from "../organisms/FavoriteList";
 import { Screen } from "../templates/Screen";
 
@@ -23,7 +23,9 @@ export function FavoritesPage() {
   return (
     <Screen title="Ankafiziko" onBack={up} scrollKey="favorites">
       {favorites.length === 0 && (
-        <Message>Tsindrio ny fo eo am-pamakiana : ho hita eto ny hira na ny andinin-teny.</Message>
+        <EmptyState words="Ho an’ny fonao">
+          Tsindriana ny fo eo am-pamakiana, dia ho hita eto ny hira na ny andinin-teny.
+        </EmptyState>
       )}
       {groups.map(({ title, entries }) => (
         <FavoriteList

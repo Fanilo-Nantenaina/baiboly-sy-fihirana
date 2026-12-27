@@ -31,12 +31,12 @@ export function VersePicker({
         <Button onClick={onWhole}>
           Sokafana manontolo ny {chapterName(chapter).toLowerCase()}
         </Button>
-        <Button variant="chip" aria-label="Ampio manontolo ny toko" onClick={onAddWhole}>
+        <Button variant="chip" aria-label="Ampiana manontolo ny toko" onClick={onAddWhole}>
           <Icon name="add" />
         </Button>
       </div>
       <p className="picker-hint">
-        Na safidio ny andininy voalohany, dia ny farany raha andininy maromaro.
+        Na fidina ny andininy voalohany, dia ny farany raha andininy maromaro.
       </p>
       <NumberGrid
         numbers={verses.map(({ n }) => n)}

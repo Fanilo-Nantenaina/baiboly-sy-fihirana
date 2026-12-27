@@ -51,12 +51,12 @@ export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
         disabled={!typed && waiting === 0}
         onClick={open}
       >
-        <span className="hymn-pad__number">{digits || "–"}</span>
+        <span className="hymn-pad__number">{digits || <Icon name="music" inked />}</span>
         <span className="hymn-pad__line" aria-live="polite">
           {hymn?.first_line ?? (waiting > 0 ? `${waiting} hira voafidy` : hymnal.name)}
         </span>
         <span className="hymn-pad__open">
-          {action} <Icon name="forward" />
+          <Icon name="forward" label={action} />
         </span>
       </button>
       {hymn && onPage.length > 1 && (
@@ -80,7 +80,7 @@ export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
         ))}
         <Button
           variant="chip"
-          aria-label="Fafao ny tarehimarika"
+          aria-label="Fafana ny tarehimarika"
           disabled={!digits}
           onClick={() => setDigits(digits.slice(0, -1))}
         >
@@ -93,7 +93,7 @@ export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
         >
           0
         </Button>
-        <Button variant="chip" aria-label="Ampio hira hafa" disabled={!hymn} onClick={add}>
+        <Button variant="chip" aria-label="Ampiana hira hafa" disabled={!hymn} onClick={add}>
           <Icon name="add" />
         </Button>
       </div>

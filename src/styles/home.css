@@ -1,22 +1,69 @@
+.hero {
+  position: relative;
+  height: clamp(212px, 33dvh, 290px);
+  margin: -8px calc(-1 * var(--gutter)) 0;
+  padding: 16px var(--gutter);
+}
+
+.hero .landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to top, transparent, black 26%);
+}
+
+.hero__words {
+  position: relative;
+  max-width: 68%;
+}
+
+.hero .flourish {
+  font-size: 2.3rem;
+}
+
+.hero__day {
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(1.7rem, 8.2vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+
 .home {
   display: flex;
   flex-direction: column;
 }
 
+.home__search {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  margin: -26px 0 14px;
+  border-radius: 999px;
+  background: var(--raised);
+  box-shadow: var(--lift);
+}
+
+.home__search .search-bar {
+  background: none;
+}
+
 .home__block:not(:first-child, :empty) > :is(.daily-verse, .sunday-card, .plan-card) {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .daily-verse {
-  border-radius: var(--card-radius);
-  background: var(--surface);
-  box-shadow: var(--card-shadow);
+  position: relative;
+  padding: 22px 0 4px;
 }
 
 .daily-verse__text {
   display: block;
   width: 100%;
-  padding: 16px 18px 4px;
+  padding: 0;
   border: 0;
   border-radius: var(--card-radius);
   background: none;
@@ -25,18 +72,22 @@
 }
 
 .daily-verse__caption {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--script);
+  font-family: var(--hand);
+  font-size: 2rem;
+  line-height: 1;
 }
 
 .daily-verse__line {
   display: block;
   font-family: var(--display);
-  font-size: 1.15rem;
+  font-size: 1.26rem;
   font-style: italic;
-  line-height: 1.45;
+  line-height: 1.42;
 }
 
 .daily-verse__line[data-poem="true"] {
@@ -47,12 +98,16 @@
 .daily-verse__foot {
   display: flex;
   align-items: center;
-  padding: 0 6px 4px 18px;
+  gap: 8px;
+  margin-top: 4px;
   color: var(--accent);
 }
 
 .daily-verse__foot strong {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 8px;
 }
 
 .unbroken {
@@ -74,8 +129,7 @@
   width: auto;
   max-width: 100%;
   height: min(52dvh, 480px);
-  border-radius: var(--radius);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.22);
+  border-radius: 28px;
 }
 
 .verse-image__actions {

@@ -54,4 +54,4 @@ export function readingOf(step: PlanStep): Location {
 
 /** Avancement en une ligne, ou ce que le plan propose. */
 export const outline = (plan: PlanProgress | null) =>
-  plan ? `${plan.title} · ${plan.done} / ${plan.steps.length}` : "Vakio tsikelikely ny Baiboly";
+  plan ? `${plan.title} · ${plan.done} / ${plan.steps.length}` : "Vakiana tsikelikely ny Baiboly";

@@ -42,14 +42,14 @@ export function HymnSlot(props: HymnSlotProps) {
         <HymnView hymn={answer.value} only={whole ? undefined : stanzas} />
         <div className="hymn-slot__actions">
           <Button variant="chip" onClick={onType}>
-            Ovay ny hira
+            Ovana ny hira
           </Button>
           {stanzas && (
             <Button variant="chip" aria-pressed={whole} onClick={() => setWhole(!whole)}>
               Hira manontolo
             </Button>
           )}
-          <Button variant="ghost" aria-label="Esory ny hira" onClick={onClear}>
+          <Button variant="ghost" aria-label="Esorina ny hira" onClick={onClear}>
             <Icon name="trash" />
           </Button>
         </div>

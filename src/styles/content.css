@@ -1,36 +1,115 @@
-.list-row {
-  display: flex;
-  gap: 12px;
-  width: 100%;
-  min-height: var(--tap);
-  padding: 10px 4px;
-  border: 0;
-  background: none;
-  text-align: start;
-  cursor: pointer;
-}
-
-.list-row__lead {
-  min-width: 2.5em;
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.list-row__body {
-  display: flex;
-  flex-direction: column;
-}
-
 .passage,
 .hymn,
 .liturgy,
-.text-preview {
+.text-preview,
+.peek {
+  font-family: var(--font);
   text-align: var(--text-align);
   hyphens: auto;
 }
 
-.verse-block {
+.title-badge {
+  margin: 6px 0 20px;
+  font-family: var(--ui);
+  text-align: start;
+  hyphens: none;
+}
+
+.title-badge__part {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.title-badge__section {
   margin: 0 0 6px;
+  color: var(--script);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.title-badge__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.32em;
+  color: var(--accent);
+  font-size: clamp(1.75rem, 8vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.title-badge__mark {
+  color: var(--script);
+}
+
+.title-badge > .stroke--brush {
+  display: block;
+  width: 96px;
+  height: 10px;
+  margin-top: 5px;
+}
+
+article:first-of-type > .title-badge .title-badge__mark,
+.title-badge:first-child .title-badge__mark {
+  view-transition-name: title-mark;
+}
+
+.title-badge__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 10px 0 0;
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.summary {
+  margin: 26px 0 8px;
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1.08rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: start;
+  text-wrap: pretty;
+}
+
+.summary--lead {
+  margin-top: 0;
+  font-size: 1.16rem;
+}
+
+.summary--rubric {
+  margin-block: 16px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.reading-title {
+  margin: 36px 0 12px;
+  color: var(--accent);
+  font-family: var(--ui);
+  font-size: 1.32rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+  text-align: start;
+}
+
+.reading-title .stroke--brush {
+  display: block;
+  margin-top: 3px;
+}
+
+.verse-block {
+  margin: 0 0 8px;
 }
 
 .passage--book .verse-block {
@@ -59,10 +138,34 @@
 }
 
 .hymn__note {
-  margin: 8px 0;
+  margin: 0 0 14px;
   color: var(--muted);
   font-size: 0.85rem;
-  text-align: center;
+}
+
+.stanza {
+  position: relative;
+  margin-top: 22px;
+}
+
+.stanza[data-numbered="true"] {
+  padding-inline-start: 1.7em;
+}
+
+.stanza__number {
+  position: absolute;
+  top: 0.02em;
+  left: 0;
+  color: var(--warm);
+  font-family: var(--ui);
+  font-size: 1.22em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: calc(var(--line-height) / 1.22);
+}
+
+:root[data-contrast="high"] .stanza__number {
+  color: var(--accent);
 }
 
 .stanza__line {
@@ -77,21 +180,42 @@
   font-style: italic;
 }
 
-.option-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .refrain {
-  margin: 20px 0 0 2.4em;
-  padding: 2px 0 2px 16px;
-  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  margin-top: 22px;
+  padding: 14px 20px 16px 1.7em;
+  border-radius: 26px;
+  background: var(--tint-warm);
 }
 
 .refrain__label {
+  display: block;
+  color: var(--script);
+  font-family: var(--hand);
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.step {
+  margin-top: 16px;
+}
+
+.step__voice {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--script);
+  font-family: var(--ui);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.step[data-shared="true"] {
+  margin-inline: -6px;
+  padding: 12px 18px 14px;
+  border-radius: 24px;
+  background: var(--tint-warm);
+}
+
+.step[data-shared="true"] .step__voice {
   color: var(--accent);
-  font-family: var(--display);
-  font-size: 1.05rem;
-  font-style: italic;
 }

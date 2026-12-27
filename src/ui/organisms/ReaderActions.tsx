@@ -37,7 +37,7 @@ export function ReaderActions({ entry, answer, onProject }: ReaderActionsProps) 
     closed: entry.label,
     text: "Soratra",
     actions: entry.label,
-    collections: "Ampio amin’ny lisitra",
+    collections: "Ampiana amin’ny lisitra",
   };
   const run = (action: () => void) => () => {
     close();
@@ -79,14 +79,14 @@ export function ReaderActions({ entry, answer, onProject }: ReaderActionsProps) 
           <>
             <ActionRow
               icon="list"
-              label="Ampio amin’ny lisitra"
+              label="Ampiana amin’ny lisitra"
               onSelect={() => setSheet("collections")}
             />
-            <ActionRow icon="copy" label="Adikao" onSelect={run(() => copy(shareable()))} />
-            <ActionRow icon="share" label="Zarao" onSelect={run(() => share(shareable()))} />
+            <ActionRow icon="copy" label="Adikaina" onSelect={run(() => copy(shareable()))} />
+            <ActionRow icon="share" label="Zaraina" onSelect={run(() => share(shareable()))} />
             <ActionRow
               icon="screen"
-              label="Asehoy amin’ny efijery lehibe"
+              label="Aseho amin’ny efijery lehibe"
               onSelect={run(onProject)}
             />
           </>

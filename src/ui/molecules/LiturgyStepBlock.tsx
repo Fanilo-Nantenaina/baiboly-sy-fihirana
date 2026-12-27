@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import type { LiturgyStep, Profile, Voice } from "../../domain/types";
-import { ContentCard } from "../atoms/ContentCard";
 import { LinkedText } from "./LinkedText";
 
 type Voices = NonNullable<Profile["liturgy"]>;
@@ -41,16 +40,12 @@ export function LiturgyStepBlock({ step, voices, onPeek }: LiturgyStepBlockProps
     );
   }
   return (
-    <ContentCard
-      label={
-        <>
-          {voicesOf(voices)[voice]}
-          {sung && " ♪"}
-          {key && <small> {key}</small>}
-        </>
-      }
-      tone={SPOKEN_BY_ALL.includes(voice) ? "accent" : "plain"}
-    >
+    <section className="step" data-shared={SPOKEN_BY_ALL.includes(voice)}>
+      <span className="step__voice">
+        {voicesOf(voices)[voice]}
+        {sung && " ♪"}
+        {key && <small> {key}</small>}
+      </span>
       {lines.map((line, index) => (
         <p
           key={index}
@@ -61,6 +56,6 @@ export function LiturgyStepBlock({ step, voices, onPeek }: LiturgyStepBlockProps
           {linked(line, index)}
         </p>
       ))}
-    </ContentCard>
+    </section>
   );
 }

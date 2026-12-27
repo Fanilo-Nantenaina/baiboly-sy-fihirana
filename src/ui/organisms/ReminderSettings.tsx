@@ -26,7 +26,7 @@ export function ReminderSettings() {
   const notify = useToast();
   const choose = async (key: keyof ReminderHours, hour: number | null) => {
     if (hour === null || (await allowNotifications())) update({ reminders: { [key]: hour } });
-    else notify("Avelao hampahatsiahy ny app ao amin’ny fikirana ny finday.");
+    else notify("Mila avela hampahatsiahy ny app, ao amin’ny fikiran’ny finday.");
   };
   return (
     <section className="settings-group">

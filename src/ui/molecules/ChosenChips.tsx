@@ -16,7 +16,7 @@ export function ChosenChips({ label, items, onRemove }: ChosenChipsProps) {
         <Button
           key={`${position} ${item}`}
           variant="chip"
-          aria-label={`Esory ny ${item}`}
+          aria-label={`Esorina ny ${item}`}
           onClick={() => onRemove(position)}
         >
           {item} <Icon name="close" />

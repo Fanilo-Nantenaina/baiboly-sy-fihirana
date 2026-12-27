@@ -11,6 +11,6 @@ export function entryCard(
   const ref = hymnRefOf({ query, label });
   const text = ref
     ? { mark: ref.mark, title: detail }
-    : { mark: <Icon name="book" />, title: label, detail };
+    : { mark: <Icon name="book" inked />, title: label, detail };
   return { id: query, ...text, onSelect };
 }

@@ -20,13 +20,14 @@ import { ReaderPage } from "./ReaderPage";
 
 interface BookletPageProps {
   title: string;
+  flourish?: string;
   location: Location;
   load: () => Promise<Service[]>;
   onBack?: () => void;
 }
 
 /** Une cérémonie telle que le livre la donne : liturgie du culte, enterrement. */
-export function BookletPage({ title, location, load, onBack }: BookletPageProps) {
+export function BookletPage({ title, flourish, location, load, onBack }: BookletPageProps) {
   const { go } = useNavigation();
   const { liturgy: voices } = useChurch().profile;
   const services = useAsync(load, []);
@@ -54,7 +55,9 @@ export function BookletPage({ title, location, load, onBack }: BookletPageProps)
       {query !== undefined && <ReaderPage location={{ ...location, query }} />}
       <Screen
         title={title}
+        flourish={flourish}
         covered={query !== undefined}
+        reading={said.length > 0}
         onBack={onBack}
         toolbar={
           <SectionStrip

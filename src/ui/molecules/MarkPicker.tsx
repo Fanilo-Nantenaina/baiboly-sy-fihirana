@@ -26,13 +26,13 @@ export function MarkPicker({ value, onPick }: MarkPickerProps) {
       <button
         type="button"
         className="swatch"
-        aria-label="Esory ny marika"
+        aria-label="Esorina ny marika"
         onClick={() => onPick(null)}
       >
         <span className="mark-dot mark-dot--none">
           <Icon name="close" />
         </span>
-        <span className="swatch__label">Esory</span>
+        <span className="swatch__label">Esorina</span>
       </button>
     </div>
   );

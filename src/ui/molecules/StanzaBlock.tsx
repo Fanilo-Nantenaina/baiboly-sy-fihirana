@@ -1,5 +1,3 @@
-import { ContentCard } from "../atoms/ContentCard";
-
 interface StanzaBlockProps {
   label?: string;
   lines: string[];
@@ -12,18 +10,23 @@ export function StanzaBlock({ label, lines, refrain = false }: StanzaBlockProps)
       {line}
     </p>
   ));
-  if (!refrain) {
+  if (refrain) {
     return (
-      <ContentCard label={label} name={label && `Andininy ${label}`}>
+      <section className="refrain" aria-label={label}>
+        <span className="refrain__label" aria-hidden>
+          {label}
+        </span>
         {text}
-      </ContentCard>
+      </section>
     );
   }
   return (
-    <section className="refrain" aria-label={label}>
-      <span className="refrain__label" aria-hidden>
-        {label}
-      </span>
+    <section className="stanza" data-numbered={!!label} aria-label={label && `Andininy ${label}`}>
+      {label && (
+        <span className="stanza__number" aria-hidden>
+          {label}
+        </span>
+      )}
       {text}
     </section>
   );

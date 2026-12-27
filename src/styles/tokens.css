@@ -1,32 +1,61 @@
 :root {
-  --hue: 350;
+  --hue: 14;
   --accent-light: #7a1f2b;
-  --accent-dark: #e0a46b;
+  --accent-dark: #e8ad78;
+  --warm-light: #e08a34;
+  --warm-dark: #efae5e;
+  --script-light: #1c7f78;
+  --script-dark: #7fd0c4;
   --font-scale: 1;
   --line-height: 1.6;
   --text-align: start;
+
   --font: "Noto Serif", Georgia, serif;
   --display: "Bell MT", "Baskervville", "Noto Serif", Georgia, serif;
+  --ui: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --hand: "Allison", "Segoe Script", cursive;
   --tracking: normal;
-  --radius: 12px;
-  --card-radius: 18px;
-  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 6px 20px rgb(0 0 0 / 0.06);
-  --tint-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+
+  --radius: 16px;
+  --card-radius: 24px;
   --tap: 48px;
+  --page: 20px;
+  --ease: cubic-bezier(0.3, 1.2, 0.4, 1);
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+
   --inset-top: max(env(safe-area-inset-top), var(--safe-top, 0px));
   --inset-bottom: max(env(safe-area-inset-bottom), var(--safe-bottom, 0px));
   --inset-left: max(env(safe-area-inset-left), var(--safe-left, 0px));
   --inset-right: max(env(safe-area-inset-right), var(--safe-right, 0px));
-  --ease: cubic-bezier(0.3, 1.2, 0.4, 1);
+  --dock-height: 64px;
+  --dock-bottom: calc(var(--inset-bottom) + 10px);
+  --dock-space: calc(var(--dock-height) + var(--dock-bottom) + 10px);
 
-  --bg: hsl(var(--hue) 35% 97%);
-  --surface: hsl(var(--hue) 30% 99.5%);
-  --surface-2: hsl(var(--hue) 22% 92%);
-  --text: hsl(var(--hue) 20% 11%);
-  --muted: hsl(var(--hue) 10% 38%);
-  --border: hsl(var(--hue) 20% 87%);
+  --bg: hsl(var(--hue) 55% 98.4%);
+  --surface: hsl(var(--hue) 48% 95.4%);
+  --surface-2: hsl(var(--hue) 34% 91%);
+  --raised: hsl(var(--hue) 60% 99.6%);
+  --text: hsl(var(--hue) 22% 13%);
+  --muted: hsl(var(--hue) 10% 39%);
   --accent: var(--accent-light);
   --accent-text: #ffffff;
+  --warm: var(--warm-light);
+  --script: var(--script-light);
+  --tint-soft: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  --tint-warm: color-mix(in srgb, var(--warm) 17%, var(--bg));
+  --veil: hsl(var(--hue) 30% 14% / 0.28);
+  --lift: 0 10px 30px hsl(var(--hue) 40% 25% / 0.13);
+
+  --hill-far: hsl(var(--hue) 52% 92.5%);
+  --hill-mid: hsl(var(--hue) 48% 87.5%);
+  --hill-near: hsl(var(--hue) 44% 81.5%);
+  --terrace: hsl(var(--hue) 38% 70%);
+  --wall: #b9604a;
+  --roof: #7a2a2c;
+  --palm: #43a091;
+  --palm-deep: #2b7f73;
+  --trunk: #8f6e58;
+
   --mark: hsl(48 90% 78%);
   --mark-yellow: hsl(48 95% 74%);
   --mark-green: hsl(105 50% 77%);
@@ -37,14 +66,31 @@
 }
 
 :root[data-mode="dark"] {
-  --bg: hsl(var(--hue) 14% 8%);
-  --surface: hsl(var(--hue) 12% 12%);
-  --surface-2: hsl(var(--hue) 10% 18%);
-  --text: hsl(var(--hue) 20% 92%);
-  --muted: hsl(var(--hue) 10% 65%);
-  --border: hsl(var(--hue) 10% 22%);
+  --bg: hsl(var(--hue) 15% 7.5%);
+  --surface: hsl(var(--hue) 12% 11.5%);
+  --surface-2: hsl(var(--hue) 11% 17%);
+  --raised: hsl(var(--hue) 12% 15.5%);
+  --text: hsl(var(--hue) 24% 92%);
+  --muted: hsl(var(--hue) 10% 66%);
   --accent: var(--accent-dark);
-  --accent-text: hsl(var(--hue) 14% 8%);
+  --accent-text: hsl(var(--hue) 20% 9%);
+  --warm: var(--warm-dark);
+  --script: var(--script-dark);
+  --tint-soft: color-mix(in srgb, var(--accent) 13%, var(--bg));
+  --tint-warm: color-mix(in srgb, var(--warm) 16%, var(--bg));
+  --veil: rgb(0 0 0 / 0.5);
+  --lift: 0 10px 30px rgb(0 0 0 / 0.4);
+
+  --hill-far: hsl(var(--hue) 15% 12%);
+  --hill-mid: hsl(var(--hue) 15% 15.5%);
+  --hill-near: hsl(var(--hue) 15% 19.5%);
+  --terrace: hsl(var(--hue) 14% 29%);
+  --wall: #8a5344;
+  --roof: #55292b;
+  --palm: #4d9185;
+  --palm-deep: #37736a;
+  --trunk: #67503f;
+
   --mark: hsl(48 60% 22%);
   --mark-yellow: hsl(45 80% 23%);
   --mark-green: hsl(125 42% 20%);
@@ -56,20 +102,27 @@
 
 :root[data-mode="dark"][data-black="true"] {
   --bg: #000000;
-  --surface: hsl(var(--hue) 10% 6%);
-  --surface-2: hsl(var(--hue) 8% 12%);
+  --surface: hsl(var(--hue) 10% 7%);
+  --surface-2: hsl(var(--hue) 8% 13%);
 }
 
+/* Le contraste vient de l’encre et des tons, pas de filets autour de chaque carte. */
 :root[data-contrast="high"] {
+  --bg: #ffffff;
+  --surface: hsl(var(--hue) 30% 92.5%);
+  --surface-2: hsl(var(--hue) 24% 85%);
   --text: #000000;
   --muted: hsl(var(--hue) 15% 20%);
-  --border: hsl(var(--hue) 15% 55%);
+  --script: color-mix(in srgb, var(--script-light) 80%, black);
 }
 
 :root[data-contrast="high"][data-mode="dark"] {
+  --bg: #000000;
+  --surface: hsl(var(--hue) 12% 14%);
+  --surface-2: hsl(var(--hue) 10% 23%);
   --text: #ffffff;
-  --muted: hsl(var(--hue) 15% 85%);
-  --border: hsl(var(--hue) 10% 50%);
+  --muted: hsl(var(--hue) 15% 86%);
+  --script: var(--script-dark);
 }
 
 :root[data-font="sans"] {
@@ -78,5 +131,7 @@
 
 :root[data-font="readable"] {
   --font: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif;
+  --display: var(--font);
+  --ui: var(--font);
   --tracking: 0.02em;
 }

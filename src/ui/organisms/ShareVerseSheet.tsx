@@ -65,14 +65,14 @@ export function ShareVerseSheet({ quote, onClose }: ShareVerseSheetProps) {
           <Button
             onClick={() => canvas.current && finish(shareImage(canvas.current, `${title}.png`))}
           >
-            Zarao ny sary
+            Zaraina ny sary
           </Button>
         )}
         <Button
           variant="chip"
           onClick={() => quote && finish(share(Promise.resolve({ title, text: quote.text })))}
         >
-          Zarao ny soratra
+          Zaraina ny soratra
         </Button>
       </div>
     </Sheet>

@@ -54,7 +54,7 @@
 
   /* En pause, l’écran est déjà dessiné, presque invisible : l’animation n’a plus qu’à le faire glisser. */
   :root[data-entrance]:not([data-entrance="playing"])
-    :is(.splash__mark, .tab-bar, .screen > *, .screen__content > *) {
+    :is(.splash__mark, .dock, .screen > *, .screen__content > *) {
     animation-play-state: paused !important;
   }
 
@@ -67,7 +67,7 @@
       animation: entrance-fade 0.5s 0.14s ease-out both;
     }
 
-    .screen > :not(.screen__bar, .screen__content),
+    .screen > :not(.screen__bar, .screen__content, .visually-hidden),
     .screen__content > * {
       animation: entrance-rise 0.62s calc(0.16s + var(--rank, 0) * 0.055s) var(--settle) both;
     }
@@ -100,7 +100,7 @@
       --rank: 6;
     }
 
-    .tab-bar {
+    .dock {
       animation: entrance-tabs 0.6s 0.18s var(--settle) both;
     }
   }
@@ -152,6 +152,6 @@
 @keyframes entrance-tabs {
   from {
     opacity: 0.005;
-    transform: translateY(100%);
+    transform: translateY(140%) scale(0.8);
   }
 }

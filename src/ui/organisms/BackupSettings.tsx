@@ -18,18 +18,18 @@ export function BackupSettings() {
       </p>
       <ul className="list">
         <li>
-          <ActionRow icon="save" label="Tehirizo ny angonao" disabled={busy} onSelect={save} />
+          <ActionRow icon="save" label="Tehirizina ny angonao" disabled={busy} onSelect={save} />
         </li>
         <li>
-          <ActionRow icon="history" label="Avereno ny tahiry" disabled={busy} onSelect={choose} />
+          <ActionRow icon="history" label="Averina ny tahiry" disabled={busy} onSelect={choose} />
         </li>
       </ul>
-      <Sheet title="Avereno ny tahiry" open={chosen !== null} onClose={cancel}>
+      <Sheet title="Averina ny tahiry" open={chosen !== null} onClose={cancel}>
         <p>
           Hosoloin’ny tahiry{created && ` tamin’ny ${formatDate(created)}`} ny angonao ankehitriny.
         </p>
         <div className="button-row">
-          <Button onClick={confirm}>Avereno</Button>
+          <Button onClick={confirm}>Averina</Button>
           <Button variant="ghost" onClick={cancel}>
             Aoka ihany
           </Button>

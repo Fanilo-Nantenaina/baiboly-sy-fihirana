@@ -34,7 +34,7 @@ export function EntryList({ title, entries, preview = 5, action, onOpen }: Entry
       </ul>
       {entries.length > preview && (
         <Button variant="ghost" onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Ahena" : `Asehoy izy ${entries.length}`}
+          {expanded ? "Ahena" : `Aseho avokoa (${entries.length})`}
         </Button>
       )}
     </section>

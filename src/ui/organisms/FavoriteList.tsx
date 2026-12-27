@@ -29,7 +29,7 @@ export function FavoriteList({ title, entries, onOpen }: FavoriteListProps) {
         {entries.map((entry, position) => (
           <ListRow
             key={entry.query}
-            lead={<Icon name={hymnRefOf(entry) ? "music" : "book"} />}
+            lead={<Icon name={hymnRefOf(entry) ? "music" : "book"} inked />}
             {...describe(entry)}
             trailing={<FavoriteButton entry={entry} />}
             onSelect={() => onOpen(position)}

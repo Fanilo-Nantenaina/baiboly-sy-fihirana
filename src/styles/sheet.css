@@ -1,0 +1,84 @@
+.sheet {
+  width: calc(100% - 16px);
+  max-width: 560px;
+  max-height: 86dvh;
+  margin: auto auto 8px;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 34px;
+  background: var(--raised);
+  color: inherit;
+  scrollbar-width: none;
+  transform: translateY(calc(100% + 16px));
+  transition:
+    transform 0.42s var(--glide),
+    overlay 0.42s allow-discrete,
+    display 0.42s allow-discrete;
+}
+
+.sheet[open] {
+  transform: none;
+}
+
+@starting-style {
+  .sheet[open] {
+    transform: translateY(calc(100% + 16px));
+  }
+}
+
+.sheet::backdrop {
+  background: var(--veil);
+}
+
+.sheet__panel {
+  padding: 12px 18px calc(18px + max(var(--inset-bottom), var(--keyboard, 0px)));
+  outline: none;
+}
+
+.sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.sheet__header h2 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.sheet__header .button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: var(--surface);
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.action-row:active {
+  background: var(--surface-2);
+}
+
+.action-row .icon {
+  flex: none;
+  color: var(--accent);
+}

@@ -1,19 +1,25 @@
 .book-picker {
-  margin-top: 20px;
+  margin-top: 26px;
+}
+
+.book-picker__group .summary {
+  margin: 24px 0 10px;
+  color: var(--script);
+  font-family: var(--ui);
+  font-size: 0.95rem;
+  font-style: normal;
+  font-weight: 700;
 }
 
 .book-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.6em), 1fr));
-  gap: 10px;
-  margin-top: 10px;
+  gap: 8px;
 }
 
 .book-grid .button {
-  min-height: 52px;
-  border: 0;
-  border-radius: 26px;
-  box-shadow: var(--card-shadow);
+  min-height: 54px;
+  border-radius: 20px;
   line-height: 1.2;
 }
 
@@ -21,16 +27,15 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .number-grid .button {
   min-height: 54px;
   padding: 0;
-  border: 0;
-  border-radius: 16px;
-  box-shadow: var(--card-shadow);
-  font-weight: 600;
+  border-radius: 20px;
+  font-size: 1.05rem;
+  font-weight: 700;
   transition:
     background-color 0.25s ease,
     color 0.25s ease,
@@ -38,52 +43,52 @@
 }
 
 .number-grid .is-between {
-  background: var(--tint-soft);
-  box-shadow: none;
+  background: var(--tint-warm);
   color: var(--accent);
 }
 
-.number-grid .button:active,
-.book-grid .button:active,
-.hymn-pad__keys .button:active {
-  transform: scale(0.94);
+:is(.number-grid, .book-grid, .hymn-pad__keys) .button:active {
+  transform: scale(0.93);
 }
 
 .picker-hint {
-  margin: 16px 8px 0;
+  margin: 16px 0 0;
   color: var(--muted);
-  font-size: 0.85rem;
-  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.45;
 }
 
 .choice-bar {
   max-height: 0;
-  padding: 0 16px;
+  padding: 0 12px;
   overflow: hidden;
-  background: var(--surface-2);
+  border-radius: 30px;
+  background: var(--raised);
+  box-shadow: var(--lift);
   opacity: 0;
-  transform: translateY(100%);
+  transform: translateY(24px) scale(0.96);
   transition:
     max-height 0.3s ease,
-    transform 0.35s var(--ease),
+    transform 0.4s var(--ease),
     opacity 0.2s ease;
 }
 
 .choice-bar[data-visible="true"] {
   max-height: 260px;
-  padding-block: 10px;
+  padding-block: 12px;
   opacity: 1;
+  pointer-events: auto;
   transform: none;
 }
 
 .choice-bar__actions,
 .whole-chapter {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
-.whole-chapter {
-  margin-top: 16px;
+.choice-bar .button--chip {
+  background: var(--surface);
 }
 
 .choice-bar__actions .button--primary,
@@ -108,7 +113,6 @@
 
 .chosen-chips .button {
   flex: none;
-  border-radius: 24px;
   animation: page-in 0.24s ease-out;
 }
 
@@ -119,20 +123,22 @@
 
 .hymn-pad {
   display: grid;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 .hymn-pad__display {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 14px;
-  min-height: 84px;
-  padding: 12px 16px;
+  min-height: 92px;
+  padding: 12px 18px;
+  overflow: hidden;
   border: 0;
-  border-radius: var(--card-radius);
-  background: var(--tint-soft);
+  border-radius: 30px;
+  background: var(--tint-warm);
   text-align: start;
   cursor: pointer;
 }
@@ -142,12 +148,12 @@
 }
 
 .hymn-pad__number {
-  min-width: 1.8em;
+  min-width: 1.4em;
   color: var(--accent);
-  font-size: 2rem;
+  font-size: 2.7rem;
   font-weight: 800;
+  letter-spacing: -0.05em;
   line-height: 1;
-  text-align: center;
 }
 
 .hymn-pad__line {
@@ -156,39 +162,52 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   font-family: var(--display);
+  font-size: 1.02rem;
   font-style: italic;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .hymn-pad__open {
-  display: flex;
-  align-items: center;
-  color: var(--accent);
-  font-size: 0.85rem;
-  font-weight: 700;
-  transition: opacity 0.2s ease;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  transition:
+    opacity 0.2s ease,
+    transform 0.4s var(--ease);
 }
 
 .hymn-pad__display:disabled .hymn-pad__open {
   opacity: 0;
+  transform: scale(0.4);
 }
 
 .hymn-pad__keys {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .hymn-pad__keys .button {
-  min-height: 56px;
-  border: 0;
-  border-radius: 28px;
-  box-shadow: var(--card-shadow);
-  font-size: 1.25rem;
-  font-weight: 600;
+  min-height: 58px;
+  border-radius: 24px;
+  font-size: 1.4rem;
+  font-weight: 700;
   transition:
     transform 0.15s ease,
     opacity 0.2s ease;
+}
+
+.hymn-pad__number .icon {
+  width: 40px;
+  height: 40px;
+}
+
+.recent + .list {
+  margin-top: 14px;
 }
 
 .hymn-pad ~ .recent {

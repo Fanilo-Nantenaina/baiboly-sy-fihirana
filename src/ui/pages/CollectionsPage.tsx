@@ -1,7 +1,7 @@
 import { useNavigation } from "../../application/navigation/store";
 import { placeOf } from "../../application/shelf/collections";
 import { useShelf } from "../../application/shelf/store";
-import { Message } from "../atoms/Message";
+import { EmptyState } from "../molecules/EmptyState";
 import { CollectionRows } from "../molecules/CollectionRows";
 import { NameForm } from "../molecules/NameForm";
 import { Screen } from "../templates/Screen";
@@ -13,14 +13,14 @@ export function CollectionsPage() {
   return (
     <Screen title="Lisitra" onBack={up} scrollKey="collections">
       {collections.length === 0 && (
-        <Message>
-          Omano mialoha ny hiran’ny fotoana : omeo anarana ny lisitra, dia ampio ny hira avy eo
+        <EmptyState words="Ho an’ny fotoana manaraka">
+          Omanina mialoha ny hiran’ny fotoana : omena anarana ny lisitra, dia ampiana ny hira eo
           am-pamakiana azy.
-        </Message>
+        </EmptyState>
       )}
       <NameForm
         label="Lisitra vaovao"
-        action="Ampio"
+        action="Ampiana"
         onSubmit={(name) => createCollection(name, []).then(open)}
       />
       <CollectionRows collections={collections} onSelect={open} />

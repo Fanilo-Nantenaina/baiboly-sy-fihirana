@@ -29,7 +29,7 @@ export function AnnotationLink() {
       <Heading level={3}>Marika sy naoty</Heading>
       <ul className="list">
         <ListRow
-          lead={<Icon name="marker" />}
+          lead={<Icon name="marker" inked />}
           title={`${verses.length} andininy voamarika`}
           detail={notes > 0 && `${notes} misy naoty`}
           onSelect={() => go({ tab: "menu", page: "annotations" })}

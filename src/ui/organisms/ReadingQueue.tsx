@@ -26,7 +26,7 @@ export function ReadingQueue({ queue, chosen = null, onAdded, onOpen }: ReadingQ
               onAdded?.();
             }}
           >
-            <Icon name="add" /> Ampio hafa
+            <Icon name="add" /> Ampiana hafa
           </Button>
         )}
         <Button onClick={() => onOpen(take(chosen))}>
@@ -34,7 +34,7 @@ export function ReadingQueue({ queue, chosen = null, onAdded, onOpen }: ReadingQ
         </Button>
       </div>
       {items.length > 0 && chosen === null && (
-        <p className="picker-hint">Misafidiana boky hanampiana azy, na sokafana avy hatrany.</p>
+        <p className="picker-hint">Azo ampiana boky hafa, na sokafana avy hatrany.</p>
       )}
     </div>
   );

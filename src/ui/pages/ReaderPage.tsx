@@ -87,7 +87,8 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
       headline={headline}
       repeated={!headline && (answer?.type === "hymn" || answer?.type === "passages")}
       onBack={up}
-      scrollKey={entry?.query ?? location.query}
+      reading
+      scrollKey={`${location.query} ${location.visit ?? ""}`}
       error={reply.error}
       actions={
         answer &&
@@ -97,18 +98,20 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
       }
       footer={
         <div className="reader-footer">
-          {entry && selection.verses.length === 0 && <FavoriteButton entry={entry} floating />}
           <SelectionBar selection={selection} />
-          {neighborhood && (
-            <NeighborStrip
-              neighborhood={neighborhood}
-              arrows={sequence !== undefined}
-              onSelect={(target, by) => {
-                direction.current = by < 0 ? "previous" : "next";
-                replace(target);
-              }}
-            />
-          )}
+          <div className="reader-footer__row">
+            {neighborhood && (
+              <NeighborStrip
+                neighborhood={neighborhood}
+                arrows={sequence !== undefined}
+                onSelect={(target, by) => {
+                  direction.current = by < 0 ? "previous" : "next";
+                  replace(target);
+                }}
+              />
+            )}
+            {entry && <FavoriteButton entry={entry} floating />}
+          </div>
         </div>
       }
     >

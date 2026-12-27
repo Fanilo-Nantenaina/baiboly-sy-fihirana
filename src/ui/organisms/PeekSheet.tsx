@@ -1,7 +1,6 @@
 import { useAsync } from "../../application/useAsync";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
-import { ContentCard } from "../atoms/ContentCard";
 import { Sheet } from "../molecules/Sheet";
 
 const VERSES_SHOWN = 12;
@@ -23,13 +22,13 @@ export function PeekSheet({ query, onOpen, onClose }: PeekSheetProps) {
   return (
     <Sheet title={reply.data?.entry?.label ?? query ?? ""} open={query !== null} onClose={onClose}>
       {passages.map(({ label, verses }) => (
-        <ContentCard key={label}>
+        <div key={label} className="peek">
           {verses.slice(0, VERSES_SHOWN).map(({ chapter, n, text }) => (
             <p key={`${chapter}:${n}`} className="stanza__line">
               <span className="verse__number">{n}</span> {text}
             </p>
           ))}
-        </ContentCard>
+        </div>
       ))}
       <Button
         className="button--wide"

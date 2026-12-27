@@ -21,7 +21,7 @@ export function EditableRow({ id, label, first, last, onShift, children }: Edita
       <span className="editable-row__label">{label}</span>
       <Button
         variant="ghost"
-        aria-label={`Akaro ny ${label}`}
+        aria-label={`Akarina ny ${label}`}
         disabled={first}
         onClick={() => onShift(-1)}
       >
@@ -29,7 +29,7 @@ export function EditableRow({ id, label, first, last, onShift, children }: Edita
       </Button>
       <Button
         variant="ghost"
-        aria-label={`Ampidino ny ${label}`}
+        aria-label={`Ampidinina ny ${label}`}
         disabled={last}
         onClick={() => onShift(1)}
       >

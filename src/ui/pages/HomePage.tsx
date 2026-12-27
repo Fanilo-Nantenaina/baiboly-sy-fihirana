@@ -12,6 +12,7 @@ import { SearchBar } from "../molecules/SearchBar";
 import { DailyVerse } from "../organisms/DailyVerse";
 import { EntryList } from "../organisms/EntryList";
 import { FavoriteList } from "../organisms/FavoriteList";
+import { HomeHero } from "../organisms/HomeHero";
 import { MomentHymns } from "../organisms/MomentHymns";
 import { NextSundayCard } from "../organisms/NextSundayCard";
 import { AnnotationLink, CollectionLinks } from "../organisms/ShelfLinks";
@@ -49,7 +50,7 @@ function LastRead() {
       onOpen={(position) => open(history[position].query)}
       action={
         <Button variant="ghost" onClick={clearHistory}>
-          Fafao
+          Fafana
         </Button>
       }
     />
@@ -73,19 +74,15 @@ export function HomePage() {
   const { home } = useSettings().settings;
   const isNew = favorites.length + history.length + collections.length === 0;
   return (
-    <Screen
-      title="Baiboly sy Fihirana"
-      toolbar={
-        <div className="toolbar">
-          <SearchBar value="" onSubmit={open} />
-        </div>
-      }
-      scrollKey="home"
-    >
+    <Screen title="Baiboly sy Fihirana" bare scrollKey="home">
+      <HomeHero />
+      <div className="home__search">
+        <SearchBar value="" onSubmit={open} />
+      </div>
       {isNew && (
         <Message>
-          Soraty ny laharan’ny hira (452) na ny hira rehetra eo amin’ny solaitrabe (452 37 210),
-          andinin-teny iray na maromaro (Jao 3:16 ; Sal 23), na teny hotadiavina.
+          Soratana eto ny laharan’ny hira (452) na ny hira rehetra eo amin’ny solaitrabe (452 37
+          210), andinin-teny iray na maromaro (Jao 3:16 ; Sal 23), na teny hotadiavina.
         </Message>
       )}
       <div className="home">

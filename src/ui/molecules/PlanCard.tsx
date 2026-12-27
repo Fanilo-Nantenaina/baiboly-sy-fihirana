@@ -16,7 +16,7 @@ export function PlanCard({ plan, onOpen }: PlanCardProps) {
   const { title, steps, done, current } = plan;
   return (
     <button type="button" className="plan-card" onClick={onOpen}>
-      <Icon name={current === null ? "check" : "book"} />
+      <Icon name={current === null ? "check" : "plan"} inked />
       <span className="plan-card__body">
         <span className="plan-card__caption">{caption(plan)}</span>
         <strong>{current === null ? title : steps[current].query}</strong>

@@ -34,7 +34,7 @@ export function Sheet({ title, open, onClose, children }: SheetProps) {
       <div className="sheet__panel" ref={panel} tabIndex={-1}>
         <header className="sheet__header">
           <h2>{title}</h2>
-          <Button variant="ghost" aria-label="Akatony" onClick={onClose}>
+          <Button variant="ghost" aria-label="Akatona" onClick={onClose}>
             <Icon name="close" />
           </Button>
         </header>

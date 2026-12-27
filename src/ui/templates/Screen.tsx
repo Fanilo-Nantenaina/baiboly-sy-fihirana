@@ -1,5 +1,7 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useQuietChrome } from "../../application/appearance/chrome";
 import { usePinch } from "../../application/gestures/usePinch";
+import { useScrollMemory } from "../../application/navigation/useScrollMemory";
 import { percent } from "../../domain/percent";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -7,11 +9,17 @@ import { Message } from "../atoms/Message";
 
 interface ScreenProps {
   title: string;
+  /** Mots manuscrits au-dessus du titre d’une grande page. */
+  flourish?: string;
   onBack?: () => void;
   /** Remplace visuellement le titre dans la barre, qui reste lu par TalkBack. */
   headline?: ReactNode;
   /** Le contenu porte déjà ce titre : la barre le montre quand il a défilé. */
   repeated?: boolean;
+  /** Le contenu tient lieu de barre : l’accueil. */
+  bare?: boolean;
+  /** On y lit : les barres s’effacent quand on avance. */
+  reading?: boolean;
   actions?: ReactNode;
   toolbar?: ReactNode;
   footer?: ReactNode;
@@ -25,9 +33,12 @@ interface ScreenProps {
 
 export function Screen({
   title,
+  flourish,
   onBack,
   headline,
   repeated = false,
+  bare = false,
+  reading = false,
   actions,
   toolbar,
   footer,
@@ -37,34 +48,40 @@ export function Screen({
   children,
 }: ScreenProps) {
   const content = useRef<HTMLElement>(null);
-  const positions = useRef(new Map<string, number>());
   const pinched = usePinch(content);
-  useLayoutEffect(() => {
-    const element = content.current;
-    if (!element) return;
-    element.scrollTo({ top: positions.current.get(scrollKey) ?? 0, behavior: "instant" });
-    const remember = () => positions.current.set(scrollKey, element.scrollTop);
-    element.addEventListener("scroll", remember, { passive: true });
-    return () => element.removeEventListener("scroll", remember);
-  }, [scrollKey]);
+  useScrollMemory(content, scrollKey);
+  useQuietChrome(content, reading && !covered);
   return (
-    <div className={repeated ? "screen screen--repeated" : "screen"} hidden={covered}>
-      <header className="screen__bar">
-        {onBack && (
-          <Button variant="ghost" aria-label="Hiverina" onClick={onBack}>
-            <Icon name="back" />
-          </Button>
-        )}
-        <h1 className={headline ? "visually-hidden" : "screen__title"}>{title}</h1>
-        {headline}
-        {actions}
-      </header>
+    <div
+      className="screen"
+      data-repeated={repeated}
+      data-root={!onBack && !headline}
+      data-footed={!!footer}
+      hidden={covered}
+    >
+      {bare ? (
+        <h1 className="visually-hidden">{title}</h1>
+      ) : (
+        <header className="screen__bar">
+          {onBack && (
+            <Button variant="ghost" className="screen__back" aria-label="Hiverina" onClick={onBack}>
+              <Icon name="back" />
+            </Button>
+          )}
+          <div className={headline ? "visually-hidden" : "screen__heading"}>
+            {flourish && !onBack && <span className="flourish">{flourish}</span>}
+            <h1 className="screen__title">{title}</h1>
+          </div>
+          {headline}
+          {actions}
+        </header>
+      )}
       {toolbar}
       <main className="screen__content" ref={content}>
         {error && <Message tone="error">{error}</Message>}
         {children}
       </main>
-      {footer}
+      {footer && <div className="screen__footer">{footer}</div>}
       {pinched !== null && <output className="pinch-bubble">{percent(pinched)}</output>}
     </div>
   );

@@ -11,7 +11,7 @@ export function CardRail({ title, subtitle, cards }: CardRailProps) {
   if (cards.length === 0) return null;
   return (
     <section className="related">
-      <Heading level={3} subtitle={subtitle}>
+      <Heading level={3} subtitle={subtitle} leads>
         {title}
       </Heading>
       <div className="related__rail">

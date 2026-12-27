@@ -29,12 +29,12 @@ export function HymnView({ hymn, only }: HymnViewProps) {
         part={section?.title ? section.part : undefined}
         section={section?.title ?? section?.part}
       />
-      {title && <p className="summary summary--centered">{title}</p>}
+      {title && <p className="summary summary--lead">{title}</p>}
       {note && <p className="hymn__note">{note}</p>}
       {hymn.refrain_first && refrain}
       {stanzas.map((stanza, index) => (
         <div key={index}>
-          {stanza.heading && <h3 className="summary summary--centered">{stanza.heading}</h3>}
+          {stanza.heading && <h3 className="summary">{stanza.heading}</h3>}
           <StanzaBlock label={stanza.n > 0 ? String(stanza.n) : undefined} lines={stanza.lines} />
           {stanza.refrain_after && (refrainEveryStanza || index === firstRefrain) && refrain}
         </div>

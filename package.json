@@ -14,6 +14,8 @@
   },
   "packageManager": "pnpm@12.26.0",
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@fontsource/allison": "^6.0.0",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/baskervville": "^5.3.1",
     "@tauri-apps/api": "^2.13.0",

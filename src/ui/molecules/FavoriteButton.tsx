@@ -4,6 +4,7 @@ import { Icon } from "../atoms/Icon";
 
 interface FavoriteButtonProps {
   entry: Entry;
+  /** Seul dans la barre de lecture : l’entrée ouverte va sans dire. */
   floating?: boolean;
 }
 

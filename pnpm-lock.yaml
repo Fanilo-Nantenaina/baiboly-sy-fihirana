@@ -185,6 +185,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/allison':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/atkinson-hyperlegible':
         specifier: ^5.3.1
         version: 5.3.1
@@ -230,6 +236,12 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12))
 
 packages:
+
+  '@fontsource-variable/bricolage-grotesque@6.0.0':
+    resolution: {integrity: sha512-9A6haun74vEn924iMR46VtYZMO1wtHG3RLl6UK4g1Wd+1PP2ZIYzDz8do2VvQ75+12tywg4o8qHcCMIh9G4NIg==}
+
+  '@fontsource/allison@6.0.0':
+    resolution: {integrity: sha512-YPIndJWMIB0d5GiYB4LJtHLSG7leqJXwq99LsQK5l1a4xOTzf8BHy3oVOQsDkLStMeGIsF8/caBVj3BjANhk0Q==}
 
   '@fontsource/atkinson-hyperlegible@5.3.1':
     resolution: {integrity: sha512-esxZKkqE3WrZbMCaOnuFD4wJQZAfB53M2q9KRgAKrE1lQl6ZOyLwfK7sl6Jw/ZWwRnCOF65SY4NksVCAhRXA9Q==}
@@ -884,6 +896,10 @@ packages:
     hasBin: true
 
 snapshots:
+
+  '@fontsource-variable/bricolage-grotesque@6.0.0': {}
+
+  '@fontsource/allison@6.0.0': {}
 
   '@fontsource/atkinson-hyperlegible@5.3.1': {}
 

@@ -35,3 +35,6 @@ export const weekday = ({ year, month, day }: CalendarDate) =>
   WEEKDAYS[new Date(year, month - 1, day).getDay()];
 
 export const formatDay = (date: CalendarDate) => `${weekday(date)} ${formatDate(date)}`;
+
+/** « 27 Desambra » */
+export const formatDayOfMonth = ({ day, month }: CalendarDate) => `${day} ${MONTHS[month - 1]}`;

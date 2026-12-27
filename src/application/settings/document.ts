@@ -22,8 +22,11 @@ export function applyToDocument(settings: Settings) {
   root.dataset.mode = mode;
   const palette = paletteOf(appearance.palette);
   root.style.setProperty("--hue", String(palette.hue));
-  root.style.setProperty("--accent-light", palette.light);
-  root.style.setProperty("--accent-dark", palette.dark);
+  const inks = { accent: palette, warm: palette.warm, script: palette.script };
+  for (const [name, { light, dark }] of Object.entries(inks)) {
+    root.style.setProperty(`--${name}-light`, light);
+    root.style.setProperty(`--${name}-dark`, dark);
+  }
   root.dataset.contrast = appearance.highContrast ? "high" : "normal";
   root.dataset.black = String(appearance.trueBlack);
   root.dataset.font = text.family;

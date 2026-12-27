@@ -25,7 +25,7 @@ export function CollectionPicker({ entry, onDone }: { entry: Entry; onDone: () =
       ))}
       <NameForm
         label="Lisitra vaovao"
-        action="Ampio"
+        action="Ampiana"
         onSubmit={(name) => finish(createCollection(name, [entry]), name)}
       />
     </div>

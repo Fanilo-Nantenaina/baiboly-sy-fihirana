@@ -23,7 +23,7 @@ function SeriesRow() {
     >
       {settings.series && (
         <Button variant="ghost" onClick={() => update({ series: null })}>
-          Avereno
+          Averina
         </Button>
       )}
     </SettingRow>
@@ -41,7 +41,7 @@ function FreshnessRow() {
     updateReadings()
       .then(
         () => showToast("Vaovao ny perikopa"),
-        () => showToast("Tsy azo ny tranonkalan’ny FJKM. Jereo ny aterineto."),
+        () => showToast("Tsy azo ny tranonkalan’ny FJKM. Mila jerena ny aterineto."),
       )
       .finally(() => setSearching(false));
   };
@@ -55,7 +55,7 @@ function FreshnessRow() {
       }
     >
       <Button variant="ghost" disabled={searching} onClick={refresh}>
-        {searching ? "Mitady…" : "Havaozy"}
+        {searching ? "Mitady…" : "Havaozina"}
       </Button>
     </SettingRow>
   );

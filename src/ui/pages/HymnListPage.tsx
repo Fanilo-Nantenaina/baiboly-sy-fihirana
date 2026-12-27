@@ -30,7 +30,7 @@ export function HymnListPage({ hymnal: { id, name, paged } }: { hymnal: Hymnal }
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             placeholder="Laharana na teny"
-            aria-label="Sivano ny hira"
+            aria-label="Sivanina ny hira"
           />
         </div>
       }

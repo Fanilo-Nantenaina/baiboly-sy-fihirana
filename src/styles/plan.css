@@ -25,31 +25,22 @@
 .plan-card {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   width: 100%;
-  margin-top: 14px;
-  padding: 16px;
+  padding: 16px 18px;
   border: 0;
-  border-radius: var(--card-radius);
+  border-radius: 28px;
   background: var(--surface);
-  box-shadow: var(--card-shadow);
   color: var(--accent);
   text-align: start;
   cursor: pointer;
   transition: transform 0.15s ease;
 }
 
-.plan-card:active {
-  transform: scale(0.98);
-}
-
-:is(.plan-card, .check-button):focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .plan-card > .icon {
   flex: none;
+  width: 36px;
+  height: 36px;
 }
 
 .plan-card__body {
@@ -61,6 +52,12 @@
 
 .plan-card strong {
   color: var(--text);
+  font-size: 1.12rem;
+  line-height: 1.25;
+}
+
+.plan-card .progress-bar {
+  color: var(--warm);
 }
 
 .plan-card__caption {
@@ -90,10 +87,6 @@
 .plan-steps .list-item {
   content-visibility: auto;
   contain-intrinsic-size: auto 68px;
-}
-
-.plan-steps .list-row {
-  flex: 1;
 }
 
 .check-button {

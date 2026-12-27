@@ -27,7 +27,7 @@ export function ProposedHymnSheet({ hymn, onOpen, onClose }: ProposedHymnSheetPr
           if (query) onOpen(query);
         }}
       >
-        Sokafy manontolo
+        Sokafana manontolo
       </Button>
     </Sheet>
   );

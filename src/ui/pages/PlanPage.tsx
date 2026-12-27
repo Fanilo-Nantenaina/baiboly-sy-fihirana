@@ -66,8 +66,8 @@ export function PlanPage() {
             </Button>
             {choosing && <PlanForm replacing onStart={begin} />}
             <ConfirmButton
-              label="Ajanony ity drafitra ity"
-              question="Tsindrio indray raha tena hajanona"
+              label="Ajanona ity drafitra ity"
+              question="Tsindriana indray raha tena hajanona"
               onConfirm={() => attempt(stop())}
             />
           </div>
@@ -75,8 +75,8 @@ export function PlanPage() {
       ) : (
         <>
           <Message>
-            Vakio tsikelikely ny Baiboly. Isaky ny misokatra ny drafitra dia ny vakiteny manaraka no
-            aseho, na firy andro na firy andro no lasa.
+            Vakiana tsikelikely ny Baiboly. Isaky ny misokatra ny drafitra dia ny vakiteny manaraka
+            no aseho, na firy andro na firy andro no lasa.
           </Message>
           <PlanForm replacing={false} onStart={begin} />
         </>

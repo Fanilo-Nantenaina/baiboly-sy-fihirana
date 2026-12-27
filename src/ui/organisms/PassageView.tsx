@@ -6,7 +6,6 @@ import { chapterName } from "../../domain/chapters";
 import { blocksOf, sectionsOf, type Block } from "../../domain/pageLayout";
 import type { Passage, Verse } from "../../domain/types";
 import { Button } from "../atoms/Button";
-import { ContentCard } from "../atoms/ContentCard";
 import { TitleBadge } from "../molecules/TitleBadge";
 import { VerseText } from "../molecules/VerseText";
 
@@ -45,7 +44,7 @@ export function PassageView({ passage, selection, focus, onPeek, onWhole }: Pass
       {sectionsOf(blocks).map(({ heading, blocks: members }, section) => (
         <div key={section}>
           {heading && <h3 className="summary">{heading}</h3>}
-          <ContentCard>
+          <div className="passage__text">
             {members.map(({ kind, segments }, index) => (
               <p key={index} className={`verse-block verse-block--${kind}`}>
                 {segments.map(({ verse, ...segment }) => {
@@ -68,7 +67,7 @@ export function PassageView({ passage, selection, focus, onPeek, onWhole }: Pass
                 })}
               </p>
             ))}
-          </ContentCard>
+          </div>
         </div>
       ))}
       {label !== wholeChapter && (

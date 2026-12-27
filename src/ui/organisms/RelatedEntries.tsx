@@ -45,7 +45,7 @@ export function RelatedEntries({ query, onOpen }: RelatedEntriesProps) {
         title="Vakina amin’ny"
         cards={(celebrations.data ?? []).map(({ name, date }) => ({
           id: name,
-          mark: <Icon name="calendar" />,
+          mark: <Icon name="sunday" inked />,
           title: name,
           detail: formatDate(date),
           onSelect: () => go({ tab: "sunday", date: toInputDate(date) }),

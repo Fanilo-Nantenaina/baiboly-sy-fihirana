@@ -1,0 +1,141 @@
+.art__night {
+  display: none;
+}
+
+:root[data-mode="dark"] .art__night {
+  display: inline;
+}
+
+:root[data-mode="dark"] .art__day {
+  display: none;
+}
+
+.art__sun,
+.art__star {
+  fill: var(--warm);
+}
+
+.art__rays,
+.art__birds,
+.art__eave,
+.art__terraces {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art__rays {
+  stroke: var(--warm);
+  stroke-width: 2.4;
+}
+
+.art__birds {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.art__eave {
+  stroke: var(--roof);
+  stroke-width: 2.6;
+}
+
+.art__terraces {
+  stroke: var(--terrace);
+  stroke-width: 1.5;
+}
+
+.art__hill {
+  fill: var(--hill-far);
+}
+
+.art__hill--mid {
+  fill: var(--hill-mid);
+}
+
+.art__hill--near {
+  fill: var(--hill-near);
+}
+
+.art__wall {
+  fill: var(--wall);
+}
+
+.art__roof {
+  fill: var(--roof);
+}
+
+.art__leaf {
+  fill: var(--palm);
+}
+
+.art__leaf--deep {
+  fill: var(--palm-deep);
+}
+
+.art__trunk {
+  fill: var(--trunk);
+}
+
+.rosette {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.1;
+  opacity: 0.17;
+}
+
+.stroke {
+  flex: none;
+  overflow: visible;
+}
+
+.stroke path {
+  fill: none;
+  stroke: var(--warm);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.stroke--brush {
+  width: 74px;
+  height: 8px;
+}
+
+.stroke--arrow {
+  width: 54px;
+  height: 21px;
+}
+
+.stroke--wave {
+  width: 22px;
+  height: 9px;
+}
+
+.stroke--spark {
+  width: 22px;
+  height: 19px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stroke path {
+    animation: stroke-draw 0.9s 0.15s var(--glide) both;
+  }
+
+  .hero :is(.art__day, .art__night) {
+    animation: sky-rise 1.3s 0.1s var(--glide) both;
+  }
+}
+
+@keyframes stroke-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes sky-rise {
+  from {
+    opacity: 0;
+    transform: translateY(70px) rotate(-40deg);
+  }
+}

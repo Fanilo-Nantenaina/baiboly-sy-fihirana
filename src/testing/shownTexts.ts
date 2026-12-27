@@ -1,13 +1,10 @@
 import { parseSync } from "vite";
-import { expect, it } from "vitest";
 
-const SOURCES = import.meta.glob<string>(["../**/*.{ts,tsx}", "!../**/*.test.ts"], {
+const SOURCES = import.meta.glob<string>(["../**/*.{ts,tsx}", "!../**/*.test.ts", "!./*"], {
   query: "?raw",
   import: "default",
   eager: true,
 });
-const MISPLACED =
-  / [:;!?»](?![:;!?])|«(?!\u00a0)|(?<!\u00a0)»|\p{L}[;!?](?=\s|$)|\p{L}:(?=\s)|\p{L}'\p{L}|\.\.\.|["“”]/u;
 
 type Node = { type: string; [key: string]: unknown };
 
@@ -29,16 +26,15 @@ function texts(node: Node): string[] {
   return own === undefined ? children : [own, ...children];
 }
 
-function isShown(text: string): boolean {
-  return /\p{L}{2}/u.test(text) && !/^[(@.#]|[{}<>]|serif$/.test(text);
-}
+const isShown = (text: string) => /\p{L}{2}/u.test(text) && !/^[(@.#]|[{}<>]|serif$/.test(text);
 
-it("writes every text of the screens with French punctuation", () => {
-  const misplaced = Object.entries(SOURCES).flatMap(([file, source]) =>
+/** Textes affichés par l’app qui répondent à `fault`, chacun avec son fichier. */
+export function faultyTexts(fault: RegExp): string[] {
+  return Object.entries(SOURCES).flatMap(([file, source]) =>
     texts(parseSync(file, source).program as unknown as Node)
-      .filter((text) => isShown(text) && MISPLACED.test(text))
+      .filter((text) => isShown(text) && fault.test(text))
       .map((text) => `${file} : ${text.trim()}`),
   );
-  expect(Object.keys(SOURCES).length).toBeGreaterThan(50);
-  expect(misplaced).toEqual([]);
-});
+}
+
+export const fileCount = Object.keys(SOURCES).length;

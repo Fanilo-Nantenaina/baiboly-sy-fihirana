@@ -42,12 +42,12 @@ export function AnnotationSheet({ verses, open, onClose }: AnnotationSheetProps)
         <TextArea
           rows={4}
           value={draft}
-          placeholder="Soraty eto ny hevitrao"
+          placeholder="Soratana eto ny hevitrao"
           onChange={(event) => setDraft(event.target.value)}
         />
       </label>
       <Button className="note-field__save" onClick={() => finish()}>
-        Tehirizo
+        Tehirizina
       </Button>
     </Sheet>
   );

@@ -26,7 +26,7 @@ interface PlanFormProps {
   onStart: (spec: PlanSpec) => void;
 }
 
-const START = "Atombohy";
+const START = "Atomboka";
 
 export function PlanForm({ replacing, onStart }: PlanFormProps) {
   const [scope, setScope] = useState<ScopeKind>("bible");
@@ -85,7 +85,7 @@ export function PlanForm({ replacing, onStart }: PlanFormProps) {
         <ConfirmButton
           variant="primary"
           label={START}
-          question="Tsindrio indray hanoloana ny drafitra ankehitriny"
+          question="Tsindriana indray hanoloana ny drafitra ankehitriny"
           onConfirm={() => onStart(spec)}
         />
       ) : (

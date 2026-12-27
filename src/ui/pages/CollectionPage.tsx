@@ -31,7 +31,7 @@ export function CollectionPage({ id }: { id: number }) {
       scrollKey={`collection-${id}`}
       actions={
         <Button variant="ghost" aria-pressed={editing} onClick={() => setEditing(!editing)}>
-          {editing ? "Vita" : "Ovay"}
+          {editing ? "Vita" : "Ovana"}
         </Button>
       }
     >
@@ -39,7 +39,7 @@ export function CollectionPage({ id }: { id: number }) {
         <NameForm
           label="Anaran’ny lisitra"
           initial={name}
-          action="Tehirizo"
+          action="Tehirizina"
           onSubmit={(next) => saveCollection({ ...collection, name: next })}
         />
       )}
@@ -57,7 +57,7 @@ export function CollectionPage({ id }: { id: number }) {
             >
               <Button
                 variant="ghost"
-                aria-label={`Esory ny ${entry.label}`}
+                aria-label={`Esorina ny ${entry.label}`}
                 onClick={() => saveCollection(removeAt(collection, index))}
               >
                 <Icon name="trash" />
@@ -86,7 +86,7 @@ export function CollectionPage({ id }: { id: number }) {
           onClick={() => (confirming ? deleteCollection(id).then(up) : setConfirming(true))}
           onBlur={() => setConfirming(false)}
         >
-          {confirming ? "Tsindrio indray raha tena hofafana" : "Fafao ity lisitra ity"}
+          {confirming ? "Tsindriana indray raha tena hofafana" : "Fafana ity lisitra ity"}
         </Button>
       )}
     </Screen>
