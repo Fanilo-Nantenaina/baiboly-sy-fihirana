@@ -17,12 +17,8 @@ const TABS: TabLabel[] = [
 export const tabsOf = ({ liturgy }: Profile) =>
   TABS.filter(({ tab }) => tab !== "liturgy" || liturgy);
 
-/** Barre toujours visible : les onglets, puis le menu de tout le reste. */
-export const barOf = (profile: Profile): TabLabel[] => [
-  ...tabsOf(profile),
-  { tab: "menu", label: "Menio" },
-];
-
-/** Onglet d’ouverture, ou l’accueil si l’Église choisie ne l’a pas. */
-export const openingTab = (chosen: Tab, profile: Profile): Tab =>
-  tabsOf(profile).some(({ tab }) => tab === chosen) ? chosen : "ask";
+/** Onglet d’ouverture, `last` pour reprendre où l’on était ; l’accueil si l’Église choisie ne l’a pas. */
+export function openingTab(chosen: Tab | "last", profile: Profile, last?: Tab): Tab {
+  const wanted = chosen === "last" ? last : chosen;
+  return tabsOf(profile).find(({ tab }) => tab === wanted)?.tab ?? "ask";
+}

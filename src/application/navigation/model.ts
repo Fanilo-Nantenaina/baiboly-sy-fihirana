@@ -36,6 +36,8 @@ export interface Location extends Place {
   /** Verset à retrouver dans le chapitre ouvert. */
   focus?: number;
   sequence?: Sequence;
+  /** Distingue deux ouvertures d’une même lecture : la seconde commence en haut. */
+  visit?: number;
 }
 
 const PLACES: (keyof Place)[] = [
@@ -57,9 +59,10 @@ export interface NavigationState {
 
 export const HOME: Location = { tab: "ask" };
 
-export function opened(tab: Tab): NavigationState {
-  const location = { tab };
-  return { current: location, byTab: { [tab]: location } };
+/** L’onglet s’ouvre où on l’a laissé. */
+export function opened(tab: Tab, places: NavigationState["byTab"] = {}): NavigationState {
+  const location = places[tab] ?? { tab };
+  return { current: location, byTab: { ...places, [tab]: location } };
 }
 
 export const INITIAL = opened(HOME.tab);
@@ -72,11 +75,16 @@ export function isRoot(location: Location): boolean {
   return location.query === undefined && PLACES.every((place) => location[place] === undefined);
 }
 
-/** Un chapitre est dans son livre, une liste parmi les listes. */
+/** On y lit ou on y suit un office : la barre se fait petite. */
+export const isReading = ({ query, service, rite }: Location) =>
+  [query, service, rite].some((place) => place !== undefined);
+
+/** Un chapitre est dans son livre, une liste parmi les listes ; le menu n’a pas de page à lui. */
 export function parentOf(location: Location): Location {
-  const { tab, query, focus, sequence, chapter, collection, ...place } = location;
+  const { tab, query, focus, sequence, visit, chapter, collection, ...place } = location;
   if (query !== undefined) return { tab, ...place, chapter, collection };
-  return (chapter ?? collection) !== undefined ? { tab, ...place } : { tab };
+  if ((chapter ?? collection) !== undefined) return { tab, ...place };
+  return tab === "menu" ? HOME : { tab };
 }
 
 /** Page ouverte d’un peu partout : en sortir ramène d’où l’on vient. */
@@ -85,9 +93,9 @@ export function isDetour(location: Location): boolean {
   return fromMenu || isRoot(location) || location.date !== undefined;
 }
 
-/** Un nouvel appui sur l’onglet actif ramène à sa racine ; le menu s’ouvre toujours en entier. */
+/** Un nouvel appui sur l’onglet actif ramène à sa racine. */
 export function tabTarget(state: NavigationState, tab: Tab): Location {
-  if (tab === state.current.tab || tab === "menu") return { tab };
+  if (tab === state.current.tab) return { tab };
   return state.byTab[tab] ?? { tab };
 }
 

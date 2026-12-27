@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
+import { useKept } from "../../application/useKept";
 import { hymnRefOf } from "../../domain/hymnEntry";
 import { api } from "../../infrastructure/api";
 import { Icon } from "../atoms/Icon";
@@ -22,7 +22,7 @@ export function HymnsPage() {
   const { go } = useNavigation();
   const { favorites, history } = useShelf();
   const { data: hymnals = [], error } = useAsync(api.hymnals, []);
-  const [chosen, setChosen] = useState<string>();
+  const [chosen, setChosen] = useKept<string | undefined>("hymnal", undefined);
   const { query } = location;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
   const listed = hymnals.find(({ id }) => id === location.hymnal);
@@ -38,6 +38,7 @@ export function HymnsPage() {
   return (
     <Screen
       title="Fihirana"
+      flourish="Hihira ho an’i Jehovah aho"
       toolbar={
         <div className="toolbar">
           <SearchBar value="" placeholder="Laharana na teny" onSubmit={read} />
@@ -58,7 +59,7 @@ export function HymnsPage() {
           />
           <ul className="list">
             <ListRow
-              lead={<Icon name="list" />}
+              lead={<Icon name="list" inked />}
               title="Lisitra feno"
               detail={hymnal.name}
               onSelect={() => go({ tab: "hymns", hymnal: hymnal.id })}

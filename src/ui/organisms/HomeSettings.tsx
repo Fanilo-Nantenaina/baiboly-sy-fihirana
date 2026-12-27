@@ -34,17 +34,30 @@ export function HomeSettings() {
   return (
     <section className="settings-group">
       <Heading level={3}>Fandraisana</Heading>
-      <SettingRow title="Sokafana voalohany" detail="Ny pejy hita rehefa misokatra ny app" stacked>
-        <SegmentedControl
-          label="Sokafana voalohany"
-          segments={tabsOf(profile).map(({ tab, label }) => ({ value: tab, label }))}
-          value={openingTab(start, profile)}
-          onChange={(tab) => update({ start: tab })}
+      <SettingRow title="Toerana farany" detail="Misokatra eo amin’ny pejy nilaozana ny app">
+        <Switch
+          label="Toerana farany"
+          checked={start === "last"}
+          onChange={(resume) => update({ start: resume ? "last" : "ask" })}
         />
       </SettingRow>
+      {start !== "last" && (
+        <SettingRow
+          title="Sokafana voalohany"
+          detail="Ny pejy hita rehefa misokatra ny app"
+          stacked
+        >
+          <SegmentedControl
+            label="Sokafana voalohany"
+            segments={tabsOf(profile).map(({ tab, label }) => ({ value: tab, label }))}
+            value={openingTab(start, profile)}
+            onChange={(tab) => update({ start: tab })}
+          />
+        </SettingRow>
+      )}
       <SettingRow
         title="Ao amin’ny « Hitady »"
-        detail="Safidio izay hiseho sy ny filaharany"
+        detail="Fidina izay hiseho sy ny filaharany"
         stacked
       >
         <ul className="list">

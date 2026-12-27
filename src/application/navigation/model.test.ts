@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  HOME,
   INITIAL,
   isDetour,
+  isReading,
   isRoot,
   move,
+  opened,
   parentOf,
   stepInSequence,
   tabTarget,
@@ -21,14 +24,14 @@ describe("navigation", () => {
   it("returns from a planned reading to the plan", () => {
     const reading: Location = { tab: "menu", page: "plan", query: "Marka 1" };
     expect(parentOf(reading)).toEqual({ tab: "menu", page: "plan" });
-    expect(parentOf(parentOf(reading))).toEqual({ tab: "menu" });
+    expect(parentOf(parentOf(reading))).toEqual(HOME);
   });
 
   it("climbs from a marked verse back to the marks", () => {
     const marks: Location = { tab: "menu", page: "annotations" };
     expect(isRoot(marks)).toBe(false);
     expect(parentOf({ ...marks, query: "Jaona 3:16" })).toEqual(marks);
-    expect(parentOf(marks)).toEqual({ tab: "menu" });
+    expect(parentOf(marks)).toEqual(HOME);
   });
 
   it("climbs from a hymn to its list, then to all the lists", () => {
@@ -44,9 +47,15 @@ describe("navigation", () => {
     expect(isDetour(chapter)).toBe(false);
   });
 
-  it("always opens the whole menu", () => {
-    const settings = move(INITIAL, { tab: "menu", page: "settings" });
-    expect(tabTarget(move(settings, chapter), "menu")).toEqual({ tab: "menu" });
+  it("makes room for the text only where one reads", () => {
+    expect(isReading(chapter)).toBe(true);
+    expect(isReading({ tab: "menu", rite: "fandevenana" })).toBe(true);
+    expect(isReading({ tab: "bible", book: "JHN" })).toBe(false);
+  });
+
+  it("opens a tab where it was left", () => {
+    expect(opened("bible", { bible: chapter }).current).toEqual(chapter);
+    expect(opened("ask", { bible: chapter }).current).toEqual(HOME);
   });
 
   it("leaves a service for the day it belongs to", () => {

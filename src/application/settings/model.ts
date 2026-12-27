@@ -36,8 +36,8 @@ export interface Settings {
   appearance: AppearanceSettings;
   text: TextSettings;
   reading: ReadingSettings;
-  /** Onglet montré à l’ouverture. */
-  start: Tab;
+  /** Onglet montré à l’ouverture ; `last`, celui où l’on était. */
+  start: Tab | "last";
   home: HomeSettings;
   reminders: ReminderHours;
   reducedMotion: boolean;

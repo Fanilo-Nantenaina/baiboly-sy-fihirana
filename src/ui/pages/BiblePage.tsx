@@ -4,6 +4,7 @@ import { outline } from "../../application/plan/model";
 import { usePlan } from "../../application/plan/store";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
+import { useKept } from "../../application/useKept";
 import { useQueue } from "../../application/useQueue";
 import { booksNamed, type Testament } from "../../domain/bookGroups";
 import { hymnRefOf } from "../../domain/hymnEntry";
@@ -29,7 +30,7 @@ export function BiblePage() {
   const { favorites, history } = useShelf();
   const { plan } = usePlan();
   const [draft, setDraft] = useState("");
-  const [testament, setTestament] = useState<Testament>("OT");
+  const [testament, setTestament] = useKept<Testament>("testament", "OT");
   const queue = useQueue();
   const { query } = location;
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;
@@ -49,6 +50,7 @@ export function BiblePage() {
   return (
     <Screen
       title="Baiboly"
+      flourish="Fanilon’ny tongotro"
       toolbar={
         <div className="toolbar">
           <SearchBar
@@ -75,7 +77,7 @@ export function BiblePage() {
           />
           <ul className="list">
             <ListRow
-              lead={<Icon name="calendar" />}
+              lead={<Icon name="plan" inked />}
               title="Drafitra famakiana"
               detail={outline(plan)}
               onSelect={() => go({ tab: "menu", page: "plan" })}

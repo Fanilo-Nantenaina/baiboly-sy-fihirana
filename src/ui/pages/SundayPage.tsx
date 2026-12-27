@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fromInputDate, plusDays, toInputDate } from "../../application/calendar";
+import { shownFrom, stillShown, type ShownDay } from "../../application/church/shownDay";
 import { useChurch } from "../../application/church/store";
 import { useSeries } from "../../application/church/useSeries";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
@@ -8,11 +9,12 @@ import { useSettings } from "../../application/settings/store";
 import { placeOf } from "../../application/shelf/collections";
 import { useShelf } from "../../application/shelf/store";
 import { useAsync } from "../../application/useAsync";
+import { useKept } from "../../application/useKept";
 import { useToday } from "../../application/useNow";
 import { api } from "../../infrastructure/api";
 import { formatDay } from "../../domain/dates";
 import { needsSeries } from "../../domain/sunday";
-import type { CalendarDate, Direction, Entry } from "../../domain/types";
+import type { CalendarDate, Entry } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { Message } from "../atoms/Message";
@@ -23,11 +25,6 @@ import { ReaderPage } from "./ReaderPage";
 import { WorshipPage } from "./WorshipPage";
 import { Screen } from "../templates/Screen";
 
-interface Anchor {
-  from: CalendarDate;
-  direction: Direction;
-}
-
 async function hymnEntries(numbers: number[]): Promise<Entry[]> {
   const replies = await Promise.all(numbers.map((number) => api.ask(String(number))));
   return replies.flatMap(({ entry }) => entry ?? []);
@@ -36,21 +33,28 @@ async function hymnEntries(numbers: number[]): Promise<Entry[]> {
 export function SundayPage() {
   const { update } = useSettings();
   const series = useSeries();
-  const { go, up } = useNavigation();
+  const { go, up, replace } = useNavigation();
   const { createCollection } = useShelf();
   const { profile, revision } = useChurch();
   const location = useTabLocation("sunday");
   const day = useToday();
-  const [anchor, setAnchor] = useState<Anchor>({ from: day, direction: "forward" });
+  const [kept, keep] = useKept<ShownDay | null>("sunday", null);
+  const shown = stillShown(kept, day);
   const [picking, setPicking] = useState(false);
+  const asked = location.date;
   useEffect(() => {
-    const from = location.date ? fromInputDate(location.date) : day;
-    if (from) setAnchor({ from, direction: "forward" });
-  }, [location.date, day]);
+    const from = asked && fromInputDate(asked);
+    if (from) keep(shownFrom(from, day));
+  }, [asked]);
+  /** Feuilleter quitte le jour que l’on était venu voir. */
+  const show = (from: CalendarDate, direction?: ShownDay["direction"]) => {
+    if (asked) replace({ tab: "sunday" });
+    keep(shownFrom(from, day, direction));
+  };
   const setting = series ?? UNKNOWN_SERIES;
   const sunday = useAsync(
-    () => api.sunday(anchor.from, anchor.direction, setting),
-    [anchor, setting, revision],
+    () => api.sunday(shown.from, shown.direction, setting),
+    [toInputDate(shown.from), shown.direction, setting, revision],
   );
   const { query, service } = location;
   if (service !== undefined) return <WorshipPage date={service} location={location} />;
@@ -58,7 +62,7 @@ export function SundayPage() {
   const date = sunday.data?.celebration.date;
   const shared = sunday.data && !needsSeries(sunday.data);
   const walk = (days: -1 | 1) =>
-    date && setAnchor({ from: plusDays(date, days), direction: days > 0 ? "forward" : "backward" });
+    date && show(plusDays(date, days), days > 0 ? "forward" : "backward");
   const collect = async (name: string, hymns: number[]) => {
     const collection = await createCollection(name, await hymnEntries(hymns));
     go(placeOf(collection));
@@ -72,7 +76,7 @@ export function SundayPage() {
         <Button
           variant="chip"
           className="pager__date"
-          aria-label={`Ovay ny daty : ${formatDay(date)}`}
+          aria-label={`Ovana ny daty : ${formatDay(date)}`}
           onClick={() => setPicking(true)}
         >
           {formatDay(date)} <Icon name="down" />
@@ -86,7 +90,9 @@ export function SundayPage() {
   return (
     <Screen
       title={profile.lectionary.title}
-      onBack={location.date ? up : undefined}
+      flourish="Ho any an-tranon’i Jehovah"
+      onBack={asked ? up : undefined}
+      scrollKey={date && toInputDate(date)}
       toolbar={toolbar}
       error={sunday.error}
     >
@@ -120,12 +126,7 @@ export function SundayPage() {
         </div>
       )}
       {date && (
-        <MonthSheet
-          open={picking}
-          date={date}
-          onSelect={(from) => setAnchor({ from, direction: "forward" })}
-          onClose={() => setPicking(false)}
-        />
+        <MonthSheet open={picking} date={date} onSelect={show} onClose={() => setPicking(false)} />
       )}
     </Screen>
   );
