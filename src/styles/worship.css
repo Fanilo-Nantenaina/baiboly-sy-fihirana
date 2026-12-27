@@ -123,3 +123,54 @@
   align-items: center;
   gap: 6px;
 }
+
+.hymn-offer {
+  --gutter: 18px;
+
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.hymn-offer .filter-strip,
+.hymn-offer .link-card {
+  background: var(--raised);
+}
+
+.hymn-offer .related__rail {
+  animation: page-in 0.24s ease-out;
+}
+
+.theme-list {
+  margin-top: 12px;
+  animation: page-in 0.24s ease-out;
+}
+
+.theme-list .list-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56px;
+}
+
+.theme-list__mark {
+  min-width: 2.2em;
+  color: var(--script);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 800;
+}
+
+.lectionary {
+  animation: page-in 0.24s ease-out;
+}
+
+.lectionary .list-row__detail {
+  display: block;
+}
+
+.lectionary__theme,
+.lectionary__hymns {
+  display: block;
+}
+
+.lectionary__theme {
+  color: var(--script);
+}

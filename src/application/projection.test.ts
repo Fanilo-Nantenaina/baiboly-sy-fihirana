@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Answer } from "../domain/types";
+import type { Answer, Profile } from "../domain/types";
 import { commonSize, slideshowsOf } from "./projection";
 
 const hymn = (extra: object) =>
@@ -46,9 +46,32 @@ describe("projection", () => {
     expect(shown(passages)).toEqual(["16 x", "17 y"]);
   });
 
+  it("shares a long prayer and names who speaks", () => {
+    const step = (voice: string, count: number) => ({
+      voice,
+      lines: Array.from({ length: count }, (_, at) => String(at)),
+    });
+    const prayer = {
+      type: "prayer",
+      value: {
+        church: "flm",
+        title: "Fankalazana",
+        steps: [step("rubric", 1), step("pastor", 1), step("prayer", 8)],
+      },
+    } as unknown as Answer;
+    const profiles = [{ id: "flm", liturgy: { pastor: "Pastora" } }] as unknown as Profile[];
+    expect(slideshowsOf(prayer, profiles)[0].slides).toEqual([
+      { label: "Pastora", lines: ["0"] },
+      { label: undefined, lines: ["0", "1", "2", "3"] },
+      { label: undefined, lines: ["4", "5", "6", "7"] },
+    ]);
+  });
+
   it("shows nothing for a search", () => {
     const empty = { total: 0, hits: [] };
-    expect(slideshowsOf({ type: "search", value: { hymns: empty, verses: empty } })).toEqual([]);
+    expect(
+      slideshowsOf({ type: "search", value: { hymns: empty, prayers: empty, verses: empty } }),
+    ).toEqual([]);
   });
 
   it("keeps one size, unless a single long text would shrink all the others", () => {

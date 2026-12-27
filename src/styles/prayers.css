@@ -1,0 +1,56 @@
+.prayer {
+  font-family: var(--font);
+  text-align: start;
+}
+
+/* Une ligne trop longue se replie en retrait : on voit où la suivante commence. */
+.prayer .stanza__line {
+  padding-inline-start: 1.1em;
+  text-indent: -1.1em;
+}
+
+.prayers {
+  animation: page-in 0.24s ease-out;
+}
+
+.prayer-card {
+  position: relative;
+  display: grid;
+  width: 100%;
+  padding: 20px 22px 22px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 32px;
+  background: var(--tint-warm);
+  text-align: start;
+  cursor: pointer;
+  transition: scale 0.2s ease;
+}
+
+.prayer-card:active {
+  scale: 0.98;
+}
+
+.prayer-card .rosette {
+  position: absolute;
+  top: -46px;
+  right: -46px;
+  width: 190px;
+  height: 190px;
+}
+
+.prayer-card .flourish {
+  position: relative;
+  margin-bottom: 8px;
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.prayer-card__line {
+  position: relative;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.42;
+}

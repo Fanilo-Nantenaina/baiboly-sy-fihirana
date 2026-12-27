@@ -1,18 +1,8 @@
 import { Fragment } from "react";
-import type { LiturgyStep, Profile, Voice } from "../../domain/types";
+import { voiceNames, type Voices } from "../../domain/liturgy";
+import type { LiturgyStep, Voice } from "../../domain/types";
 import { LinkedText } from "./LinkedText";
-
-type Voices = NonNullable<Profile["liturgy"]>;
-
-const voicesOf = ({ pastor, assembly, all, leader }: Voices): Record<Voice, string> => ({
-  rubric: "",
-  pastor,
-  assembly,
-  all,
-  leader,
-  hymn: "Hira",
-  prayer: "Vavaka",
-});
+import { SpokenLines } from "./SpokenLines";
 
 interface LiturgyStepBlockProps {
   step: LiturgyStep;
@@ -23,17 +13,18 @@ interface LiturgyStepBlockProps {
 const SPOKEN_BY_ALL: Voice[] = ["assembly", "all"];
 
 export function LiturgyStepBlock({ step, voices, onPeek }: LiturgyStepBlockProps) {
-  const { voice, sung, key, lines, gestures = [], links = [] } = step;
-  const linked = (text: string, index: number) => (
-    <LinkedText text={text} links={links.filter(({ line }) => line === index)} onOpen={onPeek} />
-  );
+  const { voice, sung, key, lines, links = [] } = step;
   if (voice === "rubric") {
     return (
       <p className="summary summary--rubric">
-        {lines.map((line, index) => (
+        {lines.map((text, index) => (
           <Fragment key={index}>
             {index > 0 && " "}
-            {linked(line, index)}
+            <LinkedText
+              text={text}
+              links={links.filter(({ line }) => line === index)}
+              onOpen={onPeek}
+            />
           </Fragment>
         ))}
       </p>
@@ -42,20 +33,11 @@ export function LiturgyStepBlock({ step, voices, onPeek }: LiturgyStepBlockProps
   return (
     <section className="step" data-shared={SPOKEN_BY_ALL.includes(voice)}>
       <span className="step__voice">
-        {voicesOf(voices)[voice]}
+        {voiceNames(voices)[voice]}
         {sung && " ♪"}
         {key && <small> {key}</small>}
       </span>
-      {lines.map((line, index) => (
-        <p
-          key={index}
-          className={
-            gestures.includes(index) ? "stanza__line stanza__line--gesture" : "stanza__line"
-          }
-        >
-          {linked(line, index)}
-        </p>
-      ))}
+      <SpokenLines step={step} onPeek={onPeek} />
     </section>
   );
 }

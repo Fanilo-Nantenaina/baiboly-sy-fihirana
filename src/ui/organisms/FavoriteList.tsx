@@ -1,7 +1,9 @@
+import { kindOf } from "../../domain/entryKind";
 import { hymnRefOf } from "../../domain/hymnEntry";
 import type { Entry } from "../../domain/types";
 import { Heading } from "../atoms/Heading";
 import { Icon } from "../atoms/Icon";
+import { KIND_ICONS } from "../atoms/kindIcons";
 import { FavoriteButton } from "../molecules/FavoriteButton";
 import { ListRow } from "../molecules/ListRow";
 
@@ -29,7 +31,7 @@ export function FavoriteList({ title, entries, onOpen }: FavoriteListProps) {
         {entries.map((entry, position) => (
           <ListRow
             key={entry.query}
-            lead={<Icon name={hymnRefOf(entry) ? "music" : "book"} inked />}
+            lead={<Icon name={KIND_ICONS[kindOf(entry)]} inked />}
             {...describe(entry)}
             trailing={<FavoriteButton entry={entry} />}
             onSelect={() => onOpen(position)}

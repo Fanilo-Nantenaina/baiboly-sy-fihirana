@@ -15,13 +15,13 @@ import { asksOccasion, saidSections } from "../../domain/liturgy";
 import { knownReadings, readingChoices } from "../../domain/sunday";
 import type { LiturgySlot } from "../../domain/types";
 import {
-  dayHymns,
   fill,
   hymnSlots,
   isSung,
   ordered,
   plainOrder,
   readingsOf,
+  themesAt,
 } from "../../domain/worship";
 import { api } from "../../infrastructure/api";
 import { Message } from "../atoms/Message";
@@ -59,6 +59,10 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
     () => api.sunday(fromInputDate(date)!, "forward", setting),
     [date, setting, revision],
   );
+  const themes = useAsync(
+    () => api.hymnThemes(fromInputDate(date)!, series),
+    [date, series, revision],
+  );
   const services = useAsync(api.liturgy, []);
   const all = services.data ?? [];
   const sunday = day.data;
@@ -67,8 +71,6 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
   const sections = liturgy ? ordered(liturgy.sections) : plainOrder(readings, hymns);
   const said = saidSections(sections, occasion);
   const slots = hymnSlots(said);
-  const placed = Object.values(hymns);
-  const suggestions = sunday ? dayHymns(sunday).filter(({ query }) => !placed.includes(query)) : [];
 
   const put = (slot: string, queries: string[]) =>
     prepare({ hymns: fill(slots, hymns, slot, queries) });
@@ -84,7 +86,7 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
       <HymnSlot
         query={hymns[id]}
         proposed={slot.hymns}
-        suggestions={suggestions}
+        themes={themesAt(slot, themes.data ?? [])}
         onChoose={(query) => put(id, [query])}
         onType={() => setTyping(id)}
         onClear={() => clear(id)}

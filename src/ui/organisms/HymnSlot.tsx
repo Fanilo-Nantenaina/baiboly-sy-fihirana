@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { useAsync } from "../../application/useAsync";
-import { useChurch } from "../../application/church/store";
-import { hymnChip } from "../../domain/hymnEntry";
 import { stanzasOf } from "../../domain/proposedHymn";
-import type { Entry, ProposedHymn } from "../../domain/types";
+import type { HymnTheme, ProposedHymn } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { Button } from "../atoms/Button";
 import { ContentCard } from "../atoms/ContentCard";
 import { Icon } from "../atoms/Icon";
 import { ProposedHymns } from "../molecules/ProposedHymns";
+import { HymnOffer } from "./HymnOffer";
 import { HymnView } from "./HymnView";
 
 interface HymnSlotProps {
@@ -16,8 +15,8 @@ interface HymnSlotProps {
   query?: string;
   /** Ce que le livre propose à cette place. */
   proposed?: ProposedHymn[];
-  /** Ce que le jour y ajoute. */
-  suggestions: Entry[];
+  /** Où choisir un autre chant. */
+  themes: HymnTheme[];
   onChoose: (query: string) => void;
   /** Ouvre le pavé pour un autre numéro. */
   onType: () => void;
@@ -26,9 +25,8 @@ interface HymnSlotProps {
 
 /** Place d’un chant dans le culte : à choisir, puis chanté en entier. */
 export function HymnSlot(props: HymnSlotProps) {
-  const { query, proposed = [], suggestions, onChoose, onType, onClear } = props;
+  const { query, proposed = [], themes, onChoose, onType, onClear } = props;
   const [whole, setWhole] = useState(false);
-  const [mainHymnal] = useChurch().profile.hymnals;
   const reply = useAsync(
     () => (query ? api.ask(query, "hymns") : Promise.resolve(null)),
     [query],
@@ -63,17 +61,8 @@ export function HymnSlot(props: HymnSlotProps) {
           <Icon name="add" /> Laharana
         </Button>
         <ProposedHymns hymns={proposed} onSelect={({ number }) => onChoose(String(number))} />
-        {suggestions.map((entry) => (
-          <Button
-            key={entry.query}
-            variant="chip"
-            aria-label={`Hira ${hymnChip(entry, mainHymnal)}`}
-            onClick={() => onChoose(entry.query)}
-          >
-            {hymnChip(entry, mainHymnal)}
-          </Button>
-        ))}
       </div>
+      <HymnOffer themes={themes} onChoose={({ query }) => onChoose(query)} />
     </ContentCard>
   );
 }

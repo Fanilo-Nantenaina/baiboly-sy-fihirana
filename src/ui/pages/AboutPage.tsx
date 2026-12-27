@@ -1,0 +1,66 @@
+import { NOTICES, type NoticeId } from "../../application/about/notices";
+import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { APP_VERSION } from "../../infrastructure/updates";
+import { Emblem } from "../art/Emblem";
+import { Landscape } from "../art/Landscape";
+import { Heading } from "../atoms/Heading";
+import { Icon, type IconName } from "../atoms/Icon";
+import { ListRow } from "../molecules/ListRow";
+import { Screen } from "../templates/Screen";
+import { NoticePage } from "./NoticePage";
+
+const NOTICE_ICONS: [NoticeId, IconName][] = [
+  ["permissions", "key"],
+  ["privacy", "shield"],
+  ["disclaimer", "caution"],
+  ["terms", "terms"],
+];
+
+const SOURCES: { title: string; detail: string }[] = [
+  { title: "Baiboly Malagasy 1865", detail: "MG-Bible-65, nampitahaina tamin’ny fanontana 1889" },
+  { title: "Fihirana FFPM, Fanampiny ary Antema", detail: "Fihirana-FFPM, fihirana.org" },
+  { title: "Hira sy lamesa katolika", detail: "katolika.org" },
+  { title: "Perikopa", detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org" },
+  { title: "Litorjia sy vavaka", detail: "Ny bokin’ny fiangonana avy" },
+];
+
+export function AboutPage() {
+  const { notice } = useTabLocation("menu");
+  const { go, up } = useNavigation();
+  if (notice) return <NoticePage notice={NOTICES[notice]} onBack={up} />;
+  return (
+    <Screen title="Momba ny app" onBack={up} scrollKey="about">
+      <header className="about">
+        <Landscape />
+        <Emblem />
+        <h2 className="about__name">Baiboly sy Fihirana</h2>
+        <p className="about__version">Kinova {APP_VERSION}</p>
+        <p className="about__author">Nataon’i Fanilo Nantenaina</p>
+      </header>
+      <p className="about__words">
+        Ny Baiboly, ny fihirana, ny litorjia ary ny vavaka ao anaty finday iray : vakiana na aiza na
+        aiza, na tsy misy aterineto aza.
+      </p>
+      <ul className="list">
+        {NOTICE_ICONS.map(([id, icon]) => (
+          <ListRow
+            key={id}
+            lead={<Icon name={icon} inked />}
+            title={NOTICES[id].title}
+            detail={NOTICES[id].summary}
+            onSelect={() => go({ tab: "menu", page: "about", notice: id })}
+          />
+        ))}
+      </ul>
+      <Heading level={3}>Loharano</Heading>
+      <dl className="sources">
+        {SOURCES.map(({ title, detail }) => (
+          <div key={title}>
+            <dt>{title}</dt>
+            <dd>{detail}</dd>
+          </div>
+        ))}
+      </dl>
+    </Screen>
+  );
+}

@@ -1,5 +1,4 @@
-import type { Entry, LiturgySection, LiturgySlot, NamedReading, Sunday } from "./types";
-import { hymnEntry } from "./sunday";
+import type { HymnTheme, LiturgySection, LiturgySlot, NamedReading } from "./types";
 
 export interface OrderedSection extends LiturgySection {
   id: number;
@@ -47,9 +46,8 @@ export function fill(
 export const readingsOf = ({ readings = [] }: LiturgySlot, day: NamedReading[]) =>
   day.filter(({ kind }) => readings.includes(kind));
 
-/** Chants que l’Église donne au jour, sinon ceux que l’app propose. */
-export function dayHymns({ readings, proposed }: Sunday): Entry[] {
-  const published = readings.flatMap(({ hymns }) => hymns.map(hymnEntry));
-  const all = [...published, ...proposed.flat()];
-  return all.filter(({ query }, i) => all.findIndex((other) => other.query === query) === i);
+/** Thèmes à proposer à une place, dans l’ordre où elle les nomme. */
+export function themesAt({ themes = [] }: LiturgySlot, all: HymnTheme[]): HymnTheme[] {
+  const named = themes.flatMap((id) => all.find((theme) => theme.id === id) ?? []);
+  return named.filter(({ entries }) => entries.length > 0);
 }

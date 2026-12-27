@@ -1,3 +1,4 @@
+import { prayerQuery } from "../domain/prayers";
 import type { Answer, Entry } from "../domain/types";
 import { api } from "../infrastructure/api";
 import type { Location } from "./navigation/model";
@@ -42,6 +43,19 @@ async function load(location: Location, answer: Answer): Promise<Neighborhood | 
         name: `${hymn.mark}. ${hymn.first_line}`,
         current: hymn.number === number,
         target: { ...page, query: `${hymnal} ${hymn.mark}` },
+      })),
+    };
+  }
+  if (answer.type === "prayer") {
+    const { church, id, group } = answer.value;
+    const prayers = (await api.prayers(church)).flatMap(({ prayers }) => prayers);
+    return {
+      title: group,
+      items: prayers.map((prayer) => ({
+        label: prayer.title,
+        name: prayer.title,
+        current: prayer.id === id,
+        target: { ...page, query: prayerQuery(church, prayer) },
       })),
     };
   }

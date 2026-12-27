@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { NamedReading, Sunday } from "./types";
-import { dayHymns, fill, hymnSlots, ordered, plainOrder, readingsOf } from "./worship";
+import type { HymnTheme, NamedReading } from "./types";
+import { fill, hymnSlots, ordered, plainOrder, readingsOf, themesAt } from "./worship";
 
 const reading = (kind: string, hymns: number[] = []): NamedReading => ({
   kind,
@@ -30,11 +30,15 @@ describe("worship", () => {
     expect(readingsOf(chosen[1].slots![0], day)).toEqual(day);
   });
 
-  it("offers the hymns of the day once each", () => {
-    const proposed = [[{ query: "ffpm 8", label: "Fihirana FFPM 8" }]];
-    const day = { readings: [reading("Epistily", [42, 38]), reading("Filazantsara", [42])] };
-    const queries = (sunday: object) => dayHymns(sunday as Sunday).map(({ query }) => query);
-    expect(queries({ ...day, proposed: [] })).toEqual(["42", "38"]);
-    expect(queries({ readings: [], proposed: [...proposed, ...proposed] })).toEqual(["ffpm 8"]);
+  it("offers the themes of a place in its own order, without the empty ones", () => {
+    const theme = (id: string, count = 1): HymnTheme => ({
+      id,
+      title: id,
+      entries: Array.from({ length: count }, () => ({ query: "ffpm 328", label: "Hira 328" })),
+    });
+    const all = [theme("word", 0), theme("season"), theme("parting"), theme("praise")];
+    const at = (themes?: string[]) => themesAt({ at: 0, themes }, all).map(({ id }) => id);
+    expect(at(["parting", "word", "season", "unknown"])).toEqual(["parting", "season"]);
+    expect(at()).toEqual([]);
   });
 });

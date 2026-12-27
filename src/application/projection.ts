@@ -1,10 +1,15 @@
-import type { Answer } from "../domain/types";
+import { voiceNames } from "../domain/liturgy";
+import { spoken } from "../domain/prayers";
+import type { Answer, Profile, ReadPrayer } from "../domain/types";
+
+const LINES_PER_SLIDE = 6;
 
 export interface Slide {
-  /** Ce que l’on suit : « 2 », « 16 » ; un refrain n’a pas de numéro. */
+  /** Ce que l’on suit : « 2 », « 16 ». */
   number?: string;
+  /** À défaut de numéro : « Fiverenana », ou celui qui parle. */
+  label?: string;
   lines: string[];
-  refrain?: boolean;
 }
 
 export interface Slideshow {
@@ -18,7 +23,7 @@ function hymnSlides({
   refrain,
   refrain_first,
 }: Extract<Answer, { type: "hymn" }>["value"]) {
-  const chorus: Slide[] = refrain ? [{ lines: refrain, refrain: true }] : [];
+  const chorus: Slide[] = refrain ? [{ lines: refrain, label: "Fiverenana" }] : [];
   const verses = stanzas.flatMap(({ n, lines, refrain_after }): Slide[] => [
     { number: n > 0 ? String(n) : undefined, lines },
     ...(refrain_after ? chorus : []),
@@ -26,10 +31,29 @@ function hymnSlides({
   return refrain_first ? [...chorus, ...verses] : verses;
 }
 
-export function slideshowsOf(answer: Answer): Slideshow[] {
+/** Un long paragraphe se partage en diapositives de même longueur. */
+function shared(lines: string[]): string[][] {
+  const count = Math.ceil(lines.length / LINES_PER_SLIDE);
+  const size = Math.ceil(lines.length / count);
+  return Array.from({ length: count }, (_, at) => lines.slice(at * size, (at + 1) * size));
+}
+
+function prayerSlides(prayer: ReadPrayer, profiles: Profile[]): Slide[] {
+  const voices = profiles.find(({ id }) => id === prayer.church)?.liturgy;
+  return spoken(prayer).flatMap(({ voice, lines }) => {
+    const label = voices && voice !== "prayer" ? voiceNames(voices)[voice] : undefined;
+    return shared(lines).map((lines) => ({ label, lines }));
+  });
+}
+
+export function slideshowsOf(answer: Answer, profiles: Profile[] = []): Slideshow[] {
   if (answer.type === "hymn") {
     const { hymnal_name: name, mark } = answer.value;
     return [{ name, mark, slides: hymnSlides(answer.value) }];
+  }
+  if (answer.type === "prayer") {
+    const { title: name, subtitle: mark = "" } = answer.value;
+    return [{ name, mark, slides: prayerSlides(answer.value, profiles) }];
   }
   if (answer.type !== "passages") return [];
   return answer.value.map(({ book_name, label, verses }) => ({

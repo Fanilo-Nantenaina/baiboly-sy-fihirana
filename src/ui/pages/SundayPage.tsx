@@ -125,6 +125,13 @@ export function SundayPage() {
           />
         </div>
       )}
+      <Button
+        variant="chip"
+        className="button--wide"
+        onClick={() => go({ tab: "menu", page: "lectionary" })}
+      >
+        {profile.lectionary.title} manontolo
+      </Button>
       {date && (
         <MonthSheet open={picking} date={date} onSelect={show} onClose={() => setPicking(false)} />
       )}

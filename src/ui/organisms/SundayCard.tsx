@@ -2,7 +2,7 @@ import { useChurch } from "../../application/church/store";
 import type { Sequence } from "../../application/navigation/model";
 import { hymnChip } from "../../domain/hymnEntry";
 import { seriesLabel } from "../../domain/series";
-import { dayEntries, dayPosition, hymnEntry, readingChoices } from "../../domain/sunday";
+import { dayEntries, dayPosition, hymnEntry, hymnsOf, readingChoices } from "../../domain/sunday";
 import type { Entry, Sunday } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -28,7 +28,7 @@ export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardPr
   const present = [
     ...new Set(readings.flatMap(({ absent, reference }) => (absent ? [] : reference))),
   ];
-  const hymns = [...new Set(readings.flatMap(({ hymns }) => hymns))];
+  const hymns = hymnsOf(readings);
   const openAt = (entries: Entry[], position: number) =>
     onOpen(entries[position].query, { entries, position, title: celebration.name });
   const openDay = (reading: number, hymn?: number) =>

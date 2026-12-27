@@ -24,7 +24,7 @@ export interface MenuItem {
 
 const page = (page: MenuEntry): Location => ({ tab: "menu", page });
 
-/** Tout ce qui n’a pas son onglet, dans l’ordre où l’on s’en sert ; les réglages ferment la marche. */
+/** Tout ce qui n’a pas son onglet, dans l’ordre où l’on s’en sert ; les réglages et l’app elle-même ferment la marche. */
 export function useMenu(): MenuItem[] {
   const { profile } = useChurch();
   const { plan } = usePlan();
@@ -48,6 +48,16 @@ export function useMenu(): MenuItem[] {
     detail: `Fandaharana ${profile.short}`,
     to: { tab: "menu", rite: id },
   }));
+  const lectionary: MenuItem = {
+    id: "lectionary",
+    title: `${profile.lectionary.title} manontolo`,
+    to: page("lectionary"),
+  };
+  const prayers: MenuItem = {
+    id: "prayers",
+    title: "Vavaka sy fanekem-pinoana",
+    to: page("prayers"),
+  };
   const update: MenuItem = {
     id: "update",
     title: "Fanavaozana",
@@ -57,6 +67,8 @@ export function useMenu(): MenuItem[] {
   };
   return [
     ...service,
+    lectionary,
+    prayers,
     ...rites,
     {
       id: "plan",
@@ -76,5 +88,11 @@ export function useMenu(): MenuItem[] {
     { id: "annotations", title: "Marika", count: verses.length, to: page("annotations") },
     { id: "settings", title: "Fikirana", detail: profile.short, to: page("settings") },
     ...(HAS_UPDATES ? [update] : []),
+    {
+      id: "about",
+      title: "Momba ny app",
+      detail: "Loharano, alalana, tsiambaratelo ary fepetra",
+      to: page("about"),
+    },
   ];
 }

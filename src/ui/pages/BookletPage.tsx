@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { useChurch } from "../../application/church/store";
+import { useSeries } from "../../application/church/useSeries";
 import type { Location } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
 import { useAnchors } from "../../application/useAnchors";
 import { useAsync } from "../../application/useAsync";
+import { useToday } from "../../application/useNow";
 import { asksOccasion, saidSections } from "../../domain/liturgy";
 import type { LiturgySlot, Occasion, ProposedHymn, Service } from "../../domain/types";
-import { ordered } from "../../domain/worship";
+import { isSung, ordered, themesAt } from "../../domain/worship";
+import { api } from "../../infrastructure/api";
 import { ContentCard } from "../atoms/ContentCard";
 import { ProposedHymns } from "../molecules/ProposedHymns";
 import { SectionStrip } from "../molecules/SectionStrip";
+import { HymnOffer } from "../organisms/HymnOffer";
 import { OccasionPicker } from "../organisms/OccasionPicker";
 import { OrderOfService } from "../organisms/OrderOfService";
 import { PeekSheet } from "../organisms/PeekSheet";
@@ -31,6 +35,9 @@ export function BookletPage({ title, flourish, location, load, onBack }: Booklet
   const { go } = useNavigation();
   const { liturgy: voices } = useChurch().profile;
   const services = useAsync(load, []);
+  const series = useSeries();
+  const today = useToday();
+  const themes = useAsync(() => api.hymnThemes(today, series), [today, series]);
   const [occasion, setOccasion] = useState<Occasion | null>(null);
   const [chosen, setChosen] = useState(0);
   const [peeked, setPeeked] = useState<string | null>(null);
@@ -42,12 +49,18 @@ export function BookletPage({ title, flourish, location, load, onBack }: Booklet
   const sections = ordered(service?.sections ?? []);
   const said = saidSections(sections, occasion);
   const read = (query: string) => go({ ...location, query });
-  const renderSlot = ({ hymns }: LiturgySlot) =>
-    hymns && (
+  const renderSlot = (slot: LiturgySlot) =>
+    isSung(slot) && (
       <ContentCard label="Hira">
-        <div className="option-row">
-          <ProposedHymns hymns={hymns} onSelect={setHymn} />
-        </div>
+        {slot.hymns && (
+          <div className="option-row">
+            <ProposedHymns hymns={slot.hymns} onSelect={setHymn} />
+          </div>
+        )}
+        <HymnOffer
+          themes={themesAt(slot, themes.data ?? [])}
+          onChoose={({ query }) => read(query)}
+        />
       </ContentCard>
     );
   return (

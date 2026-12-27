@@ -7,7 +7,7 @@ import { useAsync } from "../../application/useAsync";
 import { useKept } from "../../application/useKept";
 import { useQueue } from "../../application/useQueue";
 import { booksNamed, type Testament } from "../../domain/bookGroups";
-import { hymnRefOf } from "../../domain/hymnEntry";
+import { kindOf } from "../../domain/entryKind";
 import type { Book, Entry } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { Icon } from "../atoms/Icon";
@@ -37,7 +37,7 @@ export function BiblePage() {
   const book = books.find((b) => b.id === location.book);
   if (book) return <BookPage book={book} chapter={location.chapter} queue={queue} />;
 
-  const isPassage = (entry: Entry) => hymnRefOf(entry) === null;
+  const isPassage = (entry: Entry) => kindOf(entry) === "passage";
   const liked = favorites.filter(isPassage);
   const recent = history.filter(isPassage).slice(0, RECENT);
   const found = draft.trim() ? booksNamed(books, draft) : [];

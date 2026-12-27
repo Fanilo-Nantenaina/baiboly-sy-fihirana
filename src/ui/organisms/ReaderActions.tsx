@@ -20,6 +20,7 @@ interface ReaderActionsProps {
 
 function fullText(answer: Answer): Promise<string> {
   if (answer.type === "hymn") return api.quoteHymn(answer.value.hymnal, answer.value.number);
+  if (answer.type === "prayer") return api.quotePrayer(answer.value.church, answer.value.id);
   const passages = answer.type === "passages" ? answer.value : [];
   const verses: VerseId[] = passages.flatMap(({ book, verses }) =>
     verses.map(({ chapter, n }) => ({ book, chapter, n })),

@@ -3,18 +3,23 @@ import { useChurch } from "../../application/church/store";
 import type { MenuEntry } from "../../application/navigation/model";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { api } from "../../infrastructure/api";
+import { AboutPage } from "./AboutPage";
 import { AnnotationsPage } from "./AnnotationsPage";
 import { BookletPage } from "./BookletPage";
 import { CollectionPage } from "./CollectionPage";
 import { CollectionsPage } from "./CollectionsPage";
 import { FavoritesPage } from "./FavoritesPage";
 import { HistoryPage } from "./HistoryPage";
+import { LectionaryPage } from "./LectionaryPage";
 import { PlanPage } from "./PlanPage";
+import { PrayersPage } from "./PrayersPage";
 import { ReaderPage } from "./ReaderPage";
 import { SettingsPage } from "./SettingsPage";
 import { UpdatePage } from "./UpdatePage";
 
 const PAGES: Record<MenuEntry, () => ReactElement> = {
+  lectionary: () => <LectionaryPage />,
+  prayers: () => <PrayersPage />,
   plan: () => <PlanPage />,
   history: () => <HistoryPage />,
   favorites: () => <FavoritesPage />,
@@ -22,6 +27,7 @@ const PAGES: Record<MenuEntry, () => ReactElement> = {
   annotations: () => <AnnotationsPage />,
   update: () => <UpdatePage />,
   settings: () => <SettingsPage />,
+  about: () => <AboutPage />,
 };
 
 export function MenuPage() {

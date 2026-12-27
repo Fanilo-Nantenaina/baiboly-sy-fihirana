@@ -5,6 +5,8 @@ import { Landscape } from "../art/Landscape";
 
 const ICONS: Record<MenuItem["id"], IconName> = {
   service: "church",
+  lectionary: "calendar",
+  prayers: "prayer",
   rite: "candle",
   plan: "plan",
   history: "history",
@@ -13,6 +15,7 @@ const ICONS: Record<MenuItem["id"], IconName> = {
   annotations: "marker",
   settings: "settings",
   update: "update",
+  about: "about",
 };
 
 interface MenuTileProps {

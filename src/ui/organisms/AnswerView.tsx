@@ -4,6 +4,7 @@ import type { Answer } from "../../domain/types";
 import { BoardView } from "./BoardView";
 import { HymnView } from "./HymnView";
 import { PassageView } from "./PassageView";
+import { PrayerView } from "./PrayerView";
 import { SearchResults } from "./SearchResults";
 
 interface AnswerViewProps {
@@ -30,6 +31,8 @@ export function AnswerView({ answer, selection, focus, onOpen, onPeek, onWhole }
           onWhole={onWhole}
         />
       ));
+    case "prayer":
+      return <PrayerView prayer={answer.value} onPeek={onPeek} />;
     case "board":
       return <BoardView board={answer.value} onOpen={onOpen} />;
     case "search":

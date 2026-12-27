@@ -1,10 +1,20 @@
 import type { Entry } from "../../domain/types";
+import type { NoticeId } from "../about/notices";
 
 export type Tab = "ask" | "bible" | "hymns" | "sunday" | "liturgy" | "menu";
 
 /** Page que le menu ouvre de partout. */
 export type MenuEntry =
-  "plan" | "history" | "favorites" | "collections" | "annotations" | "update" | "settings";
+  | "lectionary"
+  | "prayers"
+  | "plan"
+  | "history"
+  | "favorites"
+  | "collections"
+  | "annotations"
+  | "settings"
+  | "update"
+  | "about";
 
 /** Suite d’entrées parcourue par balayage, par exemple les chants d’une liste. */
 export interface Sequence {
@@ -24,6 +34,8 @@ interface Place {
   collection?: number;
   /** Cérémonie de l’Église, hors du culte. */
   rite?: string;
+  /** Ce que la page « Momba ny app » détaille. */
+  notice?: NoticeId;
   /** Jour à montrer dans le périkopa, « 2027-12-25 ». */
   date?: string;
   /** Jour du culte suivi pas à pas. */
@@ -47,6 +59,7 @@ const PLACES: (keyof Place)[] = [
   "page",
   "collection",
   "rite",
+  "notice",
   "date",
   "service",
 ];
@@ -79,11 +92,11 @@ export function isRoot(location: Location): boolean {
 export const isReading = ({ query, service, rite }: Location) =>
   [query, service, rite].some((place) => place !== undefined);
 
-/** Un chapitre est dans son livre, une liste parmi les listes ; le menu n’a pas de page à lui. */
+/** Un chapitre est dans son livre, une liste parmi les listes, un avis dans « Momba ny app ». */
 export function parentOf(location: Location): Location {
-  const { tab, query, focus, sequence, visit, chapter, collection, ...place } = location;
+  const { tab, query, focus, sequence, visit, chapter, collection, notice, ...place } = location;
   if (query !== undefined) return { tab, ...place, chapter, collection };
-  if ((chapter ?? collection) !== undefined) return { tab, ...place };
+  if ((chapter ?? collection ?? notice) !== undefined) return { tab, ...place };
   return tab === "menu" ? HOME : { tab };
 }
 

@@ -45,6 +45,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
 
   const { sequence } = location;
   const { answer, entry } = reply.data ?? {};
+  const isText = answer && ["hymn", "passages", "prayer"].includes(answer.type);
   const severalPassages = answer?.type === "passages" && answer.value.length > 1;
   const previous = sequence?.entries[sequence.position - 1] ?? reply.data?.previous ?? null;
   const next = sequence?.entries[sequence.position + 1] ?? reply.data?.next ?? null;
@@ -85,7 +86,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
     <Screen
       title={severalPassages ? "Vakiteny" : (entry?.label ?? location.query)}
       headline={headline}
-      repeated={!headline && (answer?.type === "hymn" || answer?.type === "passages")}
+      repeated={!headline && isText}
       onBack={up}
       reading
       scrollKey={`${location.query} ${location.visit ?? ""}`}
@@ -139,7 +140,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
               }}
             />
           )}
-          {(sequence || answer.type === "passages") && (
+          {(sequence || answer.type === "passages" || answer.type === "prayer") && (
             <Pager
               book={!sequence && answer.type === "passages" ? answer.value[0].book_name : undefined}
               {...around}

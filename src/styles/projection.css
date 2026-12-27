@@ -41,7 +41,7 @@
   line-height: 0.9;
 }
 
-.projection[data-refrain="true"] .projection__number {
+.projection[data-labelled="true"] .projection__number {
   font-family: var(--hand);
   font-size: max(34px, 9vmin);
   font-weight: 400;

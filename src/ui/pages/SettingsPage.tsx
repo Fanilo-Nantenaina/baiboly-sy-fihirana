@@ -3,7 +3,6 @@ import { DEFAULT_SETTINGS } from "../../application/settings/model";
 import { useSettings } from "../../application/settings/store";
 import { HAS_REMINDERS } from "../../infrastructure/device";
 import { Button } from "../atoms/Button";
-import { AboutSection } from "../organisms/AboutSection";
 import { AppearanceSettings } from "../organisms/AppearanceSettings";
 import { BackupSettings } from "../organisms/BackupSettings";
 import { ChurchSettings } from "../organisms/ChurchSettings";
@@ -29,7 +28,6 @@ export function SettingsPage() {
         Averina amin’ny fikirana voalohany
       </Button>
       <BackupSettings />
-      <AboutSection />
     </Screen>
   );
 }

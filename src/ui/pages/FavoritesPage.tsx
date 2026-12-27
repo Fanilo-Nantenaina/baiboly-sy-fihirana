@@ -1,18 +1,24 @@
 import { useNavigation } from "../../application/navigation/store";
 import { useShelf } from "../../application/shelf/store";
-import { hymnRefOf } from "../../domain/hymnEntry";
+import { kindOf, type EntryKind } from "../../domain/entryKind";
 import type { Entry } from "../../domain/types";
 import { EmptyState } from "../molecules/EmptyState";
 import { FavoriteList } from "../organisms/FavoriteList";
 import { Screen } from "../templates/Screen";
 
+const GROUPS: { kind: EntryKind; title: string }[] = [
+  { kind: "hymn", title: "Hira tiako" },
+  { kind: "passage", title: "Andinin-teny tiako" },
+  { kind: "prayer", title: "Vavaka tiako" },
+];
+
 export function FavoritesPage() {
   const { go, up } = useNavigation();
   const { favorites } = useShelf();
-  const groups = [
-    { title: "Hira tiako", entries: favorites.filter(hymnRefOf) },
-    { title: "Andinin-teny tiako", entries: favorites.filter((entry) => !hymnRefOf(entry)) },
-  ];
+  const groups = GROUPS.map(({ kind, title }) => ({
+    title,
+    entries: favorites.filter((entry) => kindOf(entry) === kind),
+  }));
   const read = (entries: Entry[], position: number) =>
     go({
       tab: "menu",
@@ -24,7 +30,7 @@ export function FavoritesPage() {
     <Screen title="Ankafiziko" onBack={up} scrollKey="favorites">
       {favorites.length === 0 && (
         <EmptyState words="Ho an’ny fonao">
-          Tsindriana ny fo eo am-pamakiana, dia ho hita eto ny hira na ny andinin-teny.
+          Tsindriana ny fo eo am-pamakiana, dia ho hita eto ny hira, ny andinin-teny na ny vavaka.
         </EmptyState>
       )}
       {groups.map(({ title, entries }) => (

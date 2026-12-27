@@ -9,6 +9,7 @@ type Filter = "all" | keyof Results;
 
 const GROUPS: { key: keyof Results; label: string }[] = [
   { key: "hymns", label: "Fihirana" },
+  { key: "prayers", label: "Vavaka" },
   { key: "verses", label: "Baiboly" },
 ];
 const PREVIEW = 10;
@@ -57,13 +58,13 @@ interface SearchResultsProps {
 
 export function SearchResults({ results, onOpen }: SearchResultsProps) {
   const [chosen, setFilter] = useState<Filter>("all");
-  const total = results.hymns.total + results.verses.total;
+  const total = GROUPS.reduce((sum, { key }) => sum + results[key].total, 0);
   if (total === 0) return <Message>Tsy nahitana na inona na inona.</Message>;
   const found = GROUPS.filter(({ key }) => results[key].total > 0);
   const filter = found.length > 1 ? chosen : found[0].key;
   const segments = [
     { value: "all" as Filter, label: `Rehetra (${total})` },
-    ...GROUPS.map(({ key, label }) => ({
+    ...found.map(({ key, label }) => ({
       value: key as Filter,
       label: `${label} (${results[key].total})`,
     })),

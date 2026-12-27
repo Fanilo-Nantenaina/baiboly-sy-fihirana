@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useChurch } from "../../application/church/store";
 import { useBackGuard } from "../../application/navigation/store";
 import { slideshowsOf } from "../../application/projection";
 import { useProjectionSize } from "../../application/useProjectionSize";
@@ -18,7 +19,8 @@ const BACKWARD = ["ArrowLeft", "ArrowUp", "PageUp"];
 
 /** Texte en grand : le repère à gauche, les lignes toujours au même endroit et au même corps. */
 export function Projection({ answer, onMove, onClose }: ProjectionProps) {
-  const shows = useMemo(() => slideshowsOf(answer), [answer]);
+  const { profiles } = useChurch();
+  const shows = useMemo(() => slideshowsOf(answer, profiles), [answer, profiles]);
   const slides = useMemo(() => shows.flatMap(({ slides }) => slides), [shows]);
   const [index, setIndex] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -49,7 +51,7 @@ export function Projection({ answer, onMove, onClose }: ProjectionProps) {
     else if (key === "Escape") onClose();
   };
   if (!slide || !show) return null;
-  const { number, lines, refrain = false } = slide;
+  const { number, label, lines } = slide;
   return createPortal(
     <div
       ref={root}
@@ -58,14 +60,14 @@ export function Projection({ answer, onMove, onClose }: ProjectionProps) {
       aria-modal="true"
       aria-label="Fampisehoana"
       tabIndex={-1}
-      data-refrain={refrain}
+      data-labelled={!number}
       onKeyDown={(event) => onKey(event.key)}
       onClick={(event) => step(event.clientX < innerWidth / 3 ? -1 : 1)}
     >
       <header className="projection__title">
         {show.name} <strong>{show.mark}</strong>
       </header>
-      <span className="projection__number">{refrain ? "Fiverenana" : number}</span>
+      <span className="projection__number">{number ?? label}</span>
       <div className="projection__stage" ref={stage}>
         <div
           key={index}

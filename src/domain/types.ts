@@ -89,6 +89,7 @@ export interface HitGroup {
 
 export interface SearchResults {
   hymns: HitGroup;
+  prayers: HitGroup;
   verses: HitGroup;
 }
 
@@ -104,6 +105,7 @@ export type Answer =
   | { type: "nothing" }
   | { type: "hymn"; value: Hymn }
   | { type: "passages"; value: Passage[] }
+  | { type: "prayer"; value: ReadPrayer }
   | { type: "board"; value: Board }
   | { type: "search"; value: SearchResults };
 
@@ -261,6 +263,19 @@ export interface DayOutline {
   readings: string[];
 }
 
+/** Chants du jour, du temps de l’année ou d’un thème du recueil. */
+export interface HymnTheme {
+  id: string;
+  title: string;
+  entries: Entry[];
+}
+
+export interface LectionaryYear {
+  liturgical_year: number;
+  /** « Andiany III », « Taona A » ; absent sans cycle. */
+  cycle: string | null;
+}
+
 export interface SeriesSetting {
   liturgical_year: number;
   series: number;
@@ -283,6 +298,26 @@ export interface LiturgyStep {
   links?: QuotedPassage[];
 }
 
+/** Prière, confession de foi ou engagement. */
+export interface Prayer {
+  id: string;
+  title: string;
+  /** « Apostolika », « Mat. 6:9-13 ». */
+  subtitle?: string;
+  steps: LiturgyStep[];
+}
+
+export interface PrayerGroup {
+  title: string;
+  prayers: Prayer[];
+}
+
+/** Prière ouverte, dans le livre de son Église. */
+export interface ReadPrayer extends Prayer {
+  church: string;
+  group: string;
+}
+
 /** Chant que le livre propose, et les strophes à chanter s’il en nomme. */
 export interface ProposedHymn {
   number: number;
@@ -296,6 +331,8 @@ export interface LiturgySlot {
   at: number;
   readings?: string[];
   hymns?: ProposedHymn[];
+  /** Thèmes où choisir un autre chant, le plus juste en premier. */
+  themes?: string[];
 }
 
 export interface LiturgySection {

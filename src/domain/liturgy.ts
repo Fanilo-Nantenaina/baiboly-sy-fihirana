@@ -1,4 +1,16 @@
-import type { LiturgySection, Occasion } from "./types";
+import type { LiturgySection, Occasion, Profile, Voice } from "./types";
+
+export type Voices = NonNullable<Profile["liturgy"]>;
+
+export const voiceNames = ({ pastor, assembly, all, leader }: Voices): Record<Voice, string> => ({
+  rubric: "",
+  pastor,
+  assembly,
+  all,
+  leader,
+  hymn: "Hira",
+  prayer: "Vavaka",
+});
 
 export const isSaid = (section: LiturgySection, occasion: Occasion | null) =>
   !section.occasion || section.occasion === occasion;
