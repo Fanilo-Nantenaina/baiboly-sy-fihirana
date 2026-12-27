@@ -17,6 +17,7 @@ test("says that a favourite was not saved, and keeps a trace", async ({ page }) 
   await page.goto("");
   await expect(page.locator(".splash")).toHaveCount(0);
   await page.getByRole("dialog").getByRole("button", { name: "Akatona" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   const search = page.getByRole("searchbox").first();
   await search.fill("5");
   await search.press("Enter");
