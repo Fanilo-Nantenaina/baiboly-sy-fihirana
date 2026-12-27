@@ -12,3 +12,11 @@ lto = true
 opt-level = 3
 panic = "abort"
 strip = true
+
+# Le moteur de l’app web : au plus léger, sauf la décompression des textes, au plus rapide.
+[profile.web]
+inherits = "release"
+opt-level = "z"
+
+[profile.web.package.ppmd-rust]
+opt-level = 3

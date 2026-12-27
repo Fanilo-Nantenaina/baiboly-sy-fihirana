@@ -1,0 +1,15 @@
+[package]
+name = "fihirana-web"
+edition.workspace = true
+version.workspace = true
+description = "L’app dans un navigateur : mêmes commandes que sous Tauri, sans SQLite ni système."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fihirana-core = { path = "../fihirana-core" }
+fihirana-library = { path = "../fihirana-library" }
+fihirana-parts = { path = "../fihirana-parts" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
