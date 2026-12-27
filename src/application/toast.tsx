@@ -8,16 +8,18 @@ const ToastContext = createContext<Notify>(() => {});
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState("");
+  const [visible, setVisible] = useState(false);
   const timer = useRef(0);
   const notify = useCallback((next: string) => {
     clearTimeout(timer.current);
     setMessage(next);
-    timer.current = window.setTimeout(() => setMessage(""), VISIBLE_MS);
+    setVisible(true);
+    timer.current = window.setTimeout(() => setVisible(false), VISIBLE_MS);
   }, []);
   return (
     <ToastContext.Provider value={notify}>
       {children}
-      <div className="toast" role="status" data-visible={message !== ""}>
+      <div className="toast" role="status" data-visible={visible}>
         {message}
       </div>
     </ToastContext.Provider>

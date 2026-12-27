@@ -24,7 +24,8 @@ export function SearchBar({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     input.current?.blur();
-    onSubmit(draft.trim());
+    const query = draft.trim();
+    if (query) onSubmit(query);
   };
   return (
     <form className="search-bar" role="search" onSubmit={submit}>
