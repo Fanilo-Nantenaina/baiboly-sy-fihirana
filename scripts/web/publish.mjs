@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { check } from "../checked.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const RELEASE = "web";
@@ -42,6 +43,7 @@ if (run("git", "status", "--porcelain"))
 run("git", "fetch", "--quiet");
 if (run("git", "rev-parse", "HEAD") !== run("git", "rev-parse", "@{u}"))
   throw new Error("Le commit à publier n’est pas sur GitHub.");
+check();
 
 show(process.execPath, join(root, "scripts/web/build.mjs"));
 const page = readFileSync(join(root, "dist-web/index.html"), "utf8");

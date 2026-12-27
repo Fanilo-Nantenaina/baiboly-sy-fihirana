@@ -1,4 +1,5 @@
 /** La page et sa fiche d’installation. */
+import { createHash } from "node:crypto";
 
 const NAME = "Baiboly sy Fihirana";
 const DESCRIPTION = "Baiboly, fihirana, litorjia ary perikopa, na dia tsy misy aterineto aza.";
@@ -24,7 +25,27 @@ export const manifest = {
   })),
 };
 
+/**
+ * La page n’exécute que ses propres scripts et ne parle qu’à son site. La première visite reçoit tout en
+ * un seul fichier, d’où les adresses `blob:`. Safari 15 ne lance WebAssembly qu’avec `unsafe-eval`.
+ */
+const rulesFor = (scripts) =>
+  [
+    "default-src 'none'",
+    `script-src 'self' blob: ${scripts.join(" ")} 'wasm-unsafe-eval' 'unsafe-eval'`,
+    "worker-src 'self' blob:",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "manifest-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join("; ");
+const RULES = "__RULES__";
+
 const HEAD = `
+    <meta http-equiv="Content-Security-Policy" content="${RULES}" />
     <meta name="description" content="${DESCRIPTION}" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
@@ -70,5 +91,9 @@ export function pageOf(built, boot) {
       /<\/svg>\s*<\/div>/,
       () => `</svg>${ARRIVAL}${boot.replaceAll("</script", "<\\/script")}</script>`,
     );
-  return page.replace(/\n\s+/g, "\n");
+  const tidy = page.replace(/\n\s+/g, "\n");
+  const scripts = [...tidy.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+    ([, code]) => `'sha256-${createHash("sha256").update(code).digest("base64")}'`,
+  );
+  return tidy.replace(RULES, () => rulesFor(scripts));
 }

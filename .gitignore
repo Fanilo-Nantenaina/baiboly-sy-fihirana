@@ -6,5 +6,7 @@
 /dist-web
 /src-tauri/gen
 /src-tauri/target
+/src/testing/answers.ts
+/test-results
 *.tsbuildinfo
 .gradle

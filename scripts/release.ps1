@@ -23,6 +23,8 @@ try {
     $commit = git rev-parse HEAD
     if ($commit -ne (git rev-parse '@{u}')) { throw "Le commit à publier n’est pas sur GitHub." }
     if (git tag --list $tag) { throw "La version $version est déjà publiée." }
+    node (Join-Path $PSScriptRoot 'checked.mjs')
+    if ($LASTEXITCODE -ne 0) { throw 'Ce commit n''a pas passé tous les contrôles.' }
 
     & (Join-Path $PSScriptRoot 'android-build.ps1') -Target $Target
     New-Item -ItemType Directory $outgoing | Out-Null
