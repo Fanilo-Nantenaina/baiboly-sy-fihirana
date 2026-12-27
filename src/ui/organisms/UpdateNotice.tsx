@@ -12,7 +12,7 @@ export function UpdateNotice() {
       <ul className="list">
         <ListRow
           lead={<Icon name="update" />}
-          title={`Misy kinova vaovao : ${release.version}`}
+          title={`Misy kinova vaovaoÂ : ${release.version}`}
           detail="Tsindrio hanavaozana ny app"
           onSelect={() => go({ tab: "menu", page: "update" })}
         />

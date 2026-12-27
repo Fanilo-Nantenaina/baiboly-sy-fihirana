@@ -45,7 +45,7 @@ export function ReleaseView({ release }: { release: Release }) {
       <TitleBadge
         name="Kinova vaovao"
         mark={release.version}
-        subtitle={`Ny anao izao : ${APP_VERSION}`}
+        subtitle={`Ny anao izaoÂ : ${APP_VERSION}`}
       />
       {news.length > 0 && (
         <ContentCard label="Inona no vaovao">

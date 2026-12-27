@@ -52,7 +52,7 @@ export function MenuList() {
     icon: "update",
     title: "Fanavaozana",
     detail: release
-      ? `Misy kinova vaovao : ${release.version}`
+      ? `Misy kinova vaovaoÂ : ${release.version}`
       : `Kinova ${APP_VERSION} no ampiasaina`,
     to: { tab: "menu", page: "update" },
   };
