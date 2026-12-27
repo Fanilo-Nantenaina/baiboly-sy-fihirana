@@ -96,3 +96,11 @@
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
+
+.about__usage {
+  margin: 0 0 18px;
+  color: var(--script);
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.45;
+}

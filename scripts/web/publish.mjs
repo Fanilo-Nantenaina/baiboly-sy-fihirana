@@ -1,13 +1,14 @@
 /** Construit l’app web du commit déjà envoyé sur GitHub, et la met en ligne. */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { VISITS } from "../../src/domain/usage.ts";
 import { check } from "../checked.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const RELEASE = "web";
+const RELEASE = VISITS.tag;
 const WORKFLOW = "site.yml";
 const NOTES =
   "Le site de l’app web, tel que GitHub Pages le sert. L’app Android est dans la dernière version publiée.";
@@ -27,6 +28,9 @@ function hasRelease() {
     return false;
   }
 }
+
+const assets = () =>
+  run("gh", "release", "view", RELEASE, "--json", "assets", "--jq", ".assets[].name").split("\n");
 
 /** GitHub garde l’ancienne page quelques instants. */
 async function online(address, page) {
@@ -68,6 +72,12 @@ try {
       NOTES,
     );
   show("gh", "release", "upload", RELEASE, archive, "--clobber");
+  /* Jamais remplacé : GitHub remettrait son compte à zéro. */
+  if (!assets().includes(VISITS.file)) {
+    const visits = join(outgoing, VISITS.file);
+    writeFileSync(visits, "1");
+    show("gh", "release", "upload", RELEASE, visits);
+  }
 } finally {
   rmSync(outgoing, { recursive: true, force: true });
 }

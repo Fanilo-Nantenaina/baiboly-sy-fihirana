@@ -1,0 +1,173 @@
+/* Ce que l’app dit en s’ouvrant. */
+.carousel__track {
+  display: flex;
+  align-items: flex-start;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  transition: height 0.36s var(--glide);
+}
+
+.carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel__page {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 2px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.carousel__dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.carousel__dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel__dot::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--switch-off);
+  content: "";
+  transition:
+    width 0.36s var(--glide),
+    background-color 0.25s ease;
+}
+
+.carousel__dot[aria-current]::before {
+  width: 24px;
+  background: var(--accent);
+}
+
+.start__question {
+  margin: 4px 0 4px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.churches {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.church {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    scale 0.2s ease;
+}
+
+.church:active {
+  scale: 0.98;
+}
+
+.church[aria-pressed="true"] {
+  background: var(--tint-warm);
+}
+
+.church > span {
+  grid-column: 1;
+}
+
+.church .icon {
+  grid-row: 1 / 4;
+  grid-column: 2;
+  color: var(--accent);
+}
+
+.church__name {
+  color: var(--accent);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.church__detail {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.church__content {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.start__later {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.ways {
+  display: grid;
+  gap: 18px;
+  margin: 10px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.ways li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.ways .icon {
+  width: 34px;
+  height: 34px;
+  color: var(--accent);
+}
+
+.ways li > span,
+.news li {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+:is(.ways, .news) strong {
+  display: block;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.version-news + .version-news {
+  margin-top: 22px;
+}
+
+.version-news__title {
+  margin: 0 0 8px;
+  color: var(--script);
+  font-size: 1rem;
+  font-weight: 700;
+}

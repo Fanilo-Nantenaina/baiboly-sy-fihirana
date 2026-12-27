@@ -66,9 +66,7 @@ marina indrindra ary tsy mila ireo « fanavaozana » ankehitriny :
 
 - `crates/fihirana-import` : fitaovana manadio ny loharano sy mamoaka ny lahatsoratra madio miaraka
   amin’ny tatitra (izay voahitsy sy izay mila jerena).
-- `crates`, `src-tauri`, `src` : ny rindrankajy, amin’ny Android sy amin’ny navigateur (`docs/APP.md`).
-- `docs/DECISIONS.md` : ny safidy lehibe sy izay nolavina (amin’ny teny frantsay).
-- `docs/DONNEES.md` : ny fitsipika fanadiovana (amin’ny teny frantsay).
+- `crates`, `src-tauri`, `src` : ny rindrankajy, amin’ny Android sy amin’ny navigateur.
 
 ```
 cargo run --release -p fihirana-import -- <lahatahiry-loharano> content

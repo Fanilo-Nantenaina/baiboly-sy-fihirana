@@ -17,6 +17,7 @@ const test = base.extend<{ quiet: void }>({
 });
 
 const dock = (page: Page) => page.getByRole("navigation", { name: "Fizarana", exact: true });
+const start = (page: Page) => page.getByRole("dialog");
 const heart = (page: Page) => page.getByRole("button", { name: "Ankafiziko", exact: true });
 
 async function ask(page: Page, query: string) {
@@ -26,19 +27,52 @@ async function ask(page: Page, query: string) {
   await search.press("Enter");
 }
 
+/** Première visite : l’Église, puis le tour du propriétaire. */
+async function settle(page: Page, church: string) {
+  await expect(start(page)).toContainText("Iza amin’ireo ny fiangonanao");
+  await start(page).getByRole("button", { name: church }).click();
+  await start(page).getByRole("button", { name: "Hanomboka" }).click();
+  await expect(start(page)).toHaveCount(0);
+}
+
+const menu = (page: Page, name: string) =>
+  page.getByRole("dialog", { name: "Rehetra" }).getByRole("button", { name });
+
 test.beforeEach(async ({ page }) => {
   await page.goto("");
   await expect(dock(page)).toBeVisible();
   await expect(page.locator(".splash")).toHaveCount(0);
 });
 
+test("asks a newcomer for a church, only once", async ({ page }) => {
+  await settle(page, "FJKM");
+  await dock(page).getByRole("button", { name: "Rehetra" }).click();
+  await expect(menu(page, "Fandevenana")).toBeVisible();
+  await expect(menu(page, "Fikirana")).toContainText("FJKM");
+  await page.reload();
+  await expect(page.locator(".splash")).toHaveCount(0);
+  await expect(dock(page)).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(start(page)).toHaveCount(0);
+});
+
+test("lets a passer-by look without choosing", async ({ page }) => {
+  await start(page).getByRole("button", { name: "Hijery fotsiny aloha" }).click();
+  await start(page).getByRole("button", { name: "Pejy 1 amin’ny 2" }).click();
+  await expect(start(page)).toContainText("Iza amin’ireo ny fiangonanao");
+  await start(page).getByRole("button", { name: "Akatona" }).click();
+  await expect(start(page)).toHaveCount(0);
+});
+
 test("opens a passage from its reference", async ({ page }) => {
+  await settle(page, "FLM");
   await ask(page, "Jaona 3:16");
   await expect(page.getByRole("heading", { level: 1, name: "Jaona 3:16" })).toBeVisible();
   await expect(page.locator(".reader")).toContainText("Fa toy izao no nitiavan’Andriamanitra");
 });
 
 test("keeps a favourite after the page is closed", async ({ page }) => {
+  await settle(page, "FLM");
   await ask(page, "5");
   await expect(heart(page)).toHaveAttribute("aria-pressed", "false");
   await heart(page).click();
@@ -50,6 +84,7 @@ test("keeps a favourite after the page is closed", async ({ page }) => {
 });
 
 test("marks the section being read, down to the last one", async ({ page }) => {
+  await settle(page, "FLM");
   await dock(page).getByRole("button", { name: "Litorjia" }).click();
   const strip = page.getByRole("navigation", { name: "Fizaran’ny litorjia" });
   const current = strip.locator("[aria-current]");
@@ -60,4 +95,20 @@ test("marks the section being read, down to the last one", async ({ page }) => {
     .evaluate((content) => content.scrollTo(0, content.scrollHeight));
   await expect(current).toContainText("VAVAKA FARANY");
   await expect(current).toBeInViewport();
+});
+
+test("may ask GitHub, and nobody else", async ({ page }) => {
+  await page.route(/github/, (route) => route.fulfill({ body: "1" }));
+  const reaches = (address: string) =>
+    page.evaluate(
+      (it) =>
+        fetch(it, { mode: "no-cors" }).then(
+          () => true,
+          () => false,
+        ),
+      address,
+    );
+  expect(await reaches("https://github.com/a")).toBe(true);
+  expect(await reaches("https://release-assets.githubusercontent.com/a")).toBe(true);
+  expect(await reaches("https://api.github.com/a")).toBe(true);
 });

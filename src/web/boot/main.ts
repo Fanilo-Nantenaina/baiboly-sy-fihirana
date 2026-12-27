@@ -7,6 +7,7 @@ import type { Notice, Request } from "../shared/protocol";
 import { SHELL_CACHE, type Site } from "../shared/site";
 import { follow, say, showProgress } from "./progress";
 import { keepSite, renew } from "./keeping";
+import { countVisit } from "./visit";
 
 declare const SITE: Site;
 
@@ -140,7 +141,11 @@ function start(address: string, received: { engine?: ArrayBuffer; base?: ArrayBu
 const kept = Boolean(navigator.serviceWorker?.controller);
 
 (kept ? openKept().catch(openReceived) : openReceived()).then(
-  () => firstTexts.then(() => keepSite(root)),
+  async () => {
+    await firstTexts;
+    countVisit().catch(console.warn);
+    await keepSite(root);
+  },
   (error: unknown) => {
     console.error(error);
     say("Tsy mandeha amin’ity navigateur ity ny app. Ilaina ny kinova vaovao kokoa.");

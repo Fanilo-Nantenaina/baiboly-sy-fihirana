@@ -22,6 +22,7 @@ import { ArrivalNotice } from "./ui/organisms/ArrivalNotice";
 import { Dock } from "./ui/organisms/Dock";
 import { MenuPanel } from "./ui/organisms/MenuPanel";
 import { Overture } from "./ui/organisms/Overture";
+import { StartPanel } from "./ui/organisms/StartPanel";
 import { AskPage } from "./ui/pages/AskPage";
 import { BiblePage } from "./ui/pages/BiblePage";
 import { HymnsPage } from "./ui/pages/HymnsPage";
@@ -86,6 +87,7 @@ function Shell() {
         }}
         onUnfold={() => setUnfolded(!unfolded)}
       />
+      <StartPanel ready={opened} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { noteLines, type Release } from "../../domain/release";
 import { APP_VERSION } from "../../application/platform";
 import { ContentCard } from "../atoms/ContentCard";
+import { NoteList } from "../molecules/NoteList";
 import { TitleBadge } from "../molecules/TitleBadge";
 import { UpdateAction } from "../molecules/UpdateAction";
 
@@ -20,11 +21,7 @@ export function ReleaseView({ release }: { release: Release }) {
       </p>
       {news.length > 0 && (
         <ContentCard label="Inona no vaovao">
-          <ul className="news">
-            {news.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
+          <NoteList notes={news} />
         </ContentCard>
       )}
     </>

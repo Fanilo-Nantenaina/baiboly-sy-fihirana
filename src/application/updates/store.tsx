@@ -8,12 +8,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { isLater, type Release } from "../../domain/release";
-import { APP_VERSION, HAS_UPDATES, updates } from "../../infrastructure/updates";
-import { enter } from "../appearance/entrance";
+import type { Release } from "../../domain/release";
+import { HAS_UPDATES, updates } from "../../infrastructure/updates";
 import { report } from "../journal";
 import { useToast } from "../toast";
-import { useKept } from "../useKept";
 import { useToday } from "../useNow";
 
 export type Activity = "idle" | "checking" | "downloading" | "installing";
@@ -34,15 +32,10 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
   const day = useToday();
   const [release, setRelease] = useState<Release | null>(null);
   const [activity, setActivity] = useState<Activity>("idle");
-  const [version, setVersion] = useKept("version", APP_VERSION);
   const busy = useRef(false);
 
   useEffect(() => {
     if (HAS_UPDATES) updates.confirm().catch(report);
-    if (isLater(APP_VERSION, version)) {
-      enter().then(() => notify(`Vita ny fanavaozana : kinova ${APP_VERSION}.`));
-    }
-    setVersion(APP_VERSION);
   }, []);
 
   const refuse = useCallback(

@@ -26,3 +26,14 @@ export const noteLines = (notes: string) =>
     .split("\n")
     .map((line) => line.replace(/^\s*[-*]\s+/, "").trim())
     .filter(Boolean);
+
+export interface VersionNotes {
+  version: string;
+  notes: string[];
+}
+
+/** « Litorjia : voamarika… » : un nom, puis ce qui change. */
+export function titled(note: string): { title?: string; text: string } {
+  const [, title, text] = /^([^:]{2,40})\u00a0: (.+)$/.exec(note) ?? [];
+  return title ? { title, text } : { text: note };
+}

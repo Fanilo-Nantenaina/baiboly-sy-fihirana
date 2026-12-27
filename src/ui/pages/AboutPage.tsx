@@ -1,14 +1,19 @@
+import { useState } from "react";
 import type { NoticeId } from "../../application/about/notices";
 import { isShown, noticeOf } from "../../application/about/shownNotices";
+import { useUsage } from "../../application/about/useUsage";
 import { DEVICE_NAME } from "../../application/deviceName";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { APP_VERSION } from "../../application/platform";
+import { VERSIONS } from "../../application/updates/notes";
 import { Emblem } from "../art/Emblem";
 import { Scene } from "../art/Scene";
 import { Heading } from "../atoms/Heading";
 import { Icon, type IconName } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
+import { Sheet } from "../molecules/Sheet";
 import { JournalNotice } from "../organisms/JournalNotice";
+import { VersionNews } from "../organisms/VersionNews";
 import { Screen } from "../templates/Screen";
 import { NoticePage } from "./NoticePage";
 
@@ -30,6 +35,8 @@ const SOURCES: { title: string; detail: string }[] = [
 export function AboutPage() {
   const { notice } = useTabLocation("menu");
   const { go, up } = useNavigation();
+  const usage = useUsage();
+  const [telling, setTelling] = useState(false);
   if (notice) return <NoticePage notice={noticeOf(notice)} onBack={up} />;
   return (
     <Screen title="Momba ny app" onBack={up} scrollKey="about">
@@ -44,7 +51,14 @@ export function AboutPage() {
         Ny Baiboly, ny fihirana, ny litorjia ary ny vavaka ao anaty {DEVICE_NAME} iray : vakiana na
         aiza na aiza, na tsy misy aterineto aza.
       </p>
+      {usage && <p className="about__usage">{usage}</p>}
       <ul className="list">
+        <ListRow
+          lead={<Icon name="update" inked />}
+          title="Inona no vaovao"
+          detail={`Kinova ${VERSIONS.map(({ version }) => version).join(", ")}`}
+          onSelect={() => setTelling(true)}
+        />
         {NOTICE_ICONS.filter(([id]) => isShown(id)).map(([id, icon]) => (
           <ListRow
             key={id}
@@ -65,6 +79,9 @@ export function AboutPage() {
         ))}
       </dl>
       <JournalNotice />
+      <Sheet title="Inona no vaovao" open={telling} onClose={() => setTelling(false)}>
+        <VersionNews versions={VERSIONS} />
+      </Sheet>
     </Screen>
   );
 }

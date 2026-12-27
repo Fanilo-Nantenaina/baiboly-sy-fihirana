@@ -25,6 +25,10 @@ const IN_BROWSER: Partial<Record<NoticeId, Notice>> = {
         title: "Izay alaina amin’ny aterineto",
         text: "Avy amin’ny github.io ny app sy ny soratra. Toy ny amin’ny tranonkala rehetra, dia hitany ny adiresy IP ampiasainao sy ny rakitra alaina. Rehefa tonga avokoa ny soratra, dia tsy misy alaina intsony afa-tsy ny kinova vaovao.",
       },
+      {
+        title: "Ny fanisana ny fitsidihana",
+        text: "Indray mandeha isan’andro, dia mangataka rakitra kely iray amin’ny github.com ny app, ary ny isan’ny fangatahana no manisa ny fitsidihana. Tsy misy anarana, marika na pejy novakina alefa miaraka aminy.",
+      },
       NOTICES.privacy.parts[2],
       {
         title: "Ny famafana",
