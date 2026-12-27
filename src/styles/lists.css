@@ -116,8 +116,8 @@
 
 .recent .option-row {
   flex-wrap: nowrap;
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 0 var(--gutter);
+  margin: 0 calc(-1 * var(--gutter-end)) 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter-end) 0 var(--gutter);
   overflow-x: auto;
   scrollbar-width: none;
 }

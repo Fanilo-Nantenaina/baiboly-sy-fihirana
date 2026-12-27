@@ -12,7 +12,6 @@
 :root[data-entrance] .app {
   overflow: hidden;
   overflow: clip;
-  scrollbar-color: transparent transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

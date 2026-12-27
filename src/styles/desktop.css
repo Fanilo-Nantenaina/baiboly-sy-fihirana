@@ -1,0 +1,62 @@
+/* Écran large, ou souris : ce que le téléphone n’a pas à connaître. */
+@media (min-width: 760px) {
+  /* La molette ne fait pas défiler une rangée : les cartes se rangent dans la colonne. */
+  .related__rail {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), 1fr);
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .related__rail .link-card {
+    width: auto;
+  }
+
+  .book-grid .button {
+    padding-inline: 6px;
+  }
+}
+
+@media (hover: hover) {
+  :root {
+    --lit: 0.965;
+  }
+
+  :root[data-mode="dark"] {
+    --lit: 1.16;
+  }
+
+  button:not(:disabled):hover {
+    filter: brightness(var(--lit));
+  }
+}
+
+@media (pointer: fine) {
+  @supports selector(::-webkit-scrollbar) {
+    :root {
+      --bar: 12px;
+    }
+
+    .screen__content {
+      overflow-y: scroll;
+    }
+
+    ::-webkit-scrollbar {
+      width: var(--bar);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 6px;
+      background: var(--switch-off) padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--muted);
+    }
+
+    :root[data-entrance] ::-webkit-scrollbar-thumb {
+      background-color: transparent;
+    }
+  }
+}

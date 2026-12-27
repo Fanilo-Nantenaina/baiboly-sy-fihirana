@@ -126,6 +126,7 @@
 
 .hymn-offer {
   --gutter: 18px;
+  --gutter-end: 18px;
 
   display: grid;
   gap: 10px;

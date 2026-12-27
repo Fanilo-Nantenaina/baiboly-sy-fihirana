@@ -78,9 +78,9 @@
 
 .reader-footer::before {
   position: absolute;
-  inset: -22px -12px -40px;
+  inset: -22px calc(50% - 50vw + var(--bar)) -96px calc(50% - 50vw);
   z-index: -1;
-  background: linear-gradient(to top, var(--bg) 55%, var(--bg-clear));
+  background: linear-gradient(to top, var(--bg) 70%, var(--bg-clear));
   content: "";
 }
 

@@ -142,8 +142,8 @@ p.reading-card__reference {
 .related__rail {
   display: flex;
   gap: 10px;
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 0 var(--gutter);
+  margin: 0 calc(-1 * var(--gutter-end)) 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter-end) 0 var(--gutter);
   overflow-x: auto;
   scroll-padding: var(--gutter);
   scroll-snap-type: x proximity;
