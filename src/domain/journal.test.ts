@@ -19,6 +19,10 @@ describe("the journal", () => {
     expect(again[0].at).toBe("2026-12-28T08:00:00.000Z");
   });
 
+  it("does not take being offline for a failure", () => {
+    expect(added([], { ...trace("no route"), code: "network" })).toEqual([]);
+  });
+
   it("stays small", () => {
     let traces: Trace[] = [];
     for (let n = 0; n < 100; n++) traces = added(traces, trace(`${n} ${"x".repeat(5000)}`));
