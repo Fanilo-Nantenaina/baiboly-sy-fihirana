@@ -14,7 +14,7 @@ export function BackupSettings() {
       <Heading level={3}>Tahiry</Heading>
       <p className="note">
         Ny angonao rehetra sy ny fikirana, ao anaty rakitra iray azonao tehirizina na afindra
-        amin’ny finday hafa.
+        amin’ny fitaovana hafa.
       </p>
       <ul className="list">
         <li>

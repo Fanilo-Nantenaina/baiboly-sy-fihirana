@@ -1,3 +1,4 @@
+import { DEVICE_NAME } from "../../application/deviceName";
 import { useInstallation } from "../../application/useInstallation";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -8,7 +9,7 @@ export function InstallNotice() {
   return (
     way && (
       <section className="install-notice">
-        <strong>Azo apetraka eo amin’ny finday</strong>
+        <strong>Azo apetraka eo amin’ny {DEVICE_NAME}</strong>
         {way === "share-menu" ? (
           <p>
             Tsindriana ny <Icon name="share" /> Partager, avy eo « Sur l’écran d’accueil ».

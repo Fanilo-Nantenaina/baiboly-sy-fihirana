@@ -1,3 +1,4 @@
+import { DEVICE_NAME } from "../../application/deviceName";
 import { PALETTES } from "../../application/appearance/palettes";
 import { originOf } from "../../application/appearance/reveal";
 import type { ColorMode } from "../../application/settings/model";
@@ -11,7 +12,7 @@ import { SettingRow } from "../molecules/SettingRow";
 const MODES: { value: ColorMode; label: string }[] = [
   { value: "light", label: "Mazava" },
   { value: "dark", label: "Maizina" },
-  { value: "system", label: "Araka ny finday" },
+  { value: "system", label: `Araka ny ${DEVICE_NAME}` },
 ];
 
 export function AppearanceSettings() {
