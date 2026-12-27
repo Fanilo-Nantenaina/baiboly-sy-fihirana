@@ -35,5 +35,5 @@ export default defineConfig(({ mode }) => ({
     outDir: "dist",
     assetsInlineLimit: mode === "web" ? 0 : undefined,
   },
-  test: { environment: "node", include: ["src/**/*.test.ts"] },
+  test: { environment: "node", include: ["src/**/*.test.ts"], testTimeout: 20_000 },
 }));

@@ -1,3 +1,5 @@
+import { capitalized } from "./text";
+
 /** Version plus récente que celle-ci. */
 export interface Release {
   version: string;
@@ -35,5 +37,5 @@ export interface VersionNotes {
 /** « Litorjia : voamarika… » : un nom, puis ce qui change. */
 export function titled(note: string): { title?: string; text: string } {
   const [, title, text] = /^([^:]{2,40})\u00a0: (.+)$/.exec(note) ?? [];
-  return title ? { title, text } : { text: note };
+  return title ? { title, text: capitalized(text) } : { text: note };
 }

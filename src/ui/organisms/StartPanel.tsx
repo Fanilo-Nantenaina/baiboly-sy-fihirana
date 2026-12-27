@@ -73,14 +73,15 @@ function UpdateOffer({ onLater }: { onLater: () => void }) {
 export function StartPanel({ ready }: { ready: boolean }) {
   const { pages, open, current, show, next, close, since } = useStart(ready);
   const { release } = useUpdates();
+  const isNewcomer = pages.includes("tour");
   const titles: Record<StartPage, string> = {
-    church: "Tonga soa",
+    church: isNewcomer ? "Tonga soa" : "Tonga soa indray",
     tour: "Izay azo atao",
     news: `Vaovao ao amin’ny ${APP_VERSION}`,
     update: `Misy kinova vaovao : ${release?.version ?? ""}`,
   };
   const contents: Record<StartPage, () => ReactElement> = {
-    church: () => <ChurchChoice undecided={pages.includes("tour")} onDone={next} />,
+    church: () => <ChurchChoice undecided={isNewcomer} onDone={next} />,
     tour: () => <Tour onDone={next} />,
     news: () => (
       <>

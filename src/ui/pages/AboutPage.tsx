@@ -54,7 +54,7 @@ export function AboutPage() {
       {usage && <p className="about__usage">{usage}</p>}
       <ul className="list">
         <ListRow
-          lead={<Icon name="update" inked />}
+          lead={<Icon name="history" inked />}
           title="Inona no vaovao"
           detail={`Kinova ${VERSIONS.map(({ version }) => version).join(", ")}`}
           onSelect={() => setTelling(true)}

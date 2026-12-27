@@ -18,7 +18,7 @@ it("tells a later version from a former one", () => {
 it("tells the name of a novelty from what changes", () => {
   expect(titled("Litorjia\u00a0: voamarika ny fizarana")).toEqual({
     title: "Litorjia",
-    text: "voamarika ny fizarana",
+    text: "Voamarika ny fizarana",
   });
   expect(titled("Litorjia FJKM")).toEqual({ text: "Litorjia FJKM" });
 });

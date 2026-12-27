@@ -121,6 +121,24 @@
   line-height: 1.4;
 }
 
+/* Les trois Églises se voient d’un coup, même sur un petit écran. */
+@media (max-height: 760px) {
+  .churches {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .church {
+    padding-block: 10px;
+  }
+}
+
+@media (max-height: 700px) {
+  .church__content {
+    display: none;
+  }
+}
+
 .start__later {
   display: block;
   width: 100%;
