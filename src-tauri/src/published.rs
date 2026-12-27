@@ -1,6 +1,6 @@
 //! Périkopa que l’Église continue de publier après la sortie de l’app.
 
-use crate::document;
+use crate::{document, http};
 use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{DatedDay, NamedReading, merged};
 use fihirana_core::model::Book;
@@ -8,10 +8,6 @@ use fihirana_core::repository::{RepositoryError, RepositoryResult, Update, Updat
 use fihirana_sources::fjkm::{self, theme, title};
 use fihirana_sources::references::{Reader, respelled};
 use serde::Serialize;
-use std::time::Duration;
-
-const TIMEOUT: Duration = Duration::from_secs(10);
-const READER: &str = "Mozilla/5.0 (Android) offline-reader";
 
 const NEARLY_OVER: i64 = 60;
 
@@ -46,10 +42,7 @@ fn page(agent: &ureq::Agent, address: &str) -> RepositoryResult<String> {
 }
 
 pub fn download(books: &[Book], today: Date) -> RepositoryResult<Vec<DatedDay>> {
-    let config = ureq::Agent::config_builder()
-        .timeout_global(Some(TIMEOUT))
-        .user_agent(READER);
-    let agent = ureq::Agent::new_with_config(config.build());
+    let agent = http::pages();
     fjkm::published(&Reader::new(books), today, |address| page(&agent, address))
 }
 

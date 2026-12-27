@@ -7,7 +7,9 @@ import { useNavigation } from "../../application/navigation/store";
 import { outline } from "../../application/plan/model";
 import { usePlan } from "../../application/plan/store";
 import { useShelf } from "../../application/shelf/store";
+import { useUpdates } from "../../application/updates/store";
 import { formatDay } from "../../domain/dates";
+import { APP_VERSION, HAS_UPDATES } from "../../infrastructure/updates";
 import { Heading } from "../atoms/Heading";
 import { Icon, type IconName } from "../atoms/Icon";
 import { ListRow } from "../molecules/ListRow";
@@ -28,6 +30,7 @@ export function MenuList() {
   const { plan } = usePlan();
   const { favorites, history, collections } = useShelf();
   const { verses } = useAnnotations();
+  const { release } = useUpdates();
   const celebration = useNextSunday()?.celebration;
   const worship: MenuItem[] = celebration
     ? [
@@ -45,6 +48,14 @@ export function MenuList() {
     detail: `Fandaharana ${profile.short}`,
     to: { tab: "menu", rite: id },
   }));
+  const update: MenuItem = {
+    icon: "update",
+    title: "Fanavaozana",
+    detail: release
+      ? `Misy kinova vaovao : ${release.version}`
+      : `Kinova ${APP_VERSION} no ampiasaina`,
+    to: { tab: "menu", page: "update" },
+  };
   const groups: { title: string; items: MenuItem[] }[] = [
     { title: "Fiangonana", items: [...worship, ...rites] },
     {
@@ -90,6 +101,7 @@ export function MenuList() {
     {
       title: "Ny app",
       items: [
+        ...(HAS_UPDATES ? [update] : []),
         {
           icon: "settings",
           title: "Fikirana",

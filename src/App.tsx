@@ -10,6 +10,7 @@ import { RestartProvider } from "./application/restart";
 import { SettingsProvider, useSettings } from "./application/settings/store";
 import { ShelfProvider } from "./application/shelf/store";
 import { ToastProvider } from "./application/toast";
+import { UpdatesProvider } from "./application/updates/store";
 import { useDestination } from "./application/useDestination";
 import { useOutside } from "./application/useOutside";
 import { keepAwake } from "./infrastructure/device";
@@ -73,21 +74,23 @@ function Navigation({ children }: { children: ReactNode }) {
 export function App() {
   return (
     <ToastProvider>
-      <RestartProvider>
-        <SettingsProvider>
-          <ChurchProvider>
-            <ShelfProvider>
-              <PlanProvider>
-                <AnnotationsProvider>
-                  <Navigation>
-                    <Shell />
-                  </Navigation>
-                </AnnotationsProvider>
-              </PlanProvider>
-            </ShelfProvider>
-          </ChurchProvider>
-        </SettingsProvider>
-      </RestartProvider>
+      <UpdatesProvider>
+        <RestartProvider>
+          <SettingsProvider>
+            <ChurchProvider>
+              <ShelfProvider>
+                <PlanProvider>
+                  <AnnotationsProvider>
+                    <Navigation>
+                      <Shell />
+                    </Navigation>
+                  </AnnotationsProvider>
+                </PlanProvider>
+              </ShelfProvider>
+            </ChurchProvider>
+          </SettingsProvider>
+        </RestartProvider>
+      </UpdatesProvider>
     </ToastProvider>
   );
 }

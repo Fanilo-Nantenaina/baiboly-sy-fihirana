@@ -4,7 +4,7 @@ export type Tab = "ask" | "bible" | "hymns" | "sunday" | "liturgy" | "menu";
 
 /** Page que le menu ouvre de partout. */
 export type MenuEntry =
-  "plan" | "history" | "favorites" | "collections" | "annotations" | "settings";
+  "plan" | "history" | "favorites" | "collections" | "annotations" | "update" | "settings";
 
 /** Suite d’entrées parcourue par balayage, par exemple les chants d’une liste. */
 export interface Sequence {

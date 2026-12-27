@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useChurch } from "../../application/church/store";
 import type { Tab } from "../../application/navigation/model";
 import { barOf } from "../../application/navigation/tabs";
+import { useUpdates } from "../../application/updates/store";
 import { Icon, type IconName } from "../atoms/Icon";
 
 const ICONS: Record<Tab, IconName> = {
@@ -15,6 +16,7 @@ const ICONS: Record<Tab, IconName> = {
 
 export function TabBar({ current, onSelect }: { current: Tab; onSelect: (tab: Tab) => void }) {
   const tabs = barOf(useChurch().profile);
+  const news = useUpdates().release !== null;
   const index = tabs.findIndex(({ tab }) => tab === current);
   const style = { "--count": tabs.length, "--index": index } as CSSProperties;
   return (
@@ -29,6 +31,9 @@ export function TabBar({ current, onSelect }: { current: Tab; onSelect: (tab: Ta
           onClick={() => onSelect(tab)}
         >
           <Icon name={ICONS[tab]} />
+          {tab === "menu" && news && (
+            <i className="tab-bar__news" role="img" aria-label="Misy kinova vaovao" />
+          )}
           <span>{label}</span>
         </button>
       ))}

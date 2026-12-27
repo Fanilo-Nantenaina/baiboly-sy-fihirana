@@ -79,6 +79,11 @@ impl<R: Runtime> Device<R> {
             .map(|outcome| outcome.done)
     }
 
+    /// Ouvre l’installateur du système sur un paquet du cache.
+    pub fn install(&self, path: &Path) -> Result<(), String> {
+        self.run("install", Target { path })
+    }
+
     pub fn publish_agenda(&self, days: String, verses: String) -> Result<(), String> {
         self.run("publishAgenda", Agenda { days, verses })
     }

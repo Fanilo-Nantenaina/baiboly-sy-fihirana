@@ -1,7 +1,7 @@
 # Application
 
-Tauri 2 (Rust) + React/TypeScript. Le contenu est embarqué ; seul le périkopa de la FJKM, publié au fil
-des mois, se met à jour en ligne.
+Tauri 2 (Rust) + React/TypeScript. Le contenu est embarqué ; seuls le périkopa de la FJKM, publié au fil
+des mois, et l’app elle-même se mettent à jour en ligne.
 
 ## Architecture
 
@@ -22,6 +22,7 @@ des mois, se met à jour en ligne.
 - `crates/fihirana-import` — assainissement des sources et génération de `content/fihirana.sqlite`.
 - `src-tauri` — couche application (`Library`) et commandes Tauri ; le pack est intégré au binaire puis
   installé dans le dossier de données de l’app à chaque nouvelle version du contenu.
+- `src-tauri/src/updates` — nouvelles versions de l’app : lecture de la dernière release, téléchargement, vérification.
 - `src` — interface : `domain` (types), `infrastructure` (appels Tauri), `application` (réglages,
   navigation, étagère, annotations, gestes), `ui` en atomic design (`atoms`, `molecules`, `organisms`, `templates`, `pages`).
 
@@ -145,6 +146,25 @@ Les livres numérotés s’écrivent en chiffres romains ; la saisie accepte les
 « Tahiry » copie `user.sqlite` entier (`VACUUM INTO`) avec la table `backup_meta` : format, date, réglages.
 Toute nouvelle table est donc sauvegardée sans code. La restauration vérifie le fichier, remplace en une
 transaction les tables communes, puis les relit ; une table absente de la sauvegarde garde ses données.
+
+## Mise à jour
+
+À chaque ouverture, puis chaque jour au retour à l’écran, l’app lit la dernière release du dépôt GitHub. Une
+version plus récente, avec un APK pour ce processeur, s’annonce en tête de l’accueil et par un point sur Menio ; sans
+réseau, rien ne se dit. Menio › Fanavaozana permet aussi de vérifier à la main. Rien ne se télécharge sans un appui.
+
+Le téléchargement reprend là où une coupure l’a laissé, même après une fermeture de l’app (`updates/download.rs`). Le
+fichier doit avoir la taille et l’empreinte SHA-256 données par GitHub ; l’installateur d’Android (`Installer.kt`) vérifie
+ensuite la signature, la même que celle de l’app installée, et demande l’accord de l’utilisateur. Les données restent.
+
+Publier une version : l’augmenter dans `package.json` et `Cargo.toml`, envoyer le commit, puis
+
+```
+pwsh -Command "& ./scripts/release.ps1 -Notes <nouveautés.txt>"
+```
+
+Le nom de chaque APK finit par son architecture (`-arm64.apk`) : l’app choisit le sien d’après cette fin. Une copie du
+projet suit ses propres releases avec `BAIBOLY_RELEASES`, l’adresse `releases/latest` de son API, définie à la compilation.
 
 ## Construire
 

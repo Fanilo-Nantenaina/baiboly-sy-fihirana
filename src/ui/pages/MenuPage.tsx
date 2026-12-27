@@ -14,6 +14,7 @@ import { HistoryPage } from "./HistoryPage";
 import { PlanPage } from "./PlanPage";
 import { ReaderPage } from "./ReaderPage";
 import { SettingsPage } from "./SettingsPage";
+import { UpdatePage } from "./UpdatePage";
 
 const PAGES: Record<MenuEntry, () => ReactElement> = {
   plan: () => <PlanPage />,
@@ -21,6 +22,7 @@ const PAGES: Record<MenuEntry, () => ReactElement> = {
   favorites: () => <FavoritesPage />,
   collections: () => <CollectionsPage />,
   annotations: () => <AnnotationsPage />,
+  update: () => <UpdatePage />,
   settings: () => <SettingsPage />,
 };
 

@@ -5,6 +5,7 @@ pub mod church;
 pub mod content;
 pub mod plan;
 pub mod shelf;
+pub mod updates;
 
 use fihirana_core::repository::RepositoryResult;
 use std::sync::Mutex;

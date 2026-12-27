@@ -1,9 +1,11 @@
 mod church;
 mod commands;
 mod document;
+mod http;
 mod library;
 mod pack;
 mod published;
+mod updates;
 
 use fihirana_store::{
     SqliteAnnotations, SqlitePlans, SqliteRepository, SqliteShelf, SqliteUpdates,
@@ -11,6 +13,7 @@ use fihirana_store::{
 use library::Library;
 use std::sync::Mutex;
 use tauri::Manager;
+use updates::Updates;
 
 type Services = (Library, SqliteShelf, SqlitePlans, SqliteAnnotations);
 
@@ -36,6 +39,10 @@ pub fn run() {
             app.manage(Mutex::new(shelf));
             app.manage(Mutex::new(plans));
             app.manage(Mutex::new(annotations));
+            app.manage(Updates::new(
+                app.path().app_cache_dir()?.join("updates"),
+                app.package_info().version.clone(),
+            ));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -76,6 +83,10 @@ pub fn run() {
             commands::backup::choose_backup,
             commands::backup::restore_backup,
             commands::agenda::publish_agenda,
+            commands::updates::check_update,
+            commands::updates::download_update,
+            commands::updates::stop_update,
+            commands::updates::install_update,
         ])
         .run(tauri::generate_context!())
         .expect("échec du lancement de l’application");

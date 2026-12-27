@@ -21,6 +21,7 @@ L'objectif est la simplicité et la rapidité :
 - **Lisible** : texte agrandissable, contrastes nets, thème clair ou sombre, compatible TalkBack.
 - **Perikopa et Litorjia** : les lectures et les chants du dimanche, et l'ordre du culte.
 - **Menio** : favoris, listes, plan de lecture, marques et réglages, à un appui depuis chaque page.
+- **Mise à jour intégrée** : l'app signale une nouvelle version à l'ouverture, la télécharge et l'installe.
 - **Suivre un culte** : la liturgie, les lectures et les chants du jour sur une seule page, chacun à sa place.
 - **Verset du jour** : à l'accueil, en widget ou en rappel, à envoyer en texte ou en image.
 - **Grand écran** : chants et versets affichés en plein écran, strophe par strophe.

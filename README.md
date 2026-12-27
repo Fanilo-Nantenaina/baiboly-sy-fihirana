@@ -23,6 +23,7 @@ Ny tanjona dia ny ho tsotra sy haingana:
 - **Perikopa sy Litorjia**: ny vakiteny sy ny hiran'ny Alahady, ary ny filaharan'ny fotoana.
 - **Menio**: ny ankafiziko, ny lisitra, ny drafitra famakiana, ny marika ary ny fikirana, azo sokafana avy amin'ny
   pejy rehetra.
+- **Fanavaozana**: jeren'ny app isaky ny misokatra raha misy kinova vaovao, ary azo apetraka avy hatrany.
 - **Arahina ny fotoam-pivavahana**: ny litorjia, ny vakiteny sy ny hira amin'ny andro iray, ao anaty pejy iray.
 - **Andinin-teny androany**: eo amin'ny fandraisana, amin'ny widget na amin'ny fampahatsiahivana, azo zaraina ho
   soratra na ho sary.

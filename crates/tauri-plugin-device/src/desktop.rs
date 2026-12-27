@@ -55,6 +55,10 @@ impl<R: Runtime> Device<R> {
         }
     }
 
+    pub fn install(&self, _: &Path) -> Result<(), String> {
+        Ok(())
+    }
+
     pub fn publish_agenda(&self, _: String, _: String) -> Result<(), String> {
         Ok(())
     }

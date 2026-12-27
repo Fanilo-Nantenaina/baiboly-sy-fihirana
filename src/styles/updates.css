@@ -1,0 +1,20 @@
+.news {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.news li + li {
+  margin-top: 8px;
+}
+
+.download {
+  margin-top: 20px;
+  color: var(--accent);
+}
+
+.download__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}

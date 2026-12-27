@@ -15,6 +15,7 @@ import { FavoriteList } from "../organisms/FavoriteList";
 import { MomentHymns } from "../organisms/MomentHymns";
 import { NextSundayCard } from "../organisms/NextSundayCard";
 import { AnnotationLink, CollectionLinks } from "../organisms/ShelfLinks";
+import { UpdateNotice } from "../organisms/UpdateNotice";
 import { Screen } from "../templates/Screen";
 
 function PlannedReading() {
@@ -88,6 +89,7 @@ export function HomePage() {
         </Message>
       )}
       <div className="home">
+        <UpdateNotice />
         {shownBlocks(home).map((block) => (
           <div key={block} className="home__block">
             {BLOCKS[block]()}

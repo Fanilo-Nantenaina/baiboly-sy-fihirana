@@ -109,13 +109,15 @@ dependencies = [
 
 [[package]]
 name = "baiboly-app"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "fihirana-core",
  "fihirana-sources",
  "fihirana-store",
+ "semver",
  "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
  "tauri-plugin-device",
@@ -815,14 +817,14 @@ dependencies = [
 
 [[package]]
 name = "fihirana-core"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "fihirana-import"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "fihirana-core",
  "fihirana-sources",
@@ -835,7 +837,7 @@ dependencies = [
 
 [[package]]
 name = "fihirana-sources"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "fihirana-core",
  "regex-lite",
@@ -843,7 +845,7 @@ dependencies = [
 
 [[package]]
 name = "fihirana-store"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "fihirana-core",
  "rusqlite",
@@ -3221,7 +3223,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-device"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "base64 0.22.1",
  "rfd",

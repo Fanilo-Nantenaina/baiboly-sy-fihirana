@@ -43,7 +43,7 @@ class SaveDocumentArgs {
 }
 
 @InvokeArg
-class OpenDocumentArgs {
+class PathArgs {
     lateinit var path: String
 }
 
@@ -72,6 +72,7 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
     private val safeArea = SafeArea(activity)
     private val documents = Documents(activity)
     private val sharing = Sharing(activity)
+    private val installer = Installer(activity)
 
     override fun load(webView: WebView) {
         appearance.attach(webView)
@@ -127,8 +128,13 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
 
     @ActivityCallback
     fun documentChosen(invoke: Invoke, result: ActivityResult) {
-        val path = invoke.parseArgs(OpenDocumentArgs::class.java).path
+        val path = invoke.parseArgs(PathArgs::class.java).path
         finish(invoke, result) { documents.read(it, path) }
+    }
+
+    @Command
+    fun install(invoke: Invoke) = onUiThread(invoke) {
+        installer.open(invoke.parseArgs(PathArgs::class.java).path)
     }
 
     @Command

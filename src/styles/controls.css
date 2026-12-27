@@ -199,6 +199,16 @@
   cursor: pointer;
 }
 
+.tab-bar__news {
+  position: absolute;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(14px);
+}
+
 .tab-bar__item.is-active {
   color: var(--accent);
   font-weight: 700;

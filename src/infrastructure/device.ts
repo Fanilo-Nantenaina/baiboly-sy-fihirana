@@ -18,7 +18,7 @@ export function shareImage(image: string, name: string): Promise<boolean> {
   return invoke<boolean>("plugin:device|share_image", { image, name });
 }
 
-const ON_PHONE = /Android/.test(navigator.userAgent);
+export const ON_PHONE = /Android/.test(navigator.userAgent);
 
 export const HAS_REMINDERS = ON_PHONE;
 
