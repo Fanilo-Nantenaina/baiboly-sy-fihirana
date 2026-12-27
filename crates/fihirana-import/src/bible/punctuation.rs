@@ -7,10 +7,11 @@ fn rule(pattern: &str) -> Regex {
     Regex::new(pattern).expect("regex valide")
 }
 
-static RULES: LazyLock<[(Regex, &str); 7]> = LazyLock::new(|| {
+static RULES: LazyLock<[(Regex, &str); 8]> = LazyLock::new(|| {
     [
         (rule(r"\s+([.,])"), "$1"),
         (rule(r",(\p{L})"), ", $1"),
+        (rule(r"([,;])-\s*"), "$1 - "),
         (rule(r"(\p{L})\("), "$1 ("),
         (rule(r"\.{3,}"), "…"),
         (rule(r"\.\."), "."),
@@ -39,6 +40,7 @@ mod tests {
             tidy("ambanintsika ,ary firenena"),
             "ambanintsika, ary firenena"
         );
+        assert_eq!(tidy("nanaratsy ahy,- fa"), "nanaratsy ahy, - fa");
         assert_eq!(tidy("ny zanakao.."), "ny zanakao.");
         assert_eq!(tidy("ny tsi-finoako. ."), "ny tsi-finoako.");
         assert_eq!(tidy("hovonjena\u{202F}? ."), "hovonjena\u{202F}?");

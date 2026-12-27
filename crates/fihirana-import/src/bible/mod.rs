@@ -2,6 +2,7 @@ pub mod annotations;
 pub mod books;
 mod corrections_table;
 pub mod headings;
+mod misprints_table;
 pub mod model;
 pub mod mybible;
 pub mod page_layout;
@@ -9,9 +10,11 @@ mod punctuation;
 mod punctuation_table;
 pub mod repairs;
 
+use crate::citation_style::uniform_note;
 use crate::corrections;
 use crate::report::Report;
 use corrections_table::CORRECTIONS;
+use misprints_table::MISPRINTS;
 use model::{Book, Chapter, Verse};
 use mybible::{RawBook, RawChapter};
 use punctuation_table::PUNCTUATION;
@@ -53,7 +56,7 @@ fn repair_source<'a>(
     report: &mut Report,
 ) -> Cow<'a, str> {
     let mut text = Cow::Borrowed(raw);
-    for table in [CORRECTIONS, PUNCTUATION] {
+    for table in [CORRECTIONS, PUNCTUATION, MISPRINTS] {
         match corrections::apply(table, &(book, chapter, verse), &text) {
             Ok(Some(corrected)) => {
                 report.fixed("Baiboly : correction ponctuelle de la source");
@@ -146,7 +149,7 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
                     n: v,
                     text,
                     heading,
-                    notes: p.notes,
+                    notes: p.notes.iter().map(|n| uniform_note(n)).collect(),
                     breaks: Vec::new(),
                 });
             }

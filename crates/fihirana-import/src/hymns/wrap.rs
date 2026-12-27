@@ -2,9 +2,12 @@
 
 use super::checks::{usual_length, verse_count};
 use super::model::Stanza;
+use crate::text::is_left_open;
 
 const LONGEST_VERSE: usize = 52;
 const NARROWEST_COLUMN: usize = 17;
+const FILLED_LINE: usize = 30;
+const ANTHEM_LINE: usize = 25;
 const ORPHANS: [&str; 17] = [
     "Aho",
     "Anao",
@@ -68,16 +71,82 @@ fn continues(previous: &str, line: &str) -> bool {
                 && (is_open(previous) || is_orphan(previous, line))))
 }
 
+fn is_filled(line: &str) -> bool {
+    line.chars().count() >= FILLED_LINE
+}
+
 /// Dans un texte en prose, les minuscules en tête de ligne ne disent rien des coupes.
 fn is_prose(lines: &[String]) -> bool {
-    let filled = lines.iter().filter(|l| !l.is_empty()).count();
+    let written = lines.iter().filter(|l| !l.is_empty()).count();
     let lowercase = lines.iter().filter(|l| starts_lowercase(l)).count();
-    lowercase * 3 > filled * 2
+    lowercase * 3 > written * 2
+}
+
+/// Une phrase par ligne ; une exclamation courte reste avec la phrase qu’elle ouvre.
+fn sentences(line: &str) -> Vec<String> {
+    let mut sentences = vec![String::new()];
+    for word in line.split_inclusive(' ') {
+        let current = sentences.last().expect("une phrase au moins");
+        let ended = current.trim_end().ends_with(['.', '!', '?']) && is_filled(current);
+        if ended && word.starts_with(char::is_uppercase) {
+            sentences.push(String::new());
+        }
+        *sentences.last_mut().expect("une phrase au moins") += word;
+    }
+    sentences.iter().map(|s| s.trim_end().to_owned()).collect()
+}
+
+/// En prose, une ligne pleine ou restée ouverte se lit avec la suivante.
+fn runs_on(previous: &str, line: &str) -> bool {
+    is_left_open(previous)
+        || previous.ends_with('’')
+        || (is_filled(previous)
+            && previous.ends_with(char::is_alphabetic)
+            && starts_lowercase(line))
+}
+
+fn reflowed(lines: &[String], runs_on: impl Fn(&str, &str) -> bool) -> Vec<String> {
+    let mut reflowed: Vec<String> = Vec::with_capacity(lines.len());
+    let mut last = "";
+    for line in lines {
+        match reflowed.last_mut() {
+            Some(previous) if runs_on(last, line) => {
+                if !is_syllable_break(previous) && !previous.ends_with('’') {
+                    previous.push(' ');
+                }
+                previous.push_str(line);
+            }
+            _ => reflowed.push(line.clone()),
+        }
+        last = line;
+    }
+    reflowed.iter().flat_map(|line| sentences(line)).collect()
+}
+
+/// Un antema aux longues lignes est un texte suivi : seule la ponctuation y finit une ligne.
+pub fn join_anthem(stanzas: &mut [Stanza]) -> bool {
+    let mut changed = false;
+    for Stanza { lines, .. } in stanzas {
+        let letters: usize = lines.iter().map(|l| l.chars().count()).sum();
+        if letters < lines.len() * ANTHEM_LINE {
+            continue;
+        }
+        let whole = reflowed(lines, |previous, line| {
+            runs_on(previous, line)
+                || is_syllable_break(previous)
+                || (previous.ends_with(char::is_alphabetic)
+                    && (starts_lowercase(line)
+                        || (is_filled(previous) && line.starts_with(char::is_alphabetic))))
+        });
+        changed |= whole != *lines;
+        *lines = whole;
+    }
+    changed
 }
 
 fn joined(lines: &[String]) -> Vec<String> {
     if is_prose(lines) {
-        return lines.to_vec();
+        return reflowed(lines, runs_on);
     }
     let mut joined: Vec<String> = Vec::with_capacity(lines.len());
     for line in lines {
@@ -221,9 +290,55 @@ mod tests {
     }
 
     #[test]
-    fn long_lines_and_prose_are_left_alone() {
-        let prose = ["Isaoranay", "ny Tomponay", "ny tany aty", "mandrakizay"];
-        assert_eq!(joined(&prose), prose);
+    fn full_or_open_lines_of_prose_are_joined() {
+        assert_eq!(
+            joined(&[
+                "Ary nony maraina ny",
+                "herinandro dia nankany amin’ny fasana",
+                "izy ireo,",
+                "nitondra zava-manitra",
+                "izay efa namboariny.:,:",
+                "ary izay hendry",
+            ]),
+            [
+                "Ary nony maraina ny herinandro dia nankany amin’ny fasana izy ireo,",
+                "nitondra zava-manitra",
+                "izay efa namboariny.:,:",
+                "ary izay hendry",
+            ]
+        );
+    }
+
+    #[test]
+    fn an_anthem_in_prose_only_stops_at_punctuation() {
+        let anthem = |lines: &[&str]| {
+            let mut stanzas = [Stanza {
+                n: 1,
+                lines: owned(lines),
+                refrain_after: false,
+                heading: None,
+            }];
+            join_anthem(&mut stanzas);
+            stanzas[0].lines.clone()
+        };
+        assert_eq!(
+            anthem(&[
+                "Haleloia ! Voninahitra amin’ny avo indrindra ho",
+                "Anao, ry Tompon’ny tompo ! Tompo be",
+                "fahasoavana, hatramin’izao any an-",
+                "danitra ao.",
+            ]),
+            [
+                "Haleloia ! Voninahitra amin’ny avo indrindra ho Anao, ry Tompon’ny tompo !",
+                "Tompo be fahasoavana, hatramin’izao any an-danitra ao."
+            ]
+        );
+        let verse = ["He ny aiko", "tsy lalaiko"];
+        assert_eq!(anthem(&verse), verse);
+    }
+
+    #[test]
+    fn long_lines_are_left_alone() {
         let long = [
             "Ho eo am-bavako mandrakariva ny fiderana",
             "azy sy ny voninahitra",

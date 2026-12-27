@@ -93,3 +93,8 @@ pub fn daily_verse(state: Shared<'_>, date: Date) -> CommandResult<Option<Quote>
 pub fn liturgy(state: Shared<'_>) -> CommandResult<Vec<Service>> {
     with(&state, |l| Ok(l.liturgy().to_vec()))
 }
+
+#[tauri::command]
+pub fn rite(state: Shared<'_>, id: String) -> CommandResult<Vec<Service>> {
+    with(&state, |l| l.rite(&id))
+}

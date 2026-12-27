@@ -16,7 +16,7 @@ struct Citation<'a> {
     ranges: Vec<Range>,
 }
 
-fn roman(word: &str) -> Option<u32> {
+pub fn roman(word: &str) -> Option<u32> {
     let mut total = 0;
     let mut last = 0;
     for c in word.chars().rev() {

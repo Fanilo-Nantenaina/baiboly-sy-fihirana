@@ -21,7 +21,7 @@ use fihirana_core::related::{self, Related};
 use fihirana_core::repository::{
     ContentRepository, RepositoryError, RepositoryResult, UpdateRepository,
 };
-use fihirana_core::shelf::Entry;
+use fihirana_core::shelf::{self, Entry, Shelf};
 use serde::Serialize;
 
 const AGENDA_DAYS: usize = 60;
@@ -171,6 +171,11 @@ impl Library {
         annotations::in_book_order(self.repository.as_ref(), annotations)
     }
 
+    pub fn renewed(&self, shelf: Shelf) -> RepositoryResult<Shelf> {
+        let main_hymnal = self.church.profile.main_hymnal();
+        shelf::renewed(self.repository.as_ref(), main_hymnal, shelf)
+    }
+
     pub fn books(&self) -> Vec<Book> {
         self.repository.books().to_vec()
     }
@@ -228,5 +233,13 @@ impl Library {
 
     pub fn liturgy(&self) -> &[Service] {
         &self.church.liturgy
+    }
+
+    pub fn rite(&self, id: &str) -> RepositoryResult<Vec<Service>> {
+        let mut rites = self.church.profile.rites.iter();
+        match rites.find(|rite| rite.id == id) {
+            Some(rite) => document::read(self.repository.as_ref(), &rite.document),
+            None => Ok(Vec::new()),
+        }
     }
 }

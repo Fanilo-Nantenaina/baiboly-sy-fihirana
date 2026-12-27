@@ -6,6 +6,7 @@ use fihirana_core::query::{Reply, Scope, reply};
 use fihirana_core::quote::{self, VerseId};
 use fihirana_core::reference::BookIndex;
 use fihirana_core::related::{self, Kinship, Pairings};
+use fihirana_core::shelf::{Collection, Entry, Shelf, renewed};
 use fihirana_store::{SqliteRepository, schema};
 use rusqlite::{Connection, params};
 
@@ -95,6 +96,40 @@ fn entries_reopen_the_same_answer() {
         let entry = first.entry.clone().unwrap();
         assert_eq!(ask(&entry.query), first);
     }
+}
+
+#[test]
+fn saved_previews_follow_the_corrected_text() {
+    let entry = |query: &str, detail: Option<&str>| Entry {
+        query: query.into(),
+        label: query.into(),
+        detail: detail.map(Into::into),
+    };
+    let shelf = Shelf {
+        favorites: vec![entry("Jaona 2:3-4", Some("fitia vana"))],
+        history: vec![
+            entry("ffpm 2", Some("Hi ra")),
+            entry("Jaona 2", Some("fitia vana")),
+        ],
+        collections: vec![Collection {
+            id: 1,
+            name: "Alahady".into(),
+            entries: vec![entry("ffpm 1", None), entry("Tobia 4:5", Some("Sitraka"))],
+        }],
+    };
+    let shelf = renewed(&repository(), "ffpm", shelf).unwrap();
+    let previews = |entries: &[Entry]| -> Vec<Option<String>> {
+        entries.iter().map(|e| e.detail.clone()).collect()
+    };
+    assert_eq!(previews(&shelf.favorites), [some("fitiavana JHN 2 3")]);
+    assert_eq!(
+        previews(&shelf.history),
+        [some("Hira 2"), some("fitiavana JHN 2 1")]
+    );
+    assert_eq!(
+        previews(&shelf.collections[0].entries),
+        [None, some("Sitraka")]
+    );
 }
 
 #[test]

@@ -27,6 +27,16 @@ impl Range {
         }
     }
 
+    pub fn first_verse(&self) -> Self {
+        let (chapter, verse) = self.from;
+        let at = (chapter, Some(verse.unwrap_or(1)));
+        Self {
+            book: self.book.clone(),
+            from: at,
+            to: at,
+        }
+    }
+
     fn bounds(&self) -> (u32, u32) {
         let place = |(chapter, verse): (u32, Option<u32>), open: u32| {
             chapter * VERSES_MAX + verse.unwrap_or(open)

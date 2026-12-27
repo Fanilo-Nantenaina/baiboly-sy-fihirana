@@ -7,6 +7,7 @@ pub mod layout;
 pub mod model;
 pub mod refrain;
 pub mod sections;
+mod supplement_corrections_table;
 pub mod typography;
 mod wrap;
 
@@ -18,12 +19,18 @@ use cuts_table::CUTS;
 use model::{Hymn, Hymnal, RawHymn, RawStanza, Stanza};
 use refrain::Outcome;
 use std::collections::{BTreeMap, HashSet};
+use supplement_corrections_table::SUPPLEMENT_CORRECTIONS;
 
 const RECALLS: &str = "Fihirana : rappels « sns » remplacés par le refrain";
 
 fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) -> RawStanza {
     let mut stanza = raw.clone();
-    match corrections::apply(CORRECTIONS, &(tag, number, raw.number), &raw.text) {
+    let table = if tag == "ffpm" {
+        CORRECTIONS
+    } else {
+        SUPPLEMENT_CORRECTIONS
+    };
+    match corrections::apply(table, &(tag, number, raw.number), &raw.text) {
         Ok(Some(corrected)) => {
             report.fixed("Fihirana : strophe corrigée (reconnaissance de caractères)");
             stanza.text = corrected;
@@ -150,7 +157,11 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
         }
         Outcome::Numbered(lines) => {
             report.fixed(RECALLS);
-            report.fixed("Fihirana : refrain imprimé comme strophe numérotée");
+            report.fixed("Fihirana : refrain compté comme une strophe, renuméroté");
+            refrain = Some(lines);
+        }
+        Outcome::Opening(lines) => {
+            report.fixed(RECALLS);
             refrain = Some(lines);
         }
         Outcome::Expanded => {
@@ -165,7 +176,12 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
     {
         report.review("Fihirana : « sns » restant", &loc, "rappel non traité");
     }
-    if wrap::join(&mut stanzas) {
+    let joined = if tag == "antema" {
+        wrap::join_anthem(&mut stanzas)
+    } else {
+        wrap::join(&mut stanzas)
+    };
+    if joined {
         report.fixed("Fihirana : vers coupés par la largeur de la page rétablis");
     }
     if let Some(lines) = &mut refrain {

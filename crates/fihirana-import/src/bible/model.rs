@@ -30,3 +30,10 @@ pub struct Book {
     pub aliases: &'static [&'static str],
     pub chapters: Vec<Chapter>,
 }
+
+impl Book {
+    pub fn contains(&self, (chapter, verse): (u32, Option<u32>)) -> bool {
+        let chapter = self.chapters.iter().find(|c| c.n == chapter);
+        chapter.is_some_and(|c| verse.is_none_or(|n| c.verses.iter().any(|v| v.n == n)))
+    }
+}

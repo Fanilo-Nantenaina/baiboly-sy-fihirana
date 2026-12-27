@@ -56,6 +56,7 @@ pub fn run() {
             commands::content::month,
             commands::content::daily_verse,
             commands::content::liturgy,
+            commands::content::rite,
             commands::annotations::annotations,
             commands::annotations::set_color,
             commands::annotations::set_note,

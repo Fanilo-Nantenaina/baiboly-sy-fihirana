@@ -9,6 +9,17 @@ pub enum Voice {
     All,
     Leader,
     Hymn,
+    /// Prière que le livre n’attribue à personne.
+    Prayer,
+}
+
+/// Passage de la Baiboly cité dans une ligne : « Jao. 3:16 ».
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Quoted {
+    pub line: usize,
+    pub at: usize,
+    pub len: usize,
+    pub query: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -18,6 +29,11 @@ pub struct Step {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
     pub lines: Vec<String>,
+    /// Rang des lignes qui décrivent un geste fait au milieu d’une parole.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gestures: Vec<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Quoted>,
 }
 
 /// Culte où une partie est dite.
@@ -28,6 +44,14 @@ pub enum Occasion {
     NoCommunion,
 }
 
+/// Chant du recueil principal que le livre propose ; sans strophes nommées, il est chanté en entier.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct ProposedHymn {
+    pub number: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub stanzas: Vec<u32>,
+}
+
 /// Ce que le jour apporte à la liturgie, avant l’étape de rang `at`.
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 pub struct Slot {
@@ -35,6 +59,8 @@ pub struct Slot {
     /// Nature des lectures faites là ; vide : on y chante.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub readings: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hymns: Vec<ProposedHymn>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]

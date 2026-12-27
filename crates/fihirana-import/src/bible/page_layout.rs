@@ -2,6 +2,7 @@
 
 use super::model::Book;
 use crate::report::Report;
+use crate::text::is_left_open;
 use fihirana_core::model::{BreakKind, LineBreak};
 use std::collections::HashMap;
 
@@ -53,6 +54,14 @@ fn word_starts(text: &str) -> Vec<usize> {
     starts
 }
 
+/// Un paragraphe ne commence pas au milieu d’une phrase, ni un vers après « ny » ou « sy ».
+fn cuts_a_phrase(before: &str, kind: BreakKind) -> bool {
+    let before = before.trim_end();
+    let unfinished = before.ends_with(|c: char| c == ',' || c.is_alphabetic());
+    let after_reference = before.ends_with("),");
+    is_left_open(before) || (kind == BreakKind::Paragraph && unfinished && !after_reference)
+}
+
 impl PageLayout {
     pub fn parse(source: &str, report: &mut Report) -> Self {
         let mut layout = HashMap::new();
@@ -89,6 +98,14 @@ impl PageLayout {
                             continue;
                         };
                         let at = if rank == 0 { 0 } else { start as u32 };
+                        let before: String = verse.text.chars().take(at as usize).collect();
+                        if cuts_a_phrase(&before, kind) {
+                            report.review(
+                                "Baiboly : phrase coupée par un retour à la ligne",
+                                format!("{} {}:{}", book.abbrev, chapter.n, verse.n),
+                                before,
+                            );
+                        }
                         verse.breaks.push(LineBreak { at, kind });
                         report.fixed("Baiboly : retour à la ligne repris de l’édition imprimée");
                     }
@@ -113,6 +130,18 @@ mod tests {
         );
         assert_eq!(parse_line("GEN 4:23 | 0x"), None);
         assert_eq!(parse_line("GEN 4:23"), None);
+    }
+
+    #[test]
+    fn a_break_never_cuts_a_phrase() {
+        assert!(cuts_a_phrase("Ary nony maraina ny ", BreakKind::Line));
+        assert!(cuts_a_phrase("Ary Hirama, ", BreakKind::Paragraph));
+        assert!(!cuts_a_phrase("Ary Hirama, ", BreakKind::Line));
+        assert!(!cuts_a_phrase(
+            "hoe Imanoela (Isa. 7. 14), ",
+            BreakKind::Paragraph
+        ));
+        assert!(!cuts_a_phrase("", BreakKind::Paragraph));
     }
 
     #[test]

@@ -1,6 +1,6 @@
 //! Blocs de vers d’une page du site : numéro, gras et retours à la ligne.
 
-use crate::text::clean_inline;
+use crate::text::{clean_inline, is_left_open};
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -10,7 +10,7 @@ const BOLD_OFF: char = '\u{2}';
 static NUMBERED: LazyLock<Regex> =
     LazyLock::new(|| regex(r"^(\d{1,2})\s*(?:[-–.)/]+\s*|\s+)(.*)$"));
 static REFERENCE: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"^\(?[1-3]?\s?\p{L}+\.? ?\d+[^\p{L}]*\)?\.?$"));
+    LazyLock::new(|| regex(r"^\(?(?:I{1,3}|[1-3])?\s?\p{L}+\.? ?\d+[^\p{L}]*\)?\.?$"));
 static REFRAIN: LazyLock<Regex> = LazyLock::new(|| {
     regex(r"(?i)^(?:fiv(?:erenana)?|r[eé]f(?:rain)?|isan[’']andininy)\b\s*[.:–-]*\s*[:–-]?\s*(.*)$")
 });
@@ -68,7 +68,9 @@ fn entity(name: &str) -> Option<char> {
 }
 
 fn plain(html: &str) -> String {
-    let flat = html.replace(['\n', '\r', '\t'], " ");
+    let flat = html
+        .replace(['\n', '\r', '\t'], " ")
+        .replace("(|z ", "(Iz ");
     let broken = BREAK.replace_all(&flat, "\n");
     let paragraphs = BLOCK_END.find_iter(&broken).count();
     let one_verse_each = BREAK.find_iter(&flat).count() < paragraphs;
@@ -86,6 +88,21 @@ fn plain(html: &str) -> String {
 
 pub fn is_reference(line: &str) -> bool {
     REFERENCE.is_match(line)
+}
+
+/// « 'zany dia » finit un vers : dia y est un nom, le voyage.
+fn is_cut_short(line: &str, next: &str) -> bool {
+    is_left_open(line) && !line.ends_with(" dia") && next.starts_with(char::is_lowercase)
+}
+
+fn add_line(lines: &mut Vec<String>, text: String) {
+    match lines.last_mut() {
+        Some(line) if is_cut_short(line, &text) => {
+            line.push(' ');
+            line.push_str(&text);
+        }
+        _ => lines.push(text),
+    }
 }
 
 pub fn blocks(html: &str) -> Vec<Block> {
@@ -158,7 +175,7 @@ pub fn blocks(html: &str) -> Vec<Block> {
         }
         open = true;
         if !text.is_empty() {
-            out.last_mut().expect("bloc ouvert").lines.push(text);
+            add_line(&mut out.last_mut().expect("bloc ouvert").lines, text);
         }
     }
     out.retain(|block| !block.lines.is_empty());

@@ -1,4 +1,5 @@
-use crate::repository::RepositoryResult;
+use crate::query;
+use crate::repository::{ContentRepository, RepositoryResult};
 use serde::{Deserialize, Serialize};
 
 /// Tout ce que la barre unique sait rouvrir : `query` est une saisie valide.
@@ -22,6 +23,25 @@ pub struct Shelf {
     pub favorites: Vec<Entry>,
     pub history: Vec<Entry>,
     pub collections: Vec<Collection>,
+}
+
+/// L’aperçu gardé avec une entrée suit les corrections faites depuis au contenu.
+pub fn renewed(
+    store: &dyn ContentRepository,
+    default_hymnal: &str,
+    mut shelf: Shelf,
+) -> RepositoryResult<Shelf> {
+    let hymnals = store.hymnals()?;
+    let listed = shelf.collections.iter_mut().map(|c| &mut c.entries);
+    let kept = [&mut shelf.favorites, &mut shelf.history];
+    for entry in kept.into_iter().chain(listed).flatten() {
+        if entry.detail.is_some()
+            && let Some(opening) = query::opening(store, &hymnals, default_hymnal, &entry.query)?
+        {
+            entry.detail = Some(opening);
+        }
+    }
+    Ok(shelf)
 }
 
 pub trait ShelfRepository {

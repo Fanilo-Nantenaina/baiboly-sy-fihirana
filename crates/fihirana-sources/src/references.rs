@@ -1,9 +1,13 @@
 //! Références telles que chacun les écrit — « Iz. 5,1-7. », « 1Pet. 4. 1-6 », « Lioka13.22-30 » —
-//! ramenées à l’écriture de l’app : « Isa. 5.1-7 ».
+//! ramenées à l’écriture de l’app : « Isa. 5:1-7 ».
 
 use fihirana_core::model::Book;
 use fihirana_core::reference::BookIndex;
 use fihirana_core::text::fold;
+use regex_lite::Regex;
+use std::sync::LazyLock;
+
+static DOTTED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(\d)\.(\d)").expect("regex valide"));
 
 const SHORTEST_NAME: usize = 3;
 
@@ -182,20 +186,25 @@ fn written(ranges: &[(Place, Place)]) -> String {
     let mut chapter = 0;
     for &((c, v), (c2, v2)) in ranges {
         if chapter == 0 {
-            out += &format!("{c}.{v}");
+            out += &format!("{c}:{v}");
         } else if c == chapter {
             out += &format!(", {v}");
         } else {
-            out += &format!(" ; {c}.{v}");
+            out += &format!("\u{202F}; {c}:{v}");
         }
         if c2 != c {
-            out += &format!("-{c2}.{v2}");
+            out += &format!("-{c2}:{v2}");
         } else if v2 != v {
             out += &format!("-{v2}");
         }
         chapter = c2;
     }
     out
+}
+
+/// Une version antérieure écrivait « Sal. 57.7-11 » dans les lectures qu’elle a gardées.
+pub fn respelled(reference: &str) -> String {
+    DOTTED.replace_all(reference, "$1:$2").into_owned()
 }
 
 fn untitled((psalm, verse): Place) -> Place {
@@ -305,20 +314,23 @@ pub(crate) mod tests {
         let books = books();
         let reader = Reader::new(&books);
         for (input, expected) in [
-            ("Malakia 3. 19-24", "Mal. 3.19-24"),
-            ("Lioka13.22-30", "Lio. 13.22-30"),
-            ("1Pet. 4. 1-6", "I Pet. 4.1-6"),
-            ("ISam. 3. 1", "I Sam. 3.1"),
-            ("iSa 6. 1-8", "Isa. 6.1-8"),
-            ("Isa. 65, 17 - 25", "Isa. 65.17-25"),
-            ("Efe.siana 6. 23-24", "Efe. 6.23-24"),
-            ("Deoteoronomia 26. 5-11", "Deo. 26.5-11"),
-            ("Asan'ny Apotoly 2.1-4", "Asa. 2.1-4"),
-            ("Joda 17-23", "Jod. 1.17-23"),
-            ("Iz. 63:16b-17,19b,64:2b-7,", "Isa. 63.16-17, 19 ; 64.2-7"),
-            ("Iz. 40,1-5.9-11.", "Isa. 40.1-5, 9-11"),
-            ("Lk. 7, 36 – 8, 3", "Lio. 7.36-8.3"),
-            ("Fi. 4,12-14.19-20.", "Fil. 4.12-14, 19-20"),
+            ("Malakia 3. 19-24", "Mal. 3:19-24"),
+            ("Lioka13.22-30", "Lio. 13:22-30"),
+            ("1Pet. 4. 1-6", "I Pet. 4:1-6"),
+            ("ISam. 3. 1", "I Sam. 3:1"),
+            ("iSa 6. 1-8", "Isa. 6:1-8"),
+            ("Isa. 65, 17 - 25", "Isa. 65:17-25"),
+            ("Efe.siana 6. 23-24", "Efe. 6:23-24"),
+            ("Deoteoronomia 26. 5-11", "Deo. 26:5-11"),
+            ("Asan'ny Apotoly 2.1-4", "Asa. 2:1-4"),
+            ("Joda 17-23", "Jod. 1:17-23"),
+            (
+                "Iz. 63:16b-17,19b,64:2b-7,",
+                "Isa. 63:16-17, 19\u{202F}; 64:2-7",
+            ),
+            ("Iz. 40,1-5.9-11.", "Isa. 40:1-5, 9-11"),
+            ("Lk. 7, 36 – 8, 3", "Lio. 7:36-8:3"),
+            ("Fi. 4,12-14.19-20.", "Fil. 4:12-14, 19-20"),
         ] {
             let tidy = reader.tidy(input, Numbering::Malagasy);
             assert_eq!(
@@ -331,15 +343,21 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn readings_kept_by_an_older_version_are_respelled() {
+        assert_eq!(respelled("Apo. 12.7-13.1"), "Apo. 12:7-13:1");
+        assert_eq!(respelled("Sal. 57:7-11"), "Sal. 57:7-11");
+    }
+
+    #[test]
     fn catholic_psalms_count_their_title() {
         let books = books();
         let reader = Reader::new(&books);
         let tidy = |input| reader.tidy(input, Numbering::Hebrew).unwrap().reference;
-        assert_eq!(tidy("Sal. 98:1,2-3ab,3cd-4,"), "Sal. 98.1-4");
-        assert_eq!(tidy("Sal. 80:2ac,3b,15-16"), "Sal. 80.1-2, 14-15");
-        assert_eq!(tidy("Sal. 51:3-4,12"), "Sal. 51.1-2, 10");
+        assert_eq!(tidy("Sal. 98:1,2-3ab,3cd-4,"), "Sal. 98:1-4");
+        assert_eq!(tidy("Sal. 80:2ac,3b,15-16"), "Sal. 80:1-2, 14-15");
+        assert_eq!(tidy("Sal. 51:3-4,12"), "Sal. 51:1-2, 10");
         let absent = reader.tidy("Fah. 6,12-16.", Numbering::Hebrew).unwrap();
-        assert_eq!(absent.reference, "Fahendrena 6.12-16");
+        assert_eq!(absent.reference, "Fahendrena 6:12-16");
         assert!(absent.absent);
     }
 }

@@ -61,7 +61,20 @@ et ce qu'il faut relire à la main.
 
 Tirets conditionnels supprimés, apostrophes unifiées (’), espaces fusionnées. Ponctuation à la
 française : espace insécable avant `:` et espace fine insécable avant `; ! ?`, espace après. Sont
-exclus les références (`3:16`) et les marques de reprise `:,:`. Guillemets droits rendus « français ».
+exclus les références (`3:16`) et les marques de reprise `:,:`. Guillemets droits rendus « français », avec une espace
+insécable à l’intérieur. Une apostrophe d’élision touche le mot suivant (`an’ny`).
+
+Toute référence biblique s’écrit de la même façon, d’où qu’elle vienne (`citation_style.rs`) :
+
+| Imprimé                                           | Écrit                   |
+| ------------------------------------------------- | ----------------------- |
+| `Asa. 1, 13-14`, `Asa 1 : 13-14`, `Asa. 1. 13-14` | `Asa. 1:13-14`          |
+| `Isa. 28. 11,12`                                  | `Isa. 28:11, 12`        |
+| `Asa. 6.8-15,7.55-60`                             | `Asa. 6:8-15 ; 7:55-60` |
+| `2 Sam. 7.14.`                                    | `II Sam. 7:14`          |
+| `Lev. XXII. 28` (notes de la Baiboly)             | `Lev. 22:28`            |
+
+Les noms de livres restent ceux de chaque Église (`Jao.` ou `Jn.`).
 
 ## Périkopa
 
@@ -106,22 +119,29 @@ numérotation de la 1865. Un livre que la 1865 n’a pas (Fahendrena, Eklesiasti
 
 ## Litorjia
 
-`corrections/litorjia-<église>.txt`, saisi depuis le livre :
+`corrections/litorjia-<église>.txt`, et `corrections/<cérémonie>-<église>.txt` pour une cérémonie à part du culte
+(`fandevenana-fjkm.txt`), saisis depuis le livre :
 
 ```
-=== FANAO AMIN’NY ALAHADY MARAINA
+=== NY FOMBAM-PIVAVAHANA ALAHADY MARAINA
 == 4. FANKALAZANA (Gloria)
 ! rubrique
-♪ Dô dia Ab. 4/4
+♪ Dô dia Ab 4/4
 P♪: ligne chantée / ligne suivante
 F: Amena.
 ```
 
-Voix : `P` pastora ou pretra, `F` fiangonana ou vahoaka, `PF` ensemble, `K` katekista, loholona ou mpamaky teny, `♪:` chant ; `♪` après la
-voix : chanté, avec la tonalité de la ligne `♪` qui précède.
+Voix : `P` pastora ou pretra, `F` fiangonana ou vahoaka, `PF` ensemble, `K` mpitarika ou mpamaky teny, `V` prière que le livre n’attribue à personne, `♪:` chant ; `♪` après la
+voix : chanté, avec la tonalité de la ligne `♪` qui précède. Une ligne `[ … ]` à l’intérieur d’une parole est un geste :
+`P♪: dia nandray mofo, / [Dia raisin’ny pastora ny lovia.] / ary hoy Izy…`. Une ligne qui s’arrête sur « ny » ou « sy » est
+signalée dans le rapport.
+
+« Raha tsy misy Fandraisana dia hodinganina ny laharana faha-15-20 » dit quelles parties vont avec la Sainte-Cène ; celles
+qui suivent terminent le culte où elle n’a pas lieu.
 
 `@ hira` marque la place d’un chant du jour, `@ vakiteny: Testamenta Taloha, Epistily` celle des lectures de ces
-natures, écrites comme dans le périkopa de la même Église.
+natures, écrites comme dans le périkopa de la même Église. `@ hira: 242:4 ; 501:4, 5 ; 473` nomme les chants que le livre
+propose, avec les strophes à chanter. Un chant ou un verset cité qui n’existe pas est signalé dans le rapport.
 
 ## Versets du jour
 
@@ -141,7 +161,7 @@ jours. Une référence absente de la 1865 est listée dans le rapport.
 ## Pack de l’application
 
 `content/fihirana.sqlite` regroupe tout le contenu pour l’app, hors ligne : livres et versets, recueils et
-chants, documents (`profiles`, `perikopa/<église>`, `litorjia/<église>`, `andininy`) et un index plein texte FTS5 insensible aux accents.
+chants, documents (`profiles`, `perikopa/<église>`, `litorjia/<église>`, `<cérémonie>/<église>`, `andininy`) et un index plein texte FTS5 insensible aux accents.
 Le schéma est dans `crates/fihirana-store/src/schema.rs`.
 
 Essai en ligne de commande :
@@ -160,7 +180,7 @@ séparées par `;` ouvrent les passages ensemble, tout autre texte lance la rech
 - `perikopa/flm.json` : `[{ name, old_testament?, same_as?, readings[] = { series, epistle, gospels[] }, notes? }]` ; une lecture : `{ reference, label?, hymns, hymn_ranges? }`.
 - `perikopa/fjkm.json` : `[{ date, name, cause?, theme?, readings[] = { kind, reference } }]`.
 - `perikopa/katolika.json` : `[{ name, years[3] = readings[] }]`, dans l’ordre A, B, C.
-- `litorjia/<église>.json` : `[{ title, sections[] = { title, occasion?, steps[] = { voice, sung, key?, lines } } }]`.
+- `litorjia/<église>.json` : `[{ title, sections[] = { title, occasion?, steps[] = { voice, sung, key?, lines, gestures?, links? }, slots[]? } }]` ; `gestures` donne le rang des lignes de geste, `links` les passages cités, `slots` les places des chants et des lectures. `fandevenana/<église>.json` a la même forme.
 - `fihirana/<recueil>.json` : `hymns[] = { number, first_line, stanzas[] = { n, lines, refrain_after }, refrain?, refrain_first }` ;
   `n = 0` pour une strophe sans numéro.
 

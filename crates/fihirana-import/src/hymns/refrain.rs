@@ -16,7 +16,10 @@ static VOICE_LABEL: LazyLock<Regex> =
 pub enum Outcome {
     None,
     Extracted(Vec<String>),
+    /// Le refrain était compté comme une strophe.
     Numbered(Vec<String>),
+    /// La première strophe sert aussi de refrain.
+    Opening(Vec<String>),
     Recalled,
     Expanded,
     Unresolved(String),
@@ -123,7 +126,17 @@ fn expand_openings(stanzas: &mut [Stanza]) -> bool {
     expanded
 }
 
-pub fn resolve(stanzas: &mut [Stanza], known: Option<&[String]>) -> Outcome {
+/// Le refrain imprimé entre deux strophes ne compte pas : les suivantes reprennent son numéro.
+fn take_numbered(stanzas: &mut Vec<Stanza>, at: usize) -> Vec<String> {
+    let refrain = stanzas.remove(at);
+    stanzas[..at]
+        .iter_mut()
+        .for_each(|s| s.refrain_after = true);
+    stanzas[at..].iter_mut().for_each(|s| s.n -= 1);
+    refrain.lines
+}
+
+pub fn resolve(stanzas: &mut Vec<Stanza>, known: Option<&[String]>) -> Outcome {
     let Some(prefix) = stanzas.iter().find_map(first_recall) else {
         return Outcome::None;
     };
@@ -137,18 +150,16 @@ pub fn resolve(stanzas: &mut [Stanza], known: Option<&[String]>) -> Outcome {
         }
         return Outcome::Unresolved(format!("début de refrain « {prefix} » introuvable"));
     };
-    let refrain = if li > 0 {
-        stanzas[si].refrain_after = true;
-        stanzas[si].lines.split_off(li)
-    } else {
-        stanzas[si].lines.clone()
+    let (outcome, refrain): (fn(Vec<String>) -> Outcome, _) = match (si, li) {
+        (0, 0) => (Outcome::Opening, stanzas[0].lines.clone()),
+        (_, 0) => (Outcome::Numbered, take_numbered(stanzas, si)),
+        _ => {
+            stanzas[si].refrain_after = true;
+            (Outcome::Extracted, stanzas[si].lines.split_off(li))
+        }
     };
     replace_recalls(stanzas, &refrain);
-    if li > 0 {
-        Outcome::Extracted(refrain)
-    } else {
-        Outcome::Numbered(refrain)
-    }
+    outcome(refrain)
 }
 
 #[cfg(test)]
@@ -215,7 +226,7 @@ mod tests {
     }
 
     #[test]
-    fn numbered_refrain_stanza_is_kept() {
+    fn a_refrain_counted_as_a_stanza_gives_its_number_back() {
         let mut s = vec![
             st(1, &["Teraka Jesosy Tomponay"]),
             st(2, &["Taona fahasambaranay,", "Volana fifalianay"]),
@@ -223,12 +234,23 @@ mod tests {
         ];
         let refrain = s[1].lines.clone();
         assert_eq!(resolve(&mut s, None), Outcome::Numbered(refrain.clone()));
-        assert_eq!(s[1].lines, refrain);
-        assert_eq!(s[2].lines, vec!["Faly ny Magy"]);
+        assert_eq!(s[1].lines, vec!["Faly ny Magy"]);
         assert_eq!(
-            s.iter().map(|s| s.refrain_after).collect::<Vec<_>>(),
-            vec![false, false, true]
+            s.iter().map(|s| (s.n, s.refrain_after)).collect::<Vec<_>>(),
+            vec![(1, true), (2, true)]
         );
+    }
+
+    #[test]
+    fn the_first_stanza_can_be_the_refrain() {
+        let mut s = vec![
+            st(1, &["Mifalia", "Ry tany"]),
+            st(2, &["Tonga Jesosy", "Mifalia, sns."]),
+        ];
+        let opening = s[0].lines.clone();
+        assert_eq!(resolve(&mut s, None), Outcome::Opening(opening));
+        assert_eq!(s.iter().map(|s| s.n).collect::<Vec<_>>(), [1, 2]);
+        assert!(!s[0].refrain_after && s[1].refrain_after);
     }
 
     #[test]

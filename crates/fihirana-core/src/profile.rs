@@ -31,7 +31,17 @@ pub struct LiturgySource {
     pub document: String,
     pub pastor: String,
     pub assembly: String,
+    /// Les deux ensemble : « Pastora sy Fiangonana », « Rehetra ».
+    pub all: String,
     pub leader: String,
+}
+
+/// Cérémonie que l’Église célèbre à part de ses cultes : l’enterrement.
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
+pub struct Rite {
+    pub id: String,
+    pub title: String,
+    pub document: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
@@ -44,6 +54,8 @@ pub struct Profile {
     pub lectionary: LectionarySource,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub liturgy: Option<LiturgySource>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rites: Vec<Rite>,
     #[serde(default)]
     pub moments: Vec<MomentHymns>,
 }

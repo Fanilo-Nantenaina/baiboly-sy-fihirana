@@ -10,7 +10,7 @@ pub fn write(
     path: &Path,
     books: &[Book],
     hymnals: &[Hymnal],
-    documents: &[(&str, String)],
+    documents: &[(String, String)],
     echoes: &Echoes,
 ) -> Result<(), Box<dyn std::error::Error>> {
     if path.exists() {

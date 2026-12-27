@@ -58,6 +58,26 @@ pub(crate) fn hymn_request(
     Some((hymnal.id.clone(), hymnal.number(mark.trim())?))
 }
 
+/// Premiers mots de ce que la saisie désigne.
+pub(crate) fn opening(
+    store: &dyn ContentRepository,
+    hymnals: &[Hymnal],
+    default_hymnal: &str,
+    input: &str,
+) -> RepositoryResult<Option<String>> {
+    if let Some((hymnal, number)) = hymn_request(input, hymnals, default_hymnal)
+        && let Some(hymn) = store.hymn(&hymnal, number)?
+    {
+        return Ok(hymn.entry().detail);
+    }
+    let ranges = reference::parse(input, store.book_index()).unwrap_or_default();
+    let Some(range) = ranges.first() else {
+        return Ok(None);
+    };
+    let passage = store.passage(&range.first_verse())?;
+    Ok(passage.and_then(|passage| passage.entry().detail))
+}
+
 fn hymn_reply(store: &dyn ContentRepository, hymn: Hymn) -> RepositoryResult<Reply> {
     let summary = |HymnSummary {
                        mark, first_line, ..

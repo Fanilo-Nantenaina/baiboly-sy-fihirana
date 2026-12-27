@@ -150,7 +150,7 @@ mod tests {
         assert_eq!(day.theme.as_deref(), Some("Iaino ny fiadanan’ny Tompo"));
         let kinds: Vec<_> = day.readings.iter().map(|r| r.kind.as_str()).collect();
         assert_eq!(kinds, ["Testamenta Taloha", "Filazantsara", "Epistily"]);
-        assert_eq!(day.readings[1].reading.reference, "Lio. 13.22-30");
+        assert_eq!(day.readings[1].reading.reference, "Lio. 13:22-30");
     }
 
     #[test]

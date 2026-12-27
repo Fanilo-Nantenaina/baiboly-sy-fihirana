@@ -1,12 +1,13 @@
 use fihirana_core::calendar;
 use fihirana_core::lectionary::DatedDay;
 use fihirana_core::lectionary::merged;
-use fihirana_core::profile;
+use fihirana_core::profile::{self, Profile};
 use fihirana_core::reference::BookIndex;
 use fihirana_import::bible::{headings::Headings, page_layout::PageLayout};
 use fihirana_import::echoes::Family;
 use fihirana_import::hymns::katolika::{self, Collection};
 use fihirana_import::hymns::{model::RawHymn, sections::Sections};
+use fihirana_import::liturgy_sources::Library;
 use fihirana_import::{
     bible, churches, daily, echoes, hymns, litorjia, pack, perikopa, perikopa_roman, report::Report,
 };
@@ -64,7 +65,7 @@ fn fjkm_days(sources: &Path, reader: &Reader) -> Res<Vec<DatedDay>> {
     Ok(days)
 }
 
-type Documents = Vec<(&'static str, String)>;
+type Documents = Vec<(String, String)>;
 
 fn lectionaries(
     sources: &Path,
@@ -77,27 +78,40 @@ fn lectionaries(
     let mut documents = Documents::new();
     let days = fjkm_days(sources, &reader)?;
     write_json(&out.join("perikopa/fjkm.json"), &days)?;
-    documents.push(("perikopa/fjkm", serde_json::to_string(&days)?));
+    documents.push(("perikopa/fjkm".into(), serde_json::to_string(&days)?));
     let text = fs::read_to_string(sources.join("corrections/perikopa-katolika.txt"))?;
     let days = perikopa_roman::parse(&text, &reader, report);
     write_json(&out.join("perikopa/katolika.json"), &days)?;
-    documents.push(("perikopa/katolika", serde_json::to_string(&days)?));
-    for (id, document) in [
-        (churches::FLM, "litorjia/flm"),
-        (churches::KATOLIKA, "litorjia/katolika"),
-    ] {
-        let text = fs::read_to_string(sources.join(format!("corrections/litorjia-{id}.txt")))?;
-        let services = litorjia::parse(&text, report);
-        write_json(&out.join(format!("{document}.json")), &services)?;
-        documents.push((document, serde_json::to_string(&services)?));
-    }
+    documents.push(("perikopa/katolika".into(), serde_json::to_string(&days)?));
     let text = fs::read_to_string(sources.join("corrections/andinin-teny.txt"))?;
     let picks = daily::parse(&text, books, &BookIndex::new(&names), report);
     write_json(&out.join("andininy.json"), &picks)?;
     documents.push((
-        fihirana_core::daily::DOCUMENT,
+        fihirana_core::daily::DOCUMENT.into(),
         serde_json::to_string(&picks)?,
     ));
+    Ok(documents)
+}
+
+/// Liturgie et autres cérémonies d’une Église : « litorjia/flm » est saisie dans `litorjia-flm.txt`.
+fn ceremonies(
+    sources: &Path,
+    out: &Path,
+    profile: &Profile,
+    library: &Library,
+    report: &mut Report,
+) -> Res<Documents> {
+    let liturgy = profile.liturgy.iter().map(|source| &source.document);
+    let rites = profile.rites.iter().map(|rite| &rite.document);
+    let mut documents = Documents::new();
+    for document in liturgy.chain(rites) {
+        let file = format!("corrections/{}.txt", document.replace('/', "-"));
+        let text = fs::read_to_string(sources.join(file))?;
+        let mut services = litorjia::parse(&text, report);
+        library.complete(&mut services, report);
+        write_json(&out.join(format!("{document}.json")), &services)?;
+        documents.push((document.clone(), serde_json::to_string(&services)?));
+    }
     Ok(documents)
 }
 
@@ -158,10 +172,20 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
     let catholic = catholic_hymns(sources, &mut report)?;
     let mut documents = lectionaries(sources, out, &books, &mut report)?;
     let sundays = perikopa_flm(sources, out, &mut report)?;
-    documents.push(("perikopa/flm", serde_json::to_string(&sundays)?));
+    documents.push(("perikopa/flm".into(), serde_json::to_string(&sundays)?));
     let ids: Vec<&str> = catholic.hymnals.iter().map(|h| h.id).collect();
     let profiles = churches::profiles(&ids, &catholic.themes);
-    documents.push((profile::DOCUMENT, serde_json::to_string(&profiles)?));
+    documents.push((profile::DOCUMENT.into(), serde_json::to_string(&profiles)?));
+    let index = BookIndex::new(&echoes::names(&books));
+    for profile in &profiles {
+        let known = hymnals.iter().chain(&catholic.hymnals);
+        let library = Library {
+            books: &books,
+            index: &index,
+            hymnal: known.into_iter().find(|h| h.id == profile.main_hymnal()),
+        };
+        documents.extend(ceremonies(sources, out, profile, &library, &mut report)?);
+    }
 
     let echoes = echoes::find(
         &books,

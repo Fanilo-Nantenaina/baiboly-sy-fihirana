@@ -2,11 +2,11 @@
 
 use crate::document;
 use fihirana_core::calendar::Date;
-use fihirana_core::lectionary::{DatedDay, merged};
+use fihirana_core::lectionary::{DatedDay, NamedReading, merged};
 use fihirana_core::model::Book;
 use fihirana_core::repository::{RepositoryError, RepositoryResult, Update, UpdateRepository};
 use fihirana_sources::fjkm::{self, theme, title};
-use fihirana_sources::references::Reader;
+use fihirana_sources::references::{Reader, respelled};
 use serde::Serialize;
 use std::time::Duration;
 
@@ -53,8 +53,12 @@ pub fn download(books: &[Book], today: Date) -> RepositoryResult<Vec<DatedDay>> 
     fjkm::published(&Reader::new(books), today, |address| page(&agent, address))
 }
 
-/// Les jours lus par une version antérieure gardent leur titre abrégé et leur thème en capitales.
-fn renamed(day: DatedDay) -> DatedDay {
+/// Les jours lus par une version antérieure gardent leur titre abrégé, leur thème en capitales et
+/// leurs références écrites avec des points.
+fn renamed(mut day: DatedDay) -> DatedDay {
+    for NamedReading { reading, .. } in &mut day.readings {
+        reading.reference = respelled(&reading.reference);
+    }
     DatedDay {
         name: title::read(&day.name).name,
         theme: day.theme.as_deref().map(theme::read),

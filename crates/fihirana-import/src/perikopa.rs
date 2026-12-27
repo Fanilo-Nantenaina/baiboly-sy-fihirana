@@ -1,26 +1,11 @@
+use crate::citation_style::uniform;
 use crate::report::Report;
 use fihirana_core::calendar::{self, Date};
 pub use fihirana_core::lectionary::{Reading, Series, Sunday};
-use fihirana_core::reference::BOOK_NUMBERS;
 use std::collections::BTreeMap;
 
 /// Assez pour voir toutes les places possibles de Pâques et de Noël dans la semaine.
 const CHECKED_DAYS: i64 = 366 * 60;
-
-/// « 1 Kor. 12.2-11 » s’écrit « I Kor. 12.2-11 » dans le livre.
-fn with_roman_books(references: &str) -> String {
-    let roman = |part: &str| {
-        BOOK_NUMBERS.iter().enumerate().find_map(|(i, number)| {
-            let rest = part.strip_prefix(&format!("{} ", i + 1))?;
-            Some(format!("{number} {rest}"))
-        })
-    };
-    references
-        .split(" ; ")
-        .map(|part| roman(part).unwrap_or_else(|| part.to_owned()))
-        .collect::<Vec<_>>()
-        .join(" ; ")
-}
 
 fn uncertain(s: &str) -> bool {
     s.contains('?')
@@ -28,7 +13,7 @@ fn uncertain(s: &str) -> bool {
 
 fn reading(col: &str, loc: &str, report: &mut Report) -> Option<Reading> {
     let (reference, hymns) = col.split_once(';').unwrap_or((col, ""));
-    let reference = with_roman_books(reference.trim().trim_end_matches('?').trim());
+    let reference = uniform(reference.trim().trim_end_matches('?').trim());
     if reference.is_empty() {
         return None;
     }
@@ -99,7 +84,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
                 );
             }
             let ot = ot.trim().trim_end_matches('?').trim();
-            sunday.old_testament = (!ot.is_empty()).then(|| with_roman_books(ot));
+            sunday.old_testament = (!ot.is_empty()).then(|| uniform(ot));
         } else if let Some(other) = line.strip_prefix('=') {
             sunday.same_as = Some(other.trim().to_owned());
         } else if let Some(note) = line.strip_prefix('>') {
@@ -158,7 +143,7 @@ mod tests {
             "== Alahady I amin’ny Advento\nT.T. Jer. 33.14-18\nI.   Rom. 13.11-14 ; 378 42 50 37 | Mat. 21.1-9 ; 44 38 39 17?\n",
             &mut r,
         );
-        assert_eq!(s[0].old_testament.as_deref(), Some("Jer. 33.14-18"));
+        assert_eq!(s[0].old_testament.as_deref(), Some("Jer. 33:14-18"));
         assert_eq!(s[0].readings[0].epistle.hymns, vec![378, 42, 50, 37]);
         assert_eq!(s[0].readings[0].gospels[0].hymns, vec![44, 38, 39]);
         assert_eq!(r.review_count(), 1);

@@ -265,6 +265,24 @@ mod tests {
     }
 
     #[test]
+    fn a_verse_cut_after_a_linking_word_is_joined() {
+        let hymn = build(&raw(
+            1,
+            &[],
+            "miaraka amin'ny<br>soron'i Jesoa<br>ho 'zany dia<br>kanefa tsy",
+        ))
+        .unwrap();
+        assert_eq!(
+            hymn.stanzas[0].lines,
+            [
+                "miaraka amin’ny soron’i Jesoa",
+                "ho ’zany dia",
+                "kanefa tsy"
+            ]
+        );
+    }
+
+    #[test]
     fn hymns_sharing_a_page_follow_each_other() {
         let all = [
             raw(1, &[("fh", 9), ("vh", 12)], "a"),

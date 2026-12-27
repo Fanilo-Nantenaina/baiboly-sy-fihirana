@@ -1,4 +1,5 @@
 use super::{CommandResult, with};
+use crate::library::Library;
 use fihirana_core::shelf::{Collection, Entry, Shelf, ShelfRepository};
 use fihirana_store::SqliteShelf;
 use std::sync::Mutex;
@@ -7,8 +8,9 @@ use tauri::State;
 type Shared<'a> = State<'a, Mutex<SqliteShelf>>;
 
 #[tauri::command]
-pub fn shelf(state: Shared<'_>) -> CommandResult<Shelf> {
-    with(&state, |s| s.shelf())
+pub fn shelf(state: Shared<'_>, library: State<'_, Mutex<Library>>) -> CommandResult<Shelf> {
+    let shelf = with(&state, |s| s.shelf())?;
+    with(&library, |l| l.renewed(shelf))
 }
 
 #[tauri::command]
