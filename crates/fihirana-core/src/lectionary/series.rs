@@ -43,9 +43,52 @@ fn named(kind: &str, reading: Reading, in_series: bool) -> NamedReading {
     NamedReading {
         kind: kind.into(),
         reading,
-        absent: false,
         in_series,
+        ..Default::default()
     }
+}
+
+const GOSPEL: &str = "Filazantsara";
+const SERMON: &str = "Toriteny";
+
+/// Texte prêché ; un jour qui en donne deux dit lequel.
+fn preached(series: &Series) -> Option<&Reading> {
+    let named = |r: &&Reading| r.label.as_deref() == Some(SERMON);
+    series.gospels.iter().find(named).or(series.gospels.first())
+}
+
+/// « Ny Teksta roa tsy hotorina no ifidianana » : l’évangile lu à l’autel vient des autres séries.
+fn gospels(sunday: &Sunday, chosen: &Series) -> Vec<NamedReading> {
+    let sermon = preached(chosen);
+    let given = |r: &&Reading| r.label.as_deref() == Some(GOSPEL);
+    let mut texts: Vec<Reading> = match chosen.gospels.iter().find(given) {
+        Some(gospel) => vec![gospel.clone()],
+        None => sunday
+            .readings
+            .iter()
+            .filter_map(preached)
+            .filter(|text| sermon.is_none_or(|sermon| sermon.reference != text.reference))
+            .map(|text| Reading {
+                reference: text.reference.clone(),
+                ..Default::default()
+            })
+            .collect(),
+    };
+    if texts.is_empty() {
+        texts.extend(sermon.map(|sermon| Reading {
+            reference: sermon.reference.clone(),
+            ..Default::default()
+        }));
+    }
+    let alternative = texts.len() > 1;
+    texts
+        .into_iter()
+        .map(|text| NamedReading {
+            alternative,
+            ..named(GOSPEL, text, true)
+        })
+        .chain(sermon.map(|sermon| named(SERMON, sermon.clone(), true)))
+        .collect()
 }
 
 pub struct SeriesLectionary {
@@ -80,18 +123,12 @@ impl SeriesLectionary {
             named("Testamenta Taloha", reading, false)
         });
         let chosen = sunday
-            .and_then(|s| s.readings.iter().find(|r| r.series.contains(&series)))
+            .and_then(|s| Some((s, s.readings.iter().find(|r| r.series.contains(&series))?)))
             .into_iter()
-            .flat_map(
-                |Series {
-                     epistle, gospels, ..
-                 }| {
-                    let gospels = gospels
-                        .iter()
-                        .map(|g| named("Filazantsara", g.clone(), true));
-                    std::iter::once(named("Epistily", epistle.clone(), true)).chain(gospels)
-                },
-            );
+            .flat_map(|(sunday, chosen)| {
+                std::iter::once(named("Epistily", chosen.epistle.clone(), true))
+                    .chain(gospels(sunday, chosen))
+            });
         DayReadings {
             series,
             theme: None,
@@ -176,6 +213,86 @@ mod tests {
         assert_eq!(readings.groups, [[1], [2], [3]]);
         assert_eq!(readings.series, 2);
         assert_eq!(readings.readings[0].reading.reference, "B");
+    }
+
+    fn texts(gospels: [Vec<Reading>; 3], series: u8) -> Vec<(String, String, bool)> {
+        let mut day = sunday("Alahady manaraka ny Noely", ["A", "B", "C"]);
+        for (series, gospels) in day.readings.iter_mut().zip(gospels) {
+            series.gospels = gospels;
+        }
+        let chosen = &day.readings[usize::from(series) - 1];
+        gospels_of(&day, chosen)
+    }
+
+    fn gospels_of(day: &Sunday, chosen: &Series) -> Vec<(String, String, bool)> {
+        super::gospels(day, chosen)
+            .into_iter()
+            .map(|r| (r.kind, r.reading.reference, r.alternative))
+            .collect()
+    }
+
+    fn text(kind: &str, reference: &str, alternative: bool) -> (String, String, bool) {
+        (kind.into(), reference.into(), alternative)
+    }
+
+    #[test]
+    fn the_gospel_is_chosen_among_the_texts_not_preached() {
+        let gospels = ["Lio. 2:33-40", "Lio. 2:25-32", "Lio. 1:68-75"].map(|r| vec![reading(r)]);
+        assert_eq!(
+            texts(gospels, 3),
+            [
+                text("Filazantsara", "Lio. 2:33-40", true),
+                text("Filazantsara", "Lio. 2:25-32", true),
+                text("Toriteny", "Lio. 1:68-75", false),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_single_text_is_both_read_and_preached() {
+        let gospels = [vec![], vec![reading("Jao. 15:1-11")], vec![]];
+        assert_eq!(
+            texts(gospels.clone(), 2),
+            [
+                text("Filazantsara", "Jao. 15:1-11", false),
+                text("Toriteny", "Jao. 15:1-11", false),
+            ]
+        );
+        assert_eq!(
+            texts(gospels, 1),
+            [text("Filazantsara", "Jao. 15:1-11", false)]
+        );
+    }
+
+    #[test]
+    fn the_book_may_name_the_gospel_itself() {
+        let labelled = |reference, label: &str| Reading {
+            label: Some(label.into()),
+            hymns: vec![14],
+            ..reading(reference)
+        };
+        let day = Sunday {
+            readings: vec![Series {
+                series: vec![1, 2, 3],
+                epistle: reading("Heb. 1:1-5"),
+                gospels: vec![
+                    labelled("Jao. 3:16", "Filazantsara"),
+                    labelled("Lio. 2:1-14", "Toriteny"),
+                ],
+            }],
+            ..Default::default()
+        };
+        assert_eq!(
+            gospels_of(&day, &day.readings[0]),
+            [
+                text("Filazantsara", "Jao. 3:16", false),
+                text("Toriteny", "Lio. 2:1-14", false),
+            ]
+        );
+        assert_eq!(
+            super::gospels(&day, &day.readings[0])[0].reading.hymns,
+            [14]
+        );
     }
 
     #[test]

@@ -12,7 +12,7 @@ import { worshipKey } from "../../application/worship/model";
 import { usePreparation } from "../../application/worship/usePreparation";
 import { formatDay } from "../../domain/dates";
 import { asksOccasion, saidSections } from "../../domain/liturgy";
-import { knownReadings } from "../../domain/sunday";
+import { knownReadings, readingChoices } from "../../domain/sunday";
 import type { LiturgySlot } from "../../domain/types";
 import {
   dayHymns,
@@ -50,7 +50,7 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
   const series = useSeries();
   const setting = series ?? UNKNOWN_SERIES;
   const { preparation, prepare } = usePreparation(worshipKey(date, profile.id));
-  const { service: chosen, occasion, hymns } = preparation;
+  const { service: chosen, occasion, hymns, texts = {} } = preparation;
   const selection = useSelection(date);
   const { current, place, reach } = useAnchors();
   const [typing, setTyping] = useState<string | null>(null);
@@ -90,10 +90,12 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
         onClear={() => clear(id)}
       />
     ) : (
-      readingsOf(slot, readings).map((reading) => (
+      readingChoices(readingsOf(slot, readings)).map((choices) => (
         <ReadingText
-          key={`${reading.kind} ${reading.reference}`}
-          reading={reading}
+          key={`${choices[0].kind} ${choices[0].reference}`}
+          choices={choices}
+          chosen={texts[choices[0].kind]}
+          onChoose={(reference) => prepare({ texts: { ...texts, [choices[0].kind]: reference } })}
           selection={selection}
           onPeek={setPeeked}
           onWhole={read}
@@ -106,6 +108,7 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
       {query !== undefined && <ReaderPage location={{ ...location, query }} />}
       <Screen
         covered={query !== undefined}
+        reading
         title="Fotoam-pivavahana"
         onBack={up}
         toolbar={

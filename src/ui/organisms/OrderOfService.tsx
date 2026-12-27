@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import type { LiturgySlot, Profile } from "../../domain/types";
 import { slotId, type OrderedSection } from "../../domain/worship";
+import { Stroke } from "../art/Stroke";
 import { LiturgyStepBlock } from "../molecules/LiturgyStepBlock";
 import { TitleBadge } from "../molecules/TitleBadge";
 
@@ -32,7 +33,12 @@ export function OrderOfService(props: OrderOfServiceProps) {
           );
         return (
           <section key={id} className="liturgy__section" ref={(element) => onPlace(id, element)}>
-            {title && <h3 className="reading-title">{title}</h3>}
+            {title && (
+              <h3 className="reading-title">
+                {title}
+                <Stroke shape="brush" />
+              </h3>
+            )}
             {steps.map((step, index) => (
               <Fragment key={index}>
                 {slotsAt(index)}

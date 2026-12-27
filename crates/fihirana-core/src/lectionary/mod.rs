@@ -33,6 +33,9 @@ pub struct NamedReading {
     /// Lue seulement dans la série choisie.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub in_series: bool,
+    /// Une seule est faite parmi celles de même nature qui le portent.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub alternative: bool,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -55,6 +58,23 @@ impl DayReadings {
     pub fn known(&self, series_known: bool) -> impl Iterator<Item = &NamedReading> {
         let all = series_known || !self.needs_series();
         self.readings.iter().filter(move |r| all || !r.in_series)
+    }
+
+    /// Une référence par texte lu : « Lio. 2:33-40 na Lio. 2:25-32 » si l’un est à choisir.
+    pub fn references(&self, series_known: bool) -> Vec<String> {
+        let mut lines: Vec<String> = Vec::new();
+        let mut choosing = false;
+        for read in self.known(series_known) {
+            let reference = &read.reading.reference;
+            if choosing && read.alternative {
+                let line = lines.last_mut().expect("un premier texte au choix");
+                *line = format!("{line} na {reference}");
+            } else if !lines.contains(reference) {
+                lines.push(reference.clone());
+            }
+            choosing = read.alternative;
+        }
+        lines
     }
 }
 

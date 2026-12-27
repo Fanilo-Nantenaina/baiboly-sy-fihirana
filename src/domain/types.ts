@@ -219,6 +219,8 @@ export interface NamedReading extends Reading {
   absent?: boolean;
   /** Lue seulement dans la série choisie. */
   in_series?: boolean;
+  /** Une seule est faite parmi celles de même nature qui le portent. */
+  alternative?: boolean;
 }
 
 export interface Celebration {

@@ -7,6 +7,8 @@ export interface Preparation {
   service: number;
   occasion: Occasion | null;
   hymns: HymnChoices;
+  /** Référence retenue, par nature de lecture, quand le livre laisse le choix. */
+  texts?: Record<string, string>;
 }
 
 /** Une préparation par culte, désigné par sa date puis son Église. */

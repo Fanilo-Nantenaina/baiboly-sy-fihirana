@@ -20,10 +20,7 @@ pub fn outline(
     upcoming(lectionary, first, setting.unwrap_or(SeriesSetting::ANY))
         .take_while(|day| (day.celebration.date.year, day.celebration.date.month) == (year, month))
         .map(|day| DayOutline {
-            readings: day
-                .known(setting.is_some())
-                .map(|r| r.reading.reference.clone())
-                .collect(),
+            readings: day.references(setting.is_some()),
             celebration: day.celebration,
         })
         .collect()

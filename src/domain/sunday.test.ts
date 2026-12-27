@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayEntries, dayPosition, knownReadings } from "./sunday";
+import { dayEntries, dayPosition, dayReferences, knownReadings, readingChoices } from "./sunday";
 import type { DayReadings, NamedReading } from "./types";
 
 const READINGS: NamedReading[] = [
@@ -33,6 +33,23 @@ describe("sunday", () => {
     const readings = [{ ...first, absent: true }, ...others];
     expect(dayEntries(readings)[0].query).toBe("Rom. 13.11-14");
     expect(dayPosition(readings, 1, 0)).toBe(1);
+  });
+
+  it("keeps together the texts one chooses from", () => {
+    const gospel = (reference: string): NamedReading => ({
+      kind: "Filazantsara",
+      reference,
+      hymns: [],
+      alternative: true,
+    });
+    const sermon = { kind: "Toriteny", reference: "Lio. 1:68-75", hymns: [] };
+    const readings = [READINGS[1], gospel("Lio. 2:33-40"), gospel("Lio. 2:25-32"), sermon];
+    expect(readingChoices(readings).map((texts) => texts.length)).toEqual([1, 2, 1]);
+    expect(dayReferences([...readings, { ...sermon, kind: "Filazantsara" }])).toEqual([
+      "Rom. 13.11-14",
+      "Lio. 2:33-40 na Lio. 2:25-32",
+      "Lio. 1:68-75",
+    ]);
   });
 
   it("keeps back what depends on an unknown series", () => {

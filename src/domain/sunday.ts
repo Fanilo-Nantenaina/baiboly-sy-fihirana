@@ -8,6 +8,25 @@ export function knownReadings(day: DayReadings, seriesKnown: boolean): NamedRead
   return day.readings.filter(({ in_series }) => all || !in_series);
 }
 
+/** Lectures du jour ; celles entre lesquelles on choisit restent ensemble. */
+export function readingChoices(readings: NamedReading[]): NamedReading[][] {
+  const choices: NamedReading[][] = [];
+  for (const reading of readings) {
+    const last = choices.at(-1);
+    if (reading.alternative && last?.[0].alternative && last[0].kind === reading.kind)
+      last.push(reading);
+    else choices.push([reading]);
+  }
+  return choices;
+}
+
+/** Une référence par texte lu : « Lio. 2:33-40 na Lio. 2:25-32 » si l’un est à choisir. */
+export const dayReferences = (readings: NamedReading[]): string[] => [
+  ...new Set(
+    readingChoices(readings).map((texts) => texts.map(({ reference }) => reference).join(" na ")),
+  ),
+];
+
 export const hymnEntry = (hymn: number): Entry => ({ query: String(hymn), label: `Hira ${hymn}` });
 
 function entriesOf({ reference, hymns, absent }: NamedReading): Entry[] {

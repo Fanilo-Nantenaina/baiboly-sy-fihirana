@@ -2,9 +2,10 @@ import { useChurch } from "../../application/church/store";
 import type { Sequence } from "../../application/navigation/model";
 import { hymnChip } from "../../domain/hymnEntry";
 import { seriesLabel } from "../../domain/series";
-import { dayEntries, dayPosition, hymnEntry } from "../../domain/sunday";
+import { dayEntries, dayPosition, hymnEntry, readingChoices } from "../../domain/sunday";
 import type { Entry, Sunday } from "../../domain/types";
 import { Button } from "../atoms/Button";
+import { Icon } from "../atoms/Icon";
 import { ReadingCard } from "../molecules/ReadingCard";
 import { TitleBadge } from "../molecules/TitleBadge";
 
@@ -16,10 +17,17 @@ interface SundayCardProps {
   onAttend: () => void;
 }
 
+/** Un chant proche des deux textes au choix n’est proposé qu’une fois. */
+const distinct = (entries: Entry[]) => [
+  ...new Map(entries.map((entry) => [entry.query, entry])).values(),
+];
+
 export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardProps) {
   const [mainHymnal] = useChurch().profile.hymnals;
   const { celebration, theme, readings, notes, groups, proposed } = sunday;
-  const present = readings.filter(({ absent }) => !absent);
+  const present = [
+    ...new Set(readings.flatMap(({ absent, reference }) => (absent ? [] : reference))),
+  ];
   const hymns = [...new Set(readings.flatMap(({ hymns }) => hymns))];
   const openAt = (entries: Entry[], position: number) =>
     onOpen(entries[position].query, { entries, position, title: celebration.name });
@@ -36,33 +44,34 @@ export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardPr
         name={celebration.name}
         subtitle={groups.length === 1 ? seriesLabel(groups[0]) : undefined}
       />
-      {theme && <p className="summary summary--centered">{theme}</p>}
+      {theme && <p className="summary summary--lead">{theme}</p>}
       <Button className="button--wide" onClick={onAttend}>
-        Araho ny fotoam-pivavahana
+        <Icon name="church" /> Hanaraka ny fotoam-pivavahana
       </Button>
-      {readings.map((reading, index) => (
-        <ReadingCard
-          key={`${reading.kind} ${reading.reference}`}
-          reading={reading}
-          onOpen={() => openDay(index)}
-          onOpenHymn={(hymn) => openDay(index, hymn)}
-          onOpenRange={openRange}
-          proposed={proposed[index]?.map((entry) => hymnChip(entry, mainHymnal))}
-          onOpenProposed={(position) => openAt(proposed[index], position)}
-        />
-      ))}
+      {readingChoices(readings).map((choices) => {
+        const rank = readings.indexOf(choices[0]);
+        const suggested = choices.flatMap((_, choice) => proposed[rank + choice] ?? []);
+        const [{ kind, reference }] = choices;
+        return (
+          <ReadingCard
+            key={`${kind} ${reference}`}
+            choices={choices}
+            onOpen={(choice) => openDay(rank + choice)}
+            onOpenHymn={(choice, hymn) => openDay(rank + choice, hymn)}
+            onOpenRange={openRange}
+            proposed={[...new Set(suggested.map((entry) => hymnChip(entry, mainHymnal)))]}
+            onOpenProposed={(position) => openAt(distinct(suggested), position)}
+          />
+        );
+      })}
       {notes.map((note) => (
         <p key={note} className="summary summary--rubric">
           {note}
         </p>
       ))}
       {present.length > 0 && (
-        <Button
-          variant="chip"
-          className="button--wide"
-          onClick={() => onOpen(present.map(({ reference }) => reference).join(" ; "))}
-        >
-          Vakio miaraka ireo andinin-teny
+        <Button variant="chip" className="button--wide" onClick={() => onOpen(present.join(" ; "))}>
+          Vakiana miaraka ireo andinin-teny
         </Button>
       )}
       {hymns.length > 0 && (
@@ -71,7 +80,7 @@ export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardPr
           className="button--wide"
           onClick={() => onCollect(celebration.name, hymns)}
         >
-          Ataovy lisitra ireo hira
+          Atao lisitra ireo hira
         </Button>
       )}
     </article>

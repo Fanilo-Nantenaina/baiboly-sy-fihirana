@@ -19,9 +19,7 @@ pub struct AgendaDay {
 impl AgendaDay {
     fn new(day: DayReadings, series_known: bool) -> Self {
         let mut hymns = Vec::new();
-        let mut readings = Vec::new();
         for reading in day.known(series_known).map(|r| &r.reading) {
-            readings.push(reading.reference.clone());
             let ranges = reading.hymn_ranges.iter().map(|[a, b]| format!("{a}-{b}"));
             for hymn in reading.hymns.iter().map(u32::to_string).chain(ranges) {
                 if !hymns.contains(&hymn) {
@@ -29,6 +27,7 @@ impl AgendaDay {
                 }
             }
         }
+        let readings = day.references(series_known);
         let Celebration { date, name, .. } = day.celebration;
         Self {
             date: written(date),

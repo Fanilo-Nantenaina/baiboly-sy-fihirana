@@ -95,6 +95,10 @@ I-III. <même lecture pour les trois séries>
 > note
 ```
 
+L’app lit chaque évangile selon l’année : celui de la série en cours est le Toriteny, ceux des deux autres séries sont
+proposés au choix comme Filazantsara. Quand le livre le dit lui-même,
+`(Filazantsara)` ou `(Toriteny)`, sa mention l’emporte.
+
 Tout élément suivi de `?` est écarté de la sortie et listé dans le rapport.
 Une fête du calendrier absente du fichier est aussi signalée. Le livre ne dit rien du dimanche entre le Nouvel An et
 l’Épiphanie : « Alahadin’ny Epifania » y reprend les lectures d’« Epifania », comme les FLM les publient.
