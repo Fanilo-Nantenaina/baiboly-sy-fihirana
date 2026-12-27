@@ -112,3 +112,24 @@ test("may ask GitHub, and nobody else", async ({ page }) => {
   expect(await reaches("https://release-assets.githubusercontent.com/a")).toBe(true);
   expect(await reaches("https://api.github.com/a")).toBe(true);
 });
+
+test("starts with the smallest text on a phone, and leaves a computer as it was", async ({
+  page,
+  browser,
+}) => {
+  const textSize = (it: Page) =>
+    it.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+  expect(parseFloat(await textSize(page))).toBeCloseTo(14.4);
+  const size = { width: 1440, height: 900 };
+  const computer = await browser.newContext({
+    viewport: size,
+    screen: size,
+    isMobile: false,
+    hasTouch: false,
+  });
+  const wide = await computer.newPage();
+  await wide.goto("");
+  await expect(wide.getByRole("dialog")).toBeVisible();
+  expect(await textSize(wide)).toBe("18px");
+  await computer.close();
+});

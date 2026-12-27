@@ -7,6 +7,7 @@ export const VERSIONS: VersionNotes[] = [
     notes: [
       "Fiangonana : safidiana amin’ny fisokafana voalohany ny FLM, ny FJKM na ny Katolika",
       "Izay novaina : aseho rehefa misokatra ny kinova vaovao, ary lazaina koa izay kinova azo alaina",
+      "Haben’ny soratra : kely kokoa amin’ny finday ; ovaina amin’ny rantsantanana roa, na ao amin’ny Fikirana",
       "Litorjia : voamarika foana ny fizarana vakiana, hatramin’ny farany",
       "Tahiry : lazain’ny app raha tsy voatahiry ny ankafizina, ny lisitra na ny marika",
       "Olana voarakitra : hita ao amin’ny « Momba ny app », ary azo zaraina ; tsy misy alefa ho azy",

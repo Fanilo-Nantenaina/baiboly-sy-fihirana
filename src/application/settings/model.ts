@@ -30,7 +30,7 @@ export interface ReadingSettings {
 }
 
 export interface Settings {
-  version: 2;
+  version: 3;
   /** Église dont l’app suit les recueils et les lectures. */
   profile: string;
   appearance: AppearanceSettings;
@@ -45,7 +45,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  version: 2,
+  version: 3,
   profile: "flm",
   appearance: { mode: "system", palette: "lova", highContrast: false, trueBlack: false },
   text: { scale: 1, family: "serif", lineHeight: 1.6, align: "start" },
@@ -90,17 +90,30 @@ export function merge(current: Settings, patch: SettingsPatch): Settings {
   };
 }
 
+/** Un téléphone se tient près des yeux : son texte commence au plus petit. */
+export const defaultsFor = (phone: boolean): Settings =>
+  phone ? merge(DEFAULT_SETTINGS, { text: { scale: TEXT_LIMITS.scale.min } }) : DEFAULT_SETTINGS;
+
+type Stored = SettingsPatch & { version: number };
+
+/** Jusqu’à la version 2, la taille d’origine s’enregistrait comme si elle avait été choisie. */
+function chosenIn({ version, ...patch }: Stored): SettingsPatch {
+  if (version > 2 || patch.text?.scale !== DEFAULT_SETTINGS.text.scale) return patch;
+  const { scale: _, ...text } = patch.text;
+  return { ...patch, text };
+}
+
 interface LegacySettings {
   fontScale?: number;
   theme?: ColorMode;
   series?: SeriesSetting | null;
 }
 
-export function restore(raw: unknown): Settings {
-  if (!raw || typeof raw !== "object") return DEFAULT_SETTINGS;
-  if ((raw as Settings).version === 2) return merge(DEFAULT_SETTINGS, raw as SettingsPatch);
+export function restore(raw: unknown, defaults = DEFAULT_SETTINGS): Settings {
+  if (!raw || typeof raw !== "object") return defaults;
+  if ((raw as Stored).version >= 2) return merge(defaults, chosenIn(raw as Stored));
   const legacy = raw as LegacySettings;
-  return merge(DEFAULT_SETTINGS, {
+  return merge(defaults, {
     appearance: legacy.theme ? { mode: legacy.theme } : undefined,
     text: legacy.fontScale ? { scale: legacy.fontScale } : undefined,
     series: legacy.series ?? null,

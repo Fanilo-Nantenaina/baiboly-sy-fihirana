@@ -1,6 +1,6 @@
 import { useNavigation } from "../../application/navigation/store";
 import { HAS_ARRIVALS, HAS_REMINDERS } from "../../application/platform";
-import { DEFAULT_SETTINGS } from "../../application/settings/model";
+import { defaultSettings } from "../../application/settings/defaults";
 import { useSettings } from "../../application/settings/store";
 import { Button } from "../atoms/Button";
 import { AppearanceSettings } from "../organisms/AppearanceSettings";
@@ -26,7 +26,7 @@ export function SettingsPage() {
       <HomeSettings />
       {HAS_REMINDERS && <ReminderSettings />}
       {HAS_ARRIVALS && <OfflineSettings />}
-      <Button variant="ghost" onClick={() => update({ ...DEFAULT_SETTINGS, profile, series })}>
+      <Button variant="ghost" onClick={() => update({ ...defaultSettings(), profile, series })}>
         Averina amin’ny fikirana voalohany
       </Button>
       <BackupSettings />
