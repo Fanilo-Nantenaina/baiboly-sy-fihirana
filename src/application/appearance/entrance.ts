@@ -2,6 +2,12 @@ import { settled } from "../loading";
 import { prefersStillness } from "./reveal";
 
 const PATIENCE_MS = 900;
+const GLIDE: KeyframeAnimationOptions = {
+  duration: 760,
+  easing: "cubic-bezier(0.6, 0, 0.2, 1)",
+  fill: "forwards",
+};
+const FADE: KeyframeAnimationOptions = { duration: 340, easing: "ease-in", fill: "forwards" };
 
 const running = (prefix: string) =>
   document
@@ -11,9 +17,12 @@ const running = (prefix: string) =>
 const ends = (animations: Animation[]) =>
   Promise.allSettled(animations.map(({ finished }) => finished));
 
+const touched = () =>
+  new Promise((resolve) => addEventListener("pointerdown", resolve, { once: true }));
+
 let entrance: Promise<void> | undefined;
 
-/** L’icône de lancement laisse la place au premier écran, une fois celui-ci rempli. */
+/** L’icône de lancement s’anime, puis laisse la place au premier écran, déjà rempli. */
 export const enter = () => (entrance ??= open());
 
 async function open() {
@@ -23,9 +32,35 @@ async function open() {
   dataset.entrance = "opening";
   await Promise.all([settled(PATIENCE_MS), document.fonts.ready, ends(running("leaf-turn"))]);
   if (!prefersStillness()) {
+    dataset.entrance = "dawning";
+    await Promise.race([ends(running("overture-")), touched()]);
     dataset.entrance = "playing";
-    await ends(running("entrance-"));
+    await ends([...leave(), ...running("entrance-")]);
   }
   splash.remove();
   delete dataset.entrance;
+}
+
+const all = (selector: string) => [...document.querySelectorAll(selector)];
+
+/** Le paysage de l’ouverture va se poser sur celui de l’accueil ; ailleurs, il s’enfonce. */
+function leave(): Animation[] {
+  const [hero] = all(".app__page:not([hidden]) .hero .landscape");
+  hero?.getAnimations({ subtree: true }).forEach((animation) => animation.finish());
+  return [
+    ...all(".overture .landscape").map((it) => it.animate({ transform: landing(hero) }, GLIDE)),
+    ...all(".overture__earth").map((it) => it.animate({ transform: "translateY(100%)" }, FADE)),
+    ...all(".overture > :not(.landscape, .overture__earth), .splash").map((it) =>
+      it.animate({ opacity: 0 }, FADE),
+    ),
+  ];
+}
+
+function landing(hero?: Element): string {
+  const sky = document.querySelector(".overture")!.getBoundingClientRect();
+  const place = hero?.getBoundingClientRect();
+  const fits = place && Math.abs(place.width - sky.width) < 1 && place.bottom > 0;
+  return fits
+    ? `translateY(${place.bottom - sky.bottom}px) scale(1)`
+    : "translateY(150%) scale(1.3)";
 }

@@ -18,6 +18,7 @@ import { useOutside } from "./application/useOutside";
 import { keepAwake } from "./infrastructure/device";
 import { Dock } from "./ui/organisms/Dock";
 import { MenuPanel } from "./ui/organisms/MenuPanel";
+import { Overture } from "./ui/organisms/Overture";
 import { AskPage } from "./ui/pages/AskPage";
 import { BiblePage } from "./ui/pages/BiblePage";
 import { HymnsPage } from "./ui/pages/HymnsPage";
@@ -41,6 +42,7 @@ function Shell() {
   const { settings } = useSettings();
   const { tab } = state.current;
   const [unfolded, setUnfolded] = useState(false);
+  const [opened, setOpened] = useState(false);
   const [visited, setVisited] = useState<Tab[]>([tab]);
   if (!visited.includes(tab)) setVisited([...visited, tab]);
   const awake = settings.reading.keepAwake && (isReading(state.current) || tab === "liturgy");
@@ -48,7 +50,7 @@ function Shell() {
   useOutside();
   useDestination();
   useEffect(() => {
-    enter();
+    enter().finally(() => setOpened(true));
   }, []);
   useEffect(() => {
     setUnfolded(false);
@@ -62,6 +64,7 @@ function Shell() {
   }, [profile.id]);
   return (
     <div className="app">
+      {!opened && <Overture />}
       {visited.map((page) => (
         <div key={page} className="app__page" hidden={page !== tab}>
           <TabScope value={page}>{PAGES[page]()}</TabScope>

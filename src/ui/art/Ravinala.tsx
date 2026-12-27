@@ -12,7 +12,7 @@ interface RavinalaProps {
 export function Ravinala({ x, y, size = 1 }: RavinalaProps) {
   return (
     <g transform={`translate(${x} ${y}) scale(${size})`}>
-      <g transform="translate(0 -14)">
+      <g className="art__tree" transform="translate(0 -14)">
         <path className="art__trunk" d={TRUNK} />
         <g className="art__fan" transform="translate(0 -10)">
           {ANGLES.map((angle, index) => (

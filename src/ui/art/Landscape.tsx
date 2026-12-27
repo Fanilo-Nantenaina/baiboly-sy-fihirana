@@ -40,24 +40,28 @@ export function Landscape() {
         d="M362 104c4-5 8-5 11 0 3-5 7-5 11 0M380 90c3-4 6-4 8 0 2-4 5-4 8 0"
       />
       <path
-        className="art__hill"
+        className="art__hill art__far"
         d="M0 154C40 126 78 118 122 132S210 102 262 116 346 98 400 122V210H0Z"
       />
       <path
-        className="art__hill art__hill--mid"
+        className="art__hill art__hill--mid art__mid"
         d="M0 176C52 148 104 148 158 160S268 132 318 144 376 138 400 146V210H0Z"
       />
-      <House x={164} y={141} size={0.8} />
-      <House x={192} y={135} />
-      <Chapel x={236} y={115} />
-      <path
-        className="art__hill art__hill--near"
-        d="M0 194C62 166 120 170 182 180S320 156 400 170V210H0Z"
-      />
-      <path
-        className="art__terraces"
-        d="M212 189C258 177 316 171 388 178M182 199C244 186 322 182 400 189M252 206C300 197 356 195 400 199"
-      />
+      <g className="art__village">
+        <House x={164} y={141} size={0.8} />
+        <House x={192} y={135} />
+        <Chapel x={236} y={115} />
+      </g>
+      <g className="art__near">
+        <path
+          className="art__hill art__hill--near"
+          d="M0 194C62 166 120 170 182 180S320 156 400 170V210H0Z"
+        />
+        <path
+          className="art__terraces"
+          d="M212 189C258 177 316 171 388 178M182 199C244 186 322 182 400 189M252 206C300 197 356 195 400 199"
+        />
+      </g>
       <Ravinala x={330} y={194} size={0.92} />
       <Ravinala x={371} y={205} size={0.6} />
     </svg>
