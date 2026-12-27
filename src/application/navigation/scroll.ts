@@ -1,4 +1,4 @@
-import { readStored, writeStored } from "../../infrastructure/storage";
+import { readStored, writeIfPossible } from "../../infrastructure/storage";
 
 const STORAGE_KEY = "baiboly.scroll";
 const KEPT = 80;
@@ -10,7 +10,7 @@ let saving: ReturnType<typeof setTimeout> | undefined;
 function save() {
   clearTimeout(saving);
   saving = undefined;
-  writeStored(STORAGE_KEY, [...positions].slice(-KEPT));
+  writeIfPossible(STORAGE_KEY, [...positions].slice(-KEPT));
 }
 
 export const scrollAt = (key: string) => positions.get(key) ?? 0;

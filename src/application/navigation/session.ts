@@ -1,4 +1,4 @@
-import { readStored, writeStored } from "../../infrastructure/storage";
+import { readStored, writeIfPossible } from "../../infrastructure/storage";
 import { opened, type Location, type NavigationState, type Tab } from "./model";
 
 const STORAGE_KEY = "baiboly.session";
@@ -49,4 +49,4 @@ export function resumed(
 export const readSession = () => readStored<Session>(STORAGE_KEY);
 
 export const writeSession = (state: NavigationState) =>
-  writeStored(STORAGE_KEY, sessionOf(state, Date.now()));
+  writeIfPossible(STORAGE_KEY, sessionOf(state, Date.now()));

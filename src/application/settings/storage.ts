@@ -1,14 +1,11 @@
+import { readText, writeText } from "../../infrastructure/storage";
 import { restore, type Settings } from "./model";
 
 const STORAGE_KEY = "baiboly.settings";
 
-export function readSettings(): string {
-  return localStorage.getItem(STORAGE_KEY) ?? "null";
-}
+export const readSettings = () => readText(STORAGE_KEY) ?? "null";
 
-export function writeSettings(json: string) {
-  localStorage.setItem(STORAGE_KEY, json);
-}
+export const writeSettings = (json: string) => writeText(STORAGE_KEY, json);
 
 export function loadSettings(): Settings {
   try {
