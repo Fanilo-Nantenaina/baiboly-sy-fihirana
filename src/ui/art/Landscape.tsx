@@ -37,7 +37,7 @@ export function Landscape() {
       <Sky x={322} y={58} />
       <path
         className="art__birds"
-        d="M362 104c4-5 8-5 11 0 3-5 7-5 11 0M342 116c3-4 6-4 8 0 2-4 5-4 8 0"
+        d="M362 104c4-5 8-5 11 0 3-5 7-5 11 0M380 90c3-4 6-4 8 0 2-4 5-4 8 0"
       />
       <path
         className="art__hill"
