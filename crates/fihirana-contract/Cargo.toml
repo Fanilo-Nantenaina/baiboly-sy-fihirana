@@ -1,0 +1,8 @@
+[package]
+name = "fihirana-contract"
+edition.workspace = true
+version.workspace = true
+description = "Ce que garantit tout adaptateur des données du lecteur, rejoué dans les tests de chacun."
+
+[dependencies]
+fihirana-core = { path = "../fihirana-core" }

@@ -2,13 +2,12 @@ use crate::catalog::Holding;
 use crate::hymns::{HymnText, Words, opening};
 use crate::links::HymnRef;
 use crate::shelves::{Loaded, Shelves};
+use fihirana_core::failure::Failure;
 use fihirana_core::model::{Book, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults};
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
-use fihirana_core::repository::{
-    ContentRepository, HymnNeighbors, RepositoryError, RepositoryResult,
-};
+use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResult};
 use std::sync::Arc;
 
 /// Le contenu, lu dans les morceaux déjà arrivés.
@@ -266,7 +265,7 @@ impl ContentRepository for PartsRepository {
 
     fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>> {
         match self.document(&prayers::document(church))? {
-            Some(json) => serde_json::from_str(&json).map_err(|e| RepositoryError(e.to_string())),
+            Some(json) => serde_json::from_str(&json).map_err(Failure::content),
             None => Ok(Vec::new()),
         }
     }

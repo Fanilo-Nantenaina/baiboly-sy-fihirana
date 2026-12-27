@@ -2,17 +2,18 @@
 
 use crate::http;
 use fihirana_core::calendar::Date;
+use fihirana_core::failure::Failure;
 use fihirana_core::lectionary::{DatedDay, NamedReading, merged};
 use fihirana_core::model::Book;
-use fihirana_core::repository::{RepositoryError, RepositoryResult, Update, UpdateRepository};
+use fihirana_core::repository::{RepositoryResult, Update, UpdateRepository};
 use fihirana_library::{PublishedReadings, document};
 use fihirana_sources::fjkm::{self, theme, title};
 use fihirana_sources::references::{Reader, respelled};
 
 fn page(agent: &ureq::Agent, address: &str) -> RepositoryResult<String> {
-    let failed = |e: ureq::Error| RepositoryError(e.to_string());
-    let mut answer = agent.get(address).call().map_err(failed)?;
-    answer.body_mut().read_to_string().map_err(failed)
+    let mut answer = agent.get(address).call().map_err(Failure::network)?;
+    let text = answer.body_mut().read_to_string();
+    text.map_err(Failure::network)
 }
 
 pub fn download(books: &[Book], today: Date) -> RepositoryResult<Vec<DatedDay>> {
@@ -50,7 +51,7 @@ impl<U: UpdateRepository> PublishedReadings for SavedReadings<U> {
 
     fn keep(&self, document: &str, days: Vec<DatedDay>, checked: Date) -> RepositoryResult<()> {
         let days = merged(self.days(document)?, days);
-        let json = serde_json::to_string(&days).map_err(|e| RepositoryError(e.to_string()))?;
+        let json = serde_json::to_string(&days).map_err(Failure::storage)?;
         self.0.save_update(document, &Update { json, checked })
     }
 }

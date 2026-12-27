@@ -7,9 +7,13 @@ use fihirana_core::quote::VerseId;
 use fihirana_core::repository::RepositoryResult;
 use fihirana_core::shelf::{Collection, Entry, Shelf, ShelfRepository};
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 use std::cell::{Cell, RefCell, RefMut};
 
 const HISTORY_LIMIT: usize = 100;
+/// À augmenter avec une étape dans `migrated`. Un champ de plus n’en demande pas : une page restée
+/// ouverte sur une version antérieure garde sans y toucher ce qu’elle ne connaît pas.
+const VERSION: u32 = 1;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 struct SavedPlan {
@@ -21,11 +25,23 @@ struct SavedPlan {
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 #[serde(default)]
 struct Saved {
+    /// Absente d’avant la 0.8.0.
+    version: u32,
     favorites: Vec<Entry>,
     history: Vec<Entry>,
     collections: Vec<Collection>,
     annotations: Vec<Annotation>,
     plan: Option<SavedPlan>,
+    #[serde(flatten)]
+    later: Map<String, Value>,
+}
+
+/// Les versions 0 et 1 s’écrivent de la même façon.
+fn migrated(saved: Saved) -> Saved {
+    Saved {
+        version: saved.version.max(VERSION),
+        ..saved
+    }
 }
 
 #[derive(Default)]
@@ -44,7 +60,7 @@ fn put_first(entries: &mut Vec<Entry>, entry: &Entry) {
 impl Kept {
     pub fn read(json: &str) -> serde_json::Result<Self> {
         Ok(Self {
-            saved: RefCell::new(serde_json::from_str(json)?),
+            saved: RefCell::new(migrated(serde_json::from_str(json)?)),
             ..Default::default()
         })
     }
@@ -181,7 +197,7 @@ impl PlanRepository for Kept {
         let mut saved = self.edit();
         let steps = saved.plan.iter_mut().flat_map(|plan| &mut plan.done);
         if let Some(day) = steps.into_iter().nth(step) {
-            *day = done;
+            *day = done.map(|today| day.unwrap_or(today));
         }
         Ok(())
     }
@@ -196,66 +212,63 @@ impl PlanRepository for Kept {
 mod tests {
     use super::*;
 
-    fn entry(query: &str) -> Entry {
-        Entry {
-            query: query.into(),
-            label: query.into(),
-            detail: None,
-        }
-    }
-
-    fn verse(n: u32) -> VerseId {
-        VerseId {
-            book: "JHN".into(),
-            chapter: 3,
-            n,
-        }
+    #[test]
+    fn keeps_what_every_adapter_keeps() {
+        fihirana_contract::shelf(Kept::default);
+        fihirana_contract::plan(Kept::default);
+        fihirana_contract::annotations(Kept::default);
     }
 
     #[test]
     fn everything_kept_comes_back() {
         let kept = Kept::default();
         kept.now.set(1_800_000_000);
-        for n in 0..150 {
-            kept.record(&entry(&format!("ffpm {n}"))).unwrap();
-        }
-        kept.record(&entry("ffpm 100")).unwrap();
-        kept.set_favorite(&entry("Jaona 3"), true).unwrap();
-        kept.set_favorite(&entry("ffpm 7"), true).unwrap();
-        kept.set_favorite(&entry("Jaona 3"), false).unwrap();
-        let first = kept
-            .create_collection("Alahady", &[entry("ffpm 2")])
-            .unwrap();
-        kept.create_collection("Noely", &[]).unwrap();
-        kept.set_color(&[verse(16), verse(17)], Some(MarkColor::Green))
-            .unwrap();
-        kept.set_note(&verse(16), "  Fitiavana \n").unwrap();
-        kept.set_color(&[verse(16), verse(17)], None).unwrap();
-        let step = |query: &str| PlanStep {
-            query: query.into(),
-            verses: 30,
+        let entry = Entry {
+            query: "ffpm 7".into(),
+            label: "Hira 7".into(),
+            detail: None,
         };
+        kept.record(&entry).unwrap();
+        kept.set_favorite(&entry, true).unwrap();
+        kept.create_collection("Alahady", std::slice::from_ref(&entry))
+            .unwrap();
+        let verse = VerseId {
+            book: "JHN".into(),
+            chapter: 3,
+            n: 16,
+        };
+        kept.set_note(&verse, "Fitiavana").unwrap();
         let draft = PlanDraft {
             title: "Jaona".into(),
-            steps: vec![step("Jaona 1"), step("Jaona 2")],
+            steps: vec![PlanStep {
+                query: "Jaona 1".into(),
+                verses: 30,
+            }],
         };
-        kept.start(&draft, Date::new(2026, 12, 27)).unwrap();
-        kept.mark(1, Some(Date::new(2026, 12, 28))).unwrap();
+        let day = Date::new(2026, 12, 27);
+        kept.start(&draft, day).unwrap();
+        kept.mark(0, Some(day)).unwrap();
         assert!(kept.take_changed() && !kept.take_changed());
 
         let written = serde_json::to_string(&kept.saved()).unwrap();
         let reopened = Kept::read(&written).unwrap();
-        let shelf = reopened.shelf().unwrap();
-        assert_eq!(shelf.favorites, [entry("ffpm 7")]);
-        assert_eq!(shelf.history.len(), HISTORY_LIMIT);
-        assert_eq!(shelf.history[0], entry("ffpm 100"));
-        assert_eq!(shelf.collections[1].id, first);
-        let marks = reopened.annotations().unwrap();
-        assert_eq!(marks.len(), 1);
-        assert_eq!((marks[0].n, marks[0].updated), (16, 1_800_000_000));
-        assert_eq!(marks[0].note.as_deref(), Some("Fitiavana"));
-        let plan = reopened.plan().unwrap().unwrap();
-        assert_eq!(plan.done, [None, Some(Date::new(2026, 12, 28))]);
+        assert_eq!(reopened.shelf().unwrap(), kept.shelf().unwrap());
+        assert_eq!(reopened.shelf().unwrap().favorites, [entry]);
+        assert_eq!(reopened.plan().unwrap(), kept.plan().unwrap());
+        assert_eq!(reopened.plan().unwrap().unwrap().done, [Some(day)]);
+        assert_eq!(reopened.annotations().unwrap()[0].updated, 1_800_000_000);
         assert!(Kept::read("{}").unwrap().plan().unwrap().is_none());
+    }
+
+    #[test]
+    fn what_a_later_version_adds_is_kept() {
+        let kept = Kept::read(r#"{"version":4,"favorites":[],"colors":["volo"]}"#).unwrap();
+        kept.clear_history().unwrap();
+        let written = serde_json::to_value(kept.saved()).unwrap();
+        assert_eq!(written["version"], 4);
+        assert_eq!(written["colors"][0], "volo");
+        let old = Kept::read(r#"{"favorites":[]}"#).unwrap();
+        let written = serde_json::to_value(old.saved()).unwrap();
+        assert_eq!(written["version"], VERSION);
     }
 }

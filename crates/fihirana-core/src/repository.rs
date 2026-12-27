@@ -1,22 +1,11 @@
 use crate::calendar::Date;
+use crate::failure::Failure;
 use crate::model::{Book, Hymn, HymnSummary, Hymnal, Passage, SearchResults};
 use crate::plan::ChapterSize;
 use crate::prayers::PrayerGroup;
 use crate::reference::{BookIndex, Range};
-use std::fmt;
 
-#[derive(Debug)]
-pub struct RepositoryError(pub String);
-
-impl fmt::Display for RepositoryError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
-    }
-}
-
-impl std::error::Error for RepositoryError {}
-
-pub type RepositoryResult<T> = Result<T, RepositoryError>;
+pub type RepositoryResult<T> = Result<T, Failure>;
 
 pub type HymnNeighbors = (Option<HymnSummary>, Option<HymnSummary>);
 

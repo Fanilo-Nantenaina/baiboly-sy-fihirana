@@ -7,6 +7,7 @@ pub mod citations;
 pub mod daily;
 pub mod echoes;
 pub mod excerpt;
+pub mod failure;
 pub mod lectionary;
 pub mod liturgy;
 pub mod model;

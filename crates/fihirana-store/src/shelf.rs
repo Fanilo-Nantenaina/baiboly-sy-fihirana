@@ -1,38 +1,20 @@
-use fihirana_core::repository::{RepositoryError, RepositoryResult};
+use crate::user::{self, failure};
+use fihirana_core::repository::RepositoryResult;
 use fihirana_core::shelf::{Collection, Entry, Shelf, ShelfRepository};
 use rusqlite::{Connection, params};
 use std::path::Path;
 
 const HISTORY_LIMIT: u32 = 100;
 
-const SCHEMA: &str = "
-CREATE TABLE IF NOT EXISTS favorites (
-    query TEXT PRIMARY KEY, label TEXT NOT NULL, detail TEXT, seq INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS history (
-    query TEXT PRIMARY KEY, label TEXT NOT NULL, detail TEXT, seq INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS collections (
-    id INTEGER PRIMARY KEY, name TEXT NOT NULL, entries TEXT NOT NULL
-);
-";
-
 pub struct SqliteShelf {
     pub(crate) db: Connection,
 }
 
-pub(crate) fn failure(e: impl std::fmt::Display) -> RepositoryError {
-    RepositoryError(e.to_string())
-}
-
 impl SqliteShelf {
     pub fn open(path: &Path) -> rusqlite::Result<Self> {
-        Self::with(Connection::open(path)?)
-    }
-
-    fn with(db: Connection) -> rusqlite::Result<Self> {
-        db.execute_batch(SCHEMA)?;
-        Ok(Self { db })
+        Ok(Self {
+            db: user::open(path)?,
+        })
     }
 
     fn entries(&self, table: &str) -> rusqlite::Result<Vec<Entry>> {
@@ -53,7 +35,7 @@ impl SqliteShelf {
     fn put_first(&self, table: &str, entry: &Entry) -> rusqlite::Result<usize> {
         self.db.execute(
             &format!(
-                "INSERT OR REPLACE INTO {table}
+                "INSERT OR REPLACE INTO {table} (query, label, detail, seq)
                  VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(seq), 0) + 1 FROM {table}))"
             ),
             params![entry.query, entry.label, entry.detail],
@@ -154,61 +136,10 @@ impl ShelfRepository for SqliteShelf {
 mod tests {
     use super::*;
 
-    fn entry(query: &str) -> Entry {
-        Entry {
-            query: query.into(),
-            label: query.to_uppercase(),
-            detail: None,
-        }
-    }
-
-    fn shelf() -> SqliteShelf {
-        SqliteShelf::with(Connection::open_in_memory().unwrap()).unwrap()
-    }
-
-    fn queries(entries: &[Entry]) -> Vec<&str> {
-        entries.iter().map(|e| e.query.as_str()).collect()
-    }
-
     #[test]
-    fn history_moves_reopened_entries_to_the_top() {
-        let s = shelf();
-        for q in ["ffpm 1", "ffpm 2", "ffpm 1"] {
-            s.record(&entry(q)).unwrap();
-        }
-        assert_eq!(queries(&s.shelf().unwrap().history), ["ffpm 1", "ffpm 2"]);
-        for n in 0..150 {
-            s.record(&entry(&format!("ffpm {n}"))).unwrap();
-        }
-        let history = s.shelf().unwrap().history;
-        assert_eq!(history.len(), HISTORY_LIMIT as usize);
-        assert_eq!(history[0].query, "ffpm 149");
-        s.clear_history().unwrap();
-        assert!(s.shelf().unwrap().history.is_empty());
-    }
-
-    #[test]
-    fn favorites_toggle() {
-        let s = shelf();
-        s.set_favorite(&entry("Jaona 3"), true).unwrap();
-        s.set_favorite(&entry("ffpm 7"), true).unwrap();
-        s.set_favorite(&entry("Jaona 3"), false).unwrap();
-        assert_eq!(queries(&s.shelf().unwrap().favorites), ["ffpm 7"]);
-    }
-
-    #[test]
-    fn collections_keep_their_order() {
-        let s = shelf();
-        let id = s
-            .create_collection("Alahady", &[entry("ffpm 2"), entry("ffpm 1")])
-            .unwrap();
-        let mut saved = s.shelf().unwrap().collections.remove(0);
-        assert_eq!(queries(&saved.entries), ["ffpm 2", "ffpm 1"]);
-        saved.entries.reverse();
-        saved.name = "Noely".into();
-        s.save_collection(&saved).unwrap();
-        assert_eq!(s.shelf().unwrap().collections, [saved]);
-        s.delete_collection(id).unwrap();
-        assert!(s.shelf().unwrap().collections.is_empty());
+    fn keeps_what_every_shelf_keeps() {
+        fihirana_contract::shelf(|| SqliteShelf {
+            db: user::prepared(Connection::open_in_memory().unwrap()).unwrap(),
+        });
     }
 }

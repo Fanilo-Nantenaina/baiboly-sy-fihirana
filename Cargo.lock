@@ -817,6 +817,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fihirana-contract"
+version = "0.7.0"
+dependencies = [
+ "fihirana-core",
+]
+
+[[package]]
 name = "fihirana-core"
 version = "0.7.0"
 dependencies = [
@@ -869,6 +876,7 @@ dependencies = [
 name = "fihirana-store"
 version = "0.7.0"
 dependencies = [
+ "fihirana-contract",
  "fihirana-core",
  "rusqlite",
  "serde",
@@ -879,6 +887,7 @@ dependencies = [
 name = "fihirana-web"
 version = "0.7.0"
 dependencies = [
+ "fihirana-contract",
  "fihirana-core",
  "fihirana-library",
  "fihirana-parts",

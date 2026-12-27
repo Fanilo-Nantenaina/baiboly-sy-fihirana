@@ -5,8 +5,9 @@ use crate::catalog::{BASE, Catalog, DOCUMENT, Holding};
 use crate::hymns::{self, HymnText};
 use crate::links::{self, HymnLinks, VerseLinks, VerseRanks};
 use crate::{documents, squeeze};
+use fihirana_core::failure::Failure;
 use fihirana_core::model::{Book, Hymnal};
-use fihirana_core::repository::{RepositoryError, RepositoryResult};
+use fihirana_core::repository::RepositoryResult;
 use std::collections::BTreeMap;
 
 const BIBLE_PART: usize = 160_000;
@@ -165,7 +166,7 @@ pub fn parts(whole: &Whole) -> RepositoryResult<Vec<(String, Vec<u8>)>> {
         books,
         sizes,
     })
-    .map_err(|e| RepositoryError(e.to_string()))?;
+    .map_err(Failure::content)?;
     let base = documents::write(shared.into_iter().chain([(DOCUMENT, catalog.as_str())]));
     let mut packed = vec![(BASE.to_owned(), squeeze::pack(base.as_bytes())?)];
     for part in parts {

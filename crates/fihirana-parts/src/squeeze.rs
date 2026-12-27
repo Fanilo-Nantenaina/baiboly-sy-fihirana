@@ -1,14 +1,15 @@
 //! PPMd : un cinquième de moins que gzip ou xz sur nos textes.
 
-use fihirana_core::repository::{RepositoryError, RepositoryResult};
+use fihirana_core::failure::Failure;
+use fihirana_core::repository::RepositoryResult;
 use ppmd_rust::{Ppmd7Decoder, Ppmd7Encoder};
 use std::io::{Read, Write};
 
 const ORDER: u32 = 8;
 const MEMORY: u32 = 4 << 20;
 
-fn failure(e: impl std::fmt::Display) -> RepositoryError {
-    RepositoryError(format!("morceau illisible : {e}"))
+fn failure(e: impl std::fmt::Display) -> Failure {
+    Failure::content(format!("morceau illisible : {e}"))
 }
 
 /// La longueur d’origine, puis le texte compressé.

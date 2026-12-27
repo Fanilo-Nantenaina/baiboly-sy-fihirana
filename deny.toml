@@ -1,0 +1,15 @@
+# Dépendances Rust : failles connues, versions retirées, origine.
+[graph]
+targets = ["aarch64-linux-android", "x86_64-pc-windows-msvc", "wasm32-unknown-unknown"]
+
+[advisories]
+# Celles que l’on n’a pas choisies suivent Tauri.
+unmaintained = "workspace"
+
+[bans]
+multiple-versions = "allow"
+wildcards = "allow"
+
+[sources]
+unknown-git = "deny"
+unknown-registry = "deny"

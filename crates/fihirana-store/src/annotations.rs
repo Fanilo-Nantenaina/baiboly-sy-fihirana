@@ -1,25 +1,14 @@
-use crate::shelf::failure;
+use crate::user::{self, failure};
 use fihirana_core::annotations::{Annotation, AnnotationRepository, MarkColor};
 use fihirana_core::quote::VerseId;
 use fihirana_core::repository::RepositoryResult;
 use rusqlite::{Connection, params};
 use std::path::Path;
-use std::time::Duration;
-
-const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
-
-const SCHEMA: &str = "
-CREATE TABLE IF NOT EXISTS annotations (
-    book TEXT NOT NULL, chapter INTEGER NOT NULL, n INTEGER NOT NULL,
-    color TEXT, note TEXT, updated INTEGER NOT NULL,
-    PRIMARY KEY (book, chapter, n)
-);
-";
 
 const PRUNE: &str = "DELETE FROM annotations WHERE color IS NULL AND note IS NULL";
 
 pub struct SqliteAnnotations {
-    db: Connection,
+    pub(crate) db: Connection,
 }
 
 fn color_name(color: MarkColor) -> RepositoryResult<String> {
@@ -35,13 +24,9 @@ fn color_named(name: Option<String>) -> Option<MarkColor> {
 
 impl SqliteAnnotations {
     pub fn open(path: &Path) -> rusqlite::Result<Self> {
-        Self::with(Connection::open(path)?)
-    }
-
-    fn with(db: Connection) -> rusqlite::Result<Self> {
-        db.busy_timeout(BUSY_TIMEOUT)?;
-        db.execute_batch(SCHEMA)?;
-        Ok(Self { db })
+        Ok(Self {
+            db: user::open(path)?,
+        })
     }
 
     /// `column` est une constante de ce fichier, jamais une saisie.
@@ -99,42 +84,11 @@ impl AnnotationRepository for SqliteAnnotations {
 mod tests {
     use super::*;
 
-    fn verse(chapter: u32, n: u32) -> VerseId {
-        VerseId {
-            book: "JHN".into(),
-            chapter,
-            n,
-        }
-    }
-
-    fn repository() -> SqliteAnnotations {
-        SqliteAnnotations::with(Connection::open_in_memory().unwrap()).unwrap()
-    }
-
     #[test]
-    fn color_and_note_live_side_by_side() {
-        let r = repository();
-        r.set_color(&[verse(3, 16), verse(3, 17)], Some(MarkColor::Green))
-            .unwrap();
-        r.set_note(&verse(3, 16), "  Fitiavana \n").unwrap();
-        r.set_color(&[verse(3, 16)], Some(MarkColor::Blue)).unwrap();
-        let all = r.annotations().unwrap();
-        assert_eq!(all.len(), 2);
-        let first = all.iter().find(|a| a.n == 16).unwrap();
-        assert_eq!(first.color, Some(MarkColor::Blue));
-        assert_eq!(first.note.as_deref(), Some("Fitiavana"));
-        assert!(first.updated > 0);
-    }
-
-    #[test]
-    fn empty_annotations_are_removed() {
-        let r = repository();
-        r.set_color(&[verse(3, 16)], Some(MarkColor::Pink)).unwrap();
-        r.set_note(&verse(3, 16), "naoty").unwrap();
-        r.set_color(&[verse(3, 16)], None).unwrap();
-        assert_eq!(r.annotations().unwrap()[0].color, None);
-        r.set_note(&verse(3, 16), " ").unwrap();
-        assert!(r.annotations().unwrap().is_empty());
+    fn keeps_what_every_annotation_keeps() {
+        fihirana_contract::annotations(|| SqliteAnnotations {
+            db: user::prepared(Connection::open_in_memory().unwrap()).unwrap(),
+        });
     }
 
     #[test]
@@ -142,7 +96,12 @@ mod tests {
         let path = std::env::temp_dir().join(format!("annotations-{}.sqlite", std::process::id()));
         let shelf = crate::SqliteShelf::open(&path).unwrap();
         let annotations = SqliteAnnotations::open(&path).unwrap();
-        annotations.set_note(&verse(1, 1), "naoty").unwrap();
+        let verse = VerseId {
+            book: "JHN".into(),
+            chapter: 1,
+            n: 1,
+        };
+        annotations.set_note(&verse, "naoty").unwrap();
         drop((shelf, annotations));
         let reopened = SqliteAnnotations::open(&path).unwrap();
         assert_eq!(reopened.annotations().unwrap().len(), 1);

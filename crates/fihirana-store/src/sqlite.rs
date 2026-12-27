@@ -1,3 +1,4 @@
+use fihirana_core::failure::Failure;
 use fihirana_core::model::{
     Book, Hit, HitGroup, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults, Stanza,
     Verse,
@@ -5,9 +6,7 @@ use fihirana_core::model::{
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
-use fihirana_core::repository::{
-    ContentRepository, HymnNeighbors, RepositoryError, RepositoryResult,
-};
+use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResult};
 use fihirana_core::text::fold;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, params};
 use std::path::Path;
@@ -97,8 +96,8 @@ fn summary(r: &Row<'_>) -> rusqlite::Result<HymnSummary> {
     })
 }
 
-pub(crate) fn failure(e: rusqlite::Error) -> RepositoryError {
-    RepositoryError(e.to_string())
+pub(crate) fn failure(e: rusqlite::Error) -> Failure {
+    Failure::content(e)
 }
 
 impl SqliteRepository {

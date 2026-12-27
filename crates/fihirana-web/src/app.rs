@@ -1,6 +1,7 @@
 use crate::commands::{self, Arguments};
 use crate::kept::Kept;
-use fihirana_core::repository::{RepositoryError, RepositoryResult};
+use fihirana_core::failure::Failure;
+use fihirana_core::repository::RepositoryResult;
 use fihirana_library::{Library, NothingPublished};
 use fihirana_parts::{PartsRepository, Shelves, Wanted};
 use serde::{Deserialize, Serialize};
@@ -26,21 +27,20 @@ pub struct Question {
 }
 
 #[derive(Serialize)]
-struct Failure<'a> {
-    error: &'a str,
+struct Refusal<'a> {
+    error: &'a Failure,
 }
 
 fn read(kept: &str) -> RepositoryResult<Kept> {
-    Kept::read(kept).map_err(|e| RepositoryError(e.to_string()))
+    Kept::read(kept).map_err(Failure::storage)
 }
 
 fn written(value: &impl Serialize) -> RepositoryResult<String> {
-    serde_json::to_string(value).map_err(|e| RepositoryError(e.to_string()))
+    serde_json::to_string(value).map_err(Failure::content)
 }
 
-pub(crate) fn failure(error: &RepositoryError) -> String {
-    let RepositoryError(error) = error;
-    written(&Failure { error }).unwrap_or_default()
+pub(crate) fn refusal(error: &Failure) -> String {
+    written(&Refusal { error }).unwrap_or_default()
 }
 
 impl App {
@@ -76,7 +76,7 @@ impl App {
         answer.map_or_else(
             |error| match self.shelves.wanted() {
                 Wanted { needed, useful } if needed.is_empty() && useful.is_empty() => {
-                    failure(&error)
+                    refusal(&error)
                 }
                 wanted => written(&wanted).unwrap_or_default(),
             },

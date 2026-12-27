@@ -1,40 +1,21 @@
+use crate::user::{self, failure};
 use fihirana_core::calendar::Date;
 use fihirana_core::plan::{Plan, PlanDraft, PlanRepository, PlanStep};
-use fihirana_core::repository::{RepositoryError, RepositoryResult};
+use fihirana_core::repository::RepositoryResult;
 use rusqlite::{Connection, OptionalExtension, params};
 use std::path::Path;
-use std::time::Duration;
-
-const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
-
-const SCHEMA: &str = "
-CREATE TABLE IF NOT EXISTS plans (
-    id INTEGER PRIMARY KEY, title TEXT NOT NULL, started TEXT NOT NULL, steps TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS plan_done (
-    plan INTEGER NOT NULL, step INTEGER NOT NULL, day TEXT NOT NULL, PRIMARY KEY (plan, step)
-);
-";
 
 const CLEAR: &str = "DELETE FROM plan_done; DELETE FROM plans;";
 
 pub struct SqlitePlans {
-    db: Connection,
-}
-
-fn failure(e: impl std::fmt::Display) -> RepositoryError {
-    RepositoryError(e.to_string())
+    pub(crate) db: Connection,
 }
 
 impl SqlitePlans {
     pub fn open(path: &Path) -> rusqlite::Result<Self> {
-        Self::with(Connection::open(path)?)
-    }
-
-    fn with(db: Connection) -> rusqlite::Result<Self> {
-        db.busy_timeout(BUSY_TIMEOUT)?;
-        db.execute_batch(SCHEMA)?;
-        Ok(Self { db })
+        Ok(Self {
+            db: user::open(path)?,
+        })
     }
 }
 
@@ -98,7 +79,7 @@ impl PlanRepository for SqlitePlans {
             Some(day) => {
                 let day = serde_json::to_string(&day).map_err(failure)?;
                 self.db.execute(
-                    "INSERT OR IGNORE INTO plan_done VALUES (?1, ?2, ?3)",
+                    "INSERT OR IGNORE INTO plan_done (plan, step, day) VALUES (?1, ?2, ?3)",
                     params![id, step, day],
                 )
             }
@@ -122,38 +103,10 @@ impl PlanRepository for SqlitePlans {
 mod tests {
     use super::*;
 
-    fn draft(title: &str, queries: &[&str]) -> PlanDraft {
-        let steps = queries
-            .iter()
-            .map(|q| PlanStep {
-                query: q.to_string(),
-                verses: 10,
-            })
-            .collect();
-        PlanDraft {
-            title: title.into(),
-            steps,
-        }
-    }
-
     #[test]
-    fn one_plan_at_a_time() {
-        let plans = SqlitePlans::with(Connection::open_in_memory().unwrap()).unwrap();
-        let day = Date::new(2026, 12, 22);
-        assert_eq!(plans.plan().unwrap(), None);
-        plans.mark(0, Some(day)).unwrap();
-        plans
-            .start(&draft("Marka", &["Marka 1", "Marka 2"]), day)
-            .unwrap();
-        plans.mark(1, Some(day)).unwrap();
-        plans.mark(1, Some(day.plus(1))).unwrap();
-        assert_eq!(plans.plan().unwrap().unwrap().done, [None, Some(day)]);
-        plans.mark(1, None).unwrap();
-        plans.mark(0, Some(day)).unwrap();
-        plans.start(&draft("Jaona", &["Jaona 1"]), day).unwrap();
-        let next = plans.plan().unwrap().unwrap();
-        assert_eq!((next.title.as_str(), next.done), ("Jaona", vec![None]));
-        plans.stop().unwrap();
-        assert_eq!(plans.plan().unwrap(), None);
+    fn keeps_what_every_plan_keeps() {
+        fihirana_contract::plan(|| SqlitePlans {
+            db: user::prepared(Connection::open_in_memory().unwrap()).unwrap(),
+        });
     }
 }

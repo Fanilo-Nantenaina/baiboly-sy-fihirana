@@ -30,7 +30,7 @@ pub fn update_readings(state: Shared<'_>, today: Date) -> CommandResult<Option<F
     let Some(books) = books else {
         return Ok(None);
     };
-    let days = published::download(&books, today).map_err(|e| e.to_string())?;
+    let days = published::download(&books, today)?;
     with(&state, |l| {
         l.keep_published(days, today)?;
         l.freshness(today)

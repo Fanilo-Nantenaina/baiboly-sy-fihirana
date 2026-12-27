@@ -1,7 +1,8 @@
 use crate::app::App;
 use fihirana_core::annotations::AnnotationRepository;
+use fihirana_core::failure::Failure;
 use fihirana_core::plan::PlanRepository;
-use fihirana_core::repository::{RepositoryError, RepositoryResult};
+use fihirana_core::repository::RepositoryResult;
 use fihirana_core::shelf::ShelfRepository;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -9,20 +10,16 @@ use serde_json::{Map, Value};
 
 pub struct Arguments(pub Map<String, Value>);
 
-fn failure(error: impl std::fmt::Display) -> RepositoryError {
-    RepositoryError(error.to_string())
-}
-
 impl Arguments {
     /// Un argument absent vaut `null`.
     fn take<T: DeserializeOwned>(&mut self, name: &str) -> RepositoryResult<T> {
         let value = self.0.remove(name).unwrap_or_default();
-        serde_json::from_value(value).map_err(|e| RepositoryError(format!("{name} : {e}")))
+        serde_json::from_value(value).map_err(|e| Failure::request(format!("{name} : {e}")))
     }
 }
 
 fn json(value: impl Serialize) -> RepositoryResult<String> {
-    serde_json::to_string(&value).map_err(failure)
+    serde_json::to_string(&value).map_err(Failure::content)
 }
 
 /// Les mêmes noms et les mêmes arguments que les commandes Tauri.
@@ -117,6 +114,6 @@ pub fn answer(app: &mut App, command: &str, mut args: Arguments) -> RepositoryRe
             let note: String = args.take("note")?;
             json(kept.set_note(&args.take("verse")?, &note)?)
         }
-        _ => Err(failure(format!("commande inconnue : {command}"))),
+        _ => Err(Failure::request(format!("commande inconnue : {command}"))),
     }
 }

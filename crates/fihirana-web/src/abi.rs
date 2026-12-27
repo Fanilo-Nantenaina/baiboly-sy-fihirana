@@ -1,8 +1,9 @@
 //! Frontière avec JavaScript : des octets posés dans la mémoire du module, rien d’autre.
 //! Une réponse est précédée de sa longueur, sur quatre octets.
 
-use crate::app::{App, Question, failure};
-use fihirana_core::repository::{RepositoryError, RepositoryResult};
+use crate::app::{App, Question, refusal};
+use fihirana_core::failure::Failure;
+use fihirana_core::repository::RepositoryResult;
 use std::sync::{Mutex, MutexGuard};
 
 const PREFIX: usize = size_of::<u32>();
@@ -37,7 +38,7 @@ fn reply(text: &str) -> *mut u8 {
 }
 
 fn outcome(result: RepositoryResult<()>) -> *mut u8 {
-    reply(&result.map_or_else(|error| failure(&error), |()| "{}".into()))
+    reply(&result.map_or_else(|error| refusal(&error), |()| "{}".into()))
 }
 
 /// # Safety
@@ -91,8 +92,8 @@ pub unsafe extern "C" fn ask(question: *mut u8, length: usize) -> *mut u8 {
         serde_json::from_str::<Question>(&String::from_utf8_lossy(&question)),
     ) {
         (Some(app), Ok(question)) => app.ask(question),
-        (None, _) => failure(&RepositoryError("l’app n’est pas ouverte".into())),
-        (_, Err(error)) => failure(&RepositoryError(error.to_string())),
+        (None, _) => refusal(&Failure::request("l’app n’est pas ouverte")),
+        (_, Err(error)) => refusal(&Failure::request(error)),
     };
     reply(&answer)
 }

@@ -4,7 +4,8 @@ use crate::hymns::{self, HymnText};
 use crate::links::{self, HymnLinks, HymnRef, VerseLinks, VerseRanks};
 use crate::search::Fields;
 use crate::{documents, squeeze};
-use fihirana_core::repository::{RepositoryError, RepositoryResult};
+use fihirana_core::failure::Failure;
+use fihirana_core::repository::RepositoryResult;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Mutex, MutexGuard};
@@ -39,8 +40,8 @@ pub struct Shelves {
     loaded: Mutex<Loaded>,
 }
 
-fn unreadable(name: &str) -> RepositoryError {
-    RepositoryError(format!("morceau illisible : {name}"))
+fn unreadable(name: &str) -> Failure {
+    Failure::content(format!("morceau illisible : {name}"))
 }
 
 impl Shelves {
@@ -50,7 +51,7 @@ impl Shelves {
             .collect();
         let catalog = documents.get(DOCUMENT).ok_or_else(|| unreadable(BASE))?;
         Ok(Self {
-            catalog: serde_json::from_str(catalog).map_err(|e| RepositoryError(e.to_string()))?,
+            catalog: serde_json::from_str(catalog).map_err(Failure::content)?,
             loaded: Mutex::new(Loaded {
                 parts: [BASE.to_owned()].into(),
                 documents,
@@ -128,7 +129,7 @@ impl Shelves {
             return Ok(());
         }
         loaded.wanted.needed.extend(missing);
-        Err(RepositoryError("morceaux attendus".into()))
+        Err(Failure::content("morceaux attendus"))
     }
 
     /// Les morceaux sont là, ou l’on s’en passe ; sinon, ils sont notés et la question s’arrête.
@@ -146,7 +147,7 @@ impl Shelves {
             return Ok(());
         }
         loaded.wanted.useful.extend(missing);
-        Err(RepositoryError("morceaux utiles attendus".into()))
+        Err(Failure::content("morceaux utiles attendus"))
     }
 
     /// Ce que l’on garde sur l’appareil, dans l’ordre où l’on en aura besoin.

@@ -165,6 +165,10 @@ fn a_backup_from_before_plans_and_annotations_stays_readable() {
     filled(&folder, "old.sqlite")
         .export(&file, &info())
         .unwrap();
+    Connection::open(&file)
+        .unwrap()
+        .execute_batch("DROP TABLE plans; DROP TABLE plan_done; DROP TABLE annotations;")
+        .unwrap();
     let (target, plans, annotations) = services(&folder, "new.sqlite");
     start(&plans, "Marka", 0);
     annotations.set_note(&verse(16), "Fitiavana").unwrap();

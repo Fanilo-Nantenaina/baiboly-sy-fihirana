@@ -1,26 +1,19 @@
-use crate::shelf::failure;
+use crate::user::{self, failure};
 use fihirana_core::calendar::Date;
 use fihirana_core::repository::{RepositoryResult, Update, UpdateRepository};
 use rusqlite::{Connection, OptionalExtension, params};
 use std::path::Path;
 
-const SCHEMA: &str = "
-CREATE TABLE IF NOT EXISTS updates (id TEXT PRIMARY KEY, json TEXT NOT NULL, checked TEXT NOT NULL);
-";
-
 /// Ce que l’app a lu en ligne depuis son installation.
 pub struct SqliteUpdates {
-    db: Connection,
+    pub(crate) db: Connection,
 }
 
 impl SqliteUpdates {
     pub fn open(path: &Path) -> rusqlite::Result<Self> {
-        Self::with(Connection::open(path)?)
-    }
-
-    fn with(db: Connection) -> rusqlite::Result<Self> {
-        db.execute_batch(SCHEMA)?;
-        Ok(Self { db })
+        Ok(Self {
+            db: user::open(path)?,
+        })
     }
 }
 
@@ -47,7 +40,7 @@ impl UpdateRepository for SqliteUpdates {
         let checked = serde_json::to_string(checked).map_err(failure)?;
         self.db
             .execute(
-                "INSERT INTO updates VALUES (?1, ?2, ?3)
+                "INSERT INTO updates (id, json, checked) VALUES (?1, ?2, ?3)
                  ON CONFLICT (id) DO UPDATE SET json = excluded.json, checked = excluded.checked",
                 params![id, json, checked],
             )
@@ -62,7 +55,8 @@ mod tests {
 
     #[test]
     fn keeps_the_last_update() {
-        let updates = SqliteUpdates::with(Connection::open_in_memory().unwrap()).unwrap();
+        let db = user::prepared(Connection::open_in_memory().unwrap()).unwrap();
+        let updates = SqliteUpdates { db };
         assert_eq!(updates.update("a").unwrap(), None);
         for day in [1, 2] {
             let update = Update {

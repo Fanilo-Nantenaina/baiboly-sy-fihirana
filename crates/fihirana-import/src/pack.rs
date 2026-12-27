@@ -1,21 +1,19 @@
-use crate::bible::model::Book;
-use crate::echoes::Echoes;
-use crate::hymns::model::Hymnal;
-use fihirana_core::prayers::{self, PrayerGroup};
+use crate::parts::Contents;
+use fihirana_core::prayers;
 use fihirana_core::text::searchable;
 use fihirana_store::schema;
 use rusqlite::{Connection, params};
 use std::fs;
 use std::path::Path;
 
-pub fn write(
-    path: &Path,
-    books: &[Book],
-    hymnals: &[Hymnal],
-    prayer_books: &[(String, Vec<PrayerGroup>)],
-    documents: &[(String, String)],
-    echoes: &Echoes,
-) -> Result<(), Box<dyn std::error::Error>> {
+pub fn write(path: &Path, contents: &Contents) -> Result<(), Box<dyn std::error::Error>> {
+    let Contents {
+        books,
+        families,
+        prayer_books,
+        documents,
+        echoes,
+    } = contents;
     if path.exists() {
         fs::remove_file(path)?;
     }
@@ -30,7 +28,7 @@ pub fn write(
         let mut book = tx.prepare("INSERT INTO books VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")?;
         let mut verse = tx.prepare("INSERT INTO verses VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")?;
         let mut search = tx.prepare("INSERT INTO search VALUES (?1, ?2, ?3, ?4)")?;
-        for b in books {
+        for b in *books {
             book.execute(params![
                 b.id,
                 b.order,
@@ -62,7 +60,7 @@ pub fn write(
         let mut hymnal = tx.prepare("INSERT INTO hymnals VALUES (?1, ?2, ?3, ?4, ?5)")?;
         let mut hymn =
             tx.prepare("INSERT INTO hymns VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)")?;
-        for (i, h) in hymnals.iter().enumerate() {
+        for (i, h) in families.iter().flat_map(|family| family.0).enumerate() {
             hymnal.execute(params![h.id, i, h.name, h.abbrev, h.paged])?;
             let naming = h.naming();
             for x in &h.hymns {
@@ -101,10 +99,10 @@ pub fn write(
             }
         }
         let mut doc = tx.prepare("INSERT INTO documents VALUES (?1, ?2)")?;
-        for (id, json) in documents {
+        for (id, json) in *documents {
             doc.execute(params![id, json])?;
         }
-        for (church, groups) in prayer_books {
+        for (church, groups) in *prayer_books {
             doc.execute(params![
                 prayers::document(church),
                 serde_json::to_string(groups)?

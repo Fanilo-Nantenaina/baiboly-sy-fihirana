@@ -233,27 +233,18 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
         echoes.verses.len(),
         echoes.hymns.len()
     );
-    pack::write(
-        &out.join("fihirana.sqlite"),
-        &books,
-        &hymnals,
-        &prayers,
-        &documents,
-        &echoes,
-    )?;
-    let weight = parts::write(
-        &out.join("web"),
-        &parts::Contents {
-            books: &books,
-            families: &[
-                (&hymnals[..first_catholic], &[]),
-                (&hymnals[first_catholic..], &catholic.copies),
-            ],
-            prayer_books: &prayers,
-            documents: &documents,
-            echoes: &echoes,
-        },
-    )?;
+    let contents = parts::Contents {
+        books: &books,
+        families: &[
+            (&hymnals[..first_catholic], &[]),
+            (&hymnals[first_catholic..], &catholic.copies),
+        ],
+        prayer_books: &prayers,
+        documents: &documents,
+        echoes: &echoes,
+    };
+    pack::write(&out.join("fihirana.sqlite"), &contents)?;
+    let weight = parts::write(&out.join("web"), &contents)?;
     println!("app web : {} Ko de textes", weight / 1024);
 
     let title = format!(

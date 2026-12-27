@@ -1,4 +1,4 @@
-//! L’app web et l’app Android répondent la même chose ; à lancer après un import :
+//! L’app web et l’app Android répondent la même chose ; à lancer après un import, vrai ou d’essai :
 //! `cargo test --release -p fihirana-import --test parity -- --ignored`
 
 use fihirana_core::echoes::EchoRepository;

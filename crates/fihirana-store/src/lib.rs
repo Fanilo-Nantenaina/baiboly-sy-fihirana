@@ -6,6 +6,7 @@ pub mod schema;
 mod shelf;
 mod sqlite;
 mod updates;
+mod user;
 
 pub use annotations::SqliteAnnotations;
 pub use plan::SqlitePlans;

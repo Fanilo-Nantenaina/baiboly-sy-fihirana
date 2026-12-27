@@ -13,6 +13,7 @@
     "test": "vitest run",
     "typecheck": "tsc -b tsconfig.json tsconfig.worker.json",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/web/*.mjs\" && cargo fmt --all",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/web/*.mjs\"",
     "check": "pnpm typecheck && pnpm test && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace"
   },
   "packageManager": "pnpm@12.26.0",

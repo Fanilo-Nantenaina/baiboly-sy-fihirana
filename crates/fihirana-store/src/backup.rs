@@ -1,6 +1,8 @@
-use crate::shelf::{SqliteShelf, failure};
+use crate::shelf::SqliteShelf;
+use crate::user::failure;
 use crate::{annotations, plan};
 use fihirana_core::backup::{BackupInfo, BackupRepository};
+use fihirana_core::failure::Failure;
 use fihirana_core::repository::RepositoryResult;
 use fihirana_core::shelf::ShelfRepository;
 use rusqlite::types::Value;
@@ -54,8 +56,8 @@ fn stamp(copy: &Connection, info: &BackupInfo) -> rusqlite::Result<()> {
 }
 
 fn open(path: &Path) -> RepositoryResult<(Connection, BackupInfo)> {
-    let copy =
-        Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(failure)?;
+    let copy = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .map_err(Failure::backup)?;
     let (application, format, info): (String, u32, BackupInfo) = copy
         .query_row(
             &format!("SELECT application, format, created, settings FROM {META}"),
@@ -68,15 +70,15 @@ fn open(path: &Path) -> RepositoryResult<(Connection, BackupInfo)> {
                 Ok((r.get(0)?, r.get(1)?, info))
             },
         )
-        .map_err(failure)?;
+        .map_err(Failure::backup)?;
     if application != APPLICATION || format > FORMAT {
-        return Err(failure("sauvegarde d’un autre format"));
+        return Err(Failure::backup("sauvegarde d’un autre format"));
     }
     let health: String = copy
         .query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))
-        .map_err(failure)?;
+        .map_err(Failure::backup)?;
     if health != "ok" {
-        return Err(failure(health));
+        return Err(Failure::backup(health));
     }
     Ok((copy, info))
 }
@@ -141,7 +143,7 @@ impl BackupRepository for SqliteShelf {
     fn restore(&self, from: &Path) -> RepositoryResult<BackupInfo> {
         let (copy, info) = open(from)?;
         let transaction = self.db.unchecked_transaction().map_err(failure)?;
-        let replaced = replace(&copy, &transaction).map_err(failure)?;
+        let replaced = replace(&copy, &transaction).map_err(Failure::backup)?;
         self.shelf()?;
         for (table, check) in CHECKS {
             if replaced.iter().any(|name| name == table) {

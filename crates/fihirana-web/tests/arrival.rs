@@ -1,4 +1,4 @@
-//! Les textes arrivent un par un, à mesure des questions ; à lancer après un import :
+//! Les textes arrivent un par un, à mesure des questions ; à lancer après un import, vrai ou d’essai :
 //! `cargo test --release -p fihirana-web --test arrival -- --ignored`
 
 use fihirana_web::App;

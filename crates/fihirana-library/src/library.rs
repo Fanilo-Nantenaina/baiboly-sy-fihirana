@@ -6,6 +6,7 @@ use fihirana_core::annotations::{self, AnnotatedVerse, Annotation};
 use fihirana_core::calendar::{Celebration, Date};
 use fihirana_core::daily::{self, Picks};
 use fihirana_core::echoes::EchoRepository;
+use fihirana_core::failure::Failure;
 use fihirana_core::lectionary::{
     self, DatedDay, DayReadings, Direction, LectionaryYear, SeriesSetting,
 };
@@ -21,7 +22,7 @@ use fihirana_core::query::{self, Reply, Scope};
 use fihirana_core::quote::{self, Quote, VerseId};
 use fihirana_core::reference;
 use fihirana_core::related::{self, Related};
-use fihirana_core::repository::{ContentRepository, RepositoryError, RepositoryResult};
+use fihirana_core::repository::{ContentRepository, RepositoryResult};
 use fihirana_core::shelf::{self, Entry, Shelf};
 use fihirana_core::themes::{self, ThemeEntries};
 use serde::Serialize;
@@ -66,7 +67,7 @@ pub fn profiles(contents: &dyn Contents) -> RepositoryResult<Vec<Profile>> {
 fn church(profiles: &[Profile], id: Option<&str>) -> RepositoryResult<Profile> {
     let asked = profiles.iter().find(|p| Some(p.id.as_str()) == id);
     let church = asked.or(profiles.first()).cloned();
-    church.ok_or_else(|| RepositoryError("aucun profil d’église".into()))
+    church.ok_or_else(|| Failure::content("aucun profil d’église"))
 }
 
 impl Library {
@@ -171,7 +172,7 @@ impl Library {
         self.repository
             .hymn(hymnal, number)?
             .map(|hymn| quote::hymn(&hymn))
-            .ok_or_else(|| RepositoryError(format!("chant absent : {hymnal} {number}")))
+            .ok_or_else(|| Failure::not_found(format!("chant absent : {hymnal} {number}")))
     }
 
     pub fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>> {
@@ -186,7 +187,7 @@ impl Library {
         prayers
             .find(|prayer| prayer.id == id)
             .map(|prayer| quote::prayer(prayer, voices))
-            .ok_or_else(|| RepositoryError(format!("prière absente : {church} {id}")))
+            .ok_or_else(|| Failure::not_found(format!("prière absente : {church} {id}")))
     }
 
     pub fn annotated(&self, annotations: Vec<Annotation>) -> RepositoryResult<Vec<AnnotatedVerse>> {
