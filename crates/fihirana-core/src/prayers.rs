@@ -5,6 +5,7 @@ use crate::model::Answer;
 use crate::query::Reply;
 use crate::repository::{ContentRepository, RepositoryResult};
 use crate::shelf::Entry;
+use crate::text::searchable;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
@@ -41,9 +42,19 @@ impl Prayer {
         format!("{church} {}", self.id)
     }
 
-    fn first_line(&self) -> Option<&String> {
+    fn said(&self) -> impl Iterator<Item = &String> {
         let said = self.steps.iter().filter(|step| step.voice != Voice::Rubric);
-        said.flat_map(|step| &step.lines).next()
+        said.flat_map(|step| &step.lines)
+    }
+
+    fn first_line(&self) -> Option<&String> {
+        self.said().next()
+    }
+
+    /// Titres et paroles, sans les indications.
+    pub fn searchable(&self) -> String {
+        let titles = [&self.title].into_iter().chain(&self.subtitle);
+        searchable(titles.chain(self.said()))
     }
 
     pub fn entry(&self, church: &str) -> Entry {

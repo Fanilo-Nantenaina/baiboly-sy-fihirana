@@ -10,8 +10,8 @@ use fihirana_import::hymns::katolika::{self, Collection};
 use fihirana_import::hymns::{model::RawHymn, sections::Sections};
 use fihirana_import::liturgy_sources::Library;
 use fihirana_import::{
-    bible, churches, daily, echoes, feast_dates, hymn_places, hymns, litorjia, pack, perikopa,
-    perikopa_roman, prayers, report::Report,
+    bible, churches, daily, echoes, feast_dates, hymn_places, hymns, litorjia, pack, parts,
+    perikopa, perikopa_roman, prayers, report::Report,
 };
 use fihirana_sources::fjkm;
 use fihirana_sources::references::Reader;
@@ -226,6 +226,7 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
         ],
     );
     hymn_counts.push(format!("Hira katolika : {}", catholic.copies.len()));
+    let first_catholic = hymnals.len();
     hymnals.extend(catholic.hymnals);
     println!(
         "rapprochements : {} entre versets, {} entre chants et versets",
@@ -240,6 +241,20 @@ fn run(sources: &Path, out: &Path) -> Res<()> {
         &documents,
         &echoes,
     )?;
+    let weight = parts::write(
+        &out.join("web"),
+        &parts::Contents {
+            books: &books,
+            families: &[
+                (&hymnals[..first_catholic], &[]),
+                (&hymnals[first_catholic..], &catholic.copies),
+            ],
+            prayer_books: &prayers,
+            documents: &documents,
+            echoes: &echoes,
+        },
+    )?;
+    println!("app web : {} Ko de textes", weight / 1024);
 
     let title = format!(
         "Rapport d’import — Baiboly : {} livres, {verses} versets ; {} ; Perikopa : {}",

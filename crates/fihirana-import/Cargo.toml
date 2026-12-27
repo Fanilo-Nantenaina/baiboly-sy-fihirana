@@ -6,9 +6,11 @@ description = "Assainit les sources (Baiboly 1865, Fihirana FFPM) et produit le 
 
 [dependencies]
 fihirana-core = { path = "../fihirana-core" }
+fihirana-parts = { path = "../fihirana-parts" }
 fihirana-sources = { path = "../fihirana-sources" }
 fihirana-store = { path = "../fihirana-store" }
 regex = "1"
 rusqlite = { version = "0.37", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.11"

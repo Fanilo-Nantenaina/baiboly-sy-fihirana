@@ -9,11 +9,23 @@ pub fn fold(s: &str) -> String {
             'ò' | 'ó' | 'ô' | 'ö' => 'o',
             'ù' | 'ú' | 'û' | 'ü' => 'u',
             'ỳ' | 'ý' => 'y',
+            'ñ' => 'n',
+            'ç' => 'c',
             c if c.is_alphanumeric() => c,
             _ => ' ',
         })
         .collect();
     mapped.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Lignes d’un chant ou d’une prière, telles que la recherche les montre.
+pub fn searchable<'a>(lines: impl IntoIterator<Item = &'a String>) -> String {
+    let lines: Vec<&str> = lines
+        .into_iter()
+        .map(String::as_str)
+        .filter(|line| !line.is_empty())
+        .collect();
+    lines.join(" / ")
 }
 
 #[cfg(test)]
@@ -23,5 +35,6 @@ mod tests {
     #[test]
     fn folding() {
         assert_eq!(fold("Ahy Jeso hatretý, ..sns."), "ahy jeso hatrety sns");
+        assert_eq!(fold("Fañahy ô"), "fanahy o");
     }
 }

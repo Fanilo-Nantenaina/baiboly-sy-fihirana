@@ -1,22 +1,12 @@
 use crate::bible::model::Book;
 use crate::echoes::Echoes;
 use crate::hymns::model::Hymnal;
-use fihirana_core::liturgy::Voice;
-use fihirana_core::prayers::{self, Prayer, PrayerGroup};
+use fihirana_core::prayers::{self, PrayerGroup};
+use fihirana_core::text::searchable;
 use fihirana_store::schema;
 use rusqlite::{Connection, params};
 use std::fs;
 use std::path::Path;
-
-fn words(prayer: &Prayer) -> String {
-    let said = prayer.steps.iter().filter(|s| s.voice != Voice::Rubric);
-    let titles = [&prayer.title].into_iter().chain(&prayer.subtitle);
-    let lines: Vec<&str> = titles
-        .chain(said.flat_map(|step| &step.lines))
-        .map(String::as_str)
-        .collect();
-    lines.join(" / ")
-}
 
 pub fn write(
     path: &Path,
@@ -94,19 +84,9 @@ pub fn write(
                 if x.twin {
                     continue;
                 }
-                let body: Vec<&str> = x
-                    .title
-                    .iter()
-                    .chain(&x.subtitle)
-                    .map(String::as_str)
-                    .chain(
-                        x.stanzas
-                            .iter()
-                            .flat_map(|s| s.lines.iter().map(String::as_str)),
-                    )
-                    .chain(x.refrain.iter().flatten().map(String::as_str))
-                    .filter(|line| !line.is_empty())
-                    .collect();
+                let titles = x.title.iter().chain(&x.subtitle);
+                let lines = x.stanzas.iter().flat_map(|s| &s.lines);
+                let body = searchable(titles.chain(lines).chain(x.refrain.iter().flatten()));
                 let mark = naming.mark(x.number);
                 let places: Vec<String> = [format!("{} {mark}", h.name)]
                     .into_iter()
@@ -116,7 +96,7 @@ pub fn write(
                     "hymn",
                     format!("{} {mark}", h.id),
                     format!("{} — {}", places.join(" · "), x.first_line),
-                    body.join(" / ")
+                    body
                 ])?;
             }
         }
@@ -134,7 +114,7 @@ pub fn write(
                     "prayer",
                     prayer.query(church),
                     prayer.title,
-                    words(prayer)
+                    prayer.searchable()
                 ])?;
             }
         }

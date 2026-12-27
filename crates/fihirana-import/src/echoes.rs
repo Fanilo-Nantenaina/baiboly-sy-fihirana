@@ -281,7 +281,7 @@ fn spread(copies: &[Copies], echoes: &mut Echoes) {
         for twin in groups.get(hymn).into_iter().flat_map(|c| &c[1..]) {
             let same_book = groups
                 .get(other)
-                .and_then(|c| c.iter().find(|key| key.0 == twin.0));
+                .and_then(|c| c.iter().filter(|key| key.0 == twin.0).min());
             kindred.push((*twin, *rank, *same_book.unwrap_or(other)));
         }
     }

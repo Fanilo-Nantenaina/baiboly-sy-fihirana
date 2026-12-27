@@ -142,7 +142,7 @@ fn passages_reply(
         [range] => chapter_neighbors(store, range).unwrap_or_default(),
         _ => (None, None),
     };
-    let known = |range: &Range| matches!(store.passage(range), Ok(Some(_)));
+    let known = |range: &Range| store.holds(range);
     for passage in &mut passages {
         let place = Place {
             book_name: &passage.book_name,

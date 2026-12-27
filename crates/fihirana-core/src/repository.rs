@@ -29,6 +29,10 @@ pub trait ContentRepository {
     fn hymn_neighbors(&self, hymnal: &str, number: u32) -> RepositoryResult<HymnNeighbors>;
     fn chapter_sizes(&self) -> RepositoryResult<Vec<ChapterSize>>;
     fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>>;
+    /// Le passage existe ; répond sans le lire là où c’est possible.
+    fn holds(&self, range: &Range) -> bool {
+        matches!(self.passage(range), Ok(Some(_)))
+    }
     fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults>;
     /// Vide si l’Église n’a pas de livre de prières.
     fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>>;

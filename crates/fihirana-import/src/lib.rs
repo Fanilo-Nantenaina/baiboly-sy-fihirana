@@ -11,6 +11,7 @@ pub mod kinship;
 pub mod litorjia;
 pub mod liturgy_sources;
 pub mod pack;
+pub mod parts;
 pub mod perikopa;
 pub mod perikopa_roman;
 pub mod prayers;

@@ -25,7 +25,8 @@ pub struct Shelf {
     pub collections: Vec<Collection>,
 }
 
-/// L’aperçu gardé avec une entrée suit les corrections faites depuis au contenu.
+/// L’aperçu gardé avec une entrée suit les corrections faites depuis au contenu ; il reste tel quel si
+/// son texte ne se lit pas.
 pub fn renewed(
     store: &dyn ContentRepository,
     default_hymnal: &str,
@@ -36,7 +37,7 @@ pub fn renewed(
     let kept = [&mut shelf.favorites, &mut shelf.history];
     for entry in kept.into_iter().chain(listed).flatten() {
         if entry.detail.is_some()
-            && let Some(opening) = query::opening(store, &hymnals, default_hymnal, &entry.query)?
+            && let Ok(Some(opening)) = query::opening(store, &hymnals, default_hymnal, &entry.query)
         {
             entry.detail = Some(opening);
         }
