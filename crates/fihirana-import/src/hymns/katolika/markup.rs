@@ -1,6 +1,6 @@
 //! Blocs de vers d’une page du site : numéro, gras et retours à la ligne.
 
-use super::marks;
+use super::{marks, misreadings};
 use crate::text::{clean_inline, is_left_open};
 use fihirana_sources::html::entity;
 use regex::Regex;
@@ -64,7 +64,7 @@ fn plain(html: &str) -> String {
     let read = ENTITY.replace_all(&bare, |found: &regex::Captures| {
         entity(&found[1]).map_or_else(|| found[0].to_owned(), String::from)
     });
-    let own = OWN_NAME.replace_all(&read, "$1$2");
+    let own = misreadings::corrected(&OWN_NAME.replace_all(&read, "$1$2"));
     let several = GLUED.find_iter(&own).count() > 1;
     let cut = GLUED.replace_all(&own, if several { "$1\n$2" } else { "$1 $2" });
     NUMBER_INSIDE.replace_all(&cut, "$1\n\n$2").into_owned()

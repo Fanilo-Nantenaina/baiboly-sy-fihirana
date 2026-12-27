@@ -9,7 +9,9 @@ const DITTO: &str = " — ″ — ";
 static DITTOS: LazyLock<Regex> =
     LazyLock::new(|| regex(r#"\s*(?:>>(?:\s*>>)*|-[-\s]*["“”]\s*-+\.?)\s*"#));
 static LAST_DASH: LazyLock<Regex> = LazyLock::new(|| regex(r"(?:([\s.,!?])-|--)-*[\s.]*$"));
-static TIMES: LazyLock<Regex> = LazyLock::new(|| regex(r"\b([Ii]n)\s*-\s*(\d)"));
+static TIMES: LazyLock<Regex> = LazyLock::new(|| regex(r"\b([Ii]n)\s*-?\s*(\d)"));
+/// « (x2) », « (2X) » : « (in-2) », écrit à la française.
+static TIMES_CROSS: LazyLock<Regex> = LazyLock::new(|| regex(r"\((?:[xX]\s*(\d)|(\d)\s*[xX])\)"));
 /// « @’ Ray », « @ ireo Apôstôly » : « amin’ny », abrégé.
 static AT: LazyLock<Regex> = LazyLock::new(|| regex(r"@['’]?\s*(?:(ireo)\b|(?:ny\b\s*)?)"));
 static LOST_REPEAT: LazyLock<Regex> = LazyLock::new(|| regex(r"^\s*,\s*:\s*"));
@@ -30,6 +32,7 @@ pub fn spelled_out(line: &str) -> String {
     let line = LAST_DASH.replace(&line, "$1");
     let line = LOST_REPEAT.replace(&line, ":,: ");
     let line = TIMES.replace_all(&line, "$1-$2");
+    let line = TIMES_CROSS.replace_all(&line, "(in-$1$2)");
     AT.replace_all(&line, |found: &Captures| {
         if found.get(1).is_some() {
             "amin’ireo"

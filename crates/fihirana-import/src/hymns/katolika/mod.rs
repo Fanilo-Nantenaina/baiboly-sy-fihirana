@@ -2,6 +2,7 @@
 
 mod marks;
 mod markup;
+mod misreadings;
 
 use super::model::{Hymn, Hymnal, Stanza};
 use crate::report::Report;

@@ -8,7 +8,9 @@ pub mod model;
 pub mod refrain;
 mod repeat_marks;
 pub mod sections;
+mod stanza_order;
 mod supplement_corrections_table;
+mod verse_corrections_table;
 mod wrap;
 
 use crate::corrections;
@@ -20,27 +22,39 @@ use model::{Hymn, Hymnal, RawHymn, RawStanza, Stanza};
 use refrain::Outcome;
 use std::collections::{BTreeMap, HashSet};
 use supplement_corrections_table::SUPPLEMENT_CORRECTIONS;
+use verse_corrections_table::VERSE_CORRECTIONS;
 
 const RECALLS: &str = "Fihirana : rappels « sns » remplacés par le refrain";
 
 fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) -> RawStanza {
     let mut stanza = raw.clone();
-    let table = if tag == "ffpm" {
+    let letters = if tag == "ffpm" {
         CORRECTIONS
     } else {
         SUPPLEMENT_CORRECTIONS
     };
-    match corrections::apply(table, &(tag, number, raw.number), &raw.text) {
-        Ok(Some(corrected)) => {
-            report.fixed("Fihirana : strophe corrigée (reconnaissance de caractères)");
-            stanza.text = corrected;
-        }
-        Ok(None) => {}
-        Err(expected) => report.review(
-            "Fihirana : correction sans objet",
-            format!("{tag} {number}"),
-            expected,
+    for (table, what) in [
+        (
+            letters,
+            "Fihirana : strophe corrigée (reconnaissance de caractères)",
         ),
+        (
+            VERSE_CORRECTIONS,
+            "Fihirana : vers faux rétabli d’après les autres copies",
+        ),
+    ] {
+        match corrections::apply(table, &(tag, number, raw.number), &stanza.text) {
+            Ok(Some(corrected)) => {
+                report.fixed(what);
+                stanza.text = corrected;
+            }
+            Ok(None) => {}
+            Err(expected) => report.review(
+                "Fihirana : correction sans objet",
+                format!("{tag} {number}"),
+                expected,
+            ),
+        }
     }
     for (.., cut) in CUTS
         .iter()
@@ -68,8 +82,25 @@ fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) 
     stanza
 }
 
+/// Une correction visant une strophe que la source n’a pas serait perdue sans bruit.
+fn review_unplaced(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report) {
+    for correction in [CORRECTIONS, SUPPLEMENT_CORRECTIONS, VERSE_CORRECTIONS]
+        .into_iter()
+        .flatten()
+        .filter(|c| (c.at.0, c.at.1) == (tag, number))
+        .filter(|c| raw.stanzas.iter().all(|s| s.number != c.at.2))
+    {
+        report.review(
+            "Fihirana : correction sans objet",
+            format!("{tag} {number}"),
+            correction.from,
+        );
+    }
+}
+
 fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report) -> Option<Hymn> {
     let loc = format!("{tag} {number}");
+    review_unplaced(number, raw, tag, report);
     let mut stanzas = Vec::new();
     let mut refrain: Option<Vec<String>> = None;
     let mut seen = HashSet::new();
@@ -182,6 +213,15 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
     }
     if let Some(lines) = &mut refrain {
         wrap::join_refrain(lines);
+    }
+    match stanza_order::restore(tag, number, &mut stanzas) {
+        None => {}
+        Some(true) => report.fixed("Fihirana : strophes remises dans l’ordre du livre"),
+        Some(false) => report.review(
+            "Fihirana : correction sans objet",
+            &loc,
+            "ordre des strophes",
+        ),
     }
     for doubt in checks::doubts(&stanzas) {
         report.review("Fihirana : strophes à comparer avec le livre", &loc, doubt);

@@ -53,7 +53,6 @@ pub const CUTS: &[(u32, u32, &str)] = &[
     (661, 2, "milaza :\n« Matory"),
     (675, 2, "Zanakondry,\nIzay"),
     (675, 4, "hifaly\nAminy"),
-    (676, 5, "nanome\nNy has"),
     (683, 4, "tsinjoko\n‘ndreo"),
     (697, 2, "Anao,\nTompo"),
     (701, 1, "lanitra\nTsara"),

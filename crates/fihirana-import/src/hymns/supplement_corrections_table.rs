@@ -163,4 +163,20 @@ pub const SUPPLEMENT_CORRECTIONS: &[Correction<Place>] = &[
     other(("antema", 21, 1), "Vatolampy\n:,:", ":,:"),
     other(("antema", 22, 1), "mandrakizay\nJehovah", "Jehovah"),
     other(("antema", 23, 1), "Andriamanitra ô\nHoderaina", "Hoderaina"),
+    other(
+        ("fanampiny", 43, 3),
+        "\nNy sandriko no hiaro",
+        "\n\n4 - Ny sandriko no hiaro",
+    ),
+    // La deuxième strophe était comptée dans le refrain.
+    other(
+        ("fanampiny", 53, 0),
+        "\nNy asa izay\nnataon'i Jesoa\nDia tsapako ao am-po\nFa tsy dia toy inona\nsy bitika tokoa\nNefa na izany aza\ndia inoako koa\nFa 'zay kely vitako :\nhitera-bokatsoa.",
+        "",
+    ),
+    other(
+        ("fanampiny", 53, 2),
+        "Na ho lava",
+        "Ny asa izay nataon'i Jesoa\nDia tsapako ao am-po\nFa tsy dia toy inona sy bitika tokoa\nNefa na izany aza dia inoako koa\nFa 'zay kely vitako : hitera-bokatsoa.\n\n3 - Na ho lava",
+    ),
 ];
