@@ -88,12 +88,16 @@ test("marks the section being read, down to the last one", async ({ page }) => {
   await dock(page).getByRole("button", { name: "Litorjia" }).click();
   const strip = page.getByRole("navigation", { name: "Fizaran’ny litorjia" });
   const current = strip.locator("[aria-current]");
-  await strip.getByRole("button", { name: "TORITENY" }).click();
-  await expect(current).toContainText("TORITENY");
+  const question = page.getByRole("group", { name: "Fanasan’ny Tompo" }).getByRole("button");
+  await expect(question.or(strip).first()).toBeVisible();
+  if (await question.first().isVisible()) await question.first().click();
+  const middle = strip.getByRole("button").nth(1);
+  await middle.click();
+  await expect(middle).toHaveAttribute("aria-current");
   await page
     .locator(".app__page:not([hidden]) .screen:not([hidden]) .screen__content")
     .evaluate((content) => content.scrollTo(0, content.scrollHeight));
-  await expect(current).toContainText("VAVAKA FARANY");
+  await expect(strip.getByRole("button").last()).toHaveAttribute("aria-current");
   await expect(current).toBeInViewport();
 });
 

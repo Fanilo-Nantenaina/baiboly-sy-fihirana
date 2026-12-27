@@ -32,7 +32,11 @@ export function OrderOfService(props: OrderOfServiceProps) {
               ),
           );
         return (
-          <section key={id} className="liturgy__section" ref={(element) => onPlace(id, element)}>
+          <section
+            key={id}
+            className="liturgy__section"
+            ref={title ? (element) => onPlace(id, element) : undefined}
+          >
             {title && (
               <h3 className="reading-title">
                 {title}

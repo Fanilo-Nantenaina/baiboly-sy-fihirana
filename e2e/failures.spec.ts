@@ -26,7 +26,7 @@ test("says that a favourite was not saved, and keeps a trace", async ({ page }) 
   await expect(page.locator(".toast")).toContainText("Tsy voatahiry izay vao novaina");
   await expect(heart).toHaveAttribute("aria-pressed", "false");
 
-  await page.getByRole("button", { name: "Rehetra" }).click();
+  await page.getByRole("button", { name: "Rehetra", exact: true }).click();
   await page.getByRole("button", { name: "Momba ny app" }).click();
   await page.getByText("Hijery ny voarakitra").click();
   await expect(page.locator(".journal")).toContainText("QuotaExceededError");
