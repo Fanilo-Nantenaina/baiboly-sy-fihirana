@@ -63,6 +63,7 @@ juge les plus exacts et qui n’ont pas besoin des « améliorations » d’au
   rapport (ce qui a été corrigé, ce qui doit être relu).
 - `crates`, `src-tauri`, `src` : l’application, sur Android et dans un navigateur
   (voir `docs/APP.md`).
+- `docs/DECISIONS.md` : les grands choix, et ce qui a été écarté.
 - `docs/DONNEES.md` : les règles de nettoyage.
 
 ```

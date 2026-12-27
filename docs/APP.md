@@ -1,7 +1,8 @@
 # Application
 
 Tauri 2 (Rust) + React/TypeScript sur Android, et la même app dans un navigateur ([App web](#app-web)). Le contenu est embarqué ; seuls le périkopa de la FJKM, publié au fil
-des mois, et l’app elle-même se mettent à jour en ligne.
+des mois, et l’app elle-même se mettent à jour en ligne. Le pourquoi des grands choix est dans
+[DECISIONS.md](DECISIONS.md).
 
 ## Architecture
 
@@ -23,6 +24,7 @@ des mois, et l’app elle-même se mettent à jour en ligne.
 - `crates/fihirana-library` — couche application (`Library`) commune aux deux apps : église choisie, culte, périkopa publié.
 - `crates/fihirana-parts` — le même contenu en petits morceaux compressés, lu en mémoire, pour l’app web.
 - `crates/fihirana-web` — le moteur en WebAssembly : mêmes commandes que Tauri, données de l’utilisateur en mémoire.
+- `crates/fihirana-contract` — les mêmes tests pour chaque adaptateur d’un port, SQLite et navigateur.
 - `src-tauri` — commandes Tauri ; le pack est intégré au binaire puis installé dans le dossier de données de l’app à
   chaque nouvelle version du contenu.
 - `src-tauri/src/updates` — nouvelles versions de l’app : lecture de la dernière release, téléchargement, vérification.
@@ -197,7 +199,21 @@ long que les autres, est seul à se réduire (`commonSize`).
 
 Les livres numérotés s’écrivent en chiffres romains ; la saisie accepte les deux écritures.
 
+## Pannes
+
+Chaque erreur du moteur est une `Failure` : un code stable et un détail technique. `application/failures.ts` donne la
+phrase de chaque code, seule montrée à l’écran. `useAttempt` la dit quand une action échoue, `useAsync` quand une page ne
+se charge pas, `useFailures` rattrape ce qui reste, et `Boundary` remplace une page qui ne s’affiche plus sans emporter
+les autres.
+
+Chaque panne laisse une trace dans le journal de l’appareil, visible sous « Momba ny app » dès qu’il y en a une. Un arrêt
+brutal du moteur s’écrit dans `crash.txt` (`src-tauri/src/crash.rs`) et rejoint le journal à l’ouverture suivante. Dans le
+navigateur, un changement qui ne s’enregistre pas est annulé à l’écran : l’app ne montre que ce qui est gardé.
+
 ## Sauvegarde
+
+`user.sqlite` porte le numéro de sa dernière migration (`fihirana-store/src/user.rs`). Une nouvelle table ou une nouvelle
+colonne s’ajoute à la fin de `MIGRATIONS`, sans rien enlever : la version précédente de l’app doit pouvoir rouvrir la base.
 
 « Tahiry » copie `user.sqlite` entier (`VACUUM INTO`) avec la table `backup_meta` : format, date, réglages.
 Toute nouvelle table est donc sauvegardée sans code. La restauration vérifie le fichier, remplace en une
@@ -242,6 +258,25 @@ cargo run --release -p fihirana-import -- <dossier-sources> content
 pnpm install
 pnpm tauri dev
 ```
+
+### Contrôles
+
+À chaque envoi, `check.yml` vérifie le code, les tests, les dépendances et le site construit, sur un contenu inventé :
+
+- `src/architecture.test.ts` : chaque couche ne connaît que celles qu’elle a le droit de connaître ;
+- `src/infrastructure/contract.test.ts` : mêmes commandes, mêmes arguments et mêmes codes d’erreur des trois côtés ;
+- `fihirana-web/examples/answers.rs` : les types de l’interface face à de vraies réponses du moteur ;
+- `e2e` : les parcours essentiels dans Chromium et WebKit.
+
+```
+cargo run -p fihirana-import --example sample -- content    # le contenu inventé, si `content` n’existe pas
+pnpm check
+pnpm web && pnpm e2e
+```
+
+`release.ps1` et `web:publish` refusent un commit dont ce contrôle n’est pas réussi.
+
+### Android
 
 Android : SDK Android, NDK et cibles Rust Android installés, puis `pnpm tauri android init` et
 `pnpm tauri android dev`.
