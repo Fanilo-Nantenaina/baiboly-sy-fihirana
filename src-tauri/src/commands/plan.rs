@@ -1,7 +1,7 @@
 use super::{CommandResult, with};
-use crate::library::Library;
 use fihirana_core::calendar::Date;
 use fihirana_core::plan::{PlanPreview, PlanProgress, PlanRepository, PlanSpec};
+use fihirana_library::Library;
 use fihirana_store::SqlitePlans;
 use std::sync::Mutex;
 use tauri::State;

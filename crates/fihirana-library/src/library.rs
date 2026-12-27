@@ -1,6 +1,6 @@
 use crate::church::Church;
 use crate::document;
-use crate::published::{self, Freshness};
+use crate::published::{Freshness, PublishedReadings};
 use fihirana_core::agenda::{self, AgendaDay, AgendaVerse};
 use fihirana_core::annotations::{self, AnnotatedVerse, Annotation};
 use fihirana_core::calendar::{Celebration, Date};
@@ -21,9 +21,7 @@ use fihirana_core::query::{self, Reply, Scope};
 use fihirana_core::quote::{self, Quote, VerseId};
 use fihirana_core::reference;
 use fihirana_core::related::{self, Related};
-use fihirana_core::repository::{
-    ContentRepository, RepositoryError, RepositoryResult, UpdateRepository,
-};
+use fihirana_core::repository::{ContentRepository, RepositoryError, RepositoryResult};
 use fihirana_core::shelf::{self, Entry, Shelf};
 use fihirana_core::themes::{self, ThemeEntries};
 use serde::Serialize;
@@ -35,9 +33,7 @@ pub trait Contents: ContentRepository + EchoRepository + Send {}
 
 impl<T: ContentRepository + EchoRepository + Send> Contents for T {}
 
-pub trait Updates: UpdateRepository + Send {}
-
-impl<T: UpdateRepository + Send> Updates for T {}
+type Published = Box<dyn PublishedReadings + Send>;
 
 /// Un jour et, si son Église n’y associe aucun chant, ceux que l’app propose à chaque lecture.
 #[derive(Serialize)]
@@ -56,29 +52,38 @@ pub struct Agenda {
 
 pub struct Library {
     repository: Box<dyn Contents>,
-    updates: Box<dyn Updates>,
+    published: Published,
     profiles: Vec<Profile>,
     church: Church,
     picks: Vec<Picks>,
 }
 
+pub fn profiles(contents: &dyn Contents) -> RepositoryResult<Vec<Profile>> {
+    document::read(contents, profile::DOCUMENT)
+}
+
+/// L’Église demandée, ou la première.
+fn church(profiles: &[Profile], id: Option<&str>) -> RepositoryResult<Profile> {
+    let asked = profiles.iter().find(|p| Some(p.id.as_str()) == id);
+    let church = asked.or(profiles.first()).cloned();
+    church.ok_or_else(|| RepositoryError("aucun profil d’église".into()))
+}
+
 impl Library {
     pub fn new(
         mut repository: Box<dyn Contents>,
-        updates: Box<dyn Updates>,
+        published: Published,
+        id: Option<&str>,
     ) -> RepositoryResult<Self> {
-        let profiles: Vec<Profile> = document::read(repository.as_ref(), profile::DOCUMENT)?;
-        let first = profiles
-            .first()
-            .cloned()
-            .ok_or_else(|| RepositoryError("aucun profil d’église".into()))?;
+        let profiles = profiles(repository.as_ref())?;
+        let first = church(&profiles, id)?;
         repository.show_only(&first.sources())?;
-        let published = published::saved(updates.as_ref(), &first.lectionary.document)?;
+        let days = published.days(&first.lectionary.document)?;
         Ok(Self {
-            church: Church::open(repository.as_ref(), first, &profiles, published)?,
+            church: Church::open(repository.as_ref(), first, &profiles, days)?,
             picks: document::read(repository.as_ref(), daily::DOCUMENT)?,
             profiles,
-            updates,
+            published,
             repository,
         })
     }
@@ -87,17 +92,15 @@ impl Library {
         &self.profiles
     }
 
+    pub fn profile(&self) -> &Profile {
+        &self.church.profile
+    }
+
     pub fn choose(&mut self, id: &str) -> RepositoryResult<&Profile> {
-        let profile = self
-            .profiles
-            .iter()
-            .find(|profile| profile.id == id)
-            .or(self.profiles.first())
-            .cloned()
-            .ok_or_else(|| RepositoryError("aucun profil d’église".into()))?;
+        let profile = church(&self.profiles, Some(id))?;
         self.repository.show_only(&profile.sources())?;
-        let published = published::saved(self.updates.as_ref(), &profile.lectionary.document)?;
-        self.church = Church::open(self.repository.as_ref(), profile, &self.profiles, published)?;
+        let days = self.published.days(&profile.lectionary.document)?;
+        self.church = Church::open(self.repository.as_ref(), profile, &self.profiles, days)?;
         Ok(&self.church.profile)
     }
 
@@ -107,14 +110,14 @@ impl Library {
         if source.cycle != Cycle::Dated {
             return Ok(None);
         }
-        let checked = self.updates.update(&source.document)?.map(|u| u.checked);
+        let checked = self.published.checked(&source.document)?;
         let until = self.church.lectionary.until();
         Ok(Some(Freshness::new(until, checked, today)))
     }
 
     pub fn keep_published(&mut self, days: Vec<DatedDay>, checked: Date) -> RepositoryResult<()> {
         let Profile { id, lectionary, .. } = self.church.profile.clone();
-        published::save(self.updates.as_ref(), &lectionary.document, days, checked)?;
+        self.published.keep(&lectionary.document, days, checked)?;
         self.choose(&id).map(|_| ())
     }
 

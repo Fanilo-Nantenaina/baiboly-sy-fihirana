@@ -1,6 +1,6 @@
 use super::{CommandResult, with};
-use crate::library::Library;
 use fihirana_core::shelf::{Collection, Entry, Shelf, ShelfRepository};
+use fihirana_library::Library;
 use fihirana_store::SqliteShelf;
 use std::sync::Mutex;
 use tauri::State;

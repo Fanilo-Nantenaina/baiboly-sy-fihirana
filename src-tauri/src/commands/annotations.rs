@@ -1,7 +1,7 @@
 use super::{CommandResult, with};
-use crate::library::Library;
 use fihirana_core::annotations::{AnnotatedVerse, AnnotationRepository, MarkColor};
 use fihirana_core::quote::VerseId;
+use fihirana_library::Library;
 use fihirana_store::SqliteAnnotations;
 use std::sync::Mutex;
 use tauri::State;

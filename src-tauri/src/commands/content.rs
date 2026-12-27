@@ -1,5 +1,4 @@
 use super::{CommandResult, with};
-use crate::library::{Library, Sunday};
 use fihirana_core::calendar::{Celebration, Date};
 use fihirana_core::lectionary::{DayReadings, Direction, LectionaryYear, SeriesSetting};
 use fihirana_core::liturgy::Service;
@@ -11,6 +10,7 @@ use fihirana_core::query::{Reply, Scope};
 use fihirana_core::quote::{Quote, VerseId};
 use fihirana_core::related::Related;
 use fihirana_core::themes::ThemeEntries;
+use fihirana_library::{Library, Sunday};
 use std::sync::Mutex;
 use tauri::State;
 

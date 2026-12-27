@@ -1,16 +1,14 @@
-mod church;
 mod commands;
-mod document;
 mod http;
-mod library;
 mod pack;
 mod published;
 mod updates;
 
+use fihirana_library::Library;
 use fihirana_store::{
     SqliteAnnotations, SqlitePlans, SqliteRepository, SqliteShelf, SqliteUpdates,
 };
-use library::Library;
+use published::SavedReadings;
 use std::sync::Mutex;
 use tauri::Manager;
 use updates::Updates;
@@ -22,7 +20,11 @@ fn open_services(app: &tauri::App) -> Result<Services, Box<dyn std::error::Error
     let repository = SqliteRepository::open(&pack::install(&data)?)?;
     let user = data.join("user.sqlite");
     Ok((
-        Library::new(Box::new(repository), Box::new(SqliteUpdates::open(&user)?))?,
+        Library::new(
+            Box::new(repository),
+            Box::new(SavedReadings(SqliteUpdates::open(&user)?)),
+            None,
+        )?,
         SqliteShelf::open(&user)?,
         SqlitePlans::open(&user)?,
         SqliteAnnotations::open(&user)?,

@@ -1,7 +1,7 @@
 use super::{CommandResult, with};
-use crate::library::Library;
 use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::SeriesSetting;
+use fihirana_library::Library;
 use std::sync::Mutex;
 use tauri::{AppHandle, State};
 use tauri_plugin_device::DeviceExt;
