@@ -27,13 +27,13 @@ try {
     & (Join-Path $PSScriptRoot 'android-build.ps1') -Target $Target
     New-Item -ItemType Directory $outgoing | Out-Null
     $abis = @{ aarch64 = 'arm64'; armv7 = 'arm'; i686 = 'x86'; x86_64 = 'x86_64' }
-    $packages = foreach ($name in $Target) {
+    $packages = @(foreach ($name in $Target) {
         $abi = $abis[$name]
         $built = "src-tauri/gen/android/app/build/outputs/apk/$abi/release/app-$abi-release.apk"
         $package = Join-Path $outgoing "Baiboly-sy-Fihirana-$version-$abi.apk"
         Copy-Item $built $package
         $package
-    }
+    })
     gh release create $tag @packages --target $commit --title "Baiboly sy Fihirana $version" --notes-file $notesFile
     if ($LASTEXITCODE -ne 0) { throw 'Publication en échec.' }
 } finally {
