@@ -31,30 +31,33 @@ et ce qu’il faut relire à la main.
 
 ## Règles — Fihirana
 
-| Règle                                                                                                                                                  | Pourquoi                                                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Titres de partie lus dans `corrections/fizarana-<recueil>.txt` : chiffre romain pour une partie, `titre (premier-dernier)` pour une section            | Le livre les imprime au-dessus des chants ; la source n’en garde que quelques-uns, collés au chant précédent                      |
-| Refrain : bloc `fiverenany`, ou fin de la strophe 1 rappelée par « … ..sns. »                                                                          | Le livre imprime le refrain une fois, puis l’abrège                                                                               |
-| `refrain_after` sur chaque strophe concernée                                                                                                           | L’app peut réafficher le refrain en entier                                                                                        |
-| Refrain imprimé comme strophe numérotée : la strophe garde son numéro et sert de refrain aux strophes qui la rappellent                                | Numérotation du livre conservée                                                                                                   |
-| Refrain dont les premiers mots ouvrent aussi la strophe 1 : il commence à la reprise de ces mots                                                       | « Hoderaiko lalandava… Hoderaiko, hoderaiko… »                                                                                    |
-| Rappel du début de la strophe elle-même : écrit en entier quand une strophe du chant l’imprime en entier                                               | Chant 813                                                                                                                         |
-| Strophe ou « Fiv : » collés dans la strophe précédente : séparés                                                                                       | Chants 366 et Fanampiny 16                                                                                                        |
-| Rappel que la source ne permet pas de compléter : laissé tel qu’imprimé, listé                                                                         | Aucun texte inventé                                                                                                               |
-| Titre de section du livre (en capitales) ou filet « ----oOo---- » collé à la fin de la dernière strophe : retiré                                       | Mise en page, pas le chant ; un vers en capitales sans ligne vide avant lui est gardé                                             |
-| Marque de reprise abîmée (`;,:`, `:,;`) rétablie en `:,:`                                                                                              | Une seule marque existe dans le livre                                                                                             |
-| Espace avant une virgule ou un point retirée, espace manquante après une virgule ajoutée                                                               | « Kristy ,Tompo », « tsitoha,inty »                                                                                               |
-| Fautes de reconnaissance de caractères corrigées strophe par strophe dans `hymns/corrections_table.rs`                                                 | Seulement les certaines, orthographe ancienne gardée ; les autres sont listées dans `corrections/fihirana-a-relire.txt`           |
-| Ligne vide dans une strophe gardée comme séparation, ignorée par l’index de recherche                                                                  | Couplets longs du livre                                                                                                           |
-| Première strophe d’une seule ligne (« (Maintimolaly) », « (Hira Paska) ») : mention `subtitle` du chant ; les strophes sont renumérotées à partir de 1 | La source compte comme strophe la mention imprimée sous le numéro                                                                 |
-| « Fizarana II » ou « (Manaraka ny faharoa) » à la fin d’une strophe : intertitre `heading` de la strophe suivante                                      | Chants 282 et 819                                                                                                                 |
-| Strophes vides supprimées, numéros manquants ou en double listés                                                                                       | Contrôle de complétude                                                                                                            |
-| Vers coupé par la largeur de la page recollé (`hymns/wrap.rs`) : suite en minuscule, article ou élision en fin de ligne, nom propre seul sur sa ligne  | La source garde les retours à la ligne de la colonne imprimée                                                                     |
-| Vers coupé juste avant une majuscule : chant, strophe et endroit dans `hymns/cuts_table.rs`                                                            | Aucune règle ne le distingue d’un vrai vers ; chaque coupe est confirmée par une autre copie du recueil ou par les strophes sœurs |
-| Le refrain commence là où la strophe 1 atteint la longueur des autres strophes                                                                         | Chant 693 : la strophe finit par les mots qui ouvrent le refrain                                                                  |
-| Auteur entre parenthèses à la fin du chant : `note` du chant (`hymns/credit.rs`)                                                                       | Fanampiny                                                                                                                         |
-| « (Vakiteny …) », « (Vakio …) » : intertitre `heading` de la strophe suivante                                                                          | Chants 103 et 772                                                                                                                 |
-| Strophe dont le nombre de vers s’écarte de celui des autres : listée dans `RAPPORT.md` (`hymns/checks.rs`)                                             | Une strophe trop longue en cache souvent deux                                                                                     |
+| Règle                                                                                                                                                  | Pourquoi                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Titres de partie lus dans `corrections/fizarana-<recueil>.txt` : chiffre romain pour une partie, `titre (premier-dernier)` pour une section            | Le livre les imprime au-dessus des chants ; la source n’en garde que quelques-uns, collés au chant précédent                                          |
+| Refrain : bloc `fiverenany`, ou fin de la strophe 1 rappelée par « … ..sns. »                                                                          | Le livre imprime le refrain une fois, puis l’abrège                                                                                                   |
+| `refrain_after` sur chaque strophe concernée                                                                                                           | L’app peut réafficher le refrain en entier                                                                                                            |
+| Refrain imprimé comme strophe numérotée : la strophe garde son numéro et sert de refrain aux strophes qui la rappellent                                | Numérotation du livre conservée                                                                                                                       |
+| Refrain dont les premiers mots ouvrent aussi la strophe 1 : il commence à la reprise de ces mots                                                       | « Hoderaiko lalandava… Hoderaiko, hoderaiko… »                                                                                                        |
+| Rappel du début de la strophe elle-même : écrit en entier quand une strophe du chant l’imprime en entier                                               | Chant 813                                                                                                                                             |
+| Strophe ou « Fiv : » collés dans la strophe précédente : séparés                                                                                       | Chants 366 et Fanampiny 16                                                                                                                            |
+| Rappel que la source ne permet pas de compléter : laissé tel qu’imprimé, listé                                                                         | Aucun texte inventé                                                                                                                                   |
+| Titre de section du livre (en capitales) ou filet « ----oOo---- » collé à la fin de la dernière strophe : retiré                                       | Mise en page, pas le chant ; un vers en capitales sans ligne vide avant lui est gardé                                                                 |
+| Marque de reprise abîmée (`;,:`, `:,;`) rétablie en `:,:`                                                                                              | Une seule marque existe dans le livre                                                                                                                 |
+| Espace avant une virgule ou un point retirée, espace manquante après une virgule ajoutée                                                               | « Kristy ,Tompo », « tsitoha,inty »                                                                                                                   |
+| Fautes de reconnaissance de caractères corrigées strophe par strophe dans `hymns/corrections_table.rs`                                                 | Seulement les certaines, orthographe ancienne gardée ; les autres sont listées dans `corrections/fihirana-a-relire.txt`                               |
+| Vers faux d’un mot, rétabli d’après les autres copies du recueil dans `hymns/verse_corrections_table.rs`                                               | Seulement avec une preuve : le nombre de syllabes des autres strophes, la grammaire ou le verset cité. « Ny soa arý ? » → « Ny soa be arý ? » (309:4) |
+| Strophes remises dans l’ordre du livre : `hymns/stanza_order.rs`                                                                                       | Chants 230, 300 et 315, mêlés par la numérisation                                                                                                     |
+| Une correction qui ne trouve plus son texte ou sa strophe est signalée dans `RAPPORT.md`                                                               | La source change ; une correction perdue ne se verrait pas                                                                                            |
+| Ligne vide dans une strophe gardée comme séparation, ignorée par l’index de recherche                                                                  | Couplets longs du livre                                                                                                                               |
+| Première strophe d’une seule ligne (« (Maintimolaly) », « (Hira Paska) ») : mention `subtitle` du chant ; les strophes sont renumérotées à partir de 1 | La source compte comme strophe la mention imprimée sous le numéro                                                                                     |
+| « Fizarana II » ou « (Manaraka ny faharoa) » à la fin d’une strophe : intertitre `heading` de la strophe suivante                                      | Chants 282 et 819                                                                                                                                     |
+| Strophes vides supprimées, numéros manquants ou en double listés                                                                                       | Contrôle de complétude                                                                                                                                |
+| Vers coupé par la largeur de la page recollé (`hymns/wrap.rs`) : suite en minuscule, article ou élision en fin de ligne, nom propre seul sur sa ligne  | La source garde les retours à la ligne de la colonne imprimée                                                                                         |
+| Vers coupé juste avant une majuscule : chant, strophe et endroit dans `hymns/cuts_table.rs`                                                            | Aucune règle ne le distingue d’un vrai vers ; chaque coupe est confirmée par une autre copie du recueil ou par les strophes sœurs                     |
+| Le refrain commence là où la strophe 1 atteint la longueur des autres strophes                                                                         | Chant 693 : la strophe finit par les mots qui ouvrent le refrain                                                                                      |
+| Auteur entre parenthèses à la fin du chant : `note` du chant (`hymns/credit.rs`)                                                                       | Fanampiny                                                                                                                                             |
+| « (Vakiteny …) », « (Vakio …) » : intertitre `heading` de la strophe suivante                                                                          | Chants 103 et 772                                                                                                                                     |
+| Strophe dont le nombre de vers s’écarte de celui des autres : listée dans `RAPPORT.md` (`hymns/checks.rs`)                                             | Une strophe trop longue en cache souvent deux                                                                                                         |
 
 ## Règles communes (texte)
 
@@ -114,17 +117,19 @@ Les psaumes y suivent la numérotation hébraïque : le titre y compte comme ve
 numérotation de la 1865. Un livre que la 1865 n’a pas (Fahendrena, Eklesiastika…) garde sa référence, marquée `absent`.
 
 `Perikopa-FJKM/*.html` : pages publiées par la FJKM (fjkm.mg, fjkmbrest.fr). Pour un même jour, fjkm.mg prévaut.
+Une fête publiée à une date qui n’est pas la sienne est remise à sa date (`feast_dates.rs`) : Pâques 2018, Ascension 2018.
 
 ## Hira katolika
 
 `Fihirana-Katolika/hira.json` : `[{ id, title, books: [[livre, page]], categories, text }]`.
 
-| Règle                                                                                                | Pourquoi                                         |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Un chant est repéré par sa page ; le deuxième d’une même page s’écrit « 123b »                       | Les livres catholiques n’ont pas de numéros      |
-| Le chant figure dans chacun de ses livres ; un seul exemplaire (`twin = 0`) compte dans la recherche | Un chant se trouve souvent dans plusieurs livres |
-| Bloc en gras, ou annoncé par « Fiv : » : refrain ; placé avant la strophe 1, il ouvre le chant       | Mise en page des livres                          |
-| Page inconnue : « Hira hafa », avec le numéro de la source                                           | Aucune page inventée                             |
+| Règle                                                                                                | Pourquoi                                                                                                   |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Un chant est repéré par sa page ; le deuxième d’une même page s’écrit « 123b »                       | Les livres catholiques n’ont pas de numéros                                                                |
+| Le chant figure dans chacun de ses livres ; un seul exemplaire (`twin = 0`) compte dans la recherche | Un chant se trouve souvent dans plusieurs livres                                                           |
+| Bloc en gras, ou annoncé par « Fiv : » : refrain ; placé avant la strophe 1, il ouvre le chant       | Mise en page des livres                                                                                    |
+| Lettres mal reconnues par le site : règles et mots certains dans `hymns/katolika/misreadings.rs`     | « lzao » → « Izao », « lanao » → « Ianao » : aucun mot malgache ne commence par « l » suivi d’une consonne |
+| Page inconnue : « Hira hafa », avec le numéro de la source                                           | Aucune page inventée                                                                                       |
 
 ## Litorjia
 
@@ -152,6 +157,21 @@ qui suivent terminent le culte où elle n’a pas lieu.
 natures, écrites comme dans le périkopa de la même Église. `@ hira: 242:4 ; 501:4, 5 ; 473` nomme les chants que le livre
 propose, avec les strophes à chanter. Un chant ou un verset cité qui n’existe pas est signalé dans le rapport.
 
+`hymn_places.rs` dit ce qui se chante à chaque `@ hira`, dans l’ordre du livre : les thèmes sont les sections du FFPM, et
+les moments de la messe pour les recueils catholiques. Une place ajoutée sans thème est signalée dans le rapport.
+
+## Vavaka
+
+`corrections/vavaka-<église>.txt`, avec les signes de la litorjia :
+
+```
+=== Fanekem-pinoana
+== apostolika | Fanekem-pinoana voalohany | Apostolika
+V: Mino an’Andriamanitra Ray Tsitoha, / Mpanao ny lanitra sy ny tany aho,
+```
+
+`===` ouvre un groupe, `==` une prière : identifiant, titre, précision. Chaque `V:` est un paragraphe.
+
 ## Versets du jour
 
 `corrections/andinin-teny.txt`, une référence par ligne :
@@ -170,7 +190,7 @@ jours. Une référence absente de la 1865 est listée dans le rapport.
 ## Pack de l’application
 
 `content/fihirana.sqlite` regroupe tout le contenu pour l’app, hors ligne : livres et versets, recueils et
-chants, documents (`profiles`, `perikopa/<église>`, `litorjia/<église>`, `<cérémonie>/<église>`, `andininy`) et un index plein texte FTS5 insensible aux accents.
+chants, documents (`profiles`, `perikopa/<église>`, `litorjia/<église>`, `<cérémonie>/<église>`, `vavaka/<église>`, `andininy`) et un index plein texte FTS5 insensible aux accents.
 Le schéma est dans `crates/fihirana-store/src/schema.rs`.
 
 Essai en ligne de commande :

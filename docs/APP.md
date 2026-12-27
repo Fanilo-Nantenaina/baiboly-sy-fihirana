@@ -39,8 +39,8 @@ chapitre entier reste à un appui, et s’ouvre au verset déjà lu.
 
 La barre du bas (`Dock`) reste visible sur chaque page ; pendant une lecture, elle se réduit à ses icônes dès que
 l’on avance, et revient quand on remonte (`useQuietChrome`). Son dernier bouton, Rehetra, ouvre par-dessus la page
-un panneau (`MenuPanel`) qui réunit tout ce qui n’a pas d’onglet : culte à suivre, cérémonies de l’Église, plan de
-lecture, lectures récentes, favoris, listes, marques, réglages. Une lecture ouverte depuis une page la recouvre sans
+un panneau (`MenuPanel`) qui réunit tout ce qui n’a pas d’onglet : culte à suivre, périkopa entier, prières,
+cérémonies de l’Église, plan de lecture, lectures récentes, favoris, listes, marques, réglages, à propos de l’app. Une lecture ouverte depuis une page la recouvre sans
 la fermer (`covered` de `Screen`).
 
 ### Dernière position
@@ -68,6 +68,10 @@ Trois façons de fixer les lectures, derrière le même port `Lectionary` :
   jour quand il lui reste moins de deux mois de lectures ; sans réseau, elle garde ce qu’elle a. L’Église abrège
   ses titres de mille façons : `fihirana-sources/src/fjkm/title.rs` les écrit en entier, et garde le rang publié.
 
+« Perikopa manontolo » (`LectionaryPage`) montre une année liturgique entière, d’un Avent à l’autre : lectures et
+chants de chaque jour, qui s’ouvre d’un appui. `Lectionary::years` donne les années à proposer : celle en cours et les
+suivantes quand le cycle les fixe, toutes celles publiées pour la FJKM, la plus récente d’abord.
+
 ## Litorjia
 
 La page demande d’abord si la Sainte-Cène a lieu, puis ne montre que les parties de ce culte ; le choix reste
@@ -94,6 +98,19 @@ les paroles de la liturgie, les lectures en entier et les chants, chacun à sa p
 ceux du jour ou au pavé ; plusieurs numéros saisis d’affilée, comme au tableau, remplissent les places suivantes
 dans l’ordre. Le choix est gardé par date et par Église (`application/worship`). Sans liturgie dans le pack, la
 page présente les chants puis les lectures (`plainOrder`).
+
+### Chants proposés à chaque place
+
+Chaque `@ hira` porte des thèmes (`Slot.themes`), le plus juste en premier : l’ouverture propose « Fanombohana sy
+fiantsoana », la fin du culte « Firavana » puis les chants de bénédiction et du ciel. `core/themes.rs` les remplit
+pour le jour : `word` devient les chants qui suivent les lectures, `season` ceux du temps de l’Église. `HymnOffer`
+en montre dix, `ThemeSheet` tous ; dans un culte, un appui place le chant, ailleurs il l’ouvre.
+
+## Vavaka sy fanekem-pinoana
+
+Le livre de prières de chaque Église (`vavaka/<église>`) : prières, confessions de foi, professions et vœux. Une prière
+est une `Entry` comme un chant : `fjkm apostolika` l’ouvre, elle se cherche, se garde, se partage et se projette.
+La recherche répond avec les prières de l’Église choisie, et avec celles des autres si elle n’en a aucune.
 
 ## Verset du jour
 
@@ -133,12 +150,14 @@ suites de deux mots) et range le résultat dans le pack ; l’app ne fait que 
 
 L’icône apparaît dès l’appui, dans la fenêtre Android (`splash_window`, `splash_icon`), avec la couleur de
 fond de l’apparence choisie. La page la reprend au même endroit et à la même taille (`.splash` dans
-`index.html`), tourne deux pages du livre, puis la laisse monter en s’effaçant pendant que le premier écran
-prend sa place, rang par rang (`entrance.css`).
+`index.html`) et tourne deux pages du livre. Puis le jour se lève (`Overture`) : le soleil sort derrière les collines,
+des notes s’envolent du livre, le nom de l’app s’écrit à la main.
 
-`enter()` attend la première réponse du cœur, les polices et la fin des pages, 0,9 s au plus pour les données.
-Le premier écran est dessiné d’avance, presque transparent, et ne fait que glisser. La fenêtre garde l’icône
-jusqu’à la première image de la page. Avec le mouvement réduit, l’icône cède la place sans animation.
+`entrance.ts` conduit la suite par `data-entrance` : `waiting`, `opening` (première réponse du cœur, polices et fin des
+pages, 0,9 s au plus pour les données), `dawning` (le lever du jour, qu’un appui abrège), `playing`. À la fin, le paysage
+de l’ouverture descend se poser exactement sur celui de l’accueil ; sur une autre page, il s’enfonce. Le premier écran
+est dessiné d’avance, presque transparent, et ne fait que glisser. Avec le mouvement réduit, l’icône cède la place sans
+animation.
 
 ## Présentation
 
