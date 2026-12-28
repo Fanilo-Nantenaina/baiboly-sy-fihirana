@@ -74,5 +74,7 @@ export const app = {
       { title: "Perikopa", detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org" },
       { title: "Litorjia sy vavaka", detail: "Ny bokin’ny fiangonana avy" },
     ],
+    rights:
+      "© 2026 Fanilo Nantenaina ny app. An’ny tompony avy kosa ny Baiboly, ny hira, ny litorjia, ny perikopa ary ny vavaka ao anatiny.",
   },
 };

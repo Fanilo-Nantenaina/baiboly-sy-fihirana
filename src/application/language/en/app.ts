@@ -74,5 +74,7 @@ export const app: Pick<
       { title: "Readings", detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org" },
       { title: "Liturgies and prayers", detail: "The books of each church" },
     ],
+    rights:
+      "App © 2026 Fanilo Nantenaina. The contents (Bible, hymns, liturgies, readings and prayers) belong to their respective owners.",
   },
 };

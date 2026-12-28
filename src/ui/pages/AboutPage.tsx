@@ -64,6 +64,7 @@ export function AboutPage() {
           </div>
         ))}
       </dl>
+      <p className="about__rights">{about.rights}</p>
       <JournalNotice />
       <Sheet title={updates.news} open={telling} onClose={() => setTelling(false)}>
         <VersionNews versions={news} />
