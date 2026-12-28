@@ -23,6 +23,7 @@ pub mod quote;
 pub mod reference;
 pub mod related;
 pub mod repository;
+pub mod score;
 pub mod shelf;
 pub mod text;
 pub mod themes;

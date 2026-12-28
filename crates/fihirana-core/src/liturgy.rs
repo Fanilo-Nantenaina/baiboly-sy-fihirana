@@ -1,3 +1,4 @@
+use crate::score::Tune;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
@@ -34,6 +35,9 @@ pub struct Step {
     pub gestures: Vec<usize>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Quoted>,
+    /// La partition, quand le livre la donne.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tune: Option<Tune>,
 }
 
 /// Culte où une partie est dite.

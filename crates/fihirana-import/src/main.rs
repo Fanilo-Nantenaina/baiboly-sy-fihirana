@@ -11,7 +11,7 @@ use fihirana_import::hymns::{model::RawHymn, sections::Sections};
 use fihirana_import::liturgy_sources::Library;
 use fihirana_import::{
     bible, churches, daily, echoes, feast_dates, hymn_places, hymns, litorjia, pack, parts,
-    perikopa, perikopa_roman, prayers, report::Report,
+    perikopa, perikopa_roman, prayers, report::Report, solfa,
 };
 use fihirana_sources::fjkm;
 use fihirana_sources::references::Reader;
@@ -97,7 +97,8 @@ fn lectionaries(
     Ok(documents)
 }
 
-/// Liturgie et autres cérémonies d’une Église : « litorjia/flm » est saisie dans `litorjia-flm.txt`.
+/// Liturgie et autres cérémonies d’une Église : « litorjia/flm » est saisie dans `litorjia-flm.txt`, ses
+/// partitions dans `litorjia-flm-solfa.json`.
 fn ceremonies(
     sources: &Path,
     out: &Path,
@@ -109,11 +110,16 @@ fn ceremonies(
     let rites = profile.rites.iter().map(|rite| &rite.document);
     let mut documents = Documents::new();
     for document in liturgy.chain(rites) {
-        let file = format!("corrections/{}.txt", document.replace('/', "-"));
-        let text = fs::read_to_string(sources.join(file))?;
+        let name = document.replace('/', "-");
+        let text = fs::read_to_string(sources.join(format!("corrections/{name}.txt")))?;
+        let scores = sources.join(format!("corrections/{name}-solfa.json"));
         let mut services = litorjia::parse(&text, report);
         library.complete(&mut services, report);
         hymn_places::assign(document, &mut services, report);
+        if scores.exists() {
+            let scores = serde_json::from_str(&fs::read_to_string(scores)?)?;
+            solfa::place(&mut services, scores, report);
+        }
         write_json(&out.join(format!("{document}.json")), &services)?;
         documents.push((document.clone(), serde_json::to_string(&services)?));
     }

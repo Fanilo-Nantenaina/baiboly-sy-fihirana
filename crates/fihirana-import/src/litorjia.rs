@@ -39,6 +39,7 @@ fn step(voice: Voice, sung: bool, key: Option<String>, body: &str) -> Step {
         lines,
         gestures,
         links: Vec::new(),
+        tune: None,
     }
 }
 

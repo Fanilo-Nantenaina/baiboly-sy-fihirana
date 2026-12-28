@@ -16,4 +16,5 @@ pub mod perikopa;
 pub mod perikopa_roman;
 pub mod prayers;
 pub mod report;
+pub mod solfa;
 pub mod text;

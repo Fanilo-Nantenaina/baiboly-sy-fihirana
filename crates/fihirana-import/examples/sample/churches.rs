@@ -8,6 +8,7 @@ use fihirana_core::profile::{self, Profile};
 use fihirana_import::liturgy_sources::Library;
 use fihirana_import::perikopa::{Series, Sunday};
 use fihirana_import::report::Report;
+use fihirana_import::solfa::{self, Scores, Tune};
 use fihirana_import::{churches, daily as picks, litorjia, prayers};
 
 pub type Documents = Vec<(String, String)>;
@@ -21,6 +22,10 @@ const FROM: Date = Date {
 const DAYS: i64 = 366 * 3;
 const PICKS: &str = "== andavanandro\nJaona 3:16\nSalamo 1:1-3\nRomana 2:4\n\
                      == christmas\nLioka 2:10-11\n== advent\nIsaia 2:5\n";
+const AMEN: &str = r#"{"key":"C","time":"4/4","mood":"","verses":{},"groups":[{"rows":"SATBw","bars":[
+    {"beats":" :|:","lines":[["f","-","-","-"],["d","-","-","-"],["l,","-","-","-"],["f,","-","-","-"],["A-","","",""]]},
+    {"beats":" :|:","double":true,"marks":["mafy"],
+     "lines":[["m","-","-","-"],["d","-","-","-"],["s,","-","-","-"],["d,","-","-","-"],["mena.","","",""]]}]}]}"#;
 const SECTIONS: [&str; 11] = [
     "FANOMBOHANA",
     "HIRA",
@@ -115,7 +120,7 @@ fn service(words: &mut Words) -> String {
             "HIRA" => text += "@ hira: 5:1, 2 ; 7\n",
             "VAKITENY" => text += "@ vakiteny: Testamenta Taloha, Epistily, Filazantsara\n",
             "VAVAKA FARANY" => {
-                text += "V: Amena.\n";
+                text += "♪ Dô dia C 4/4\nF♪: Amena.\n";
                 continue;
             }
             _ => {}
@@ -129,6 +134,12 @@ fn service(words: &mut Words) -> String {
         }
     }
     text
+}
+
+/// La seule parole chantée de ce culte, au bout de sa dernière partie.
+fn scores() -> Res<Scores> {
+    let tune: Tune = serde_json::from_str(AMEN)?;
+    Ok(Scores::from([(format!("{}/0", SECTIONS.len() - 1), tune)]))
 }
 
 pub fn documents(
@@ -153,6 +164,7 @@ pub fn documents(
         for document in liturgy.chain(profile.rites.iter().map(|rite| &rite.document)) {
             let mut services = litorjia::parse(&service(words), report);
             library.complete(&mut services, report);
+            solfa::place(&mut services, vec![scores()?], report);
             documents.push((document.clone(), serde_json::to_string(&services)?));
         }
     }
