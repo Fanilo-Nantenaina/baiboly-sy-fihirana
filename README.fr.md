@@ -25,6 +25,7 @@ L’objectif est la simplicité et la rapidité :
 - **Balayage** : un geste passe au chapitre ou au chant voisin.
 - **Versets choisis** : toucher des versets, puis les copier, les partager ou les garder.
 - **Listes** : les chants d’un culte, préparés à l’avance et parcourus dans l’ordre.
+- **Trois langues** : l’interface en malgache, en français ou en anglais ; les textes restent en malgache.
 - **Lisible** : texte agrandissable, contrastes nets, thème clair ou sombre, compatible TalkBack.
 - **Perikopa et Litorjia** : les lectures et les chants du dimanche, et l’ordre du culte.
 - **Rehetra** : favoris, listes, plan de lecture, marques et réglages, à un appui depuis chaque page.

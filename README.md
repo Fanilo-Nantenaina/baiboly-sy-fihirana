@@ -25,6 +25,7 @@ Ny tanjona dia ny ho tsotra sy haingana :
 - **Kosehina ny efijery** : mifindra amin’ny toko na hira manaraka.
 - **Andininy voafidy** : tsindriana ny andininy, dia adikaina, zaraina na tehirizina.
 - **Lisitra** : ny hiran’ny fotoam-pivavahana, omanina mialoha ary arahina araka ny filaharany.
+- **Teny telo** : teny malagasy, frantsay na anglisy ny app ; mijanona amin’ny teny malagasy ny soratra.
 - **Mora vakiana** : soratra azo halehibeazina, loko mazava tsara, maizina na mazava, mandeha
   amin’ny TalkBack.
 - **Perikopa sy Litorjia** : ny vakiteny sy ny hiran’ny Alahady, ary ny filaharan’ny fotoana.
