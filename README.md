@@ -35,6 +35,8 @@ Ny tanjona dia ny ho tsotra sy haingana :
 - **Fanavaozana** : jeren’ny app isaky ny misokatra raha misy kinova vaovao, dia alaina, apetraka, ary misokatra indray
   ny app.
 - **Arahina ny fotoam-pivavahana** : ny litorjia, ny vakiteny sy ny hira amin’ny andro iray, ao anaty pejy iray.
+- **Solfa ny litorjia FLM** : ny anjara hiraina rehetra miaraka amin’ny naoty sy ny tonony, azo henoina isaky ny feo,
+  misy transpose, tempo ary metronome.
 - **Hira isaky ny toerana** : isaky ny « Hira » ao amin’ny litorjia, dia aroso ny hira mifanaraka, hatramin’ny firavana.
 - **Perikopa manontolo** : ny vakiteny sy ny hira rehetra mandritra ny taona, manomboka amin’ny Advento.
 - **Vavaka sy fanekem-pinoana** : ny an’ny fiangonana tsirairay, vakiana, tehirizina na aseho amin’ny efijery lehibe.

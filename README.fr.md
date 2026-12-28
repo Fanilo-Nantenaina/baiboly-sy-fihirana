@@ -32,6 +32,8 @@ L’objectif est la simplicité et la rapidité :
 - **Dernière position** : chaque onglet se retrouve là où on l’a laissé, même après avoir fermé l’app.
 - **Mise à jour intégrée** : l’app signale une nouvelle version à l’ouverture, la télécharge, l’installe et se rouvre.
 - **Suivre un culte** : la liturgie, les lectures et les chants du jour sur une seule page, chacun à sa place.
+- **Le solfa de la liturgie FLM** : chaque partie chantée avec ses notes et ses paroles, à écouter voix par voix, avec
+  transposition, tempo et métronome.
 - **Un chant à chaque place** : à chaque « Hira » de la liturgie, les chants qui conviennent, jusqu’à la sortie du culte.
 - **Perikopa entier** : toutes les lectures et tous les chants de l’année, d’un Avent à l’autre.
 - **Prières et confessions de foi** : celles de chaque Église, à lire, à garder ou à projeter.

@@ -2,6 +2,14 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.10.0",
+    notes: [
+      "FLM service: every sung part carries its tonic sol-fa, with the words under the notes",
+      "Listening to the voices: S, A, T and B, together or one at a time, with the beat followed on the score",
+      "Transpose, tempo and metronome: set to suit the congregation or the choir",
+    ],
+  },
+  {
     version: "0.9.0",
     notes: [
       "Language: the app is now also in French and English, chosen on first opening or in the Settings; the texts stay in Malagasy",

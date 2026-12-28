@@ -2,6 +2,14 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.10.0",
+    notes: [
+      "Litorjia FLM : miaraka amin’ny solfa ny anjara hiraina rehetra, ka hita eo ambanin’ny naoty ny tonony",
+      "Fihainoana ny feo : S, A, T ary B, miaraka na tsirairay, ary arahina eo amin’ny solfa izay hiraina",
+      "Transpose, tempo ary metronome : ovaina araka izay mety amin’ny mpihira",
+    ],
+  },
+  {
     version: "0.9.0",
     notes: [
       "Fiteny : azo atao amin’ny teny frantsay na anglisy ny app, amin’ny fisokafana voalohany na ao amin’ny Fikirana ; mijanona amin’ny teny malagasy ny soratra",

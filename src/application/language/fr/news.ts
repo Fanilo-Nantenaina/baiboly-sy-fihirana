@@ -2,6 +2,14 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.10.0",
+    notes: [
+      "Liturgie FLM : chaque partie chantée porte son solfa, les paroles sous les notes",
+      "Écoute des voix : S, A, T et B, ensemble ou une à la fois, avec le temps en cours suivi sur la partition",
+      "Transposition, tempo et métronome : réglables selon l’assemblée ou la chorale",
+    ],
+  },
+  {
     version: "0.9.0",
     notes: [
       "Langue : l’app se lit aussi en français et en anglais, au choix à la première ouverture ou dans les Réglages ; les textes restent en malgache",
