@@ -1,3 +1,10 @@
+/* L’espace fine devant « ; ! ? », que la plupart des polices dessinent presque invisible. */
+@font-face {
+  font-family: "Espace fine";
+  src: url("./espace-fine.woff2?no-inline") format("woff2");
+  unicode-range: U+202F;
+}
+
 /* Hauteur d’écran sans la barre du navigateur, là où elle est connue. */
 :root {
   --vh: 1vh;
@@ -22,9 +29,9 @@
   --line-height: 1.6;
   --text-align: start;
 
-  --font: "Noto Serif", Georgia, serif;
-  --display: "Bell MT", "Baskervville", "Noto Serif", Georgia, serif;
-  --ui: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font: "Espace fine", "Noto Serif", Georgia, serif;
+  --display: "Espace fine", "Bell MT", "Baskervville", "Noto Serif", Georgia, serif;
+  --ui: "Espace fine", "Bricolage Grotesque Variable", system-ui, sans-serif;
   --hand: "Allison", "Segoe Script", cursive;
   --tracking: normal;
 
@@ -147,11 +154,11 @@
 }
 
 :root[data-font="sans"] {
-  --font: system-ui, Roboto, "Noto Sans", sans-serif;
+  --font: "Espace fine", system-ui, Roboto, "Noto Sans", sans-serif;
 }
 
 :root[data-font="readable"] {
-  --font: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif;
+  --font: "Espace fine", "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif;
   --display: var(--font);
   --ui: var(--font);
   --tracking: 0.02em;
