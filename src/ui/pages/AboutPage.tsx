@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { NoticeId } from "../../application/about/notices";
 import { isShown, noticeOf } from "../../application/about/shownNotices";
-import { useUsage } from "../../application/about/useUsage";
 import { DEVICE_NAME } from "../../application/deviceName";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { APP_VERSION } from "../../application/platform";
@@ -35,7 +34,6 @@ const SOURCES: { title: string; detail: string }[] = [
 export function AboutPage() {
   const { notice } = useTabLocation("menu");
   const { go, up } = useNavigation();
-  const usage = useUsage();
   const [telling, setTelling] = useState(false);
   if (notice) return <NoticePage notice={noticeOf(notice)} onBack={up} />;
   return (
@@ -51,7 +49,6 @@ export function AboutPage() {
         Ny Baiboly, ny fihirana, ny litorjia ary ny vavaka ao anaty {DEVICE_NAME} iray : vakiana na
         aiza na aiza, na tsy misy aterineto aza.
       </p>
-      {usage && <p className="about__usage">{usage}</p>}
       <ul className="list">
         <ListRow
           lead={<Icon name="history" inked />}

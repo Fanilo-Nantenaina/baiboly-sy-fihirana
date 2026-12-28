@@ -101,7 +101,7 @@ test("marks the section being read, down to the last one", async ({ page }) => {
   await expect(current).toBeInViewport();
 });
 
-test("may ask GitHub, and nobody else", async ({ page }) => {
+test("may only reach GitHub to count a visit", async ({ page }) => {
   await page.route(/github/, (route) => route.fulfill({ body: "1" }));
   const reaches = (address: string) =>
     page.evaluate(
@@ -114,7 +114,7 @@ test("may ask GitHub, and nobody else", async ({ page }) => {
     );
   expect(await reaches("https://github.com/a")).toBe(true);
   expect(await reaches("https://release-assets.githubusercontent.com/a")).toBe(true);
-  expect(await reaches("https://api.github.com/a")).toBe(true);
+  expect(await reaches("https://api.github.com/a")).toBe(false);
 });
 
 test("starts with the smallest text on a phone, and leaves a computer as it was", async ({

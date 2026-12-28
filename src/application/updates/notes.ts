@@ -3,6 +3,10 @@ import type { VersionNotes } from "../../domain/release";
 /** Nouveautés de chaque version, la dernière d’abord. `scripts/release.ps1` les publie aussi sur GitHub. */
 export const VERSIONS: VersionNotes[] = [
   {
+    version: "0.8.1",
+    notes: ["Momba ny app : notsorina, ary tsy mila aterineto intsony"],
+  },
+  {
     version: "0.8.0",
     notes: [
       "Fiangonana : safidiana amin’ny fisokafana voalohany ny FLM, ny FJKM na ny Katolika",
@@ -11,7 +15,6 @@ export const VERSIONS: VersionNotes[] = [
       "Litorjia : voamarika foana ny fizarana vakiana, hatramin’ny farany",
       "Tahiry : lazain’ny app raha tsy voatahiry ny ankafizina, ny lisitra na ny marika",
       "Olana voarakitra : hita ao amin’ny « Momba ny app », ary azo zaraina ; tsy misy alefa ho azy",
-      "Isan’ny nampiasa : ny isan’ny nalaina sy ny fitsidihana, ao amin’ny « Momba ny app »",
     ],
   },
   {

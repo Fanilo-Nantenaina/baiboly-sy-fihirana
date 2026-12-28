@@ -1,4 +1,4 @@
-import { REPOSITORY, VISITS } from "../../domain/usage";
+import { REPOSITORY, VISITS } from "../../domain/visits";
 
 const SITE = "fanilo-nantenaina.github.io";
 const KEY = "baiboly.visit";

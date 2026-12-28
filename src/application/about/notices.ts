@@ -72,7 +72,7 @@ export const NOTICES: Record<NoticeId, Notice> = {
       },
       {
         title: "Izay alaina amin’ny aterineto",
-        text: "Ny kinova vaovao avy amin’ny github.com, ary ny perikopa avy amin’ny fjkm.mg raha FJKM no fiangonana voafidy. Rehefa sokafana ny « Momba ny app », dia alaina avy amin’ny github.com koa ny isan’ny nampiasa ny app. Toy ny amin’ny tranonkala rehetra, dia hitan’ireo ny adiresy IP ampiasainao, fa tsy misy zavatra hafa alefa.",
+        text: "Ny kinova vaovao avy amin’ny github.com, ary ny perikopa avy amin’ny fjkm.mg raha FJKM no fiangonana voafidy. Toy ny amin’ny tranonkala rehetra, dia hitan’ireo ny adiresy IP ampiasainao, fa tsy misy zavatra hafa alefa.",
       },
       {
         title: "Izay zarainao",

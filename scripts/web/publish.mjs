@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { VISITS } from "../../src/domain/usage.ts";
+import { VISITS } from "../../src/domain/visits.ts";
 import { check } from "../checked.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));

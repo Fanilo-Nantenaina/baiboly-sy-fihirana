@@ -27,7 +27,7 @@ const IN_BROWSER: Partial<Record<NoticeId, Notice>> = {
       },
       {
         title: "Ny fanisana ny fitsidihana",
-        text: "Indray mandeha isan’andro, dia mangataka rakitra kely iray amin’ny github.com ny app, ary ny isan’ny fangatahana no manisa ny fitsidihana. Alaina avy ao koa ny isan’ny nampiasa ny app rehefa sokafana ny « Momba ny app ». Hitan’ny github.com ny adiresy IP ampiasainao, fa tsy misy anarana, marika na pejy novakina alefa miaraka aminy.",
+        text: "Indray mandeha isan’andro, dia mangataka rakitra kely iray amin’ny github.com ny app, ary ny isan’ny fangatahana no manisa ny fitsidihana. Hitan’ny github.com ny adiresy IP ampiasainao, fa tsy misy anarana, marika na pejy novakina alefa miaraka aminy.",
       },
       NOTICES.privacy.parts[2],
       {

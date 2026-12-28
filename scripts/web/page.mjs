@@ -26,7 +26,7 @@ export const manifest = {
 };
 
 /**
- * La page n’exécute que ses propres scripts, et ne parle qu’à son site et à GitHub, qui tient les compteurs.
+ * La page n’exécute que ses propres scripts, et ne parle qu’à son site et à GitHub, qui compte les visites.
  * La première visite reçoit tout en un seul fichier, d’où les adresses `blob:`. Safari 15 ne lance WebAssembly qu’avec `unsafe-eval`.
  */
 const rulesFor = (scripts) =>
@@ -37,7 +37,7 @@ const rulesFor = (scripts) =>
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self' https://api.github.com https://github.com https://*.githubusercontent.com",
+    "connect-src 'self' https://github.com https://*.githubusercontent.com",
     "manifest-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
