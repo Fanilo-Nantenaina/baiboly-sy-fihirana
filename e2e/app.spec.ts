@@ -114,7 +114,10 @@ test("may only reach GitHub to count a visit", async ({ page }) => {
     );
   expect(await reaches("https://github.com/a")).toBe(true);
   expect(await reaches("https://release-assets.githubusercontent.com/a")).toBe(true);
-  expect(await reaches("https://api.github.com/a")).toBe(false);
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
+    "content",
+    /connect-src 'self' https:\/\/github\.com https:\/\/\*\.githubusercontent\.com;/,
+  );
 });
 
 test("starts with the smallest text on a phone, and leaves a computer as it was", async ({
