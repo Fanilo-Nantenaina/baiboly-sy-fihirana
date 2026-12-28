@@ -106,6 +106,18 @@ test("keeps a favourite after the page is closed", async ({ page }) => {
   await expect(heart(page)).toHaveAttribute("aria-pressed", "true");
 });
 
+test("highlights a verse from the bar at the bottom", async ({ page }) => {
+  await settle(page, "FLM");
+  await ask(page, "Jao 3:16");
+  const verse = page.getByRole("button", { name: /^Andininy 16/ });
+  await verse.click();
+  await page.getByRole("button", { name: "Marika sy naoty" }).click();
+  const sheet = page.getByRole("dialog", { name: "Marika sy naoty" });
+  await sheet.getByRole("button", { name: "Manga" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Andininy 16, marika manga" })).toBeVisible();
+});
+
 test("marks the section being read, down to the last one", async ({ page }) => {
   await settle(page, "FLM");
   await dock(page).getByRole("button", { name: "Litorjia" }).click();

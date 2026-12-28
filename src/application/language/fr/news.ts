@@ -5,6 +5,7 @@ export const news: VersionNotes[] = [
     version: "0.9.0",
     notes: [
       "Langue : l’app se lit aussi en français et en anglais, au choix à la première ouverture ou dans les Réglages ; les textes restent en malgache",
+      "Surligner, noter, partager un verset : les couleurs et les boutons répondent de nouveau",
     ],
   },
   {

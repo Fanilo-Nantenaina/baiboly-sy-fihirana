@@ -5,6 +5,7 @@ export const news: VersionNotes[] = [
     version: "0.9.0",
     notes: [
       "Language: the app is now also in French and English, chosen on first opening or in the Settings; the texts stay in Malagasy",
+      "Highlights, notes and sharing a verse: the colours and the buttons respond again",
     ],
   },
   {

@@ -5,6 +5,7 @@ export const news: VersionNotes[] = [
     version: "0.9.0",
     notes: [
       "Fiteny : azo atao amin’ny teny frantsay na anglisy ny app, amin’ny fisokafana voalohany na ao amin’ny Fikirana ; mijanona amin’ny teny malagasy ny soratra",
+      "Marika, naoty ary fizarana andininy : mandray tsindry indray ny loko sy ny bokotra",
     ],
   },
   {

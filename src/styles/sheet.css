@@ -10,6 +10,8 @@
   background: var(--raised);
   color: inherit;
   scrollbar-width: none;
+  /* Ouverte depuis une barre flottante, elle hériterait de sa transparence aux appuis. */
+  pointer-events: auto;
   transform: translateY(calc(100% + 16px));
   transition:
     transform 0.42s var(--glide),
