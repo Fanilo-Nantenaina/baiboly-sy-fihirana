@@ -72,6 +72,14 @@ export interface NavigationState {
 
 export const HOME: Location = { tab: "ask" };
 
+/** Les Réglages, seule page qui reste en place quand on y change d’Église. */
+export const choosesChurch = ({ tab, page = "settings", query, collection, rite }: Location) =>
+  tab === "menu" &&
+  page === "settings" &&
+  query === undefined &&
+  collection === undefined &&
+  rite === undefined;
+
 /** L’onglet s’ouvre où on l’a laissé. */
 export function opened(tab: Tab, places: NavigationState["byTab"] = {}): NavigationState {
   const location = places[tab] ?? { tab };

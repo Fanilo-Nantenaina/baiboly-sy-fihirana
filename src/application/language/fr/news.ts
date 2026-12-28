@@ -7,6 +7,7 @@ export const news: VersionNotes[] = [
       "Liturgie FLM : chaque partie chantée porte son solfa, les paroles sous les notes",
       "Écoute des voix : S, A, T et B, ensemble ou une à la fois, avec le temps en cours suivi sur la partition",
       "Transposition, tempo et métronome : réglables selon l’assemblée ou la chorale",
+      "Église : la liturgie et les lectures de l’Église choisie s’affichent aussitôt, même sur une connexion lente",
     ],
   },
   {

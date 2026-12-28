@@ -7,6 +7,7 @@ export const news: VersionNotes[] = [
       "Litorjia FLM : miaraka amin’ny solfa ny anjara hiraina rehetra, ka hita eo ambanin’ny naoty ny tonony",
       "Fihainoana ny feo : S, A, T ary B, miaraka na tsirairay, ary arahina eo amin’ny solfa izay hiraina",
       "Transpose, tempo ary metronome : ovaina araka izay mety amin’ny mpihira",
+      "Fiangonana : ny litorjia sy ny vakitenin’ny fiangonana nofidina no aseho avy hatrany, na miadana aza ny aterineto",
     ],
   },
   {

@@ -16,6 +16,8 @@ const test = base.extend<{ quiet: void }>({
   ],
 });
 
+const LATE_MS = 4_000;
+
 const dock = (page: Page) => page.getByRole("navigation", { name: "Fizarana", exact: true });
 const start = (page: Page) => page.getByRole("dialog");
 const heart = (page: Page) => page.getByRole("button", { name: "Ankafiziko", exact: true });
@@ -33,6 +35,17 @@ async function settle(page: Page, church: string) {
   await start(page).getByRole("button", { name: church }).click();
   await start(page).getByRole("button", { name: "Hanomboka" }).click();
   await expect(start(page)).toHaveCount(0);
+}
+
+/** Le culte, une fois dit si la Sainte-Cène a lieu quand le livre le demande. */
+async function openService(page: Page) {
+  await dock(page).getByRole("button", { name: "Litorjia" }).click();
+  const service = page.locator(".liturgy");
+  const question = page.getByRole("group", { name: "Fanasan’ny Tompo" }).getByRole("button");
+  await expect(question.first().or(service)).toBeVisible();
+  if (await question.first().isVisible()) await question.first().click();
+  await expect(service).toBeVisible();
+  return service;
 }
 
 const menu = (page: Page, name: string) =>
@@ -120,12 +133,9 @@ test("highlights a verse from the bar at the bottom", async ({ page }) => {
 
 test("marks the section being read, down to the last one", async ({ page }) => {
   await settle(page, "FLM");
-  await dock(page).getByRole("button", { name: "Litorjia" }).click();
+  await openService(page);
   const strip = page.getByRole("navigation", { name: "Fizaran’ny litorjia" });
   const current = strip.locator("[aria-current]");
-  const question = page.getByRole("group", { name: "Fanasan’ny Tompo" }).getByRole("button");
-  await expect(question.or(strip).first()).toBeVisible();
-  if (await question.first().isVisible()) await question.first().click();
   const middle = strip.getByRole("button").nth(1);
   await middle.click();
   await expect(middle).toHaveAttribute("aria-current");
@@ -138,11 +148,7 @@ test("marks the section being read, down to the last one", async ({ page }) => {
 
 test("always shows the sol-fa of what the FLM service sings", async ({ page }) => {
   await settle(page, "FLM");
-  await dock(page).getByRole("button", { name: "Litorjia" }).click();
-  const service = page.locator(".liturgy");
-  const question = page.getByRole("group", { name: "Fanasan’ny Tompo" }).getByRole("button");
-  await expect(question.first().or(service)).toBeVisible();
-  if (await question.first().isVisible()) await question.first().click();
+  const service = await openService(page);
   const sung = service.locator(".step").filter({ hasText: "♪" });
   await expect(sung).not.toHaveCount(0);
   await expect(sung.filter({ hasNot: page.locator(".solfa-staff") })).toHaveCount(0);
@@ -150,6 +156,23 @@ test("always shows the sol-fa of what the FLM service sings", async ({ page }) =
   const metronome = sung.first().getByRole("switch", { name: "Metronome" });
   await metronome.click();
   await expect(metronome).toBeChecked();
+});
+
+test("shows the service of the church one chose, even when its texts come late", async ({
+  page,
+  context,
+}) => {
+  await context.route(/fiangonana-fjkm/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, LATE_MS));
+    await route.continue();
+  });
+  await settle(page, "FJKM");
+  const service = await openService(page);
+  await expect(service).toContainText("Mpitandrina");
+  const shown = await service.innerText();
+  await page.reload();
+  await expect(page.locator(".splash")).toHaveCount(0);
+  expect(await (await openService(page)).innerText()).toBe(shown);
 });
 
 test("may only reach GitHub to count a visit", async ({ page }) => {

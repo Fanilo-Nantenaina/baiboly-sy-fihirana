@@ -7,6 +7,7 @@ import { isReading, type Tab } from "./application/navigation/model";
 import { NavigationProvider, useNavigation } from "./application/navigation/store";
 import { openingTab } from "./application/navigation/tabs";
 import { TabScope } from "./application/navigation/useScrollMemory";
+import { useVisited } from "./application/navigation/useVisited";
 import { PlanProvider } from "./application/plan/store";
 import { HAS_ARRIVALS } from "./application/platform";
 import { RestartProvider } from "./application/restart";
@@ -48,8 +49,7 @@ function Shell() {
   const { tab } = state.current;
   const [unfolded, setUnfolded] = useState(false);
   const [opened, setOpened] = useState(false);
-  const [visited, setVisited] = useState<Tab[]>([tab]);
-  if (!visited.includes(tab)) setVisited([...visited, tab]);
+  const visited = useVisited(state.current, profile.id);
   useAwake(settings.reading.keepAwake && (isReading(state.current) || tab === "liturgy"));
   useOutside();
   useDestination();
@@ -63,14 +63,13 @@ function Shell() {
   useEffect(() => {
     if (church.current === profile.id) return;
     church.current = profile.id;
-    setVisited([tab]);
     forget();
   }, [profile.id]);
   return (
     <div className="app">
       {!opened && <Overture />}
-      {visited.map((page) => (
-        <div key={page} className="app__page" hidden={page !== tab}>
+      {visited.map(({ tab: page, church }) => (
+        <div key={`${page} ${church}`} className="app__page" hidden={page !== tab}>
           <TabScope value={page}>
             <Boundary>{PAGES[page]()}</Boundary>
           </TabScope>
