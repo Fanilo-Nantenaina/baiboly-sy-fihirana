@@ -12,11 +12,12 @@ export interface Told {
   update?: string;
 }
 
-export function startPages(told: Told, version: string, update?: string): StartPage[] {
+/** `news` : dernière version qui a des nouveautés à dire. */
+export function startPages(told: Told, news: string, update?: string): StartPage[] {
   const pages: StartPage[] = [];
   if (!told.church) pages.push("church");
   if (told.version === undefined) pages.push("tour");
-  else if (isLater(version, told.version)) pages.push("news");
+  else if (isLater(news, told.version)) pages.push("news");
   if (update !== undefined && update !== told.update) pages.push("update");
   return pages;
 }

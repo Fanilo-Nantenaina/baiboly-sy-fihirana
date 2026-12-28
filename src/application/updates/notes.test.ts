@@ -4,8 +4,8 @@ import { isLater, titled } from "../../domain/release";
 import { VERSIONS } from "./notes";
 
 describe("the release notes", () => {
-  it("begin with the version of the app", () => {
-    expect(VERSIONS[0].version).toBe(version);
+  it("stop at the version of the app", () => {
+    expect(isLater(VERSIONS[0].version, version)).toBe(false);
     expect(VERSIONS.every(({ notes }) => notes.length > 0)).toBe(true);
   });
 

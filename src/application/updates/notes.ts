@@ -1,11 +1,7 @@
 import type { VersionNotes } from "../../domain/release";
 
-/** Nouveautés de chaque version, la dernière d’abord. `scripts/release.ps1` les publie aussi sur GitHub. */
+/** Nouveautés de chaque version, la dernière d’abord ; une version sans nouveauté n’y est pas. `scripts/release.ps1` les publie aussi sur GitHub. */
 export const VERSIONS: VersionNotes[] = [
-  {
-    version: "0.8.1",
-    notes: ["Momba ny app : notsorina, ary tsy mila aterineto intsony"],
-  },
   {
     version: "0.8.0",
     notes: [

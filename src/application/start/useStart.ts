@@ -6,6 +6,7 @@ import { HOME, sameLocation } from "../navigation/model";
 import { useNavigation } from "../navigation/store";
 import { DEFAULT_SETTINGS } from "../settings/model";
 import { useSettings } from "../settings/store";
+import { VERSIONS } from "../updates/notes";
 import { useUpdates } from "../updates/store";
 
 const KEY = "baiboly.start";
@@ -34,7 +35,7 @@ export function useStart(ready: boolean) {
   useEffect(() => {
     if (!ready) return;
     setSettled(true);
-    const next = startPages(told, APP_VERSION, update);
+    const next = startPages(told, VERSIONS[0].version, update);
     /* Trouvée plus tard, une mise à jour n’interrompt personne : l’accueil l’annonce aussi. */
     const interrupts = settled && !open && (!sameLocation(state.current, HOME) || isTyping());
     if (next.length === 0 || interrupts) return;
