@@ -1,3 +1,5 @@
+import type { Tune } from "./solfa/score";
+
 export interface Book {
   id: string;
   order: number;
@@ -301,6 +303,8 @@ export interface LiturgyStep {
   /** Rang des lignes qui décrivent un geste fait au milieu d’une parole. */
   gestures?: number[];
   links?: QuotedPassage[];
+  /** La partition, quand le livre la donne. */
+  tune?: Tune;
 }
 
 /** Prière, confession de foi ou engagement. */

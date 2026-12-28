@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { voiceNames, type Voices } from "../../domain/liturgy";
 import type { LiturgyStep, Voice } from "../../domain/types";
 import { LinkedText } from "./LinkedText";
@@ -8,11 +8,13 @@ interface LiturgyStepBlockProps {
   step: LiturgyStep;
   voices: Voices;
   onPeek: (query: string) => void;
+  /** La partition, à la place des paroles. */
+  children?: ReactNode;
 }
 
 const SPOKEN_BY_ALL: Voice[] = ["assembly", "all"];
 
-export function LiturgyStepBlock({ step, voices, onPeek }: LiturgyStepBlockProps) {
+export function LiturgyStepBlock({ step, voices, onPeek, children }: LiturgyStepBlockProps) {
   const { voice, sung, key, lines, links = [] } = step;
   if (voice === "rubric") {
     return (
@@ -35,9 +37,9 @@ export function LiturgyStepBlock({ step, voices, onPeek }: LiturgyStepBlockProps
       <span className="step__voice">
         {voiceNames(voices)[voice]}
         {sung && " ♪"}
-        {key && <small> {key}</small>}
+        {key && !children && <small> {key}</small>}
       </span>
-      <SpokenLines step={step} onPeek={onPeek} />
+      {children ?? <SpokenLines step={step} onPeek={onPeek} />}
     </section>
   );
 }

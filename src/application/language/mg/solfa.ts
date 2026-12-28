@@ -1,0 +1,18 @@
+export const solfa = {
+  key: (tone: string) => `Do dia ${tone}`,
+  tunes: "Feon-kira",
+  tune: (n: number) => `Feony ${n}`,
+  play: "Alefa ny feony",
+  pause: "Atsahatra kely",
+  options: "Transpose, tempo, metronome ary hamafin’ny feo",
+  transpose: "Transpose",
+  tempo: "Tempo",
+  beatsPerMinute: (n: number) => `${n} bpm`,
+  metronome: "Metronome",
+  metronomeDetail: "Manome ny gadona ; bara iray no isaina alohan’ny hira.",
+  volume: "Hamafin’ny feo",
+  voiceVolume: (voice: string) => `Hamafin’ny ${voice}`,
+  voices: "Feo asongadina",
+  voice: { D: "Descant", S: "Soprano", A: "Alto", T: "Tenor", B: "Basse" },
+  bar: (n: number) => `Bara ${n}`,
+};

@@ -115,6 +115,8 @@ const DRAWN = {
   screen: { line: "M3.5 5h17v11.5h-17ZM9 20.5h6M12 16.5v4" },
   alignStart: { line: "M4 6h16M4 12h10M4 18h13" },
   alignJustify: { line: "M4 6h16M4 12h16M4 18h16" },
+  play: { line: "M8 5.2 18.5 12 8 18.8Z", solid: true },
+  pause: { line: "M7.5 5.5h2.6v13H7.5ZM13.9 5.5h2.6v13h-2.6Z", solid: true },
   communion: { line: "M7 3.5h10V8A5 5 0 0 1 7 8ZM12 13v7M8 20h8M7 7.5h10" },
   save: { line: "M5 4h11l4 4v12H5ZM8.5 4v5h6V4M8.5 20v-6h7v6" },
 } satisfies Record<string, Glyph>;

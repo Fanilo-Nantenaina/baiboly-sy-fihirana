@@ -136,6 +136,22 @@ test("marks the section being read, down to the last one", async ({ page }) => {
   await expect(current).toBeInViewport();
 });
 
+test("always shows the sol-fa of what the FLM service sings", async ({ page }) => {
+  await settle(page, "FLM");
+  await dock(page).getByRole("button", { name: "Litorjia" }).click();
+  const service = page.locator(".liturgy");
+  const question = page.getByRole("group", { name: "Fanasan’ny Tompo" }).getByRole("button");
+  await expect(question.first().or(service)).toBeVisible();
+  if (await question.first().isVisible()) await question.first().click();
+  const sung = service.locator(".step").filter({ hasText: "♪" });
+  await expect(sung).not.toHaveCount(0);
+  await expect(sung.filter({ hasNot: page.locator(".solfa-staff") })).toHaveCount(0);
+  await sung.first().getByRole("button", { expanded: false }).click();
+  const metronome = sung.first().getByRole("switch", { name: "Metronome" });
+  await metronome.click();
+  await expect(metronome).toBeChecked();
+});
+
 test("may only reach GitHub to count a visit", async ({ page }) => {
   await page.route(/github/, (route) => route.fulfill({ body: "1" }));
   const reaches = (address: string) =>

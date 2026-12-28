@@ -5,6 +5,7 @@ import { slotId, type OrderedSection } from "../../domain/worship";
 import { Stroke } from "../art/Stroke";
 import { LiturgyStepBlock } from "../molecules/LiturgyStepBlock";
 import { TitleBadge } from "../molecules/TitleBadge";
+import { SolfaView } from "./SolfaView";
 
 interface OrderOfServiceProps {
   title: string;
@@ -47,7 +48,11 @@ export function OrderOfService(props: OrderOfServiceProps) {
             {steps.map((step, index) => (
               <Fragment key={index}>
                 {slotsAt(index)}
-                {voices && <LiturgyStepBlock step={step} voices={voices} onPeek={onPeek} />}
+                {voices && (
+                  <LiturgyStepBlock step={step} voices={voices} onPeek={onPeek}>
+                    {step.tune && <SolfaView tunes={[step.tune]} />}
+                  </LiturgyStepBlock>
+                )}
               </Fragment>
             ))}
             {slotsAt(steps.length)}

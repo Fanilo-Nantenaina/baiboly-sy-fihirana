@@ -6,6 +6,7 @@ import { notices } from "./notices";
 import { reading } from "./reading";
 import { settings } from "./settings";
 import { shelf } from "./shelf";
+import { solfa } from "./solfa";
 import { worship } from "./worship";
 
 export const en: typeof mg = {
@@ -15,6 +16,7 @@ export const en: typeof mg = {
   ...shelf,
   ...settings,
   ...app,
+  solfa,
   notices,
   news,
 };
