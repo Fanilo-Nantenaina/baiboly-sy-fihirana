@@ -1,5 +1,5 @@
+import { useWords } from "../../application/language/store";
 import type { ReadingSettings } from "../../application/settings/model";
-import { colorName } from "../../domain/annotations";
 import type { Annotation, Verse } from "../../domain/types";
 import { Icon } from "../atoms/Icon";
 import { LinkedText } from "./LinkedText";
@@ -35,9 +35,10 @@ export function VerseText({
   onToggle,
   onNote,
 }: VerseTextProps) {
+  const { bible, marks } = useWords();
   const linksIn = (place?: number) => (verse.links ?? []).filter(({ note }) => note === place);
   const { color, note } = annotation ?? {};
-  const mark = color ? `, marika ${colorName(color).toLowerCase()}` : "";
+  const named = color ? marks.markedVerse(verse.n, marks.colors[color]) : bible.verse(verse.n);
   return (
     <span
       className="verse"
@@ -51,7 +52,7 @@ export function VerseText({
           type="button"
           className={reading.verseNumbers ? "verse__number" : "visually-hidden"}
           aria-pressed={selected}
-          aria-label={`Andininy ${verse.n}${mark}`}
+          aria-label={named}
         >
           {showChapter ? `${verse.chapter}:${verse.n}` : verse.n}
         </button>
@@ -63,7 +64,7 @@ export function VerseText({
         <button
           type="button"
           className="verse__marker"
-          aria-label={`Naoty, andininy ${verse.n}`}
+          aria-label={marks.noteOn(verse.n)}
           onClick={(event) => {
             event.stopPropagation();
             onNote();

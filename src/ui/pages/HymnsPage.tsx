@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useHymnals } from "../../application/content/texts";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
 import { useShelf } from "../../application/shelf/store";
@@ -17,6 +18,7 @@ import { ReaderPage } from "./ReaderPage";
 const RECENT = 5;
 
 export function HymnsPage() {
+  const { tabs, hymns } = useWords();
   const location = useTabLocation("hymns");
   const { go } = useNavigation();
   const { favorites, history } = useShelf();
@@ -36,11 +38,11 @@ export function HymnsPage() {
   const read = (input: string) => input && go({ tab: "hymns", query: input });
   return (
     <Screen
-      title="Fihirana"
-      flourish="Hihira ho an’i Jehovah aho"
+      title={tabs.hymns}
+      flourish={hymns.flourish}
       toolbar={
         <div className="toolbar">
-          <SearchBar value="" placeholder="Laharana na teny" onSubmit={read} />
+          <SearchBar value="" placeholder={hymns.placeholder} onSubmit={read} />
         </div>
       }
       error={error}
@@ -51,15 +53,15 @@ export function HymnsPage() {
           <HymnalPicker hymnals={hymnals} value={hymnal.id} onChange={setChosen} />
           <HymnPad hymnal={hymnal} onOpen={read} />
           <RecentChips
-            caption="Nohiraina farany"
-            empty="Mbola tsy nisy nohirainao"
+            caption={hymns.recent}
+            empty={hymns.noRecent}
             items={recent.slice(0, RECENT)}
             onOpen={(entry) => read(entry.query)}
           />
           <ul className="list">
             <ListRow
               lead={<Icon name="list" inked />}
-              title="Lisitra feno"
+              title={hymns.index}
               detail={hymnal.name}
               onSelect={() => go({ tab: "hymns", hymnal: hymnal.id })}
             />
@@ -67,7 +69,7 @@ export function HymnsPage() {
         </>
       )}
       <FavoriteList
-        title="Hira tiako"
+        title={hymns.liked}
         entries={liked}
         onOpen={(position) =>
           go({

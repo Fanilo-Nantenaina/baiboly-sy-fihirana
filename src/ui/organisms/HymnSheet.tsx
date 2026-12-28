@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { hymnsOf, useHymnals } from "../../application/content/texts";
 import type { Entry } from "../../domain/types";
@@ -14,6 +15,7 @@ interface HymnSheetProps {
 
 /** Pavé numérique posé sur la page du culte. */
 export function HymnSheet({ open, onChoose, onClose }: HymnSheetProps) {
+  const { hymns } = useWords();
   const hymnals = useHymnals().data ?? [];
   const [chosen, setChosen] = useState<string>();
   const hymnal = hymnals.find(({ id }) => id === chosen) ?? hymnals[0];
@@ -22,11 +24,11 @@ export function HymnSheet({ open, onChoose, onClose }: HymnSheetProps) {
     onChoose(await hymnsOf(input));
   };
   return (
-    <Sheet title="Laharan’ny hira" open={open} onClose={onClose}>
+    <Sheet title={hymns.byNumber} open={open} onClose={onClose}>
       {hymnal && open && (
         <>
           <HymnalPicker hymnals={hymnals} value={hymnal.id} onChange={setChosen} />
-          <HymnPad hymnal={hymnal} action="Apetraka" onOpen={(input) => void choose(input)} />
+          <HymnPad hymnal={hymnal} action={hymns.place} onOpen={(input) => void choose(input)} />
         </>
       )}
     </Sheet>

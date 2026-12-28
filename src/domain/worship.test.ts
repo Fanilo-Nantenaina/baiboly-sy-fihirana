@@ -24,8 +24,9 @@ describe("worship", () => {
 
   it("always leaves one more hymn to choose without a liturgy", () => {
     const day = [reading("Epistily"), reading("Filazantsara")];
-    expect(hymnSlots(plainOrder(day, {}))).toEqual(["0.0"]);
-    const chosen = plainOrder(day, { "0.0": "1", "0.2": "3" });
+    const titles = { hymns: "Hira", readings: "Vakiteny" };
+    expect(hymnSlots(plainOrder(day, {}, titles))).toEqual(["0.0"]);
+    const chosen = plainOrder(day, { "0.0": "1", "0.2": "3" }, titles);
     expect(hymnSlots(chosen)).toHaveLength(4);
     expect(readingsOf(chosen[1].slots![0], day)).toEqual(day);
   });

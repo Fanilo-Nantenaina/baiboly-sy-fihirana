@@ -1,7 +1,8 @@
+import { cycleName } from "../../application/language/lectionary";
+import { useWords } from "../../application/language/store";
 import { useChurch } from "../../application/church/store";
 import type { Sequence } from "../../application/navigation/model";
 import { hymnChip } from "../../domain/hymnEntry";
-import { seriesLabel } from "../../domain/series";
 import { dayEntries, dayPosition, hymnEntry, hymnsOf, readingChoices } from "../../domain/sunday";
 import type { Entry, Sunday } from "../../domain/types";
 import { Button } from "../atoms/Button";
@@ -23,12 +24,14 @@ const distinct = (entries: Entry[]) => [
 ];
 
 export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardProps) {
+  const { sunday: words, pages } = useWords();
   const [mainHymnal] = useChurch().profile.hymnals;
-  const { celebration, theme, readings, notes, groups, proposed } = sunday;
+  const { celebration, theme, cycle, readings, notes, groups, proposed } = sunday;
   const present = [
     ...new Set(readings.flatMap(({ absent, reference }) => (absent ? [] : reference))),
   ];
   const hymns = hymnsOf(readings);
+  const subject = theme ?? (cycle && cycleName(cycle, words));
   const openAt = (entries: Entry[], position: number) =>
     onOpen(entries[position].query, { entries, position, title: celebration.name });
   const openDay = (reading: number, hymn?: number) =>
@@ -42,11 +45,11 @@ export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardPr
     <article className="sunday">
       <TitleBadge
         name={celebration.name}
-        subtitle={groups.length === 1 ? seriesLabel(groups[0]) : undefined}
+        subtitle={groups.length === 1 ? words.series(groups[0]) : undefined}
       />
-      {theme && <p className="summary summary--lead">{theme}</p>}
+      {subject && <p className="summary summary--lead">{subject}</p>}
       <Button className="button--wide" onClick={onAttend}>
-        <Icon name="church" /> Hanaraka ny fotoam-pivavahana
+        <Icon name="church" /> {pages.service}
       </Button>
       {readingChoices(readings).map((choices) => {
         const rank = readings.indexOf(choices[0]);
@@ -64,6 +67,9 @@ export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardPr
           />
         );
       })}
+      {readings.length + notes.length === 0 && (
+        <p className="summary summary--rubric">{words.unpublished}</p>
+      )}
       {notes.map((note) => (
         <p key={note} className="summary summary--rubric">
           {note}
@@ -71,7 +77,7 @@ export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardPr
       ))}
       {present.length > 0 && (
         <Button variant="chip" className="button--wide" onClick={() => onOpen(present.join(" ; "))}>
-          Vakiana miaraka ireo andinin-teny
+          {words.readTogether}
         </Button>
       )}
       {hymns.length > 0 && (
@@ -80,7 +86,7 @@ export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardPr
           className="button--wide"
           onClick={() => onCollect(celebration.name, hymns)}
         >
-          Atao lisitra ireo hira
+          {words.listHymns}
         </Button>
       )}
     </article>

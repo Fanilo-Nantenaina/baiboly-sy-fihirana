@@ -1,8 +1,9 @@
+import { CONTENT_LANGUAGE } from "../../domain/language";
+import { useWords } from "../../application/language/store";
 import { useEffect, useRef } from "react";
 import { useAnnotations } from "../../application/annotations/store";
 import { useSettings } from "../../application/settings/store";
 import type { Selection } from "../../application/useSelection";
-import { chapterName } from "../../domain/chapters";
 import { blocksOf, sectionsOf, type Block } from "../../domain/pageLayout";
 import type { Passage, Verse } from "../../domain/types";
 import { Button } from "../atoms/Button";
@@ -26,6 +27,7 @@ function verseByVerse(verses: Verse[]): Block[] {
 }
 
 export function PassageView({ passage, selection, focus, onPeek, onWhole }: PassageViewProps) {
+  const { bible } = useWords();
   const { reading } = useSettings().settings;
   const { on } = useAnnotations();
   const page = useRef<HTMLElement>(null);
@@ -38,7 +40,11 @@ export function PassageView({ passage, selection, focus, onPeek, onWhole }: Pass
     page.current?.querySelector("[data-focused=true]")?.scrollIntoView({ block: "center" });
   }, [focus, label]);
   return (
-    <article className={reading.bookLayout ? "passage passage--book" : "passage"} ref={page}>
+    <article
+      className={reading.bookLayout ? "passage passage--book" : "passage"}
+      ref={page}
+      lang={CONTENT_LANGUAGE}
+    >
       <h2 className="visually-hidden">{label}</h2>
       <TitleBadge name={book_name} mark={label.slice(book_name.length + 1)} />
       {sectionsOf(blocks).map(({ heading, blocks: members }, section) => (
@@ -76,7 +82,7 @@ export function PassageView({ passage, selection, focus, onPeek, onWhole }: Pass
           className="button--wide"
           onClick={() => onWhole(wholeChapter, verses[0].n)}
         >
-          Sokafana manontolo ny {chapterName(chapter).toLowerCase()}
+          {bible.openChapter(chapter)}
         </Button>
       )}
     </article>

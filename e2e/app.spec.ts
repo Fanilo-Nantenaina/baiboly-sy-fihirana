@@ -64,6 +64,29 @@ test("lets a passer-by look without choosing", async ({ page }) => {
   await expect(start(page)).toHaveCount(0);
 });
 
+test("speaks the language one chooses, and leaves the texts in theirs", async ({ page }) => {
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("lang", "mg");
+  await start(page).getByRole("button", { name: "Français" }).click();
+  await expect(root).toHaveAttribute("lang", "fr");
+  await start(page).getByRole("button", { name: "FJKM" }).click();
+  await start(page).getByRole("button", { name: "Commencer" }).click();
+  await expect(start(page)).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.locator(".splash")).toHaveCount(0);
+  const sections = page.getByRole("navigation", { name: "Rubriques", exact: true });
+  await sections.getByRole("button", { name: "Bible" }).click();
+  await expect(page.getByRole("heading", { name: "Bible", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Genesisy", exact: true })).toBeVisible();
+
+  await sections.getByRole("button", { name: "Plus" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Réglages" }).click();
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(root).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+});
+
 test("opens a passage from its reference", async ({ page }) => {
   await settle(page, "FLM");
   await ask(page, "Jaona 3:16");

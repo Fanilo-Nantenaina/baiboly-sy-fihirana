@@ -1,5 +1,5 @@
+import { useWords } from "../../application/language/store";
 import { fromInputDate } from "../../application/calendar";
-import { formatDate } from "../../domain/dates";
 import { useBackup } from "../../application/useBackup";
 import { Button } from "../atoms/Button";
 import { Heading } from "../atoms/Heading";
@@ -7,31 +7,27 @@ import { ActionRow } from "../molecules/ActionRow";
 import { Sheet } from "../molecules/Sheet";
 
 export function BackupSettings() {
+  const { backup: words, dates, actions } = useWords();
   const { busy, chosen, save, choose, confirm, cancel } = useBackup();
   const created = chosen && fromInputDate(chosen.created);
   return (
     <section className="settings-group">
-      <Heading level={3}>Tahiry</Heading>
-      <p className="note">
-        Ny angonao rehetra sy ny fikirana, ao anaty rakitra iray azonao tehirizina na afindra
-        amin’ny fitaovana hafa.
-      </p>
+      <Heading level={3}>{words.title}</Heading>
+      <p className="note">{words.note}</p>
       <ul className="list">
         <li>
-          <ActionRow icon="save" label="Tehirizina ny angonao" disabled={busy} onSelect={save} />
+          <ActionRow icon="save" label={words.save} disabled={busy} onSelect={save} />
         </li>
         <li>
-          <ActionRow icon="history" label="Averina ny tahiry" disabled={busy} onSelect={choose} />
+          <ActionRow icon="history" label={words.restore} disabled={busy} onSelect={choose} />
         </li>
       </ul>
-      <Sheet title="Averina ny tahiry" open={chosen !== null} onClose={cancel}>
-        <p>
-          Hosoloin’ny tahiry{created && ` tamin’ny ${formatDate(created)}`} ny angonao ankehitriny.
-        </p>
+      <Sheet title={words.restore} open={chosen !== null} onClose={cancel}>
+        <p>{words.warning(created ? dates.date(created) : undefined)}</p>
         <div className="button-row">
-          <Button onClick={confirm}>Averina</Button>
+          <Button onClick={confirm}>{actions.restore}</Button>
           <Button variant="ghost" onClick={cancel}>
-            Aoka ihany
+            {actions.cancel}
           </Button>
         </div>
       </Sheet>

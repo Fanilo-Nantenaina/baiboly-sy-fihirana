@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { useHymn } from "../../application/content/texts";
 import { stanzasOf } from "../../domain/proposedHymn";
@@ -24,6 +25,7 @@ interface HymnSlotProps {
 
 /** Place d’un chant dans le culte : à choisir, puis chanté en entier. */
 export function HymnSlot(props: HymnSlotProps) {
+  const { hymns } = useWords();
   const { query, proposed = [], themes, onChoose, onType, onClear } = props;
   const [whole, setWhole] = useState(false);
   const hymn = useHymn(query);
@@ -35,14 +37,14 @@ export function HymnSlot(props: HymnSlotProps) {
         <HymnView hymn={hymn} only={whole ? undefined : stanzas} />
         <div className="hymn-slot__actions">
           <Button variant="chip" onClick={onType}>
-            Ovana ny hira
+            {hymns.change}
           </Button>
           {stanzas && (
             <Button variant="chip" aria-pressed={whole} onClick={() => setWhole(!whole)}>
-              Hira manontolo
+              {hymns.whole}
             </Button>
           )}
-          <Button variant="ghost" aria-label="Esorina ny hira" onClick={onClear}>
+          <Button variant="ghost" aria-label={hymns.remove} onClick={onClear}>
             <Icon name="trash" />
           </Button>
         </div>
@@ -50,10 +52,10 @@ export function HymnSlot(props: HymnSlotProps) {
     );
   }
   return (
-    <ContentCard label="Hira">
+    <ContentCard label={hymns.hymn}>
       <div className="option-row">
         <Button onClick={onType}>
-          <Icon name="add" /> Laharana
+          <Icon name="add" /> {hymns.number}
         </Button>
         <ProposedHymns hymns={proposed} onSelect={({ number }) => onChoose(String(number))} />
       </div>

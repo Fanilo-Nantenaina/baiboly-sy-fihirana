@@ -15,13 +15,17 @@ export const slotId = (section: number, slot: number) => `${section}.${slot}`;
 export const isSung = ({ readings }: LiturgySlot) => !readings;
 
 /** Ordre d’un culte dont l’app n’a pas la liturgie : les chants, puis les lectures. */
-export function plainOrder(readings: NamedReading[], choices: HymnChoices): OrderedSection[] {
+export function plainOrder(
+  readings: NamedReading[],
+  choices: HymnChoices,
+  titles: { hymns: string; readings: string },
+): OrderedSection[] {
   const last = Object.keys(choices).map((id) => Number(id.split(".")[1]));
   const places = Math.max(-1, ...last) + 2;
   const texts = [{ at: 0, readings: readings.map(({ kind }) => kind) }];
   return ordered([
-    { title: "Hira", steps: [], slots: Array.from({ length: places }, () => ({ at: 0 })) },
-    { title: "Vakiteny", steps: [], slots: texts },
+    { title: titles.hymns, steps: [], slots: Array.from({ length: places }, () => ({ at: 0 })) },
+    { title: titles.readings, steps: [], slots: texts },
   ]);
 }
 

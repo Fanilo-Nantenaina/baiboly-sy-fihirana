@@ -2,11 +2,11 @@ import { useAnnotations } from "../annotations/store";
 import { toInputDate } from "../calendar";
 import { useChurch } from "../church/store";
 import { useNextSunday } from "../church/useNextSunday";
-import { outline } from "../plan/model";
+import { useWords } from "../language/store";
+import { planOutline } from "../language/plan";
 import { usePlan } from "../plan/store";
 import { useShelf } from "../shelf/store";
 import { useUpdates } from "../updates/store";
-import { formatDay } from "../../domain/dates";
 import { APP_VERSION, HAS_UPDATES } from "../../infrastructure/updates";
 import type { Location, MenuEntry } from "./model";
 
@@ -26,6 +26,8 @@ const page = (page: MenuEntry): Location => ({ tab: "menu", page });
 
 /** Tout ce qui n’a pas son onglet, dans l’ordre où l’on s’en sert ; les réglages et l’app elle-même ferment la marche. */
 export function useMenu(): MenuItem[] {
+  const words = useWords();
+  const { pages } = words;
   const { profile } = useChurch();
   const { plan } = usePlan();
   const { favorites, history, collections } = useShelf();
@@ -36,8 +38,8 @@ export function useMenu(): MenuItem[] {
     ? [
         {
           id: "service",
-          title: "Hanaraka ny fotoam-pivavahana",
-          detail: `${celebration.name} · ${formatDay(celebration.date)}`,
+          title: pages.service,
+          detail: `${celebration.name} · ${words.dates.day(celebration.date)}`,
           to: { tab: "sunday", service: toInputDate(celebration.date) },
         },
       ]
@@ -45,23 +47,23 @@ export function useMenu(): MenuItem[] {
   const rites = (profile.rites ?? []).map(({ id, title }): MenuItem => ({
     id: "rite",
     title,
-    detail: `Fandaharana ${profile.short}`,
+    detail: pages.order(profile.short),
     to: { tab: "menu", rite: id },
   }));
   const lectionary: MenuItem = {
     id: "lectionary",
-    title: `${profile.lectionary.title} manontolo`,
+    title: pages.wholeYear(profile.lectionary.title),
     to: page("lectionary"),
   };
   const prayers: MenuItem = {
     id: "prayers",
-    title: "Vavaka sy fanekem-pinoana",
+    title: pages.prayers,
     to: page("prayers"),
   };
   const update: MenuItem = {
     id: "update",
-    title: "Fanavaozana",
-    detail: release ? `Kinova ${release.version}` : `Kinova ${APP_VERSION}`,
+    title: pages.update,
+    detail: words.updates.version(release?.version ?? APP_VERSION),
     news: release !== null,
     to: page("update"),
   };
@@ -72,26 +74,31 @@ export function useMenu(): MenuItem[] {
     ...rites,
     {
       id: "plan",
-      title: "Drafitra famakiana",
-      detail: outline(plan),
+      title: pages.plan,
+      detail: planOutline(plan, words.plan),
       progress: plan ? plan.done / plan.steps.length : undefined,
       to: page("plan"),
     },
     {
       id: "history",
-      title: "Vao novakina",
+      title: pages.history,
       detail: history[0]?.label,
       to: page("history"),
     },
-    { id: "favorites", title: "Ankafiziko", count: favorites.length, to: page("favorites") },
-    { id: "collections", title: "Lisitra", count: collections.length, to: page("collections") },
-    { id: "annotations", title: "Marika", count: verses.length, to: page("annotations") },
-    { id: "settings", title: "Fikirana", detail: profile.short, to: page("settings") },
+    { id: "favorites", title: pages.favorites, count: favorites.length, to: page("favorites") },
+    {
+      id: "collections",
+      title: pages.collections,
+      count: collections.length,
+      to: page("collections"),
+    },
+    { id: "annotations", title: pages.marks, count: verses.length, to: page("annotations") },
+    { id: "settings", title: pages.settings, detail: profile.short, to: page("settings") },
     ...(HAS_UPDATES ? [update] : []),
     {
       id: "about",
-      title: "Momba ny app",
-      detail: "Loharano, alalana, tsiambaratelo ary fepetra",
+      title: pages.about,
+      detail: pages.aboutDetail,
       to: page("about"),
     },
   ];

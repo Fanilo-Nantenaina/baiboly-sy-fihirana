@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useState } from "react";
 import { useAnnotations } from "../../application/annotations/store";
 import { useAttempt } from "../../application/useAttempt";
@@ -16,6 +17,7 @@ interface AnnotationSheetProps {
 
 /** Toute fermeture garde la note écrite. */
 export function AnnotationSheet({ verses, open, onClose }: AnnotationSheetProps) {
+  const words = useWords();
   const { on, setColor, setNote } = useAnnotations();
   const attempt = useAttempt();
   const [draft, setDraft] = useState("");
@@ -31,23 +33,23 @@ export function AnnotationSheet({ verses, open, onClose }: AnnotationSheetProps)
       if (target && draft.trim() !== saved) await setNote(target, draft);
     };
     onClose();
-    void attempt(save(), "Tsy voatahiry ny marika.");
+    void attempt(save(), words.marks.notSaved);
   };
 
   return (
-    <Sheet title="Marika sy naoty" open={open} onClose={() => finish()}>
+    <Sheet title={words.pages.annotations} open={open} onClose={() => finish()}>
       <MarkPicker value={sharedColor(verses.map(on))} onPick={finish} />
       <label className="note-field">
-        <span>Naoty ho an’ny andininy {target?.n}</span>
+        <span>{words.marks.noteFor(target?.n)}</span>
         <TextArea
           rows={4}
           value={draft}
-          placeholder="Soratana eto ny hevitrao"
+          placeholder={words.marks.writeNote}
           onChange={(event) => setDraft(event.target.value)}
         />
       </label>
       <Button className="note-field__save" onClick={() => finish()}>
-        Tehirizina
+        {words.actions.save}
       </Button>
     </Sheet>
   );

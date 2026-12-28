@@ -1,3 +1,4 @@
+import { CONTENT_LANGUAGE } from "../../domain/language";
 import { useChurch } from "../../application/church/store";
 import type { ReadPrayer } from "../../domain/types";
 import { LinkedText } from "../molecules/LinkedText";
@@ -20,7 +21,7 @@ export function PrayerView({ prayer, onPeek }: PrayerViewProps) {
   const links =
     subtitle && REFERENCE.test(subtitle) ? [{ at: 0, len: subtitle.length, query: subtitle }] : [];
   return (
-    <article className="prayer">
+    <article className="prayer" lang={CONTENT_LANGUAGE}>
       <TitleBadge
         part={short}
         section={group}

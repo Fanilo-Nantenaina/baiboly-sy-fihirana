@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useRef, useState } from "react";
 import { useSettings } from "../../application/settings/store";
 import { useSharing } from "../../application/useSharing";
@@ -6,7 +7,7 @@ import { IMAGE_STYLES, imageColors, type ImageStyle } from "../../application/ve
 import type { Quote } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";
-import { SegmentedControl } from "../molecules/SegmentedControl";
+import { SegmentedControl, segmentsOf } from "../molecules/SegmentedControl";
 import { Sheet } from "../molecules/Sheet";
 
 const SIGNATURE = "Baiboly sy Fihirana";
@@ -19,6 +20,7 @@ interface ShareVerseSheetProps {
 
 /** Envoi d’un verset, en image aux couleurs de l’app ou en simple texte. */
 export function ShareVerseSheet({ quote, onClose }: ShareVerseSheetProps) {
+  const { sharing } = useWords();
   const { palette } = useSettings().settings.appearance;
   const { share, shareImage } = useSharing();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -53,26 +55,26 @@ export function ShareVerseSheet({ quote, onClose }: ShareVerseSheetProps) {
           aria-label={quote?.lines.join(" ")}
         />
         <SegmentedControl
-          label="Lokon’ny sary"
-          segments={IMAGE_STYLES}
+          label={sharing.imageColors}
+          segments={segmentsOf(IMAGE_STYLES, sharing.imageStyles)}
           value={style}
           onChange={setStyle}
         />
       </div>
-      {!drawn && <Message>Lava loatra ireo andininy ireo ka tsy omby amin’ny sary iray.</Message>}
+      {!drawn && <Message>{sharing.tooLong}</Message>}
       <div className="verse-image__actions">
         {drawn && (
           <Button
             onClick={() => canvas.current && finish(shareImage(canvas.current, `${title}.png`))}
           >
-            Zaraina ny sary
+            {sharing.image}
           </Button>
         )}
         <Button
           variant="chip"
           onClick={() => quote && finish(share(Promise.resolve({ title, text: quote.text })))}
         >
-          Zaraina ny soratra
+          {sharing.text}
         </Button>
       </div>
     </Sheet>

@@ -1,6 +1,6 @@
 //! Lectures de la messe, en trois années A, B et C.
 
-use super::{DayReadings, Direction, Lectionary, NamedReading, SeriesSetting};
+use super::{CycleYear, DayReadings, Direction, Lectionary, NamedReading, SeriesSetting};
 use crate::calendar::{Date, roman};
 use serde::{Deserialize, Serialize};
 
@@ -21,13 +21,13 @@ impl RomanLectionary {
     }
 }
 
-fn label(year: usize) -> String {
-    format!("Taona {}", roman::YEARS[year])
+fn letter(year: usize) -> Option<CycleYear> {
+    Some(CycleYear::Letter(roman::YEARS[year]))
 }
 
 impl Lectionary for RomanLectionary {
-    fn cycle(&self, liturgical_year: i32, _: Option<SeriesSetting>) -> Option<String> {
-        Some(label(roman::year(liturgical_year)))
+    fn cycle(&self, liturgical_year: i32, _: Option<SeriesSetting>) -> Option<CycleYear> {
+        letter(roman::year(liturgical_year))
     }
 
     fn nearest(&self, from: Date, direction: Direction, _: SeriesSetting) -> DayReadings {
@@ -38,7 +38,8 @@ impl Lectionary for RomanLectionary {
         let year = roman::year(celebration.liturgical_year);
         let day = self.days.iter().find(|day| day.name == celebration.name);
         DayReadings {
-            theme: Some(label(year)),
+            theme: None,
+            cycle: letter(year),
             series: 1,
             readings: day.map(|day| day.years[year].clone()).unwrap_or_default(),
             notes: Vec::new(),
@@ -81,14 +82,14 @@ mod tests {
             };
             let day = lectionary.nearest(Date::new(y, m, d), Direction::Forward, setting);
             (
-                day.theme.unwrap(),
+                day.cycle.unwrap(),
                 day.readings[0].reading.reference.clone(),
             )
         };
-        assert_eq!(first(2026, 11, 24), ("Taona B".into(), "b".into()));
+        assert_eq!(first(2026, 11, 24), (CycleYear::Letter('B'), "b".into()));
         assert_eq!(
             first(2026, 12, 25),
-            ("Taona B".into(), "Jaona 1:1-18".into())
+            (CycleYear::Letter('B'), "Jaona 1:1-18".into())
         );
     }
 }

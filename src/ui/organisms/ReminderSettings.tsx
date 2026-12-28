@@ -1,36 +1,34 @@
+import { useWords } from "../../application/language/store";
 import { useReminders } from "../../application/settings/useReminders";
 import type { ReminderHours } from "../../domain/types";
 import { Heading } from "../atoms/Heading";
 import { SegmentedControl } from "../molecules/SegmentedControl";
 import { SettingRow } from "../molecules/SettingRow";
 
-const REMINDERS: { key: keyof ReminderHours; title: string; detail: string; hours: number[] }[] = [
+const REMINDERS: { key: keyof ReminderHours; hours: number[] }[] = [
   {
     key: "eve",
-    title: "Vakiteny ho an’ny ampitso",
-    detail: "Ny hariva mialoha ny Alahady sy ny fety",
     hours: [16, 18, 19, 20],
   },
   {
     key: "verse",
-    title: "Andinin-teny androany",
-    detail: "Isan’andro",
     hours: [5, 6, 7, 12],
   },
 ];
 
 export function ReminderSettings() {
+  const { reminders: words } = useWords();
   const { reminders, choose } = useReminders();
   return (
     <section className="settings-group">
-      <Heading level={3}>Fampahatsiahivana</Heading>
-      {REMINDERS.map(({ key, title, detail, hours }) => (
-        <SettingRow key={key} title={title} detail={detail} stacked>
+      <Heading level={3}>{words.title}</Heading>
+      {REMINDERS.map(({ key, hours }) => (
+        <SettingRow key={key} {...words.kinds[key]} stacked>
           <SegmentedControl<number | null>
-            label={title}
+            label={words.kinds[key].title}
             segments={[
-              { value: null, label: "Tsia" },
-              ...hours.map((hour) => ({ value: hour, label: `${hour} ora` })),
+              { value: null, label: words.none },
+              ...hours.map((hour) => ({ value: hour, label: words.hour(hour) })),
             ]}
             value={reminders[key]}
             onChange={(hour) => void choose(key, hour)}

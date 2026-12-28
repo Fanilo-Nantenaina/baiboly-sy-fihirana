@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useShelf } from "../../application/shelf/store";
 import type { Entry } from "../../domain/types";
 import { Icon } from "../atoms/Icon";
@@ -9,13 +10,14 @@ interface FavoriteButtonProps {
 }
 
 export function FavoriteButton({ entry, floating = false }: FavoriteButtonProps) {
+  const { pages, favorites } = useWords();
   const { isFavorite, toggleFavorite } = useShelf();
   const favorite = isFavorite(entry);
   return (
     <button
       type="button"
       className={floating ? "favorite favorite--floating" : "favorite"}
-      aria-label={floating ? "Ankafiziko" : `Ankafiziko : ${entry.label}`}
+      aria-label={floating ? pages.favorites : favorites.entry(entry.label)}
       aria-pressed={favorite}
       onClick={() => toggleFavorite(entry)}
     >

@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { Scene } from "../art/Scene";
 import { Stroke } from "../art/Stroke";
 
@@ -17,6 +18,7 @@ const FLIGHTS: [string, number, number, number, number][] = [
 
 /** Ouverture de l’app : le livre s’éclaire, le jour se lève sur les Hautes Terres, le nom s’écrit. */
 export function Overture() {
+  const { overture } = useWords();
   return (
     <div className="overture" aria-hidden>
       <div className="overture__ground" />
@@ -46,7 +48,7 @@ export function Overture() {
       <div className="overture__words">
         <span className="overture__name">Baiboly sy Fihirana</span>
         <Stroke shape="brush" />
-        <span className="overture__verse">Fanilon’ny tongotro ny teninao</span>
+        <span className="overture__verse">{overture}</span>
       </div>
     </div>
   );

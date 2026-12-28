@@ -1,3 +1,4 @@
+import { useLanguage, useWords } from "../../application/language/store";
 import { noteLines, type Release } from "../../domain/release";
 import { APP_VERSION } from "../../application/platform";
 import { ContentCard } from "../atoms/ContentCard";
@@ -6,21 +7,19 @@ import { TitleBadge } from "../molecules/TitleBadge";
 import { UpdateAction } from "../molecules/UpdateAction";
 
 export function ReleaseView({ release }: { release: Release }) {
-  const news = noteLines(release.notes);
+  const { updates } = useWords();
+  const news = noteLines(release.notes, useLanguage());
   return (
     <>
       <TitleBadge
-        name="Kinova vaovao"
+        name={updates.newVersion}
         mark={release.version}
-        subtitle={`Ny anao izao : ${APP_VERSION}`}
+        subtitle={updates.yours(APP_VERSION)}
       />
       <UpdateAction release={release} />
-      <p className="note">
-        Misokatra ho azy eo amin’ny pejy nilaozanao ny app rehefa vita. Voatahiry avokoa ny
-        ankafiziko, ny lisitra, ny marika ary ny fikirana.
-      </p>
+      <p className="note">{updates.reopens}</p>
       {news.length > 0 && (
-        <ContentCard label="Inona no vaovao">
+        <ContentCard label={updates.news}>
           <NoteList notes={news} />
         </ContentCard>
       )}

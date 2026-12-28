@@ -1,6 +1,6 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { useBooks } from "../../application/content/texts";
-import { formatDate } from "../../domain/dates";
 import {
   CHAPTER_LIMITS,
   PACES,
@@ -16,7 +16,7 @@ import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";
 import { ConfirmButton } from "../molecules/ConfirmButton";
 import { RangeField } from "../molecules/RangeField";
-import { SegmentedControl } from "../molecules/SegmentedControl";
+import { SegmentedControl, segmentsOf } from "../molecules/SegmentedControl";
 import { SettingRow } from "../molecules/SettingRow";
 
 interface PlanFormProps {
@@ -25,9 +25,8 @@ interface PlanFormProps {
   onStart: (spec: PlanSpec) => void;
 }
 
-const START = "Atomboka";
-
 export function PlanForm({ replacing, onStart }: PlanFormProps) {
+  const { plan: words, dates } = useWords();
   const [scope, setScope] = useState<ScopeKind>("bible");
   const [book, setBook] = useState("MAT");
   const [pace, setPace] = useState<PaceKind>("year");
@@ -38,10 +37,10 @@ export function PlanForm({ replacing, onStart }: PlanFormProps) {
   const { steps = 0, verses_per_step = 0, finishes } = preview.data ?? {};
   return (
     <section className="plan-form">
-      <SettingRow title="Inona no hovakina ?" stacked>
+      <SettingRow title={words.scope} stacked>
         <SegmentedControl
-          label="Inona no hovakina ?"
-          segments={SCOPES}
+          label={words.scope}
+          segments={segmentsOf(SCOPES, words.scopes)}
           value={scope}
           onChange={(next) => {
             setScope(next);
@@ -51,7 +50,7 @@ export function PlanForm({ replacing, onStart }: PlanFormProps) {
         {scope === "book" && (
           <select
             className="text-input plan-form__book"
-            aria-label="Boky"
+            aria-label={words.book}
             value={book}
             onChange={(event) => setBook(event.target.value)}
           >
@@ -63,33 +62,38 @@ export function PlanForm({ replacing, onStart }: PlanFormProps) {
           </select>
         )}
       </SettingRow>
-      <SettingRow title="Hafiriana ?" stacked>
-        <SegmentedControl label="Hafiriana ?" segments={PACES} value={pace} onChange={setPace} />
+      <SettingRow title={words.pace} stacked>
+        <SegmentedControl
+          label={words.pace}
+          segments={segmentsOf(PACES, words.paces)}
+          value={pace}
+          onChange={setPace}
+        />
         {pace === "chapters" && (
           <RangeField
-            label="Toko isan’andro"
+            label={words.chaptersPerDay}
             value={chapters}
             {...CHAPTER_LIMITS}
-            format={(value) => `${value} toko`}
+            format={words.chapters}
             onChange={setChapters}
           />
         )}
       </SettingRow>
       {preview.error && <Message tone="error">{preview.error}</Message>}
       <p className="plan-form__preview" role="status">
-        <strong>{steps} andro</strong>, {verses_per_step} andininy eo ho eo isan’andro.
-        {finishes && ` Vita amin’ny ${formatDate(finishes)}, raha vakina isan’andro.`}
+        <strong>{words.days(steps)}</strong>, {words.versesPerDay(verses_per_step)}
+        {finishes && ` ${words.finishes(dates.date(finishes))}`}
       </p>
       {replacing ? (
         <ConfirmButton
           variant="primary"
-          label={START}
-          question="Tsindriana indray hanoloana ny drafitra ankehitriny"
+          label={words.start}
+          question={words.replaceSure}
           onConfirm={() => onStart(spec)}
         />
       ) : (
         <Button disabled={steps === 0} onClick={() => onStart(spec)}>
-          {START}
+          {words.start}
         </Button>
       )}
     </section>

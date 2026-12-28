@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import type { HitGroup, SearchResults as Results } from "../../domain/types";
 import { Heading } from "../atoms/Heading";
@@ -8,11 +9,7 @@ import { SegmentedControl } from "../molecules/SegmentedControl";
 
 type Filter = "all" | keyof Results;
 
-const GROUPS: { key: keyof Results; label: string }[] = [
-  { key: "hymns", label: "Fihirana" },
-  { key: "prayers", label: "Vavaka" },
-  { key: "verses", label: "Baiboly" },
-];
+const GROUPS: (keyof Results)[] = ["hymns", "prayers", "verses"];
 const PREVIEW = 10;
 
 function Snippet({ text }: { text: string }) {
@@ -31,11 +28,12 @@ interface GroupProps {
 }
 
 function Group({ label, group, limit, onOpen }: GroupProps) {
+  const { search } = useWords();
   if (group.total === 0) return null;
   const hits = group.hits.slice(0, limit);
   return (
     <section>
-      <Heading level={3} subtitle={`${hits.length} amin’ny ${group.total}`}>
+      <Heading level={3} subtitle={search.shown(hits.length, group.total)}>
         {label}
       </Heading>
       <ul className="list">
@@ -58,36 +56,42 @@ interface SearchResultsProps {
 }
 
 export function SearchResults({ results, onOpen }: SearchResultsProps) {
+  const { search, actions } = useWords();
   const [chosen, setFilter] = useState<Filter>("all");
-  const total = GROUPS.reduce((sum, { key }) => sum + results[key].total, 0);
+  const total = GROUPS.reduce((sum, key) => sum + results[key].total, 0);
   if (total === 0)
     return (
       <>
         <MissingTexts />
-        <Message>Tsy nahitana na inona na inona.</Message>
+        <Message>{search.nothing}</Message>
       </>
     );
-  const found = GROUPS.filter(({ key }) => results[key].total > 0);
-  const filter = found.length > 1 ? chosen : found[0].key;
+  const found = GROUPS.filter((key) => results[key].total > 0);
+  const filter = found.length > 1 ? chosen : found[0];
   const segments = [
-    { value: "all" as Filter, label: `Rehetra (${total})` },
-    ...found.map(({ key, label }) => ({
+    { value: "all" as Filter, label: `${search.all} (${total})` },
+    ...found.map((key) => ({
       value: key as Filter,
-      label: `${label} (${results[key].total})`,
+      label: `${search.groups[key]} (${results[key].total})`,
     })),
   ];
   return (
     <>
       <MissingTexts />
       {found.length > 1 && (
-        <SegmentedControl label="Sivana" segments={segments} value={filter} onChange={setFilter} />
+        <SegmentedControl
+          label={actions.filter}
+          segments={segments}
+          value={filter}
+          onChange={setFilter}
+        />
       )}
       {found
-        .filter(({ key }) => filter === "all" || filter === key)
-        .map(({ key, label }) => (
+        .filter((key) => filter === "all" || filter === key)
+        .map((key) => (
           <Group
             key={key}
-            label={label}
+            label={search.groups[key]}
             group={results[key]}
             limit={filter === "all" ? PREVIEW : results[key].hits.length}
             onOpen={onOpen}

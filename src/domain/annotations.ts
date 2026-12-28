@@ -1,18 +1,8 @@
 import type { AnnotatedVerse, Annotation, MarkColor, VerseId } from "./types";
 
-export const MARK_COLORS: { id: MarkColor; name: string }[] = [
-  { id: "yellow", name: "Mavo" },
-  { id: "green", name: "Maitso" },
-  { id: "blue", name: "Manga" },
-  { id: "pink", name: "Mavokely" },
-  { id: "violet", name: "Volomparasy" },
-];
+export const MARK_COLORS: MarkColor[] = ["yellow", "green", "blue", "pink", "violet"];
 
 export type AnnotationFilter = "all" | "notes" | MarkColor;
-
-export function colorName(color: MarkColor): string {
-  return MARK_COLORS.find(({ id }) => id === color)!.name;
-}
 
 export function verseKey({ book, chapter, n }: VerseId): string {
   return `${book}:${chapter}:${n}`;
@@ -32,7 +22,7 @@ export function filterAnnotations(
 
 /** Seuls les filtres qui donnent un résultat sont proposés. */
 export function availableFilters(verses: AnnotatedVerse[]): AnnotationFilter[] {
-  const candidates: AnnotationFilter[] = [...MARK_COLORS.map(({ id }) => id), "notes"];
+  const candidates: AnnotationFilter[] = [...MARK_COLORS, "notes"];
   return ["all", ...candidates.filter((f) => verses.some((verse) => matches(verse, f)))];
 }
 

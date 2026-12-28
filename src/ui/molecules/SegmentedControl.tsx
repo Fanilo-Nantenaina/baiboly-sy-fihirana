@@ -5,6 +5,12 @@ export interface Segment<T> {
   label: string;
 }
 
+/** Un segment par valeur, sous le nom que l’interface lui donne. */
+export const segmentsOf = <T extends string>(
+  values: readonly T[],
+  labels: Record<T, string>,
+): Segment<T>[] => values.map((value) => ({ value, label: labels[value] }));
+
 interface SegmentedControlProps<T> {
   label: string;
   segments: Segment<T>[];
@@ -25,7 +31,7 @@ export function SegmentedControl<T>({
       {index >= 0 && <i className="segmented__thumb" />}
       {segments.map((segment) => (
         <button
-          key={segment.label}
+          key={String(segment.value)}
           type="button"
           aria-pressed={segment.value === value}
           onClick={(event) => onChange(segment.value, event.currentTarget)}

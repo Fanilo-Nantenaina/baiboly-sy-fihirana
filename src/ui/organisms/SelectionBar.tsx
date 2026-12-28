@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { quote } from "../../application/content/texts";
 import type { Selection } from "../../application/useSelection";
@@ -10,6 +11,7 @@ import { AnnotationSheet } from "./AnnotationSheet";
 import { ShareVerseSheet } from "./ShareVerseSheet";
 
 export function SelectionBar({ selection }: { selection: Selection }) {
+  const { reader, bible, pages, actions } = useWords();
   const { copy } = useSharing();
   const [shared, setShared] = useState<Quote | null>(null);
   const { toggleFavorite } = useShelf();
@@ -21,30 +23,34 @@ export function SelectionBar({ selection }: { selection: Selection }) {
   return (
     <>
       <div className="selection-bar" data-visible={count > 0} inert={count === 0}>
-        <Button variant="ghost" aria-label="Esorina ny fifidianana" onClick={selection.clear}>
+        <Button variant="ghost" aria-label={reader.unselect} onClick={selection.clear}>
           <Icon name="close" />
         </Button>
         <span className="selection-bar__count" role="status">
-          {count > 0 && `${count} andininy`}
+          {count > 0 && bible.verses(count)}
         </span>
         <Button
           variant="ghost"
-          aria-label="Marika sy naoty"
+          aria-label={pages.annotations}
           onClick={() => annotate(selection.verses)}
         >
           <Icon name="marker" />
         </Button>
         <Button
           variant="ghost"
-          aria-label="Ampiana amin’ny ankafiziko"
+          aria-label={reader.addToFavorites}
           onClick={() => finish(quoted().then(({ entry }) => toggleFavorite(entry)))}
         >
           <Icon name="heart" />
         </Button>
-        <Button variant="ghost" aria-label="Adikaina" onClick={() => finish(copy(shareable()))}>
+        <Button variant="ghost" aria-label={actions.copy} onClick={() => finish(copy(shareable()))}>
           <Icon name="copy" />
         </Button>
-        <Button variant="ghost" aria-label="Zaraina" onClick={() => void quoted().then(setShared)}>
+        <Button
+          variant="ghost"
+          aria-label={actions.share}
+          onClick={() => void quoted().then(setShared)}
+        >
           <Icon name="share" />
         </Button>
       </div>

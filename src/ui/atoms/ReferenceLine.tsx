@@ -1,11 +1,13 @@
+import { useWords } from "../../application/language/store";
 import { Fragment } from "react";
 
-/** Références à la suite ; la ligne ne se coupe qu’entre deux d’entre elles. */
-export function ReferenceLine({ references }: { references: string[] }) {
-  return references.map((reference, index) => (
-    <Fragment key={`${index} ${reference}`}>
+/** Références à la suite, celles au choix réunies ; la ligne ne se coupe qu’entre deux textes. */
+export function ReferenceLine({ references }: { references: string[][] }) {
+  const { or } = useWords();
+  return references.map((choices, index) => (
+    <Fragment key={`${index} ${choices[0]}`}>
       {index > 0 && " · "}
-      <span className="unbroken">{reference}</span>
+      <span className="unbroken">{choices.join(` ${or} `)}</span>
     </Fragment>
   ));
 }

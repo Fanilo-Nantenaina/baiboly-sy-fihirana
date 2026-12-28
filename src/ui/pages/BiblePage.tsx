@@ -1,7 +1,8 @@
+import { planOutline } from "../../application/language/plan";
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { useBooks } from "../../application/content/texts";
 import { useNavigation, useTabLocation } from "../../application/navigation/store";
-import { outline } from "../../application/plan/model";
 import { usePlan } from "../../application/plan/store";
 import { useShelf } from "../../application/shelf/store";
 import { useKept } from "../../application/useKept";
@@ -23,6 +24,8 @@ import { ReaderPage } from "./ReaderPage";
 const RECENT = 4;
 
 export function BiblePage() {
+  const words = useWords();
+  const { bible } = words;
   const location = useTabLocation("bible");
   const { go } = useNavigation();
   const { data: books = [], error } = useBooks();
@@ -48,13 +51,13 @@ export function BiblePage() {
   };
   return (
     <Screen
-      title="Baiboly"
-      flourish="Fanilon’ny tongotro"
+      title={words.tabs.bible}
+      flourish={bible.flourish}
       toolbar={
         <div className="toolbar">
           <SearchBar
             value=""
-            placeholder="Boky, Jao 3:16, na teny"
+            placeholder={bible.placeholder}
             onChange={setDraft}
             onSubmit={submit}
           />
@@ -69,16 +72,16 @@ export function BiblePage() {
       ) : (
         <>
           <RecentChips
-            caption="Novakina farany"
-            empty="Mbola tsy nisy novakinao"
+            caption={bible.recent}
+            empty={bible.noRecent}
             items={recent.map((entry) => ({ entry, label: entry.label }))}
             onOpen={(entry) => go({ tab: "bible", query: entry.query })}
           />
           <ul className="list">
             <ListRow
               lead={<Icon name="plan" inked />}
-              title="Drafitra famakiana"
-              detail={outline(plan)}
+              title={words.pages.plan}
+              detail={planOutline(plan, words.plan)}
               onSelect={() => go({ tab: "menu", page: "plan" })}
             />
           </ul>
@@ -89,7 +92,7 @@ export function BiblePage() {
             onSelect={openBook}
           />
           <FavoriteList
-            title="Andinin-teny tiako"
+            title={bible.liked}
             entries={liked}
             onOpen={(position) => go({ tab: "bible", query: liked[position].query })}
           />

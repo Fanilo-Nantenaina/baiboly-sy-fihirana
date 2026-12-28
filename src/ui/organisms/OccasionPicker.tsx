@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { skippedNumbers } from "../../domain/liturgy";
 import type { LiturgySection, Occasion } from "../../domain/types";
 import { Landscape } from "../art/Landscape";
@@ -12,31 +13,35 @@ interface OccasionPickerProps {
 }
 
 const OCCASIONS = [
-  { value: "communion", icon: "communion", title: "Misy Fanasan’ny Tompo", short: "Misy Fanasana" },
-  { value: "no_communion", icon: "book", title: "Tsy misy Fanasana", short: "Tsy misy Fanasana" },
+  { value: "communion", icon: "communion" },
+  { value: "no_communion", icon: "book" },
 ] as const;
 
 /** Demande d’abord si la Sainte-Cène a lieu, puis laisse le choix modifiable en tête de page. */
 export function OccasionPicker({ sections, value, onChange }: OccasionPickerProps) {
+  const { service } = useWords();
   if (value) {
     return (
       <SegmentedControl
-        label="Fanasan’ny Tompo"
-        segments={OCCASIONS.map((occasion) => ({ value: occasion.value, label: occasion.short }))}
+        label={service.communion}
+        segments={OCCASIONS.map(({ value }) => ({
+          value,
+          label: service.occasions[value].short,
+        }))}
         value={value}
         onChange={onChange}
       />
     );
   }
-  const choices = OCCASIONS.map(({ value, icon, title }): Choice<Occasion> => {
+  const choices = OCCASIONS.map(({ value, icon }): Choice<Occasion> => {
     const skipped = skippedNumbers(sections, value);
-    const detail = skipped && `Dinganina ny fizarana ${skipped[0]} hatramin’ny ${skipped[1]}.`;
-    return { value, icon, title, detail };
+    const detail = skipped && service.skipped(...skipped);
+    return { value, icon, title: service.occasions[value].title, detail };
   });
   return (
     <>
-      <Message>Misy Fanasan’ny Tompo ve amin’ity fotoam-pivavahana ity ?</Message>
-      <ChoiceCards label="Fanasan’ny Tompo" choices={choices} value={value} onChange={onChange} />
+      <Message>{service.askCommunion}</Message>
+      <ChoiceCards label={service.communion} choices={choices} value={value} onChange={onChange} />
       <div className="empty">
         <Landscape />
       </div>

@@ -2,6 +2,7 @@ import { Component, type ReactNode } from "react";
 import { enter } from "../../application/appearance/entrance";
 import { wordsFor } from "../../application/failures";
 import { report } from "../../application/journal";
+import { currentWords } from "../../application/language/store";
 import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";
 
@@ -29,7 +30,7 @@ export class Boundary extends Component<{ children: ReactNode }, BoundaryState> 
     return (
       <main className="failure">
         <Message tone="error">{words}</Message>
-        <Button onClick={() => location.reload()}>Sokafana indray ny app</Button>
+        <Button onClick={() => location.reload()}>{currentWords().actions.reopenApp}</Button>
       </main>
     );
   }

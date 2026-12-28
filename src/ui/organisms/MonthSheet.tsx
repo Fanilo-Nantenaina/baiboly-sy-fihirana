@@ -1,7 +1,8 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useState } from "react";
 import { today } from "../../application/calendar";
 import { useMonth } from "../../application/church/readings";
-import { formatMonth, MONTHS, plusMonths, type Month } from "../../domain/dates";
+import { plusMonths, type Month } from "../../domain/dates";
 import type { CalendarDate } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -19,6 +20,7 @@ interface MonthSheetProps {
 
 /** Les dimanches et fêtes d’un mois d’un coup d’œil ; le titre mène aux autres mois. */
 export function MonthSheet({ open, date, onSelect, onClose }: MonthSheetProps) {
+  const { actions, dates, sunday } = useWords();
   const [shown, setShown] = useState<Month>(date);
   const [choosing, setChoosing] = useState(false);
   useEffect(() => {
@@ -36,21 +38,21 @@ export function MonthSheet({ open, date, onSelect, onClose }: MonthSheetProps) {
   const isShown = (day: CalendarDate) =>
     day.year === date.year && day.month === date.month && day.day === date.day;
   return (
-    <Sheet title="Alahady sy fety" open={open} onClose={onClose}>
+    <Sheet title={sunday.days} open={open} onClose={onClose}>
       <div className="month-bar">
-        <Button variant="ghost" aria-label="Teo aloha" onClick={() => walk(-1)}>
+        <Button variant="ghost" aria-label={actions.previous} onClick={() => walk(-1)}>
           <Icon name="back" />
         </Button>
         <Button variant="chip" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
-          {choosing ? year : formatMonth(shown)} <Icon name={choosing ? "up" : "down"} />
+          {choosing ? year : dates.month(shown)} <Icon name={choosing ? "up" : "down"} />
         </Button>
-        <Button variant="ghost" aria-label="Manaraka" onClick={() => walk(1)}>
+        <Button variant="ghost" aria-label={actions.next} onClick={() => walk(1)}>
           <Icon name="forward" />
         </Button>
       </div>
       {choosing ? (
         <div className="month-grid">
-          {MONTHS.map((name, index) => (
+          {dates.months.map((name, index) => (
             <Button
               key={name}
               variant="chip"
@@ -82,7 +84,7 @@ export function MonthSheet({ open, date, onSelect, onClose }: MonthSheetProps) {
         </ul>
       )}
       <Button variant="chip" className="button--wide" onClick={() => select(today())}>
-        Alahady ho avy
+        {sunday.next}
       </Button>
     </Sheet>
   );

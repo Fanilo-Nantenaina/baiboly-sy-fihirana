@@ -1,3 +1,4 @@
+import { CONTENT_LANGUAGE } from "../../domain/language";
 import { Fragment, type ReactNode } from "react";
 import type { LiturgySlot, Profile } from "../../domain/types";
 import { slotId, type OrderedSection } from "../../domain/worship";
@@ -20,7 +21,7 @@ interface OrderOfServiceProps {
 export function OrderOfService(props: OrderOfServiceProps) {
   const { title, subtitle, sections, voices, onPlace, onPeek, renderSlot } = props;
   return (
-    <article className="liturgy reader__page" data-from="fade">
+    <article className="liturgy reader__page" data-from="fade" lang={CONTENT_LANGUAGE}>
       <TitleBadge name={title} subtitle={subtitle} />
       {sections.map(({ id, title, steps, slots = [] }) => {
         const slotsAt = (at: number) =>

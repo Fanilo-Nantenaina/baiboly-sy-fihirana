@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useState } from "react";
 import { useChurch } from "../../application/church/store";
 import { useHymnIndex } from "../../application/content/texts";
@@ -17,7 +18,8 @@ interface HymnPadProps {
 }
 
 /** Pavé d’une main : un chant, ou tous ceux du tableau ajoutés un à un. */
-export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
+export function HymnPad({ hymnal, action, onOpen }: HymnPadProps) {
+  const { hymns, actions } = useWords();
   const [main] = useChurch().profile.hymnals;
   const index = useHymnIndex(hymnal.id).data ?? [];
   const [digits, setDigits] = useState("");
@@ -40,7 +42,7 @@ export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
   return (
     <section className="hymn-pad">
       <ChosenChips
-        label="Hira voafidy"
+        label={hymns.chosen}
         items={board.items.map((query) => query.replace(`${main} `, ""))}
         onRemove={board.remove}
       />
@@ -52,15 +54,15 @@ export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
       >
         <span className="hymn-pad__number">{digits || <Icon name="music" inked />}</span>
         <span className="hymn-pad__line" aria-live="polite">
-          {hymn?.first_line ?? (waiting > 0 ? `${waiting} hira voafidy` : hymnal.name)}
+          {hymn?.first_line ?? (waiting > 0 ? hymns.waiting(waiting) : hymnal.name)}
         </span>
         <span className="hymn-pad__open">
-          <Icon name="forward" label={action} />
+          <Icon name="forward" label={action ?? actions.open} />
         </span>
       </button>
       {hymn && onPage.length > 1 && (
         <SegmentedControl
-          label="Hira ao amin’ity pejy ity"
+          label={hymns.onPage}
           segments={onPage.map(({ mark }) => ({ value: mark, label: mark }))}
           value={hymn.mark}
           onChange={setPicked}
@@ -79,7 +81,7 @@ export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
         ))}
         <Button
           variant="chip"
-          aria-label="Fafana ny tarehimarika"
+          aria-label={hymns.eraseDigit}
           disabled={!digits}
           onClick={() => setDigits(digits.slice(0, -1))}
         >
@@ -92,7 +94,7 @@ export function HymnPad({ hymnal, action = "Sokafana", onOpen }: HymnPadProps) {
         >
           0
         </Button>
-        <Button variant="chip" aria-label="Ampiana hira hafa" disabled={!hymn} onClick={add}>
+        <Button variant="chip" aria-label={hymns.addAnother} disabled={!hymn} onClick={add}>
           <Icon name="add" />
         </Button>
       </div>

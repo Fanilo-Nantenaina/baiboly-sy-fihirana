@@ -8,6 +8,7 @@ import { SHELL_CACHE, type Site } from "../shared/site";
 import { follow, say, showProgress } from "./progress";
 import { keepSite, renew } from "./keeping";
 import { countVisit } from "./visit";
+import { words } from "./words";
 
 declare const SITE: Site;
 
@@ -148,6 +149,6 @@ const kept = Boolean(navigator.serviceWorker?.controller);
   },
   (error: unknown) => {
     console.error(error);
-    say("Tsy mandeha amin’ity navigateur ity ny app. Ilaina ny kinova vaovao kokoa.");
+    say(words.unsupported);
   },
 );

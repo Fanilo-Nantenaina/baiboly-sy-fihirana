@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { prefersStillness } from "../../application/appearance/reveal";
 
@@ -12,6 +13,7 @@ interface CarouselProps {
 
 /** Pages que l’on fait glisser du doigt, ou par les points ; la hauteur suit celle que l’on voit. */
 export function Carousel({ label, pages, current, onChange }: CarouselProps) {
+  const { start } = useWords();
   const track = useRef<HTMLDivElement>(null);
   const settling = useRef(0);
   const [height, setHeight] = useState<number>();
@@ -59,7 +61,7 @@ export function Carousel({ label, pages, current, onChange }: CarouselProps) {
               key={id}
               type="button"
               className="carousel__dot"
-              aria-label={`Pejy ${index + 1} amin’ny ${pages.length}`}
+              aria-label={start.page(index + 1, pages.length)}
               aria-current={index === current ? "step" : undefined}
               onClick={() => onChange(index)}
             />

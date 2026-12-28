@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState, type ReactNode } from "react";
 import type { Entry } from "../../domain/types";
 import { Button } from "../atoms/Button";
@@ -13,6 +14,7 @@ interface EntryListProps {
 }
 
 export function EntryList({ title, entries, preview = 5, action, onOpen }: EntryListProps) {
+  const { actions } = useWords();
   const [expanded, setExpanded] = useState(false);
   if (entries.length === 0) return null;
   const visible = expanded ? entries : entries.slice(0, preview);
@@ -34,7 +36,7 @@ export function EntryList({ title, entries, preview = 5, action, onOpen }: Entry
       </ul>
       {entries.length > preview && (
         <Button variant="ghost" onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Ahena" : `Aseho avokoa (${entries.length})`}
+          {expanded ? actions.showLess : actions.showAll(entries.length)}
         </Button>
       )}
     </section>

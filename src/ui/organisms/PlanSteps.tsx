@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import type { NumberedStep } from "../../application/plan/model";
 import { Button } from "../atoms/Button";
@@ -14,6 +15,7 @@ interface PlanStepsProps {
 }
 
 export function PlanSteps({ title, steps, preview, onOpen, onMark }: PlanStepsProps) {
+  const { actions, bible, plan } = useWords();
   const [expanded, setExpanded] = useState(false);
   if (steps.length === 0) return null;
   const visible = expanded ? steps : steps.slice(0, preview);
@@ -26,11 +28,11 @@ export function PlanSteps({ title, steps, preview, onOpen, onMark }: PlanStepsPr
             key={step.index}
             lead={step.index + 1}
             title={step.query}
-            detail={`${step.verses} andininy`}
+            detail={bible.verses(step.verses)}
             onSelect={() => onOpen(step)}
             trailing={
               <CheckButton
-                label={`Voavaky : ${step.query}`}
+                label={plan.readStep(step.query)}
                 checked={step.done}
                 onChange={(done) => onMark(step, done)}
               />
@@ -40,7 +42,7 @@ export function PlanSteps({ title, steps, preview, onOpen, onMark }: PlanStepsPr
       </ul>
       {steps.length > preview && (
         <Button variant="ghost" onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Ahena" : `Aseho avokoa (${steps.length})`}
+          {expanded ? actions.showLess : actions.showAll(steps.length)}
         </Button>
       )}
     </section>

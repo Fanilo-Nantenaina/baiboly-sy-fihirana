@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useNavigation } from "../../application/navigation/store";
 import { useShelf } from "../../application/shelf/store";
 import { kindOf, type EntryKind } from "../../domain/entryKind";
@@ -6,17 +7,19 @@ import { EmptyState } from "../molecules/EmptyState";
 import { FavoriteList } from "../organisms/FavoriteList";
 import { Screen } from "../templates/Screen";
 
-const GROUPS: { kind: EntryKind; title: string }[] = [
-  { kind: "hymn", title: "Hira tiako" },
-  { kind: "passage", title: "Andinin-teny tiako" },
-  { kind: "prayer", title: "Vavaka tiako" },
-];
+const KINDS: EntryKind[] = ["hymn", "passage", "prayer"];
 
 export function FavoritesPage() {
+  const { favorites: words, pages, hymns, bible } = useWords();
   const { go, up } = useNavigation();
   const { favorites } = useShelf();
-  const groups = GROUPS.map(({ kind, title }) => ({
-    title,
+  const titles: Record<EntryKind, string> = {
+    hymn: hymns.liked,
+    passage: bible.liked,
+    prayer: words.prayers,
+  };
+  const groups = KINDS.map((kind) => ({
+    title: titles[kind],
     entries: favorites.filter((entry) => kindOf(entry) === kind),
   }));
   const read = (entries: Entry[], position: number) =>
@@ -24,15 +27,11 @@ export function FavoritesPage() {
       tab: "menu",
       page: "favorites",
       query: entries[position].query,
-      sequence: { title: "Ankafiziko", entries, position },
+      sequence: { title: pages.favorites, entries, position },
     });
   return (
-    <Screen title="Ankafiziko" onBack={up} scrollKey="favorites">
-      {favorites.length === 0 && (
-        <EmptyState words="Ho an’ny fonao">
-          Tsindriana ny fo eo am-pamakiana, dia ho hita eto ny hira, ny andinin-teny na ny vavaka.
-        </EmptyState>
-      )}
+    <Screen title={pages.favorites} onBack={up} scrollKey="favorites">
+      {favorites.length === 0 && <EmptyState words={words.emptyWords}>{words.empty}</EmptyState>}
       {groups.map(({ title, entries }) => (
         <FavoriteList
           key={title}

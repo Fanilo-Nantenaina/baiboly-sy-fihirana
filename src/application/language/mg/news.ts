@@ -1,7 +1,12 @@
-import type { VersionNotes } from "../../domain/release";
+import type { VersionNotes } from "../../../domain/release";
 
-/** Nouveautés de chaque version, la dernière d’abord ; une version sans nouveauté n’y est pas. `scripts/release.ps1` les publie aussi sur GitHub. */
-export const VERSIONS: VersionNotes[] = [
+export const news: VersionNotes[] = [
+  {
+    version: "0.9.0",
+    notes: [
+      "Fiteny : azo atao amin’ny teny frantsay na anglisy ny app, amin’ny fisokafana voalohany na ao amin’ny Fikirana ; mijanona amin’ny teny malagasy ny soratra",
+    ],
+  },
   {
     version: "0.8.0",
     notes: [

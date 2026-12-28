@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { usePassages } from "../../application/content/texts";
 import type { Selection } from "../../application/useSelection";
 import type { NamedReading } from "../../domain/types";
@@ -18,6 +19,7 @@ interface ReadingTextProps {
 
 /** Lecture du jour en entier, à sa place dans le culte. */
 export function ReadingText(props: ReadingTextProps) {
+  const { reader } = useWords();
   const { choices, chosen, onChoose, selection, onPeek, onWhole } = props;
   const reading = choices.find(({ reference }) => reference === chosen) ?? choices[0];
   const { kind, label, reference, absent } = reading;
@@ -27,13 +29,13 @@ export function ReadingText(props: ReadingTextProps) {
       <h4 className="reading-title">{label ?? kind}</h4>
       {choices.length > 1 && (
         <SegmentedControl
-          label={`Teksta ho an’ny ${kind}`}
+          label={reader.textsFor(kind)}
           segments={choices.map(({ reference }) => ({ value: reference, label: reference }))}
           value={reference}
           onChange={onChoose}
         />
       )}
-      {absent && <Message>{reference} : tsy ao amin’ity Baiboly ity.</Message>}
+      {absent && <Message>{reader.absentText(reference)}</Message>}
       {passages.map((passage) => (
         <PassageView
           key={passage.label}

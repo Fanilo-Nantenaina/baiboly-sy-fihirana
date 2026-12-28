@@ -1,6 +1,8 @@
 import { prayerQuery } from "../domain/prayers";
 import type { Answer, Entry } from "../domain/types";
 import { api } from "../infrastructure/api";
+import type { Words } from "./language/catalogs";
+import { useWords } from "./language/store";
 import type { Location } from "./navigation/model";
 import { useAsync } from "./useAsync";
 
@@ -20,11 +22,15 @@ function shortLabel({ label }: Entry): string {
   return label.replace(/^(Fihirana|Hira) /, "");
 }
 
-async function load(location: Location, answer: Answer): Promise<Neighborhood | null> {
+async function load(
+  location: Location,
+  answer: Answer,
+  words: Words,
+): Promise<Neighborhood | null> {
   const { sequence, ...page } = location;
   if (sequence) {
     return {
-      title: sequence.title ?? "Lisitra",
+      title: sequence.title ?? words.pages.collections,
       items: sequence.entries.map((entry, position) => ({
         label: shortLabel(entry),
         name: entry.label,
@@ -67,7 +73,7 @@ async function load(location: Location, answer: Answer): Promise<Neighborhood | 
     title: book.name,
     items: Array.from({ length: book.chapters }, (_, index) => index + 1).map((chapter) => ({
       label: String(chapter),
-      name: `Toko ${chapter}`,
+      name: words.bible.chapterShort(chapter),
       current: chapter === passage.chapter,
       target: {
         ...page,
@@ -81,9 +87,10 @@ async function load(location: Location, answer: Answer): Promise<Neighborhood | 
 }
 
 export function useNeighbors(location: Location, answer: Answer | undefined): Neighborhood | null {
+  const words = useWords();
   const neighborhood = useAsync(
-    () => (answer ? load(location, answer) : Promise.resolve(null)),
-    [answer],
+    () => (answer ? load(location, answer, words) : Promise.resolve(null)),
+    [answer, words],
   );
   return neighborhood.data ?? null;
 }

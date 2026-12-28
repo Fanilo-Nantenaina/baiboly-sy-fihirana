@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import type { CSSProperties, ReactNode } from "react";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -15,13 +16,14 @@ interface EditableRowProps {
 
 /** Ligne d’une liste que l’on ordonne. */
 export function EditableRow({ id, label, first, last, onShift, children }: EditableRowProps) {
+  const { actions } = useWords();
   const style = { "--row": `row-${id.replace(/\W/g, "-")}` } as CSSProperties;
   return (
     <li className="editable-row" style={style}>
       <span className="editable-row__label">{label}</span>
       <Button
         variant="ghost"
-        aria-label={`Akarina ny ${label}`}
+        aria-label={actions.raise(label)}
         disabled={first}
         onClick={() => onShift(-1)}
       >
@@ -29,7 +31,7 @@ export function EditableRow({ id, label, first, last, onShift, children }: Edita
       </Button>
       <Button
         variant="ghost"
-        aria-label={`Ampidinina ny ${label}`}
+        aria-label={actions.lower(label)}
         disabled={last}
         onClick={() => onShift(1)}
       >

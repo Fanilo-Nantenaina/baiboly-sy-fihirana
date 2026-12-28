@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { Fragment } from "react";
 import type { NamedReading } from "../../domain/types";
 import { Button } from "../atoms/Button";
@@ -17,6 +18,7 @@ interface ReadingCardProps {
 }
 
 export function ReadingCard(props: ReadingCardProps) {
+  const { or, reader, hymns: words } = useWords();
   const { choices, proposed = [], onOpen, onOpenHymn, onOpenRange, onOpenProposed } = props;
   const { kind, label } = choices[0];
   const sung = choices.some(({ hymns, hymn_ranges = [] }) => hymns.length + hymn_ranges.length > 0);
@@ -24,11 +26,11 @@ export function ReadingCard(props: ReadingCardProps) {
     <ContentCard label={label ?? kind}>
       {choices.map(({ reference, absent }, choice) => (
         <Fragment key={reference}>
-          {choice > 0 && <span className="reading-card__or">na</span>}
+          {choice > 0 && <span className="reading-card__or">{or}</span>}
           {absent ? (
             <p className="reading-card__reference">
               {reference}
-              <small>Tsy ao amin’ity Baiboly ity</small>
+              <small>{reader.absent}</small>
             </p>
           ) : (
             <button
@@ -43,7 +45,7 @@ export function ReadingCard(props: ReadingCardProps) {
         </Fragment>
       ))}
       {sung && (
-        <div className="reading-card__hymns" role="group" aria-label="Hira">
+        <div className="reading-card__hymns" role="group" aria-label={words.hymn}>
           <Icon name="music" />
           {choices.map(({ reference, hymns, hymn_ranges = [] }, choice) => (
             <Fragment key={reference}>
@@ -51,7 +53,7 @@ export function ReadingCard(props: ReadingCardProps) {
                 <Button
                   key={first}
                   variant="chip"
-                  aria-label={`Hira ${first} ka hatramin’ny ${last}`}
+                  aria-label={words.range(first, last)}
                   onClick={() => onOpenRange(first, last)}
                 >
                   {first}-{last}
@@ -67,8 +69,8 @@ export function ReadingCard(props: ReadingCardProps) {
         </div>
       )}
       {proposed.length > 0 && (
-        <div className="proposals" role="group" aria-label="Hira mifanaraka">
-          <span className="proposals__caption">Hira mifanaraka</span>
+        <div className="proposals" role="group" aria-label={words.matching}>
+          <span className="proposals__caption">{words.matching}</span>
           {proposed.map((hymn, position) => (
             <Button key={hymn} variant="chip" onClick={() => onOpenProposed(position)}>
               {hymn}

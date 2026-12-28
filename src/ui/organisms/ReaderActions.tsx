@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { fullText } from "../../application/content/texts";
 import { TEXT_LIMITS } from "../../application/settings/model";
@@ -19,6 +20,7 @@ interface ReaderActionsProps {
 }
 
 export function ReaderActions({ entry, answer, onProject }: ReaderActionsProps) {
+  const { reader, actions, units } = useWords();
   const [sheet, setSheet] = useState<"closed" | "text" | "actions" | "collections">("closed");
   const { settings, update } = useSettings();
   const { copy, share } = useSharing();
@@ -26,9 +28,9 @@ export function ReaderActions({ entry, answer, onProject }: ReaderActionsProps) 
   const shareable = () => fullText(answer).then((text) => ({ title: entry.label, text }));
   const titles = {
     closed: entry.label,
-    text: "Soratra",
+    text: reader.text,
     actions: entry.label,
-    collections: "Ampiana amin’ny lisitra",
+    collections: reader.addToList,
   };
   const run = (action: () => void) => () => {
     close();
@@ -36,30 +38,30 @@ export function ReaderActions({ entry, answer, onProject }: ReaderActionsProps) 
   };
   return (
     <>
-      <Button variant="ghost" aria-label="Haben’ny soratra" onClick={() => setSheet("text")}>
+      <Button variant="ghost" aria-label={reader.textSize} onClick={() => setSheet("text")}>
         <Icon name="textSize" />
       </Button>
-      <Button variant="ghost" aria-label="Safidy hafa" onClick={() => setSheet("actions")}>
+      <Button variant="ghost" aria-label={reader.more} onClick={() => setSheet("actions")}>
         <Icon name="more" />
       </Button>
       <Sheet title={titles[sheet]} open={sheet !== "closed"} onClose={close}>
         {sheet === "text" && (
           <>
-            <SettingRow title="Habe" stacked>
+            <SettingRow title={reader.size} stacked>
               <RangeField
-                label="Haben’ny soratra"
+                label={reader.textSize}
                 value={settings.text.scale}
                 {...TEXT_LIMITS.scale}
-                format={(value) => `${Math.round(value * 100)} %`}
+                format={units.percent}
                 onChange={(scale) => update({ text: { scale } })}
               />
             </SettingRow>
-            <SettingRow title="Elanelana" stacked>
+            <SettingRow title={reader.spacing} stacked>
               <RangeField
-                label="Elanelan’ny andalana"
+                label={reader.lineSpacing}
                 value={settings.text.lineHeight}
                 {...TEXT_LIMITS.lineHeight}
-                format={(value) => value.toFixed(2)}
+                format={units.ratio}
                 onChange={(lineHeight) => update({ text: { lineHeight } })}
               />
             </SettingRow>
@@ -70,16 +72,16 @@ export function ReaderActions({ entry, answer, onProject }: ReaderActionsProps) 
           <>
             <ActionRow
               icon="list"
-              label="Ampiana amin’ny lisitra"
+              label={reader.addToList}
               onSelect={() => setSheet("collections")}
             />
-            <ActionRow icon="copy" label="Adikaina" onSelect={run(() => copy(shareable()))} />
-            <ActionRow icon="share" label="Zaraina" onSelect={run(() => share(shareable()))} />
+            <ActionRow icon="copy" label={actions.copy} onSelect={run(() => copy(shareable()))} />
             <ActionRow
-              icon="screen"
-              label="Aseho amin’ny efijery lehibe"
-              onSelect={run(onProject)}
+              icon="share"
+              label={actions.share}
+              onSelect={run(() => share(shareable()))}
             />
+            <ActionRow icon="screen" label={reader.project} onSelect={run(onProject)} />
           </>
         )}
       </Sheet>

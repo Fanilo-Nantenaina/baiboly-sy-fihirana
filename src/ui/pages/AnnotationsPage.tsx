@@ -1,10 +1,11 @@
+import type { Words } from "../../application/language/catalogs";
+import { useWords } from "../../application/language/store";
 import { useMemo, useState } from "react";
 import { useAnnotations } from "../../application/annotations/store";
 import { useNavigation } from "../../application/navigation/store";
 import {
   availableFilters,
   byBook,
-  colorName,
   filterAnnotations,
   type AnnotationFilter,
 } from "../../domain/annotations";
@@ -16,23 +17,24 @@ import { FilterStrip } from "../molecules/FilterStrip";
 import { ListRow } from "../molecules/ListRow";
 import { Screen } from "../templates/Screen";
 
-function filterContent(filter: AnnotationFilter) {
-  if (filter === "all") return "Rehetra";
+function filterContent(filter: AnnotationFilter, marks: Words["marks"]) {
+  if (filter === "all") return marks.all;
   if (filter === "notes") {
     return (
       <>
-        <Icon name="note" /> Naoty
+        <Icon name="note" /> {marks.notes}
       </>
     );
   }
   return (
     <>
-      <MarkDot color={filter} /> {colorName(filter)}
+      <MarkDot color={filter} /> {marks.colors[filter]}
     </>
   );
 }
 
 export function AnnotationsPage() {
+  const { pages, marks, actions } = useWords();
   const { go, up } = useNavigation();
   const { verses } = useAnnotations();
   const [chosen, setChosen] = useState<AnnotationFilter>("all");
@@ -41,23 +43,21 @@ export function AnnotationsPage() {
   const groups = useMemo(() => byBook(filterAnnotations(verses, filter)), [verses, filter]);
   return (
     <Screen
-      title="Marika sy naoty"
+      title={pages.annotations}
       onBack={up}
       scrollKey={`annotations-${filter}`}
       toolbar={
         filters.length > 2 && (
           <FilterStrip
-            label="Sivana"
-            options={filters.map((value) => ({ value, content: filterContent(value) }))}
+            label={actions.filter}
+            options={filters.map((value) => ({ value, content: filterContent(value, marks) }))}
             value={filter}
             onChange={setChosen}
           />
         )
       }
     >
-      {verses.length === 0 && (
-        <EmptyState words="Ho tadidy">Tsy mbola misy andininy voamarika.</EmptyState>
-      )}
+      {verses.length === 0 && <EmptyState words={marks.emptyWords}>{marks.empty}</EmptyState>}
       <div key={filter} className="annotations">
         {groups.map(({ book, verses }) => (
           <section key={book}>

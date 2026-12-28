@@ -1,3 +1,5 @@
+import { CONTENT_LANGUAGE } from "../../domain/language";
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { useDailyVerse } from "../../application/content/suggestions";
 import { verseLocation } from "../../application/navigation/verse";
@@ -11,19 +13,25 @@ import { ShareVerseSheet } from "./ShareVerseSheet";
 
 /** Verset du jour, à lire d’un regard, à ouvrir dans son chapitre ou à envoyer. */
 export function DailyVerse() {
+  const { home, actions } = useWords();
   const { go } = useNavigation();
   const verse = useDailyVerse();
   const [shared, setShared] = useState<Quote | null>(null);
   if (!verse) return null;
   const { entry, lines } = verse;
   return (
-    <section className="daily-verse" aria-label="Andinin-teny androany">
+    <section className="daily-verse" aria-label={home.blocks.verse}>
       <button type="button" className="daily-verse__text" onClick={() => go(verseLocation(entry))}>
         <span className="daily-verse__caption">
-          Andinin-teny androany <Stroke shape="spark" />
+          {home.blocks.verse} <Stroke shape="spark" />
         </span>
         {lines.map((line, index) => (
-          <span key={index} className="daily-verse__line" data-poem={lines.length > 1}>
+          <span
+            key={index}
+            className="daily-verse__line"
+            lang={CONTENT_LANGUAGE}
+            data-poem={lines.length > 1}
+          >
             {line}
           </span>
         ))}
@@ -35,7 +43,7 @@ export function DailyVerse() {
           <Stroke shape="wave" />
         </strong>
         <FavoriteButton entry={entry} />
-        <Button variant="ghost" aria-label="Zaraina" onClick={() => setShared(verse)}>
+        <Button variant="ghost" aria-label={actions.share} onClick={() => setShared(verse)}>
           <Icon name="share" />
         </Button>
       </div>

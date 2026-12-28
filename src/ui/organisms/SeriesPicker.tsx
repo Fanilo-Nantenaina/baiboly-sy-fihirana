@@ -1,4 +1,4 @@
-import { seriesLabel } from "../../domain/series";
+import { useWords } from "../../application/language/store";
 import type { SeriesSetting } from "../../domain/types";
 import { SegmentedControl } from "../molecules/SegmentedControl";
 
@@ -11,10 +11,11 @@ interface SeriesPickerProps {
 }
 
 export function SeriesPicker({ liturgicalYear, groups, value, onChange }: SeriesPickerProps) {
+  const { sunday } = useWords();
   return (
     <SegmentedControl
-      label="Andiany perikopa"
-      segments={groups.map((group) => ({ value: group[0], label: seriesLabel(group) }))}
+      label={sunday.seriesTitle}
+      segments={groups.map((group) => ({ value: group[0], label: sunday.series(group) }))}
       value={groups.find((group) => value !== null && group.includes(value))?.[0] ?? 0}
       onChange={(series) => onChange({ liturgical_year: liturgicalYear, series })}
     />

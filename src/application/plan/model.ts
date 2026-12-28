@@ -3,21 +3,11 @@ import type { Location } from "../navigation/model";
 
 export type ScopeKind = "bible" | "OT" | "NT" | "book";
 
-export const SCOPES: { value: ScopeKind; label: string }[] = [
-  { value: "bible", label: "Manontolo" },
-  { value: "OT", label: "Taloha" },
-  { value: "NT", label: "Vaovao" },
-  { value: "book", label: "Boky iray" },
-];
+export const SCOPES: ScopeKind[] = ["bible", "OT", "NT", "book"];
 
 export type PaceKind = "year" | "half" | "quarter" | "chapters";
 
-export const PACES: { value: PaceKind; label: string }[] = [
-  { value: "year", label: "1 taona" },
-  { value: "half", label: "6 volana" },
-  { value: "quarter", label: "3 volana" },
-  { value: "chapters", label: "Toko" },
-];
+export const PACES: PaceKind[] = ["year", "half", "quarter", "chapters"];
 
 const DAYS = { year: 365, half: 182, quarter: 91 };
 
@@ -51,7 +41,3 @@ export function nextUnread(plan: PlanProgress, after: number): NumberedStep | nu
 export function readingOf(step: PlanStep): Location {
   return { tab: "menu", page: "plan", query: step.query };
 }
-
-/** Avancement en une ligne, ou ce que le plan propose. */
-export const outline = (plan: PlanProgress | null) =>
-  plan ? `${plan.title} · ${plan.done} / ${plan.steps.length}` : "Vakiana tsikelikely ny Baiboly";

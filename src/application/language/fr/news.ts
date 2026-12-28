@@ -1,0 +1,43 @@
+import type { VersionNotes } from "../../../domain/release";
+
+export const news: VersionNotes[] = [
+  {
+    version: "0.9.0",
+    notes: [
+      "Langue : l’app se lit aussi en français et en anglais, au choix à la première ouverture ou dans les Réglages ; les textes restent en malgache",
+    ],
+  },
+  {
+    version: "0.8.0",
+    notes: [
+      "Église : la FLM, la FJKM ou l’Église catholique se choisit à la première ouverture",
+      "Nouveautés : montrées à l’ouverture d’une nouvelle version, qui est aussi annoncée dès qu’elle est disponible",
+      "Taille du texte : plus petite sur téléphone ; elle se règle avec deux doigts ou dans les Réglages",
+      "Liturgie : la partie en cours de lecture reste indiquée, jusqu’à la dernière",
+      "Sauvegarde : l’app prévient si un favori, une liste ou un surlignage n’est pas enregistré",
+      "Problèmes enregistrés : visibles dans « À propos », à partager si vous le voulez ; rien n’est envoyé tout seul",
+    ],
+  },
+  {
+    version: "0.7.0",
+    notes: [
+      "Nouvelle ouverture : le soleil se lève, les notes s’envolent et le nom de l’app s’écrit à la main",
+      "Cantiques à chaque place : à chaque « Hira » de la liturgie, l’app propose ceux qui conviennent",
+      "Lectures complètes : les textes et les cantiques de toute l’année, pour les trois Églises",
+      "Prières et confessions de foi : à chercher, garder, partager et afficher en grand écran",
+      "À propos : les sources, les autorisations, la confidentialité et les conditions",
+      "Recueils corrigés : l’ordre des strophes, et de nombreux mots mal écrits ou manquants",
+    ],
+  },
+  {
+    version: "0.6.0",
+    notes: [
+      "Nouvelle apparence : légère, sans bordures, avec des dessins et des mots à la main",
+      "Plus : les favoris, les listes, le plan, les surlignages et les réglages, depuis chaque page",
+      "Dernière position : chaque rubrique se rouvre là où elle a été quittée",
+      "Évangile et prédication : chacun a ses versets, et l’Évangile se choisit",
+      "Grand écran : texte à gauche, toutes les strophes à la même taille",
+      "Mises à jour : un seul geste télécharge, installe et rouvre l’app",
+    ],
+  },
+];

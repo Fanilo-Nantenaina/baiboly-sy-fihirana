@@ -7,7 +7,7 @@ use serde::Serialize;
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct DayOutline {
     pub celebration: Celebration,
-    pub readings: Vec<String>,
+    pub readings: Vec<Vec<String>>,
 }
 
 pub fn outline(

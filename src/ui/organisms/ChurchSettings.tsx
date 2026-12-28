@@ -1,5 +1,5 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
-import { formatDate } from "../../domain/dates";
 import { useChurch } from "../../application/church/store";
 import { useSeries } from "../../application/church/useSeries";
 import { useSettings } from "../../application/settings/store";
@@ -10,20 +10,21 @@ import { SegmentedControl } from "../molecules/SegmentedControl";
 import { SettingRow } from "../molecules/SettingRow";
 
 function SeriesRow() {
+  const { churchSettings: words, sunday, actions } = useWords();
   const { settings, update } = useSettings();
   const series = useSeries();
   return (
     <SettingRow
-      title="Andiany perikopa"
+      title={sunday.seriesTitle}
       detail={
         series
-          ? `Andiany ${"I".repeat(series.series)} tamin’ny taona litorjika ${series.liturgical_year}`
-          : "Tsy mbola voafidy"
+          ? words.seriesOf(sunday.series([series.series]), series.liturgical_year)
+          : words.noSeries
       }
     >
       {settings.series && (
         <Button variant="ghost" onClick={() => update({ series: null })}>
-          Averina
+          {actions.restore}
         </Button>
       )}
     </SettingRow>
@@ -31,6 +32,7 @@ function SeriesRow() {
 }
 
 function FreshnessRow() {
+  const { churchSettings: words, dates } = useWords();
   const { freshness, updateReadings } = useChurch();
   const attempt = useAttempt();
   const [searching, setSearching] = useState(false);
@@ -39,36 +41,33 @@ function FreshnessRow() {
   const refresh = () => {
     setSearching(true);
     void attempt(
-      updateReadings().then(() => "Vaovao ny perikopa"),
-      "Tsy azo ny tranonkalan’ny FJKM. Mila jerena ny aterineto.",
+      updateReadings().then(() => words.refreshed),
+      words.notRefreshed,
     ).finally(() => setSearching(false));
   };
   return (
     <SettingRow
-      title={until ? `Perikopa hatramin’ny ${formatDate(until)}` : "Perikopa"}
-      detail={
-        checked
-          ? `Nojerena farany ny ${formatDate(checked)}`
-          : "Havaozina ho azy avy amin’ny tranonkalan’ny FJKM"
-      }
+      title={until ? words.readingsUntil(dates.date(until)) : words.readings}
+      detail={checked ? words.checkedOn(dates.date(checked)) : words.updatesItself}
     >
       <Button variant="ghost" disabled={searching} onClick={refresh}>
-        {searching ? "Mitady…" : "Havaozina"}
+        {searching ? words.refreshing : words.refresh}
       </Button>
     </SettingRow>
   );
 }
 
 export function ChurchSettings() {
+  const { church } = useWords();
   const { profile, profiles } = useChurch();
   const { settings, update } = useSettings();
   return (
     <section className="settings-group">
       <Heading level={3} subtitle={profile.name}>
-        Fiangonana
+        {church.title}
       </Heading>
       <SegmentedControl
-        label="Fiangonana"
+        label={church.title}
         segments={profiles.map(({ id, short }) => ({ value: id, label: short }))}
         value={settings.profile}
         onChange={(id) => update({ profile: id })}

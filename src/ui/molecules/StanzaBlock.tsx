@@ -1,3 +1,5 @@
+import { useWords } from "../../application/language/store";
+
 interface StanzaBlockProps {
   label?: string;
   lines: string[];
@@ -5,6 +7,7 @@ interface StanzaBlockProps {
 }
 
 export function StanzaBlock({ label, lines, refrain = false }: StanzaBlockProps) {
+  const { hymns } = useWords();
   const text = lines.map((line, index) => (
     <p key={index} className="stanza__line">
       {line}
@@ -21,7 +24,7 @@ export function StanzaBlock({ label, lines, refrain = false }: StanzaBlockProps)
     );
   }
   return (
-    <section className="stanza" data-numbered={!!label} aria-label={label && `Andininy ${label}`}>
+    <section className="stanza" data-numbered={!!label} aria-label={label && hymns.stanza(label)}>
       {label && (
         <span className="stanza__number" aria-hidden>
           {label}

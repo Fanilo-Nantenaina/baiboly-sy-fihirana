@@ -1,8 +1,11 @@
+import type { Words } from "../../application/language/catalogs";
+import { useWords } from "../../application/language/store";
 import { useChurch } from "../../application/church/store";
 import { useSettings } from "../../application/settings/store";
 import type { Profile } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
+import { LanguagePicker } from "../molecules/LanguagePicker";
 
 interface ChurchChoiceProps {
   /** Personne n’a encore choisi : aucune Église n’est marquée d’avance. */
@@ -10,26 +13,26 @@ interface ChurchChoiceProps {
   onDone: () => void;
 }
 
-const contentOf = ({ hymnals, lectionary, liturgy, rites = [] }: Profile) =>
+const contentOf = ({ hymnals, lectionary, liturgy, rites = [] }: Profile, words: Words) =>
   [
-    `Fihirana ${hymnals.length}`,
+    words.church.hymnals(hymnals.length),
     lectionary.title,
-    ...(liturgy ? ["Litorjia"] : []),
+    ...(liturgy ? [words.tabs.liturgy] : []),
     ...rites.map(({ title }) => title),
   ].join(" · ");
 
 /** Première question de l’app : un appui y répond et mène à la suite. */
 export function ChurchChoice({ undecided, onDone }: ChurchChoiceProps) {
+  const words = useWords();
+  const { church } = words;
   const { profiles } = useChurch();
   const { settings, update } = useSettings();
   return (
     <>
-      <p className="start__question">Iza amin’ireo ny fiangonanao ?</p>
-      <p className="note">
-        Hanaraka azy ny fihirana, ny vakiteny ary ny litorjia. Azo ovaina ao amin’ny Fikirana foana
-        izany.
-      </p>
-      <div className="churches" role="group" aria-label="Fiangonana">
+      <LanguagePicker />
+      <p className="start__question">{church.question}</p>
+      <p className="note">{church.explanation}</p>
+      <div className="churches" role="group" aria-label={church.title}>
         {profiles.map((profile) => (
           <button
             key={profile.id}
@@ -43,13 +46,13 @@ export function ChurchChoice({ undecided, onDone }: ChurchChoiceProps) {
           >
             <span className="church__name">{profile.short}</span>
             <span className="church__detail">{profile.name}</span>
-            <span className="church__content">{contentOf(profile)}</span>
+            <span className="church__content">{contentOf(profile, words)}</span>
             <Icon name="forward" />
           </button>
         ))}
       </div>
       <Button variant="ghost" className="start__later" onClick={onDone}>
-        Hijery fotsiny aloha
+        {church.later}
       </Button>
     </>
   );

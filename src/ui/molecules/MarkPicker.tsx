@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { MARK_COLORS } from "../../domain/annotations";
 import type { MarkColor } from "../../domain/types";
 import { Icon } from "../atoms/Icon";
@@ -9,30 +10,31 @@ interface MarkPickerProps {
 }
 
 export function MarkPicker({ value, onPick }: MarkPickerProps) {
+  const { marks, actions } = useWords();
   return (
-    <div className="mark-picker" role="group" aria-label="Lokon’ny marika">
-      {MARK_COLORS.map(({ id, name }) => (
+    <div className="mark-picker" role="group" aria-label={marks.picker}>
+      {MARK_COLORS.map((color) => (
         <button
-          key={id}
+          key={color}
           type="button"
           className="swatch"
-          aria-pressed={id === value}
-          onClick={() => onPick(id)}
+          aria-pressed={color === value}
+          onClick={() => onPick(color)}
         >
-          <MarkDot color={id} />
-          <span className="swatch__label">{name}</span>
+          <MarkDot color={color} />
+          <span className="swatch__label">{marks.colors[color]}</span>
         </button>
       ))}
       <button
         type="button"
         className="swatch"
-        aria-label="Esorina ny marika"
+        aria-label={marks.remove}
         onClick={() => onPick(null)}
       >
         <span className="mark-dot mark-dot--none">
           <Icon name="close" />
         </span>
-        <span className="swatch__label">Esorina</span>
+        <span className="swatch__label">{actions.remove}</span>
       </button>
     </div>
   );

@@ -1,3 +1,5 @@
+import { CONTENT_LANGUAGE } from "../../domain/language";
+import { useWords } from "../../application/language/store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useChurch } from "../../application/church/store";
@@ -19,8 +21,12 @@ const BACKWARD = ["ArrowLeft", "ArrowUp", "PageUp"];
 
 /** Texte en grand : le repère à gauche, les lignes toujours au même endroit et au même corps. */
 export function Projection({ answer, onMove, onClose }: ProjectionProps) {
+  const words = useWords();
   const { profiles } = useChurch();
-  const shows = useMemo(() => slideshowsOf(answer, profiles), [answer, profiles]);
+  const shows = useMemo(
+    () => slideshowsOf(answer, words.hymns.refrain, profiles),
+    [answer, profiles, words],
+  );
   const slides = useMemo(() => shows.flatMap(({ slides }) => slides), [shows]);
   const [index, setIndex] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -58,7 +64,7 @@ export function Projection({ answer, onMove, onClose }: ProjectionProps) {
       className="projection"
       role="dialog"
       aria-modal="true"
-      aria-label="Fampisehoana"
+      aria-label={words.reader.projection}
       tabIndex={-1}
       data-labelled={!number}
       onKeyDown={(event) => onKey(event.key)}
@@ -68,7 +74,7 @@ export function Projection({ answer, onMove, onClose }: ProjectionProps) {
         {show.name} <strong>{show.mark}</strong>
       </header>
       <span className="projection__number">{number ?? label}</span>
-      <div className="projection__stage" ref={stage}>
+      <div className="projection__stage" ref={stage} lang={CONTENT_LANGUAGE}>
         <div
           key={index}
           className="projection__text"
@@ -93,7 +99,7 @@ export function Projection({ answer, onMove, onClose }: ProjectionProps) {
         />
         <Button
           variant="ghost"
-          aria-label="Akatona"
+          aria-label={words.actions.close}
           onClick={(event) => {
             event.stopPropagation();
             onClose();

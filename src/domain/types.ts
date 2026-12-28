@@ -246,6 +246,7 @@ export interface Suggestion {
 export interface DayReadings {
   celebration: Celebration;
   theme: string | null;
+  cycle: CycleYear | null;
   series: number;
   readings: NamedReading[];
   notes: string[];
@@ -260,7 +261,8 @@ export interface Sunday extends DayReadings {
 
 export interface DayOutline {
   celebration: Celebration;
-  readings: string[];
+  /** Une ligne par texte lu ; plusieurs références quand l’une d’elles est à choisir. */
+  readings: string[][];
 }
 
 /** Chants du jour, du temps de l’année ou d’un thème du recueil. */
@@ -270,10 +272,13 @@ export interface HymnTheme {
   entries: Entry[];
 }
 
+/** Place d’une année dans son cycle : troisième série, année A. */
+export type CycleYear = { series: number } | { letter: string };
+
 export interface LectionaryYear {
   liturgical_year: number;
-  /** « Andiany III », « Taona A » ; absent sans cycle. */
-  cycle: string | null;
+  /** Absent sans cycle. */
+  cycle: CycleYear | null;
 }
 
 export interface SeriesSetting {

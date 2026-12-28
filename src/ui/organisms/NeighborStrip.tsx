@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { prefersStillness } from "../../application/appearance/reveal";
 import type { Location } from "../../application/navigation/model";
@@ -17,6 +18,7 @@ const centered = (strip: HTMLElement, chip: HTMLElement) =>
   chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
 
 export function NeighborStrip({ neighborhood, arrows = false, onSelect }: NeighborStripProps) {
+  const { actions } = useWords();
   const strip = useRef<HTMLElement>(null);
   const settled = useRef<string | null>(null);
   const { title, items } = neighborhood;
@@ -75,7 +77,9 @@ export function NeighborStrip({ neighborhood, arrows = false, onSelect }: Neighb
       <Button
         variant="ghost"
         disabled={!item}
-        aria-label={`${step < 0 ? "Teo aloha" : "Manaraka"}${item ? ` : ${item.name}` : ""}`}
+        aria-label={[step < 0 ? actions.previous : actions.next, item?.name]
+          .filter(Boolean)
+          .join(" · ")}
         onClick={() => onSelect(item.target, step)}
       >
         <Icon name={step < 0 ? "back" : "forward"} />

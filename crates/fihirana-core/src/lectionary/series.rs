@@ -1,6 +1,6 @@
 //! Périkopa en trois séries qui se suivent d’année en année.
 
-use super::{DayReadings, Direction, Lectionary, NamedReading, Reading, SeriesSetting};
+use super::{CycleYear, DayReadings, Direction, Lectionary, NamedReading, Reading, SeriesSetting};
 use crate::calendar::{self, Celebration, Date};
 use serde::{Deserialize, Serialize};
 
@@ -132,6 +132,7 @@ impl SeriesLectionary {
         DayReadings {
             series,
             theme: None,
+            cycle: None,
             readings: old_testament.into_iter().chain(chosen).collect(),
             notes: sunday.map(|s| s.notes.clone()).unwrap_or_default(),
             groups: sunday.map(|s| groups(&s.readings)).unwrap_or_default(),
@@ -149,13 +150,13 @@ impl Lectionary for SeriesLectionary {
         self.readings(celebration, setting)
     }
 
-    fn cycle(&self, liturgical_year: i32, setting: Option<SeriesSetting>) -> Option<String> {
+    fn cycle(&self, liturgical_year: i32, setting: Option<SeriesSetting>) -> Option<CycleYear> {
         let SeriesSetting {
             liturgical_year: known,
             series,
         } = setting?;
         let series = calendar::series(liturgical_year, known, series);
-        Some(format!("Andiany {}", calendar::roman(series.into())))
+        Some(CycleYear::Series(series))
     }
 
     fn paired_with_hymns(&self) -> Vec<(&str, &Reading)> {

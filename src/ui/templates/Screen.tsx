@@ -1,8 +1,8 @@
+import { useWords } from "../../application/language/store";
 import { useRef, type ReactNode } from "react";
 import { useQuietChrome } from "../../application/appearance/chrome";
 import { usePinch } from "../../application/gestures/usePinch";
 import { useScrollMemory } from "../../application/navigation/useScrollMemory";
-import { percent } from "../../domain/percent";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { Message } from "../atoms/Message";
@@ -47,6 +47,7 @@ export function Screen({
   covered = false,
   children,
 }: ScreenProps) {
+  const words = useWords();
   const content = useRef<HTMLElement>(null);
   const pinched = usePinch(content);
   useScrollMemory(content, scrollKey);
@@ -64,7 +65,12 @@ export function Screen({
       ) : (
         <header className="screen__bar">
           {onBack && (
-            <Button variant="ghost" className="screen__back" aria-label="Hiverina" onClick={onBack}>
+            <Button
+              variant="ghost"
+              className="screen__back"
+              aria-label={words.actions.back}
+              onClick={onBack}
+            >
               <Icon name="back" />
             </Button>
           )}
@@ -82,7 +88,7 @@ export function Screen({
         {children}
       </main>
       {footer && <div className="screen__footer">{footer}</div>}
-      {pinched !== null && <output className="pinch-bubble">{percent(pinched)}</output>}
+      {pinched !== null && <output className="pinch-bubble">{words.units.percent(pinched)}</output>}
     </div>
   );
 }

@@ -1,9 +1,9 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { useNavigation } from "../../application/navigation/store";
 import { numbered, readingOf } from "../../application/plan/model";
 import { usePlan } from "../../application/plan/store";
 import { useAttempt } from "../../application/useAttempt";
-import { formatDate } from "../../domain/dates";
 import type { PlanSpec } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Message } from "../atoms/Message";
@@ -17,6 +17,7 @@ const UPCOMING = 7;
 const READ = 3;
 
 export function PlanPage() {
+  const { plan: words, pages, dates } = useWords();
   const { go, up } = useNavigation();
   const { plan, start, mark, stop } = usePlan();
   const [choosing, setChoosing] = useState(false);
@@ -25,7 +26,7 @@ export function PlanPage() {
     attempt(
       start(spec).then(() => {
         setChoosing(false);
-        return "Tafatsangana ny drafitra";
+        return words.started;
       }),
     );
   const steps = plan ? numbered(plan) : [];
@@ -35,46 +36,40 @@ export function PlanPage() {
     onMark: (step: (typeof steps)[number], done: boolean) => attempt(mark(step.index, done)),
   };
   return (
-    <Screen title="Drafitra famakiana" onBack={up} scrollKey="plan">
+    <Screen title={pages.plan} onBack={up} scrollKey="plan">
       {plan ? (
         <>
           <PlanCard plan={plan} onOpen={() => current && go(readingOf(current))} />
           {plan.finishes && (
-            <p className="note">
-              Vita amin’ny {formatDate(plan.finishes)} eo ho eo, raha vakina isan’andro. Azonao atao
-              ny mijanona dia manohy : tsy misy tara.
-            </p>
+            <p className="note">{words.finishesAbout(dates.date(plan.finishes))}</p>
           )}
           <PlanSteps
-            title="Ho vakina"
+            title={words.unread}
             steps={steps.filter((step) => !step.done)}
             preview={UPCOMING}
             {...listed}
           />
           <PlanSteps
-            title="Voavaky"
+            title={words.read}
             steps={steps.filter((step) => step.done).reverse()}
             preview={READ}
             {...listed}
           />
           <div className="plan-actions">
             <Button variant="chip" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
-              Hanomboka drafitra hafa
+              {words.startAnother}
             </Button>
             {choosing && <PlanForm replacing onStart={begin} />}
             <ConfirmButton
-              label="Ajanona ity drafitra ity"
-              question="Tsindriana indray raha tena hajanona"
+              label={words.stop}
+              question={words.stopSure}
               onConfirm={() => attempt(stop())}
             />
           </div>
         </>
       ) : (
         <>
-          <Message>
-            Vakiana tsikelikely ny Baiboly. Isaky ny misokatra ny drafitra dia ny vakiteny manaraka
-            no aseho, na firy andro na firy andro no lasa.
-          </Message>
+          <Message>{words.intro}</Message>
           <PlanForm replacing={false} onStart={begin} />
         </>
       )}

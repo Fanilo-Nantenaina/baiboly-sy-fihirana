@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { hymnRefOf } from "../../domain/hymnEntry";
 import type { Entry, HymnTheme } from "../../domain/types";
 import { FilterStrip } from "../molecules/FilterStrip";
@@ -15,13 +16,14 @@ interface ThemeSheetProps {
 
 /** Tous les chants d’un thème du recueil. */
 export function ThemeSheet({ themes, value, onChange, onChoose, onClose }: ThemeSheetProps) {
+  const { hymns } = useWords();
   const theme = themes.find(({ id }) => id === value);
   return (
-    <Sheet title="Hira azo atao eto" open={theme !== undefined} onClose={onClose}>
+    <Sheet title={hymns.offer} open={theme !== undefined} onClose={onClose}>
       {theme && (
         <>
           <FilterStrip
-            label="Loha-hevitra"
+            label={hymns.themes}
             options={themes.map(({ id, title }) => ({ value: id, content: title }))}
             value={theme.id}
             onChange={onChange}

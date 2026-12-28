@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { fromInputDate } from "../../application/calendar";
 import { useHymnThemes, useLiturgy, useSunday } from "../../application/church/readings";
@@ -9,7 +10,6 @@ import { useAnchors } from "../../application/useAnchors";
 import { useSelection } from "../../application/useSelection";
 import { worshipKey } from "../../application/worship/model";
 import { usePreparation } from "../../application/worship/usePreparation";
-import { formatDay } from "../../domain/dates";
 import { asksOccasion, saidSections } from "../../domain/liturgy";
 import { knownReadings, readingChoices } from "../../domain/sunday";
 import type { LiturgySlot } from "../../domain/types";
@@ -42,6 +42,7 @@ interface WorshipPageProps {
 
 /** Le culte d’un jour sur une seule page : liturgie, chants et lectures à leur place. */
 export function WorshipPage({ date, location }: WorshipPageProps) {
+  const { service: words, dates } = useWords();
   const { query } = location;
   const { go, up } = useNavigation();
   const { profile } = useChurch();
@@ -60,7 +61,7 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
   const sunday = day.data;
   const readings = sunday ? knownReadings(sunday, series !== null) : [];
   const liturgy = all[chosen] ?? all[0];
-  const sections = liturgy ? ordered(liturgy.sections) : plainOrder(readings, hymns);
+  const sections = liturgy ? ordered(liturgy.sections) : plainOrder(readings, hymns, words);
   const said = saidSections(sections, occasion);
   const slots = hymnSlots(said);
 
@@ -103,15 +104,10 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
       <Screen
         covered={query !== undefined}
         reading
-        title="Fotoam-pivavahana"
+        title={words.title}
         onBack={up}
         toolbar={
-          <SectionStrip
-            label="Fizaran’ny fotoana"
-            sections={said}
-            current={current}
-            onSelect={reach}
-          />
+          <SectionStrip label={words.parts} sections={said} current={current} onSelect={reach} />
         }
         footer={<SelectionBar selection={selection} />}
         error={day.error ?? services.error}
@@ -129,17 +125,12 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
             onChange={(value) => prepare({ occasion: value })}
           />
         )}
-        {services.data && !liturgy && (
-          <Message>
-            Mbola tsy ao amin’ny app ny litorjia {profile.short} : ny hira sy ny vakiteny no hita
-            eto.
-          </Message>
-        )}
+        {services.data && !liturgy && <Message>{words.noLiturgy(profile.short)}</Message>}
         {sunday && services.data && said.length > 0 && (
           <OrderOfService
             key={`${chosen} ${occasion}`}
             title={sunday.celebration.name}
-            subtitle={formatDay(sunday.celebration.date)}
+            subtitle={dates.day(sunday.celebration.date)}
             sections={said}
             voices={profile.liturgy}
             onPlace={place}

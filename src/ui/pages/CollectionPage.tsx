@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { useNavigation } from "../../application/navigation/store";
 import { placeOf, removeAt, shift } from "../../application/shelf/collections";
@@ -11,6 +12,7 @@ import { NameForm } from "../molecules/NameForm";
 import { Screen } from "../templates/Screen";
 
 export function CollectionPage({ id }: { id: number }) {
+  const { collections: words, pages, actions } = useWords();
   const { go, up } = useNavigation();
   const { collections, saveCollection, deleteCollection } = useShelf();
   const [editing, setEditing] = useState(false);
@@ -18,8 +20,8 @@ export function CollectionPage({ id }: { id: number }) {
   const collection = collections.find((c) => c.id === id);
   if (!collection) {
     return (
-      <Screen title="Lisitra" onBack={up}>
-        <Message>Tsy misy intsony ity lisitra ity.</Message>
+      <Screen title={pages.collections} onBack={up}>
+        <Message>{words.gone}</Message>
       </Screen>
     );
   }
@@ -31,19 +33,19 @@ export function CollectionPage({ id }: { id: number }) {
       scrollKey={`collection-${id}`}
       actions={
         <Button variant="ghost" aria-pressed={editing} onClick={() => setEditing(!editing)}>
-          {editing ? "Vita" : "Ovana"}
+          {editing ? words.changed : words.change}
         </Button>
       }
     >
       {editing && (
         <NameForm
-          label="Anaran’ny lisitra"
+          label={words.name}
           initial={name}
-          action="Tehirizina"
+          action={actions.save}
           onSubmit={(next) => saveCollection({ ...collection, name: next })}
         />
       )}
-      {entries.length === 0 && <Message>Tsy mbola misy ato anatin’ity lisitra ity.</Message>}
+      {entries.length === 0 && <Message>{words.empty}</Message>}
       <ul className="list">
         {entries.map((entry, index) =>
           editing ? (
@@ -57,7 +59,7 @@ export function CollectionPage({ id }: { id: number }) {
             >
               <Button
                 variant="ghost"
-                aria-label={`Esorina ny ${entry.label}`}
+                aria-label={actions.removeItem(entry.label)}
                 onClick={() => saveCollection(removeAt(collection, index))}
               >
                 <Icon name="trash" />
@@ -86,7 +88,7 @@ export function CollectionPage({ id }: { id: number }) {
           onClick={() => (confirming ? deleteCollection(id).then(up) : setConfirming(true))}
           onBlur={() => setConfirming(false)}
         >
-          {confirming ? "Tsindriana indray raha tena hofafana" : "Fafana ity lisitra ity"}
+          {confirming ? words.eraseSure : words.erase}
         </Button>
       )}
     </Screen>

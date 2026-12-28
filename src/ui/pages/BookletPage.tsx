@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { useHymnThemes } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
@@ -31,6 +32,7 @@ interface BookletPageProps {
 
 /** Une cérémonie telle que le livre la donne : liturgie du culte, enterrement. */
 export function BookletPage({ title, flourish, location, load, onBack }: BookletPageProps) {
+  const { hymns, service: words } = useWords();
   const { go } = useNavigation();
   const { liturgy: voices } = useChurch().profile;
   const services = useAsync(load, []);
@@ -48,7 +50,7 @@ export function BookletPage({ title, flourish, location, load, onBack }: Booklet
   const read = (query: string) => go({ ...location, query });
   const renderSlot = (slot: LiturgySlot) =>
     isSung(slot) && (
-      <ContentCard label="Hira">
+      <ContentCard label={hymns.hymn}>
         {slot.hymns && (
           <div className="option-row">
             <ProposedHymns hymns={slot.hymns} onSelect={setHymn} />
@@ -68,7 +70,7 @@ export function BookletPage({ title, flourish, location, load, onBack }: Booklet
         onBack={onBack}
         toolbar={
           <SectionStrip
-            label={`Fizaran’ny ${title.toLowerCase()}`}
+            label={words.partsOf(title)}
             sections={said}
             current={current}
             onSelect={reach}

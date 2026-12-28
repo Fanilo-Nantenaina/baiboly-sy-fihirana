@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { splitLinks } from "../../domain/links";
 import type { PassageLink } from "../../domain/types";
 
@@ -9,6 +10,7 @@ interface LinkedTextProps {
 }
 
 export function LinkedText({ text, start, links, onOpen }: LinkedTextProps) {
+  const { actions } = useWords();
   return splitLinks(text, links, start).map(({ text: part, query }, index) =>
     query === undefined ? (
       part
@@ -17,7 +19,7 @@ export function LinkedText({ text, start, links, onOpen }: LinkedTextProps) {
         key={index}
         href={`#${query}`}
         className="text-link"
-        aria-label={`Sokafana ${query}`}
+        aria-label={actions.openItem(query)}
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();

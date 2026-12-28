@@ -10,11 +10,7 @@ export interface ImageColors {
   accent: string;
 }
 
-export const IMAGE_STYLES: { value: ImageStyle; label: string }[] = [
-  { value: "color", label: "Miloko" },
-  { value: "light", label: "Mazava" },
-  { value: "dark", label: "Maizina" },
-];
+export const IMAGE_STYLES: ImageStyle[] = ["color", "light", "dark"];
 
 const [HERITAGE] = PALETTES;
 

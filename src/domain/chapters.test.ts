@@ -3,8 +3,9 @@ import { chapterTitle, extendRange, rangeLabel } from "./chapters";
 
 describe("chapters", () => {
   it("names the book only when it changes", () => {
-    expect(chapterTitle("Eksodosy 2", "Eksodosy")).toBe("Toko faha 2");
-    expect(chapterTitle("II Petera 1", "I Petera")).toBe("II Petera, toko faha 1");
+    const named = (chapter: number) => `Toko faha ${chapter}`;
+    expect(chapterTitle("Eksodosy 2", "Eksodosy", named)).toBe("Toko faha 2");
+    expect(chapterTitle("II Petera 1", "I Petera", named)).toBe("II Petera, toko faha 1");
   });
 
   it("extends a verse to a range, then starts over", () => {

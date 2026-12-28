@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { startPages, type StartPage, type Told } from "../../domain/start";
 import { readStored, writeIfPossible } from "../../infrastructure/storage";
 import { APP_VERSION } from "../../infrastructure/updates";
+import { useWords } from "../language/store";
 import { HOME, sameLocation } from "../navigation/model";
 import { useNavigation } from "../navigation/store";
 import { DEFAULT_SETTINGS } from "../settings/model";
 import { useSettings } from "../settings/store";
-import { VERSIONS } from "../updates/notes";
 import { useUpdates } from "../updates/store";
 
 const KEY = "baiboly.start";
@@ -25,6 +25,7 @@ const isTyping = () => document.activeElement instanceof HTMLInputElement;
 export function useStart(ready: boolean) {
   const { settings } = useSettings();
   const { state } = useNavigation();
+  const { news } = useWords();
   const update = useUpdates().release?.version;
   const [told, setTold] = useState(() => toldHere(settings.profile));
   const [{ pages, since }, say] = useState<{ pages: StartPage[]; since?: string }>({ pages: [] });
@@ -35,7 +36,7 @@ export function useStart(ready: boolean) {
   useEffect(() => {
     if (!ready) return;
     setSettled(true);
-    const next = startPages(told, VERSIONS[0].version, update);
+    const next = startPages(told, news[0].version, update);
     /* Trouvée plus tard, une mise à jour n’interrompt personne : l’accueil l’annonce aussi. */
     const interrupts = settled && !open && (!sameLocation(state.current, HOME) || isTyping());
     if (next.length === 0 || interrupts) return;

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { BackupInfo } from "../domain/types";
 import { api } from "../infrastructure/api";
 import { toInputDate, today } from "./calendar";
+import { useWords } from "./language/store";
 import { useRestart } from "./restart";
 import { readSettings, writeSettings } from "./settings/storage";
 import { useAttempt } from "./useAttempt";
@@ -17,6 +18,7 @@ export interface Backup {
 }
 
 export function useBackup(): Backup {
+  const { backup: words, done, failures } = useWords();
   const attempt = useAttempt();
   const restart = useRestart();
   const [busy, setBusy] = useState(false);
@@ -34,20 +36,16 @@ export function useBackup(): Backup {
     save: () =>
       run(async () => {
         const info = { created: toInputDate(today()), settings: readSettings() };
-        if (await api.saveBackup(info)) return "Voatahiry";
-      }, "Tsy voatahiry ny angona."),
-    choose: () =>
-      run(
-        async () => setChosen(await api.chooseBackup()),
-        "Tsy tahirin’ity app ity io rakitra io.",
-      ),
+        if (await api.saveBackup(info)) return done.saved;
+      }, words.notSaved),
+    choose: () => run(async () => setChosen(await api.chooseBackup()), failures.backup),
     confirm: () =>
       run(async () => {
         setChosen(null);
         const { settings } = await api.restoreBackup();
         writeSettings(settings);
         restart();
-        return "Tafaverina ny tahiry";
-      }, "Tsy tafaverina ny tahiry. Tsy niova ny angonao."),
+        return words.restored;
+      }, words.notRestored),
   };
 }

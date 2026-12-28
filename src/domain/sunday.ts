@@ -1,4 +1,4 @@
-import type { DayReadings, Entry, LectionaryYear, NamedReading } from "./types";
+import type { DayReadings, Entry, NamedReading } from "./types";
 
 export const needsSeries = ({ groups }: DayReadings) => groups.length > 1;
 
@@ -20,12 +20,12 @@ export function readingChoices(readings: NamedReading[]): NamedReading[][] {
   return choices;
 }
 
-/** Une référence par texte lu : « Lio. 2:33-40 na Lio. 2:25-32 » si l’un est à choisir. */
-export const dayReferences = (readings: NamedReading[]): string[] => [
-  ...new Set(
-    readingChoices(readings).map((texts) => texts.map(({ reference }) => reference).join(" na ")),
-  ),
-];
+/** Une ligne par texte lu ; plusieurs références quand l’une d’elles est à choisir. */
+export function dayReferences(readings: NamedReading[]): string[][] {
+  const lines = readingChoices(readings).map((texts) => texts.map(({ reference }) => reference));
+  const key = (line: string[]) => line.join();
+  return lines.filter((line, at) => lines.findIndex((other) => key(other) === key(line)) === at);
+}
 
 /** Chants que l’Église associe aux lectures du jour, chacun une fois. */
 export const hymnsOf = (readings: NamedReading[]): number[] => [
@@ -41,10 +41,6 @@ export function byMonth(days: DayReadings[]): DayReadings[][] {
   }
   return months;
 }
-
-/** « 2026-2027 · Andiany III » */
-export const yearLabel = ({ liturgical_year: year, cycle }: LectionaryYear) =>
-  [`${year}-${year + 1}`, cycle].filter(Boolean).join(" · ");
 
 export const hymnEntry = (hymn: number): Entry => ({ query: String(hymn), label: `Hira ${hymn}` });
 

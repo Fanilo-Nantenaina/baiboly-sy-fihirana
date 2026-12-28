@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import type { Entry, HymnTheme } from "../../domain/types";
 import { Button } from "../atoms/Button";
@@ -16,6 +17,7 @@ interface HymnOfferProps {
 
 /** Chants à proposer à une place du culte : les premiers sous la main, tous dans la feuille. */
 export function HymnOffer({ themes, onChoose }: HymnOfferProps) {
+  const { hymns } = useWords();
   const [chosen, setChosen] = useState<string>();
   const [whole, setWhole] = useState(false);
   const theme = themes.find(({ id }) => id === chosen) ?? themes[0];
@@ -24,7 +26,7 @@ export function HymnOffer({ themes, onChoose }: HymnOfferProps) {
   return (
     <div className="hymn-offer">
       <FilterStrip
-        label="Hira azo atao eto"
+        label={hymns.offer}
         options={themes.map(({ id, title }) => ({ value: id, content: title }))}
         value={id}
         onChange={setChosen}
@@ -37,7 +39,7 @@ export function HymnOffer({ themes, onChoose }: HymnOfferProps) {
       </div>
       {entries.length > SHOWN && (
         <Button variant="chip" className="button--wide" onClick={() => setWhole(true)}>
-          Ireo hira {entries.length} rehetra
+          {hymns.offerAll(entries.length)}
         </Button>
       )}
       <ThemeSheet

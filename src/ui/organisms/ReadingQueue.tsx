@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import type { Queue } from "../../application/useQueue";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -12,11 +13,12 @@ interface ReadingQueueProps {
 }
 
 export function ReadingQueue({ queue, chosen = null, onAdded, onOpen }: ReadingQueueProps) {
+  const { bible, actions } = useWords();
   const { items, add, remove, take } = queue;
   const visible = chosen !== null || items.length > 0;
   return (
     <div className="choice-bar" data-visible={visible} inert={!visible}>
-      <ChosenChips label="Hovakina misesy" items={items} onRemove={remove} />
+      <ChosenChips label={bible.queue} items={items} onRemove={remove} />
       <div className="choice-bar__actions">
         {chosen !== null && (
           <Button
@@ -26,16 +28,14 @@ export function ReadingQueue({ queue, chosen = null, onAdded, onOpen }: ReadingQ
               onAdded?.();
             }}
           >
-            <Icon name="add" /> Ampiana hafa
+            <Icon name="add" /> {bible.queueMore}
           </Button>
         )}
         <Button onClick={() => onOpen(take(chosen))}>
-          Sokafana {items.length === 0 ? chosen : "miaraka"}
+          {items.length === 0 ? actions.openItem(chosen ?? "") : bible.queueOpen}
         </Button>
       </div>
-      {items.length > 0 && chosen === null && (
-        <p className="picker-hint">Azo ampiana boky hafa, na sokafana avy hatrany.</p>
-      )}
+      {items.length > 0 && chosen === null && <p className="picker-hint">{bible.queueHint}</p>}
     </div>
   );
 }

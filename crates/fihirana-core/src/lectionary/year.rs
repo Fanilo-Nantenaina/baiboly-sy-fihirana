@@ -1,14 +1,13 @@
 //! Le perikopa entier : tous les jours fêtés d’une année liturgique, de l’Avent à l’Avent.
 
-use super::{DayReadings, Lectionary, SeriesSetting, upcoming};
+use super::{CycleYear, DayReadings, Lectionary, SeriesSetting, upcoming};
 use crate::calendar::{Date, advent, liturgical_year};
 use serde::Serialize;
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct LectionaryYear {
     pub liturgical_year: i32,
-    /// « Andiany III », « Taona A ».
-    pub cycle: Option<String>,
+    pub cycle: Option<CycleYear>,
 }
 
 pub fn years(
@@ -55,8 +54,8 @@ mod tests {
         };
         let lectionary = SeriesLectionary::new(Vec::new());
         let years = years(&lectionary, Date::new(2026, 12, 27), Some(setting));
-        let cycles: Vec<_> = years.iter().filter_map(|y| y.cycle.as_deref()).collect();
-        assert_eq!(cycles, ["Andiany III", "Andiany I", "Andiany II"]);
+        let cycles: Vec<_> = years.iter().filter_map(|y| y.cycle).collect();
+        assert_eq!(cycles, [3, 1, 2].map(CycleYear::Series));
         assert_eq!(years[0].liturgical_year, 2026);
     }
 

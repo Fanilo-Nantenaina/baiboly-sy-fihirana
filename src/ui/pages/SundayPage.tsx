@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useState } from "react";
 import { fromInputDate, plusDays, toInputDate } from "../../application/calendar";
 import { shownFrom, stillShown, type ShownDay } from "../../application/church/shownDay";
@@ -11,7 +12,6 @@ import { placeOf } from "../../application/shelf/collections";
 import { useShelf } from "../../application/shelf/store";
 import { useKept } from "../../application/useKept";
 import { useToday } from "../../application/useNow";
-import { formatDay } from "../../domain/dates";
 import { needsSeries } from "../../domain/sunday";
 import type { CalendarDate } from "../../domain/types";
 import { Button } from "../atoms/Button";
@@ -25,6 +25,7 @@ import { WorshipPage } from "./WorshipPage";
 import { Screen } from "../templates/Screen";
 
 export function SundayPage() {
+  const { actions, dates, pages, sunday: words } = useWords();
   const { update } = useSettings();
   const series = useSeries();
   const { go, up, replace } = useNavigation();
@@ -59,20 +60,20 @@ export function SundayPage() {
   };
   const toolbar = (
     <div className="pager">
-      <Button variant="ghost" aria-label="Teo aloha" onClick={() => walk(-1)}>
+      <Button variant="ghost" aria-label={actions.previous} onClick={() => walk(-1)}>
         <Icon name="back" />
       </Button>
       {date && (
         <Button
           variant="chip"
           className="pager__date"
-          aria-label={`Ovana ny daty : ${formatDay(date)}`}
+          aria-label={words.changeDate(dates.day(date))}
           onClick={() => setPicking(true)}
         >
-          {formatDay(date)} <Icon name="down" />
+          {dates.day(date)} <Icon name="down" />
         </Button>
       )}
-      <Button variant="ghost" aria-label="Manaraka" onClick={() => walk(1)}>
+      <Button variant="ghost" aria-label={actions.next} onClick={() => walk(1)}>
         <Icon name="forward" />
       </Button>
     </div>
@@ -80,7 +81,7 @@ export function SundayPage() {
   return (
     <Screen
       title={profile.lectionary.title}
-      flourish="Ho any an-tranon’i Jehovah"
+      flourish={words.flourish}
       onBack={asked ? up : undefined}
       scrollKey={date && toInputDate(date)}
       toolbar={toolbar}
@@ -88,11 +89,7 @@ export function SundayPage() {
     >
       {sunday.data && !shared && (
         <>
-          {!series && (
-            <Message>
-              Andiany fahafiry no ampiasain’ny fiangonanao amin’ity taona litorjika ity ?
-            </Message>
-          )}
+          {!series && <Message>{words.whichSeries}</Message>}
           <SeriesPicker
             liturgicalYear={sunday.data.celebration.liturgical_year}
             groups={sunday.data.groups}
@@ -120,7 +117,7 @@ export function SundayPage() {
         className="button--wide"
         onClick={() => go({ tab: "menu", page: "lectionary" })}
       >
-        {profile.lectionary.title} manontolo
+        {pages.wholeYear(profile.lectionary.title)}
       </Button>
       {date && (
         <MonthSheet open={picking} date={date} onSelect={show} onClose={() => setPicking(false)} />

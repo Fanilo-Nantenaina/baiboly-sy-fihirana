@@ -1,0 +1,43 @@
+import type { VersionNotes } from "../../../domain/release";
+
+export const news: VersionNotes[] = [
+  {
+    version: "0.9.0",
+    notes: [
+      "Language: the app is now also in French and English, chosen on first opening or in the Settings; the texts stay in Malagasy",
+    ],
+  },
+  {
+    version: "0.8.0",
+    notes: [
+      "Church: choose the FLM, the FJKM or the Catholic Church on first opening",
+      "What is new: shown when a new version opens, and new versions are announced as soon as they are available",
+      "Text size: smaller on phones; change it with two fingers or in the Settings",
+      "Liturgy: the part being read is always marked, down to the last one",
+      "Saving: the app tells you when a favourite, a list or a highlight was not saved",
+      "Recorded problems: found in “About”, and can be shared; nothing is sent by itself",
+    ],
+  },
+  {
+    version: "0.7.0",
+    notes: [
+      "New opening: the sun rises, the notes fly away and the name of the app is written by hand",
+      "Hymns for each place: at each “Hira” in the liturgy, the app suggests hymns that fit",
+      "Complete readings: the texts and hymns of the whole year, for the three churches",
+      "Prayers and creeds: to search, keep, share and show on a big screen",
+      "About: the sources, the permissions, the privacy and the terms",
+      "Corrected hymnals: the order of the stanzas, and many misspelt or missing words",
+    ],
+  },
+  {
+    version: "0.6.0",
+    notes: [
+      "New look: light, without borders, with drawings and handwritten words",
+      "More: favourites, lists, plan, highlights and settings, from every page",
+      "Last position: each section reopens where you left it",
+      "Gospel and sermon: each has its own verses, and the Gospel can be chosen",
+      "Big screen: text on the left, every stanza at the same size",
+      "Updates: one tap downloads, installs and reopens the app",
+    ],
+  },
+];

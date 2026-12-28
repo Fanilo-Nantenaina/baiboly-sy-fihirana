@@ -1,12 +1,23 @@
 import { expect, it } from "vitest";
-import { isLater, noteLines, progressOf, titled } from "./release";
+import { isLater, noteLines, titled } from "./release";
 
 it("lists what is new without the marks of the release page", () => {
-  expect(noteLines("- Menio vaovao\r\n* Litorjia FJKM\n\nMisaotra")).toEqual([
+  expect(noteLines("- Menio vaovao\r\n* Litorjia FJKM\n\nMisaotra", "mg")).toEqual([
     "Menio vaovao",
     "Litorjia FJKM",
     "Misaotra",
   ]);
+});
+
+it("reads the notes of a release in the language of the reader", () => {
+  const notes = "- Menio vaovao\n\nFrançais\n\n- Nouveau menu\n\nEnglish\n\n- New menu\n";
+  expect((["mg", "fr", "en"] as const).map((language) => noteLines(notes, language))).toEqual([
+    ["Menio vaovao"],
+    ["Nouveau menu"],
+    ["New menu"],
+  ]);
+  expect(noteLines("- Menio vaovao", "fr")).toEqual(["Menio vaovao"]);
+  expect(noteLines("", "fr")).toEqual([]);
 });
 
 it("tells a later version from a former one", () => {
@@ -20,10 +31,6 @@ it("tells the name of a novelty from what changes", () => {
     title: "Litorjia",
     text: "Voamarika ny fizarana",
   });
+  expect(titled("Hymns: a new index")).toEqual({ title: "Hymns", text: "A new index" });
   expect(titled("Litorjia FJKM")).toEqual({ text: "Litorjia FJKM" });
-});
-
-it("shows how much has arrived", () => {
-  const release = { version: "1.0.0", notes: "", size: 49_494_436, received: 12_100_000 };
-  expect(progressOf({ ...release, ready: false })).toBe("12 / 49 Mo");
 });

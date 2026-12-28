@@ -53,6 +53,7 @@ fn day(month: u32, day: u32, hymns: Vec<u32>) -> DayReadings {
             liturgical_year: 2026,
         },
         theme: None,
+        cycle: None,
         series: 1,
         readings: vec![NamedReading {
             reading: Reading {

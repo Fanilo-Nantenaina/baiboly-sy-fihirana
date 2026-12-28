@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useMemo, useState } from "react";
 import { useNavigation } from "../../application/navigation/store";
 import { useHymnIndex } from "../../application/content/texts";
@@ -7,6 +8,7 @@ import { HymnIndex } from "../organisms/HymnIndex";
 import { Screen } from "../templates/Screen";
 
 export function HymnListPage({ hymnal: { id, name, paged } }: { hymnal: Hymnal }) {
+  const { hymns } = useWords();
   const { go, up } = useNavigation();
   const [filter, setFilter] = useState("");
   const index = useHymnIndex(id);
@@ -28,8 +30,8 @@ export function HymnListPage({ hymnal: { id, name, paged } }: { hymnal: Hymnal }
             inputMode="search"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            placeholder="Laharana na teny"
-            aria-label="Sivanina ny hira"
+            placeholder={hymns.placeholder}
+            aria-label={hymns.filter}
           />
         </div>
       }

@@ -40,10 +40,20 @@ pub struct NamedReading {
     pub alternative: bool,
 }
 
+/// Place d’une année liturgique dans son cycle : troisième série, année A.
+#[derive(Serialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum CycleYear {
+    Series(u8),
+    Letter(char),
+}
+
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct DayReadings {
     pub celebration: Celebration,
     pub theme: Option<String>,
+    /// Dite quand elle seule distingue les lectures d’une année à l’autre.
+    pub cycle: Option<CycleYear>,
     pub series: u8,
     pub readings: Vec<NamedReading>,
     pub notes: Vec<String>,
@@ -62,17 +72,17 @@ impl DayReadings {
         self.readings.iter().filter(move |r| all || !r.in_series)
     }
 
-    /// Une référence par texte lu : « Lio. 2:33-40 na Lio. 2:25-32 » si l’un est à choisir.
-    pub fn references(&self, series_known: bool) -> Vec<String> {
-        let mut lines: Vec<String> = Vec::new();
+    /// Une ligne par texte lu ; plusieurs références quand l’une d’elles est à choisir.
+    pub fn references(&self, series_known: bool) -> Vec<Vec<String>> {
+        let mut lines: Vec<Vec<String>> = Vec::new();
         let mut choosing = false;
         for read in self.known(series_known) {
             let reference = &read.reading.reference;
             if choosing && read.alternative {
                 let line = lines.last_mut().expect("un premier texte au choix");
-                *line = format!("{line} na {reference}");
-            } else if !lines.contains(reference) {
-                lines.push(reference.clone());
+                line.push(reference.clone());
+            } else if !lines.iter().any(|line| line[..] == [reference.clone()]) {
+                lines.push(vec![reference.clone()]);
             }
             choosing = read.alternative;
         }
@@ -126,7 +136,7 @@ pub trait Lectionary: Send {
     }
 
     /// Place d’une année dans le cycle ; absente si les lectures n’en suivent pas.
-    fn cycle(&self, _liturgical_year: i32, _setting: Option<SeriesSetting>) -> Option<String> {
+    fn cycle(&self, _liturgical_year: i32, _setting: Option<SeriesSetting>) -> Option<CycleYear> {
         None
     }
 

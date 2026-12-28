@@ -1,7 +1,8 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useState } from "react";
 import { morphFrom } from "../../application/appearance/reveal";
 import { useNavigation } from "../../application/navigation/store";
-import { chapterName, extendRange, rangeLabel, type VerseRange } from "../../domain/chapters";
+import { extendRange, rangeLabel, type VerseRange } from "../../domain/chapters";
 import type { Queue } from "../../application/useQueue";
 import type { Book } from "../../domain/types";
 import { NumberGrid } from "../molecules/NumberGrid";
@@ -17,6 +18,7 @@ interface BookPageProps {
 }
 
 export function BookPage({ book, chapter, queue }: BookPageProps) {
+  const { bible } = useWords();
   const { go, up } = useNavigation();
   const [range, setRange] = useState<VerseRange | null>(null);
   useEffect(() => setRange(null), [book.id, chapter]);
@@ -43,10 +45,10 @@ export function BookPage({ book, chapter, queue }: BookPageProps) {
       />
       {chapter === undefined ? (
         <>
-          <p className="picker-hint">Fidina ny toko.</p>
+          <p className="picker-hint">{bible.chooseChapter}</p>
           <NumberGrid
             numbers={chapters}
-            label={chapterName}
+            label={bible.chapter}
             onSelect={(n, element) => {
               morphFrom(element);
               go({ ...place, chapter: n });

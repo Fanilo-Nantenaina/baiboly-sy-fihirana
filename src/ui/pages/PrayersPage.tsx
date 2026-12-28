@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useChurch } from "../../application/church/store";
 import { usePrayers } from "../../application/content/texts";
 import { useNavigation } from "../../application/navigation/store";
@@ -12,6 +13,7 @@ import { Screen } from "../templates/Screen";
 
 /** Ce que chaque Église dit par cœur ; toutes sont ouvertes, à commencer par la sienne. */
 export function PrayersPage() {
+  const { pages, church: words } = useWords();
   const { go, up } = useNavigation();
   const { profile, profiles } = useChurch();
   const [kept, keep] = useKept<string | null>(`prayers.${profile.id}`, null);
@@ -22,13 +24,13 @@ export function PrayersPage() {
     go({ tab: "menu", page: "prayers", query: prayerQuery(church, prayer) });
   return (
     <Screen
-      title="Vavaka sy fanekem-pinoana"
+      title={pages.prayers}
       onBack={up}
       error={error}
       scrollKey={`prayers ${church}`}
       toolbar={
         <FilterStrip
-          label="Fiangonana"
+          label={words.title}
           options={profiles.map(({ id, short }) => ({ value: id, content: short }))}
           value={church}
           onChange={keep}

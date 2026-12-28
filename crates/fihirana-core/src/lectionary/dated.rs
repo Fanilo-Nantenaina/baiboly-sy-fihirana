@@ -6,7 +6,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 const UNNAMED: &str = "Alahady";
-const UNPUBLISHED: &str = "Tsy mbola ao anatin’ny app ny perikopa amin’ity daty ity.";
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct DatedDay {
@@ -68,12 +67,10 @@ impl Lectionary for DatedLectionary {
         DayReadings {
             celebration: on(date, day.map_or(UNNAMED, |day| &day.name)),
             theme: day.and_then(|day| day.theme.clone()),
+            cycle: None,
             series: 1,
             readings: day.map(|day| day.readings.clone()).unwrap_or_default(),
-            notes: match day {
-                Some(day) => day.cause.clone().into_iter().collect(),
-                None => vec![UNPUBLISHED.into()],
-            },
+            notes: day.and_then(|day| day.cause.clone()).into_iter().collect(),
             groups: Vec::new(),
         }
     }
@@ -99,6 +96,6 @@ mod tests {
         let after = next(Date::new(2026, 12, 28));
         assert_eq!(after.celebration.date, Date::new(2027, 1, 3));
         assert!(after.readings.is_empty());
-        assert_eq!(after.notes, [UNPUBLISHED]);
+        assert!(after.notes.is_empty());
     }
 }

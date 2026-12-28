@@ -1,4 +1,5 @@
-import { proposalMark, proposalName } from "../../domain/proposedHymn";
+import { useWords } from "../../application/language/store";
+import { proposalMark } from "../../domain/proposedHymn";
 import type { ProposedHymn } from "../../domain/types";
 import { Button } from "../atoms/Button";
 
@@ -9,11 +10,12 @@ interface ProposedHymnsProps {
 
 /** Chants que le livre propose, à choisir. */
 export function ProposedHymns({ hymns, onSelect }: ProposedHymnsProps) {
+  const { hymns: words } = useWords();
   return hymns.map((hymn) => (
     <Button
       key={hymn.number}
       variant="chip"
-      aria-label={proposalName(hymn)}
+      aria-label={words.named(hymn.number, hymn.stanzas?.join(", "))}
       onClick={() => onSelect(hymn)}
     >
       {proposalMark(hymn)}

@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useNavigation } from "../../application/navigation/store";
 import { useUpdates } from "../../application/updates/store";
 import { APP_VERSION } from "../../application/platform";
@@ -7,23 +8,21 @@ import { ReleaseView } from "../organisms/ReleaseView";
 import { Screen } from "../templates/Screen";
 
 export function UpdatePage() {
+  const { pages, updates } = useWords();
   const { up } = useNavigation();
   const { release, activity, check } = useUpdates();
   const checking = activity === "checking";
   return (
-    <Screen title="Fanavaozana" onBack={up} scrollKey="update">
+    <Screen title={pages.update} onBack={up} scrollKey="update">
       {release ? (
         <ReleaseView release={release} />
       ) : (
         <>
-          <TitleBadge name="Kinova ampiasaina" mark={APP_VERSION} />
+          <TitleBadge name={updates.current} mark={APP_VERSION} />
           <Button className="button--wide" disabled={checking} onClick={check}>
-            {checking ? "Mijery…" : "Hijery raha misy vaovao"}
+            {checking ? updates.checking : updates.check}
           </Button>
-          <p className="note">
-            Jeren’ny app ho azy isaky ny misokatra izy, raha misy aterineto. Tsy misy alaina raha
-            tsy ekenao.
-          </p>
+          <p className="note">{updates.checksItself}</p>
         </>
       )}
     </Screen>

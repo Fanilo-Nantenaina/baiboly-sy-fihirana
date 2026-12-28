@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -15,9 +16,10 @@ export function SearchBar({
   value,
   onSubmit,
   onChange,
-  placeholder = "452 37 210 · Jao 3:16 · teny",
+  placeholder,
   compact = false,
 }: SearchBarProps) {
+  const { search } = useWords();
   const [draft, setDraft] = useState(value);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => setDraft(value), [value]);
@@ -39,11 +41,11 @@ export function SearchBar({
           setDraft(event.target.value);
           onChange?.(event.target.value);
         }}
-        placeholder={placeholder}
-        aria-label="Hira, andinin-teny na teny hotadiavina"
+        placeholder={placeholder ?? search.placeholder}
+        aria-label={search.label}
       />
       {!compact && (
-        <Button type="submit" aria-label="Tadiavina">
+        <Button type="submit" aria-label={search.submit}>
           <Icon name="search" />
         </Button>
       )}

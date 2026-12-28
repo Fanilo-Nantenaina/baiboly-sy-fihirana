@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import type { ReactElement } from "react";
 import { useNavigation } from "../../application/navigation/store";
 import { readingOf } from "../../application/plan/model";
@@ -30,11 +31,12 @@ function PlannedReading() {
 }
 
 function Favorites() {
+  const { pages } = useWords();
   const { open } = useNavigation();
   const { favorites } = useShelf();
   return (
     <FavoriteList
-      title="Ankafiziko"
+      title={pages.favorites}
       entries={favorites}
       onOpen={(position) => open(favorites[position].query, { entries: favorites, position })}
     />
@@ -42,17 +44,18 @@ function Favorites() {
 }
 
 function LastRead() {
+  const { pages, actions } = useWords();
   const { open } = useNavigation();
   const { history, clearHistory } = useShelf();
   return (
     <EntryList
-      title="Vao novakina"
+      title={pages.history}
       entries={history}
       preview={8}
       onOpen={(position) => open(history[position].query)}
       action={
         <Button variant="ghost" onClick={clearHistory}>
-          Fafana
+          {actions.erase}
         </Button>
       }
     />
@@ -71,6 +74,7 @@ const BLOCKS: Record<HomeBlock, () => ReactElement> = {
 };
 
 export function HomePage() {
+  const { home: words } = useWords();
   const { open } = useNavigation();
   const { favorites, history, collections } = useShelf();
   const { home } = useSettings().settings;
@@ -81,12 +85,7 @@ export function HomePage() {
       <div className="home__search">
         <SearchBar value="" onSubmit={open} />
       </div>
-      {isNew && (
-        <Message>
-          Soratana eto ny laharan’ny hira (452) na ny hira rehetra eo amin’ny solaitrabe (452 37
-          210), andinin-teny iray na maromaro (Jao 3:16 ; Sal 23), na teny hotadiavina.
-        </Message>
-      )}
+      {isNew && <Message>{words.help}</Message>}
       <div className="home">
         <UpdateNotice />
         {HAS_ARRIVALS && <InstallNotice />}

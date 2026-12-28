@@ -28,9 +28,10 @@ function texts(node: Node): string[] {
 
 const isShown = (text: string) => /\p{L}{2}/u.test(text) && !/^[(@.#]|[{}<>]|serif$/.test(text);
 
-/** Textes affichés par l’app qui répondent à `fault`, chacun avec son fichier. */
-export function faultyTexts(fault: RegExp): string[] {
-  return Object.entries(SOURCES).flatMap(([file, source]) =>
+/** Textes des fichiers `among` qui répondent à `fault`, chacun avec son fichier. */
+export function faultyTexts(fault: RegExp, among = /./): string[] {
+  const sources = Object.entries(SOURCES).filter(([file]) => among.test(file));
+  return sources.flatMap(([file, source]) =>
     texts(parseSync(file, source).program as unknown as Node)
       .filter((text) => isShown(text) && fault.test(text))
       .map((text) => `${file} : ${text.trim()}`),

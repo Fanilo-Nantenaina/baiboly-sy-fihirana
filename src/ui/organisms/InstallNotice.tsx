@@ -1,27 +1,27 @@
-import { DEVICE_NAME } from "../../application/deviceName";
+import { useWords } from "../../application/language/store";
 import { useInstallation } from "../../application/useInstallation";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 
 /** Propose de poser l’app web sur l’écran d’accueil. */
 export function InstallNotice() {
+  const { install: words, actions } = useWords();
   const { way, install, decline } = useInstallation();
   return (
     way && (
       <section className="install-notice">
-        <strong>Azo apetraka eo amin’ny {DEVICE_NAME}</strong>
+        <strong>{words.title}</strong>
         {way === "share-menu" ? (
           <p>
-            Tsindriana ny <Icon name="share" /> Partager, avy eo « Sur l’écran d’accueil ».
-            Hisokatra toy ny app rehetra izy, na tsy misy aterineto aza.
+            {words.steps[0]} <Icon name="share" /> {words.steps[1]} {words.promise}
           </p>
         ) : (
-          <p>Hisokatra toy ny app rehetra izy, na tsy misy aterineto aza.</p>
+          <p>{words.promise}</p>
         )}
         <div className="button-row">
-          {way === "prompt" && <Button onClick={install}>Apetraka</Button>}
+          {way === "prompt" && <Button onClick={install}>{words.accept}</Button>}
           <Button variant="ghost" onClick={decline}>
-            {way === "prompt" ? "Aoka ihany" : "Azoko"}
+            {way === "prompt" ? actions.cancel : words.understood}
           </Button>
         </div>
       </section>

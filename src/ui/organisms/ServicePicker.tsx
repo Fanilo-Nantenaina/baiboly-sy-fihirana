@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import type { Service } from "../../domain/types";
 import { SegmentedControl } from "../molecules/SegmentedControl";
 
@@ -12,16 +13,12 @@ interface ServicePickerProps {
 }
 
 /** Liturgie suivie, quand l’Église en a plusieurs. */
-export function ServicePicker({
-  label = "Litorjia",
-  services,
-  value,
-  onChange,
-}: ServicePickerProps) {
+export function ServicePicker({ label, services, value, onChange }: ServicePickerProps) {
+  const { tabs } = useWords();
   if (services.length < 2) return null;
   return (
     <SegmentedControl
-      label={label}
+      label={label ?? tabs.liturgy}
       segments={services.map(({ title }, index) => ({ value: index, label: shortTitle(title) }))}
       value={value}
       onChange={onChange}

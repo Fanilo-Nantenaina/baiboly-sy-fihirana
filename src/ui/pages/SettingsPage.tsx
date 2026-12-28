@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useNavigation } from "../../application/navigation/store";
 import { HAS_ARRIVALS, HAS_REMINDERS } from "../../application/platform";
 import { defaultSettings } from "../../application/settings/defaults";
@@ -7,6 +8,7 @@ import { AppearanceSettings } from "../organisms/AppearanceSettings";
 import { BackupSettings } from "../organisms/BackupSettings";
 import { ChurchSettings } from "../organisms/ChurchSettings";
 import { HomeSettings } from "../organisms/HomeSettings";
+import { LanguageSettings } from "../organisms/LanguageSettings";
 import { OfflineSettings } from "../organisms/OfflineSettings";
 import { ReadingSettings } from "../organisms/ReadingSettings";
 import { ReminderSettings } from "../organisms/ReminderSettings";
@@ -14,11 +16,13 @@ import { TextSettings } from "../organisms/TextSettings";
 import { Screen } from "../templates/Screen";
 
 export function SettingsPage() {
+  const { pages, reset } = useWords();
   const { up } = useNavigation();
   const { settings, update } = useSettings();
   const { profile, series } = settings;
   return (
-    <Screen title="Fikirana" onBack={up}>
+    <Screen title={pages.settings} onBack={up}>
+      <LanguageSettings />
       <ChurchSettings />
       <AppearanceSettings />
       <TextSettings />
@@ -27,7 +31,7 @@ export function SettingsPage() {
       {HAS_REMINDERS && <ReminderSettings />}
       {HAS_ARRIVALS && <OfflineSettings />}
       <Button variant="ghost" onClick={() => update({ ...defaultSettings(), profile, series })}>
-        Averina amin’ny fikirana voalohany
+        {reset}
       </Button>
       <BackupSettings />
     </Screen>

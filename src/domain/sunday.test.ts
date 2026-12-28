@@ -46,9 +46,9 @@ describe("sunday", () => {
     const readings = [READINGS[1], gospel("Lio. 2:33-40"), gospel("Lio. 2:25-32"), sermon];
     expect(readingChoices(readings).map((texts) => texts.length)).toEqual([1, 2, 1]);
     expect(dayReferences([...readings, { ...sermon, kind: "Filazantsara" }])).toEqual([
-      "Rom. 13.11-14",
-      "Lio. 2:33-40 na Lio. 2:25-32",
-      "Lio. 1:68-75",
+      ["Rom. 13.11-14"],
+      ["Lio. 2:33-40", "Lio. 2:25-32"],
+      ["Lio. 1:68-75"],
     ]);
   });
 
@@ -57,6 +57,7 @@ describe("sunday", () => {
     const day: DayReadings = {
       celebration: { date: { year: 2026, month: 12, day: 27 }, name: "", liturgical_year: 2027 },
       theme: null,
+      cycle: null,
       series: 1,
       readings: [{ ...first, in_series: true }, ...others],
       notes: [],

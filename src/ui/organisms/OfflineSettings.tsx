@@ -1,30 +1,28 @@
+import { useWords } from "../../application/language/store";
 import { gatherEverything, isComplete, useArrivals } from "../../application/useArrivals";
-import { percent } from "../../domain/percent";
-import { inMegabytes } from "../../domain/size";
 import { Button } from "../atoms/Button";
 import { Heading } from "../atoms/Heading";
 import { ProgressBar } from "../atoms/ProgressBar";
 
 /** Les textes de l’Église choisie, gardés sur l’appareil pour se passer du réseau. */
 export function OfflineSettings() {
+  const { offline: words, units } = useWords();
   const state = useArrivals();
   if (!state) return null;
   const { arrived, total, thrifty } = state;
-  const size = inMegabytes(total);
+  const size = units.size(total);
   return (
     <section className="settings-group">
-      <Heading level={3}>Tsy misy aterineto</Heading>
+      <Heading level={3}>{words.title}</Heading>
       <p className="note">
         {isComplete(state)
-          ? `Tonga avokoa ny soratra (${size}) : azo vakina na aiza na aiza, na tsy misy aterineto aza.`
-          : `Tonga ny ${percent(arrived / total)} amin’ny soratra (${size}).`}
+          ? words.complete(size)
+          : words.partial(units.percent(arrived / total), size)}
       </p>
-      {!isComplete(state) && (
-        <ProgressBar label="Soratra efa tonga" value={arrived} total={total} />
-      )}
+      {!isComplete(state) && <ProgressBar label={words.arrived} value={arrived} total={total} />}
       {thrifty && !isComplete(state) && (
         <Button variant="ghost" onClick={gatherEverything}>
-          Alaina avokoa ny ambiny
+          {words.fetchRest}
         </Button>
       )}
     </section>

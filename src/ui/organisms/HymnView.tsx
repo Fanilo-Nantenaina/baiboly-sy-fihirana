@@ -1,3 +1,5 @@
+import { CONTENT_LANGUAGE } from "../../domain/language";
+import { useWords } from "../../application/language/store";
 import { useSettings } from "../../application/settings/store";
 import type { Hymn } from "../../domain/types";
 import { StanzaBlock } from "../molecules/StanzaBlock";
@@ -10,15 +12,18 @@ interface HymnViewProps {
 }
 
 export function HymnView({ hymn, only }: HymnViewProps) {
+  const words = useWords();
   const { refrainEveryStanza } = useSettings().settings.reading;
   const { hymnal_name, mark, first_line, section, title, subtitle, note } = hymn;
   const stanzas = only ? hymn.stanzas.filter(({ n }) => only.includes(n)) : hymn.stanzas;
   const firstRefrain = hymn.refrain_first
     ? undefined
     : stanzas.findIndex((stanza) => stanza.refrain_after);
-  const refrain = hymn.refrain && <StanzaBlock label="Fiverenana" lines={hymn.refrain} refrain />;
+  const refrain = hymn.refrain && (
+    <StanzaBlock label={words.hymns.refrain} lines={hymn.refrain} refrain />
+  );
   return (
-    <article className="hymn">
+    <article className="hymn" lang={CONTENT_LANGUAGE}>
       <h2 className="visually-hidden">
         {mark}. {first_line}
       </h2>

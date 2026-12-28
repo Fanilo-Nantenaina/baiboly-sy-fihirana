@@ -18,7 +18,7 @@ const hymn = (extra: object) =>
   }) as unknown as Answer;
 
 const shown = (answer: Answer) =>
-  slideshowsOf(answer).flatMap(({ slides }) =>
+  slideshowsOf(answer, "Fiverenana").flatMap(({ slides }) =>
     slides.map(({ number, lines }) => `${number ?? "R"} ${lines.join()}`),
   );
 
@@ -42,7 +42,10 @@ describe("projection", () => {
         },
       ],
     } as unknown as Answer;
-    expect(slideshowsOf(passages)[0]).toMatchObject({ name: "Jaona", mark: "3:16-17" });
+    expect(slideshowsOf(passages, "Fiverenana")[0]).toMatchObject({
+      name: "Jaona",
+      mark: "3:16-17",
+    });
     expect(shown(passages)).toEqual(["16 x", "17 y"]);
   });
 
@@ -60,7 +63,7 @@ describe("projection", () => {
       },
     } as unknown as Answer;
     const profiles = [{ id: "flm", liturgy: { pastor: "Pastora" } }] as unknown as Profile[];
-    expect(slideshowsOf(prayer, profiles)[0].slides).toEqual([
+    expect(slideshowsOf(prayer, "Fiverenana", profiles)[0].slides).toEqual([
       { label: "Pastora", lines: ["0"] },
       { label: undefined, lines: ["0", "1", "2", "3"] },
       { label: undefined, lines: ["4", "5", "6", "7"] },
@@ -70,7 +73,10 @@ describe("projection", () => {
   it("shows nothing for a search", () => {
     const empty = { total: 0, hits: [] };
     expect(
-      slideshowsOf({ type: "search", value: { hymns: empty, prayers: empty, verses: empty } }),
+      slideshowsOf(
+        { type: "search", value: { hymns: empty, prayers: empty, verses: empty } },
+        "Fiverenana",
+      ),
     ).toEqual([]);
   });
 

@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import type { CSSProperties } from "react";
 import type { MenuItem } from "../../application/navigation/useMenu";
 import { Icon, type IconName } from "../atoms/Icon";
@@ -25,6 +26,7 @@ interface MenuTileProps {
 }
 
 export function MenuTile({ item, rank, onSelect }: MenuTileProps) {
+  const { updates } = useWords();
   const { id, title, detail, count, progress, news } = item;
   const style = { "--rank": rank, "--progress": progress } as CSSProperties;
   const illustrated = id === "service";
@@ -35,7 +37,7 @@ export function MenuTile({ item, rank, onSelect }: MenuTileProps) {
         <span className="menu-tile__top">
           <Icon name={ICONS[id]} inked />
           {!!count && <span className="menu-tile__count">{count}</span>}
-          {news && <i className="menu-tile__news" role="img" aria-label="Misy kinova vaovao" />}
+          {news && <i className="menu-tile__news" role="img" aria-label={updates.available} />}
         </span>
       )}
       <span className="menu-tile__title">{title}</span>

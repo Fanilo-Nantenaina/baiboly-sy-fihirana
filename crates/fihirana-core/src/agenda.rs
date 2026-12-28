@@ -27,7 +27,8 @@ impl AgendaDay {
                 }
             }
         }
-        let readings = day.references(series_known);
+        let lines = day.references(series_known).into_iter();
+        let readings = lines.map(|texts| texts.join(" na ")).collect();
         let Celebration { date, name, .. } = day.celebration;
         Self {
             date: written(date),

@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useReply } from "../../application/content/texts";
 import { report } from "../../application/journal";
@@ -36,6 +37,7 @@ interface ReaderPageProps {
 }
 
 export function ReaderPage({ location, headline }: ReaderPageProps) {
+  const { reader: words } = useWords();
   const { go, open, replace, up } = useNavigation();
   const { record } = useShelf();
   const reply = useReply(location.query, SCOPES[location.tab]);
@@ -84,7 +86,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
 
   return (
     <Screen
-      title={severalPassages ? "Vakiteny" : (entry?.label ?? location.query)}
+      title={severalPassages ? words.readings : (entry?.label ?? location.query)}
       headline={headline}
       repeated={!headline && isText}
       onBack={up}

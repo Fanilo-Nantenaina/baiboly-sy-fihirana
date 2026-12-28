@@ -11,6 +11,7 @@ import {
 import type { Release } from "../../domain/release";
 import { HAS_UPDATES, updates } from "../../infrastructure/updates";
 import { report } from "../journal";
+import { useWords } from "../language/store";
 import { useToast } from "../toast";
 import { useToday } from "../useNow";
 
@@ -28,6 +29,7 @@ interface UpdatesStore {
 const UpdatesContext = createContext<UpdatesStore | null>(null);
 
 export function UpdatesProvider({ children }: { children: ReactNode }) {
+  const { updates: words } = useWords();
   const notify = useToast();
   const day = useToday();
   const [release, setRelease] = useState<Release | null>(null);
@@ -69,22 +71,22 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
     during("checking", async () => {
       const found = await updates.check();
       setRelease(found);
-      if (!found) notify("Efa ny kinova farany no ampiasainao.");
-    }).catch(refuse("Tsy azo ny GitHub. Mila jerena ny aterineto."));
-  }, [during, notify, refuse]);
+      if (!found) notify(words.upToDate);
+    }).catch(refuse(words.unreachable));
+  }, [during, notify, refuse, words]);
 
   const ready = release?.ready ?? false;
   const update = useCallback(() => {
     const follow = (received: number) => setRelease((known) => known && { ...known, received });
-    let failure = "Tapaka ny fakana. Tohizana rehefa misy aterineto.";
+    let failure = words.interrupted;
     during("downloading", async () => {
       if (!ready && !(await updates.download(follow))) return;
       setRelease((known) => known && { ...known, received: known.size, ready: true });
-      failure = "Tsy tafapetraka ny kinova vaovao.";
+      failure = words.notInstalled;
       setActivity("installing");
       if (await updates.install()) await updates.restart();
     }).catch((error: unknown) => refuse(failure)(error));
-  }, [ready, during, refuse]);
+  }, [ready, during, refuse, words]);
 
   const stop = useCallback(() => void updates.stop(), []);
 

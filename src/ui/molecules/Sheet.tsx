@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useBackGuard } from "../../application/navigation/store";
 import { Button } from "../atoms/Button";
@@ -11,6 +12,7 @@ interface SheetProps {
 }
 
 export function Sheet({ title, open, onClose, children }: SheetProps) {
+  const { actions } = useWords();
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   useBackGuard(open, onClose);
@@ -34,7 +36,7 @@ export function Sheet({ title, open, onClose, children }: SheetProps) {
       <div className="sheet__panel" ref={panel} tabIndex={-1}>
         <header className="sheet__header">
           <h2>{title}</h2>
-          <Button variant="ghost" aria-label="Akatona" onClick={onClose}>
+          <Button variant="ghost" aria-label={actions.close} onClick={onClose}>
             <Icon name="close" />
           </Button>
         </header>

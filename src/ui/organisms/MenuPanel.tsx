@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { useEffect, useRef } from "react";
 import { useBackGuard, useNavigation } from "../../application/navigation/store";
 import { useMenu } from "../../application/navigation/useMenu";
@@ -10,6 +11,7 @@ interface MenuPanelProps {
 
 /** Tout ce qui n’a pas son onglet, déplié depuis la barre par-dessus la page. */
 export function MenuPanel({ open, onClose }: MenuPanelProps) {
+  const { dock } = useWords();
   const { go } = useNavigation();
   const items = useMenu();
   const panel = useRef<HTMLDivElement>(null);
@@ -24,7 +26,7 @@ export function MenuPanel({ open, onClose }: MenuPanelProps) {
         ref={panel}
         className="menu__panel"
         role="dialog"
-        aria-label="Rehetra"
+        aria-label={dock.all}
         tabIndex={-1}
         onKeyDown={({ key }) => key === "Escape" && onClose()}
       >

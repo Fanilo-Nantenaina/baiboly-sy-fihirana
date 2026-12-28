@@ -1,12 +1,10 @@
+import { useWords } from "../../application/language/store";
 import { groupBooks, type Testament } from "../../domain/bookGroups";
 import type { Book } from "../../domain/types";
 import { Button } from "../atoms/Button";
-import { SegmentedControl } from "../molecules/SegmentedControl";
+import { SegmentedControl, segmentsOf } from "../molecules/SegmentedControl";
 
-const TESTAMENTS: { value: Testament; label: string }[] = [
-  { value: "OT", label: "Testamenta Taloha" },
-  { value: "NT", label: "Testamenta Vaovao" },
-];
+const TESTAMENTS: Testament[] = ["OT", "NT"];
 
 interface BookGridProps {
   books: Book[];
@@ -31,18 +29,19 @@ interface BookPickerProps extends BookGridProps {
 }
 
 export function BookPicker({ books, testament, onTestament, onSelect }: BookPickerProps) {
+  const { bible } = useWords();
   return (
     <section className="book-picker">
       <SegmentedControl
-        label="Testamenta"
-        segments={TESTAMENTS}
+        label={bible.testament}
+        segments={segmentsOf(TESTAMENTS, bible.testaments)}
         value={testament}
         onChange={onTestament}
       />
       <div key={testament} className="reader__page" data-from="fade">
-        {groupBooks(books, testament).map(({ title, books: members }) => (
-          <div key={title} className="book-picker__group">
-            <h3 className="summary">{title}</h3>
+        {groupBooks(books, testament).map(({ id, books: members }) => (
+          <div key={id} className="book-picker__group">
+            <h3 className="summary">{bible.groups[id]}</h3>
             <BookGrid books={members} onSelect={onSelect} />
           </div>
         ))}

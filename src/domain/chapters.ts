@@ -1,11 +1,13 @@
-export const chapterName = (chapter: number) => `Toko faha ${chapter}`;
-
 /** « Eksodosy 2 » devient « Toko faha 2 » ; le livre n’est nommé que s’il change. */
-export function chapterTitle(label: string, currentBook: string): string {
+export function chapterTitle(
+  label: string,
+  currentBook: string,
+  named: (chapter: number) => string,
+): string {
   const match = /^(.+) (\d+)$/.exec(label);
   if (!match) return label;
   const [, book, chapter] = match;
-  const name = chapterName(Number(chapter));
+  const name = named(Number(chapter));
   return book === currentBook ? name : `${book}, ${name.toLowerCase()}`;
 }
 

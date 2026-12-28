@@ -1,6 +1,6 @@
 import { voiceNames } from "../domain/liturgy";
 import { spoken } from "../domain/prayers";
-import type { Answer, Profile, ReadPrayer } from "../domain/types";
+import type { Answer, Hymn, Profile, ReadPrayer } from "../domain/types";
 
 const LINES_PER_SLIDE = 6;
 
@@ -18,12 +18,8 @@ export interface Slideshow {
   slides: Slide[];
 }
 
-function hymnSlides({
-  stanzas,
-  refrain,
-  refrain_first,
-}: Extract<Answer, { type: "hymn" }>["value"]) {
-  const chorus: Slide[] = refrain ? [{ lines: refrain, label: "Fiverenana" }] : [];
+function hymnSlides({ stanzas, refrain, refrain_first }: Hymn, chorusName: string) {
+  const chorus: Slide[] = refrain ? [{ lines: refrain, label: chorusName }] : [];
   const verses = stanzas.flatMap(({ n, lines, refrain_after }): Slide[] => [
     { number: n > 0 ? String(n) : undefined, lines },
     ...(refrain_after ? chorus : []),
@@ -46,10 +42,15 @@ function prayerSlides(prayer: ReadPrayer, profiles: Profile[]): Slide[] {
   });
 }
 
-export function slideshowsOf(answer: Answer, profiles: Profile[] = []): Slideshow[] {
+/** `chorusName` : comment l’interface nomme le refrain. */
+export function slideshowsOf(
+  answer: Answer,
+  chorusName: string,
+  profiles: Profile[] = [],
+): Slideshow[] {
   if (answer.type === "hymn") {
     const { hymnal_name: name, mark } = answer.value;
-    return [{ name, mark, slides: hymnSlides(answer.value) }];
+    return [{ name, mark, slides: hymnSlides(answer.value, chorusName) }];
   }
   if (answer.type === "prayer") {
     const { title: name, subtitle: mark = "" } = answer.value;

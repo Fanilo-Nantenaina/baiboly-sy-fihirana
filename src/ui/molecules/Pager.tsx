@@ -1,3 +1,4 @@
+import { useWords } from "../../application/language/store";
 import { chapterTitle } from "../../domain/chapters";
 import type { Entry } from "../../domain/types";
 import { Icon } from "../atoms/Icon";
@@ -11,10 +12,11 @@ interface PagerProps {
 }
 
 export function Pager({ book, previous, next, onMove }: PagerProps) {
+  const { bible, dock } = useWords();
   if (!previous && !next) return null;
-  const title = ({ label }: Entry) => (book ? chapterTitle(label, book) : label);
+  const title = ({ label }: Entry) => (book ? chapterTitle(label, book, bible.chapter) : label);
   return (
-    <nav className="pager-cards" aria-label="Teo aloha sy manaraka">
+    <nav className="pager-cards" aria-label={dock.around}>
       {previous && (
         <button type="button" className="pager-card" onClick={() => onMove(-1)}>
           <Icon name="back" />
