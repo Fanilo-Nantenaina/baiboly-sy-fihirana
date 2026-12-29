@@ -18,6 +18,16 @@ pub const SUPPLEMENT_CORRECTIONS: &[Correction<Place>] = &[
     other(("antema", 10, 1), "tranom¬panjakana", "tranom-panjakana"),
     other(("antema", 10, 1), "any zona", "any Ziona"),
     other(("antema", 22, 1), "nyvoadinay", "ny voadinay"),
+    other(
+        ("antema", 24, 1),
+        "hisaotra Anao voavotrao",
+        "hisaotra Anao izahay voavotrao",
+    ),
+    other(
+        ("fanampiny", 19, 1),
+        "Lala-marina, lala-tsambatra",
+        "Lala-marina itondrany, lala-tsambatra",
+    ),
     other(("fanampiny", 20, 2), "tontonlo", "tontolo"),
     other(
         ("fanampiny", 21, 1),

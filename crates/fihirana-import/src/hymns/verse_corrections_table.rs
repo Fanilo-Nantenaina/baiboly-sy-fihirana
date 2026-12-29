@@ -51,6 +51,7 @@ pub const VERSE_CORRECTIONS: &[Correction<Place>] = &[
     ffpm(647, 2, "sy finoana", "sy ny finoana"),
     ffpm(651, 3, "Ady mafy", "Ady mafana"),
     ffpm(656, 1, "tsy mba mamoy", "tsy dia mba mamoy"),
+    ffpm(667, 1, "Dia tsy mampianina", "Dia zava-poana,"),
     ffpm(669, 1, "Hahazo lakrona", "Hahazo ny lakrona"),
     ffpm(676, 5, "aminao\nIzay nanome", "aminao Izay nanome"),
     ffpm(676, 5, "fa \nmpandresy", "fa mpandresy"),
