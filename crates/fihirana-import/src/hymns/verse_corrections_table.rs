@@ -56,6 +56,7 @@ pub const VERSE_CORRECTIONS: &[Correction<Place>] = &[
     ffpm(676, 5, "fa \nmpandresy", "fa mpandresy"),
     ffpm(702, 1, "Tempolin’i Jehovah", "Tempolin-Jehovah"),
     ffpm(702, 2, "Ao amin’ny Jehovah", "Ao amin-Jehovah"),
+    ffpm(702, 7, "Ho anatrehany\nTariho izahay,", "Eo anatrehany,"),
     ffpm(711, 3, "hivoana", "hivaona"),
     ffpm(730, 3, "Aoka mba hampodina", "Aoka koa mba hampodina"),
     ffpm(745, 1, "Ny fonay maniry", "Ny fonay mba maniry"),
@@ -66,6 +67,14 @@ pub const VERSE_CORRECTIONS: &[Correction<Place>] = &[
     ffpm(769, 3, "Dia Teny", "Dia ny Teny"),
     ffpm(780, 1, "Anao, Jeso", "Anao, ry Jeso"),
     ffpm(794, 4, "Dia tianay", "Dia tia anay"),
+    ffpm(798, 1, "izahay izany", "izahay noho izany"),
+    // Trois vers de la strophe 3, recopiés ici.
+    ffpm(
+        803,
+        4,
+        "ny fo\nHe, zaza osa izahay,\nKa mba tantanonao,\nBe ny ratsy izay te-hitaona\nanay,",
+        "ny fo,",
+    ),
     ffpm(820, 2, "fahadiovanao", "hadiovanao"),
     at(("fanampiny", 4, 3), "Hahatonga anahy", "Hahatonga anay"),
     // « Andry rahona » le jour, « andry afo » la nuit : Eks. 13:21.
@@ -75,6 +84,11 @@ pub const VERSE_CORRECTIONS: &[Correction<Place>] = &[
     at(("fanampiny", 42, 4), "Hitanao ny", "Hianao no"),
     at(("fanampiny", 43, 1), "ondrikelinao", "ondrikeliko"),
     at(("fanampiny", 43, 3), "teninao", "tenanao"),
+    at(
+        ("fanampiny", 49, 1),
+        "ny natao.",
+        "ny natao.\n\nFiv : Tompo ô ! Vonjeo ’zahay",
+    ),
     at(("fanampiny", 50, 2), "vonon'izao", "vonon'ianao"),
     // I Tim. 6:12 : « Miadia ny ady tsaran’ny finoana ».
     at(("fanampiny", 55, 3), "midia", "miadia"),
