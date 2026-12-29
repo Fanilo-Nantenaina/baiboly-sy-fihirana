@@ -27,6 +27,12 @@ pub const VERSE_CORRECTIONS: &[Correction<Place>] = &[
     ffpm(221, 1, "Jeso Tompo", "Jesosy Tompo"),
     ffpm(224, 3, "ka miandry\nAnao", "ka miandry Anao"),
     ffpm(224, 3, "ilay afonao", "ilay\nAfonao"),
+    ffpm(
+        281,
+        1,
+        "hitarika\nanay",
+        "hitarika anay,\nAry ny Fanahinao hamelona aina anay.",
+    ),
     ffpm(283, 1, "Nofidinao", "Nofidianao"),
     ffpm(290, 1, "raisonao, Rainay", "raisonao, ry Rainay"),
     ffpm(309, 4, "Ny soa arý", "Ny soa be arý"),

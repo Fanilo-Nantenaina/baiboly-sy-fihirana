@@ -63,7 +63,6 @@ pub const CUTS: &[(u32, u32, &str)] = &[
     (755, 3, "Ilay\nTompo be"),
     (773, 1, "no\nRainay"),
     (806, 4, "foko,\nMpanavotra"),
-    (281, 1, "hitarika\nanay"),
     (428, 2, "Tompo\nizany"),
     (428, 2, "hanompo\nno"),
     (428, 3, "hery\nsy"),
