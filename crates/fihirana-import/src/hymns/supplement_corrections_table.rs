@@ -37,6 +37,17 @@ pub const SUPPLEMENT_CORRECTIONS: &[Correction<Place>] = &[
     other(("fanampiny", 33, 2), "manoa\nny asa", "manao\nny asa"),
     other(("fanampiny", 37, 1), "lzay", "Izay"),
     other(("fanampiny", 1, 0), "any maraina", "ny maraina"),
+    other(("fanampiny", 65, 1), "ny masinao", "ny olonao masina"),
+    other(
+        ("fanampiny", 65, 1),
+        "Ka miteny ny herinao, mampahafantatra ny herinao.",
+        "Sady miresaka ny herinao, ny herinao.",
+    ),
+    other(
+        ("fanampiny", 65, 2),
+        "Ary ny fanapahanao haharitra amin'ny taranaka rehetra.\nMahatoky Jehovah amin'ny teniny rehetra,\nAry mamindra fo amin'ny asanao rehetra.",
+        "Ary hihatra amin'ny taranaka fara mandimby ny fanapahanao,\nAry hihatra amin'ny taranaka fara mandimby ny fanapahanao.",
+    ),
     other(
         ("fanampiny", 1, 3),
         "ny dia\n",
