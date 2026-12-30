@@ -345,6 +345,12 @@ pub const CORRECTIONS: &[Correction<Place>] = &[
     ffpm(765, 1, "an-tany hay", "an-tanihay"),
     ffpm(606, 2, "akaso", "ankaso"),
     ffpm(268, 2, "ikambanany", "ikambananay"),
+    ffpm(
+        117,
+        2,
+        "O, ry Zanakondry,\nHe ! Hianao nijaly ;\nOry, voahombo,\n",
+        "O, ry Zanak’ondry,\nHe, Hianao nijaly,\nOry voahombo,\n",
+    ),
     // L’Agnus Dei se chante trois fois ; la source ne garde que la fin des deux dernières.
     ffpm(
         117,
@@ -356,12 +362,12 @@ pub const CORRECTIONS: &[Correction<Place>] = &[
         117,
         3,
         "Mba iantrao",
-        "O, ry Zanakondry,\nHe ! Hianao nijaly ;\nOry, voahombo,\nAnefa tsy namaly ;\nNy helokay nalainao,\nKa maty re ny ainao.\nMba iantrao",
+        "O, ry Zanak’ondry,\nHe, Hianao nijaly,\nOry voahombo,\nAnefa tsy namaly ;\nNy helokay nalainao,\nKa maty re ny ainao.\nMba iantrao",
     ),
     ffpm(
         117,
         4,
         "Ampiadanonao",
-        "O, ry Zanakondry,\nHe ! Hianao nijaly ;\nOry, voahombo,\nAnefa tsy namaly ;\nNy helokay nalainao,\nKa maty re ny ainao.\nAmpiadanonao",
+        "O, ry Zanak’ondry,\nHe, Hianao nijaly,\nOry voahombo,\nAnefa tsy namaly ;\nNy helokay nalainao,\nKa maty re ny ainao.\nAmpiadanonao",
     ),
 ];
