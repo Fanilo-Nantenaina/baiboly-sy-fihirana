@@ -253,7 +253,7 @@ fn open() -> App {
     let read = |part: &Value| {
         fs::read(folder.join(part["file"].as_str().unwrap_or_default())).expect("morceau présent")
     };
-    let app = App::open(&read(&list["base"]), "{}").expect("catalogue lisible");
+    let app = App::open(&read(&list["base"])).expect("catalogue lisible");
     for (name, part) in list.iter().filter(|(name, _)| *name != "base") {
         app.load(name, &read(part)).expect("morceau lisible");
     }

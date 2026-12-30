@@ -103,7 +103,7 @@ export const settings: Pick<
       `All the texts have arrived (${size}): they can be read anywhere, even without a network.`,
     partial: (share, size) => `${share} of the texts have arrived (${size}).`,
     arrived: "Texts received",
-    fetchRest: "Download the rest",
+    thrifty: "Keep only what I read",
   },
   reset: "Restore the original settings",
   backup: {
@@ -113,6 +113,8 @@ export const settings: Pick<
     notSaved: "The data was not backed up.",
     saveFirst: "Save my current data first",
     lost: "The file holding your data is damaged, so the app started without it. If you have a backup, you can restore it in Settings.",
+    fragile:
+      "Safari erases what you keep after a week without a visit. A backup, in Settings, lets you get it back.",
     restore: "Restore a backup",
     restored: "Backup restored",
     notRestored: "The backup was not restored. Your data has not changed.",

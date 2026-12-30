@@ -31,10 +31,6 @@ struct Refusal<'a> {
     error: &'a Failure,
 }
 
-fn read(kept: &str) -> RepositoryResult<Kept> {
-    Kept::read(kept).map_err(Failure::storage)
-}
-
 fn written(value: &impl Serialize) -> RepositoryResult<String> {
     serde_json::to_string(value).map_err(Failure::content)
 }
@@ -44,17 +40,17 @@ pub(crate) fn refusal(error: &Failure) -> String {
 }
 
 impl App {
-    pub fn open(base: &[u8], kept: &str) -> RepositoryResult<Self> {
+    pub fn open(base: &[u8]) -> RepositoryResult<Self> {
         Ok(Self {
             library: None,
-            kept: read(kept)?,
+            kept: Kept::read("{}")?,
             shelves: Arc::new(Shelves::open(base)?),
         })
     }
 
-    /// Une sauvegarde, ou ce qu’un autre onglet vient d’enregistrer.
+    /// Ce qui est enregistré sur l’appareil, ou une sauvegarde.
     pub fn restore(&mut self, kept: &str) -> RepositoryResult<()> {
-        self.kept = read(kept)?;
+        self.kept = Kept::read(kept)?;
         Ok(())
     }
 

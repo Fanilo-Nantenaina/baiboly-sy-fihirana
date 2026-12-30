@@ -26,7 +26,7 @@ impl Site {
         let list = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/web/parts.json");
         let parts = serde_json::from_str(&fs::read_to_string(list).unwrap()).unwrap();
         Self {
-            app: App::open(&part(&parts, "base"), "{}").unwrap(),
+            app: App::open(&part(&parts, "base")).unwrap(),
             parts,
             fetched: Vec::new(),
         }

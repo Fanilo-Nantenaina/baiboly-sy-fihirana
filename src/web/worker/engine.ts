@@ -8,7 +8,7 @@ interface Exports {
   memory: WebAssembly.Memory;
   reserve(length: number): number;
   release(start: number, length: number): void;
-  open(base: number, baseLength: number, kept: number, keptLength: number): number;
+  open(base: number, length: number): number;
   load(name: number, nameLength: number, part: number, partLength: number): number;
   ask(question: number, length: number): number;
   restore(kept: number, length: number): number;
@@ -30,13 +30,10 @@ export class Engine {
     this.rust = instance.exports as unknown as Exports;
   }
 
-  static async start(module: Response | ArrayBuffer): Promise<Engine> {
-    const bytes = module instanceof ArrayBuffer ? module : await module.arrayBuffer();
-    return new Engine((await WebAssembly.instantiate(bytes, {})).instance);
-  }
-
-  open(base: Uint8Array, kept: string) {
-    this.outcome(this.rust.open(...this.put(base), ...this.put(encoder.encode(kept))));
+  static async start(module: WebAssembly.Module, base: Uint8Array): Promise<Engine> {
+    const engine = new Engine(await WebAssembly.instantiate(module, {}));
+    engine.outcome(engine.rust.open(...engine.put(base)));
+    return engine;
   }
 
   load(name: string, part: Uint8Array) {

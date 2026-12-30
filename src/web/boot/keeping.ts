@@ -1,11 +1,13 @@
 /** Garder le site sur l’appareil, et le renouveler. */
 
+import { isApple, isInstalled } from "../shared/phone";
+
 const CHECK_MS = 6 * 3600 * 1000;
+const RETRY_MS = 15_000;
 
 const service = navigator.serviceWorker as ServiceWorkerContainer | undefined;
+/** Le service d’une version suivante a remplacé celui de cette page. */
 let renewed = false;
-
-const RETRY_MS = 15_000;
 
 /** Une coupure pendant l’enregistrement ne prive pas l’app du mode hors ligne. */
 async function register(root: string): Promise<ServiceWorkerRegistration> {
@@ -21,8 +23,11 @@ async function register(root: string): Promise<ServiceWorkerRegistration> {
 
 export async function keepSite(root: string) {
   if (!service) return;
-  const first = !service.controller;
-  service.addEventListener("controllerchange", () => (renewed = !first || renewed));
+  let isServed = Boolean(service.controller);
+  service.addEventListener("controllerchange", () => {
+    renewed = isServed;
+    isServed = true;
+  });
   const registration = await register(root);
   let checked = Date.now();
   document.addEventListener("visibilitychange", () => {
@@ -31,7 +36,30 @@ export async function keepSite(root: string) {
     registration.update().catch(() => {});
   });
   /* Ailleurs, certains navigateurs poseraient la question. */
-  if (matchMedia("(display-mode: standalone)").matches) await navigator.storage?.persist?.();
+  if (isInstalled() || isApple()) await navigator.storage?.persist?.();
+}
+
+const RELOADED_KEY = "baiboly.reloaded";
+const AGAIN_MS = 60_000;
+
+/** Une publication incomplète ne fait pas tourner la page en rond. */
+function justReloaded(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(RELOADED_KEY));
+    sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
+    return Date.now() - last < AGAIN_MS;
+  } catch {
+    return false;
+  }
+}
+
+const WRITING = "dialog[open], input:focus, textarea:focus";
+const WAIT_MS = 2_000;
+
+/** Jamais au milieu d’une saisie : elle serait perdue. */
+function reload() {
+  if (document.querySelector(WRITING)) setTimeout(reload, WAIT_MS);
+  else if (!justReloaded()) location.reload();
 }
 
 let renewing = false;
@@ -41,8 +69,8 @@ export async function renew(root: string) {
   if (renewing) return;
   renewing = true;
   const registration = await service?.getRegistration(root);
-  if (renewed || !registration) return location.reload();
-  service!.addEventListener("controllerchange", () => location.reload());
+  if (renewed || !registration) return reload();
+  service!.addEventListener("controllerchange", reload);
   await registration.update().catch(console.warn);
   renewing = Boolean(registration.installing ?? registration.waiting);
 }

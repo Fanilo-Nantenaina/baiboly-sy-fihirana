@@ -11,6 +11,8 @@ export const app = {
     /** De part et d’autre de l’icône de partage. */
     steps: ["Tsindriana ny", "Partager, avy eo « Sur l’écran d’accueil »."],
     promise: "Hisokatra toy ny app rehetra izy, na tsy misy aterineto aza.",
+    moving:
+      "Tsy manaraka ho azy izay notehirizinao eto : ny tahiry ao amin’ny Fikirana no mitondra azy any.",
     accept: "Apetraka",
     understood: "Azoko",
   },

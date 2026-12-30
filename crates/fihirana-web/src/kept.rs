@@ -3,6 +3,7 @@
 use fihirana_core::annotations::{Annotation, AnnotationRepository, MarkColor};
 use fihirana_core::backup::{Belongings, VERSION};
 use fihirana_core::calendar::Date;
+use fihirana_core::failure::Failure;
 use fihirana_core::plan::{Plan, PlanDraft, PlanRepository};
 use fihirana_core::quote::VerseId;
 use fihirana_core::repository::RepositoryResult;
@@ -13,7 +14,7 @@ use std::cell::{Cell, RefCell, RefMut};
 
 const HISTORY_LIMIT: usize = 100;
 
-/// Une page restée ouverte sur une version antérieure garde sans y toucher ce qu’elle ne connaît pas.
+/// Une page restée ouverte sur une version antérieure garde sans y toucher les champs de plus.
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 #[serde(default)]
 struct Saved {
@@ -21,6 +22,13 @@ struct Saved {
     known: Belongings,
     #[serde(flatten)]
     later: Map<String, Value>,
+}
+
+/// Lue avant le reste, dont une version plus récente a pu changer la forme.
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct Stamp {
+    version: u32,
 }
 
 /// Les versions 0 et 1 s’écrivent de la même façon.
@@ -43,9 +51,15 @@ fn put_first(entries: &mut Vec<Entry>, entry: &Entry) {
 }
 
 impl Kept {
-    pub fn read(json: &str) -> serde_json::Result<Self> {
+    /// Illisible, c’est `Content` ; d’une version plus récente, `Storage` : on n’y touche pas.
+    pub fn read(json: &str) -> RepositoryResult<Self> {
+        let Stamp { version } = serde_json::from_str(json).map_err(Failure::content)?;
+        if version > VERSION {
+            return Err(Failure::storage("enregistré par une version plus récente"));
+        }
+        let saved = serde_json::from_str(json).map_err(Failure::content)?;
         Ok(Self {
-            saved: RefCell::new(migrated(serde_json::from_str(json)?)),
+            saved: RefCell::new(migrated(saved)),
             ..Default::default()
         })
     }
@@ -200,6 +214,7 @@ impl PlanRepository for Kept {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use fihirana_core::failure::FailureCode;
     use fihirana_core::plan::PlanStep;
 
     #[test]
@@ -252,13 +267,21 @@ mod tests {
 
     #[test]
     fn what_a_later_version_adds_is_kept() {
-        let kept = Kept::read(r#"{"version":4,"favorites":[],"colors":["volo"]}"#).unwrap();
+        let kept = Kept::read(r#"{"version":1,"favorites":[],"colors":["volo"]}"#).unwrap();
         kept.clear_history().unwrap();
         let written = serde_json::to_value(kept.saved()).unwrap();
-        assert_eq!(written["version"], 4);
         assert_eq!(written["colors"][0], "volo");
         let old = Kept::read(r#"{"favorites":[]}"#).unwrap();
         let written = serde_json::to_value(old.saved()).unwrap();
         assert_eq!(written["version"], VERSION);
+    }
+
+    #[test]
+    fn what_a_later_version_wrote_is_left_alone() {
+        let code = |json: &str| Kept::read(json).err().map(|failure| failure.code);
+        let later = format!(r#"{{"version":{},"favorites":{{}}}}"#, VERSION + 1);
+        assert_eq!(code(&later), Some(FailureCode::Storage));
+        assert_eq!(code("{coupé"), Some(FailureCode::Content));
+        assert_eq!(code(r#"{"favorites":{}}"#), Some(FailureCode::Content));
     }
 }

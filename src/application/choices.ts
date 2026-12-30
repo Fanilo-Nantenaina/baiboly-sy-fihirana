@@ -4,7 +4,9 @@ import { forgetChosen, KEPT } from "./useKept";
 import { WORSHIP_KEY } from "./worship/model";
 
 /** Ce que l’app a déjà dit sur cet appareil n’a pas à suivre le lecteur sur un autre. */
-const OF_THE_DEVICE = ["installation.declined", "version"].map((name) => KEPT + name);
+const OF_THE_DEVICE = ["installation.declined", "fragile.told", "version"].map(
+  (name) => KEPT + name,
+);
 
 const travels = (key: string) =>
   key === WORSHIP_KEY || (key.startsWith(KEPT) && !OF_THE_DEVICE.includes(key));

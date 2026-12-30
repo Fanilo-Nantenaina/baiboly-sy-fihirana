@@ -1,19 +1,39 @@
 import { expect, test } from "@playwright/test";
+import { ask, heart, settle } from "./steps";
 
-/** Un navigateur plein : le moteur démarre d’un `Blob`, où l’on glisse une base qui refuse d’écrire. */
-function fillTheDisk() {
-  const refuse =
-    'if (self.IDBObjectStore) IDBObjectStore.prototype.put = () => { throw new DOMException("plein", "QuotaExceededError"); };\n';
+/** À la première visite, le moteur démarre d’un `Blob` : on y glisse de quoi le faire tomber. */
+function slipIntoTheEngine(code: string) {
   const Whole = Blob;
   globalThis.Blob = class extends Whole {
     constructor(parts: BlobPart[] = [], options: BlobPropertyBag = {}) {
-      super(options.type === "text/javascript" ? [refuse, ...parts] : parts, options);
+      super(options.type === "text/javascript" ? [code, ...parts] : parts, options);
     }
   };
 }
 
+const FULL_DISK =
+  'if (self.IDBObjectStore) IDBObjectStore.prototype.put = () => { throw new DOMException("plein", "QuotaExceededError"); };\n';
+
+/** Le premier favori fait tomber le moteur, qui ne répond plus ensuite. */
+const FRAGILE_ENGINE = `{
+  const start = WebAssembly.instantiate;
+  let broken = false;
+  WebAssembly.instantiate = async (...given) => {
+    const { exports } = await start(...given);
+    let dead = false;
+    const ask = (from, length) => {
+      const asked = new TextDecoder().decode(new Uint8Array(exports.memory.buffer, from, length));
+      if (!broken && asked.includes("set_favorite")) broken = dead = true;
+      if (dead) throw new WebAssembly.RuntimeError("unreachable");
+      return exports.ask(from, length);
+    };
+    return { exports: { ...exports, ask } };
+  };
+}
+`;
+
 test("says that a favourite was not saved, and keeps a trace", async ({ page }) => {
-  await page.addInitScript(fillTheDisk);
+  await page.addInitScript(slipIntoTheEngine, FULL_DISK);
   await page.goto("");
   await expect(page.locator(".splash")).toHaveCount(0);
   await page.getByRole("dialog").getByRole("button", { name: "Akatona" }).click();
@@ -21,13 +41,24 @@ test("says that a favourite was not saved, and keeps a trace", async ({ page }) 
   const search = page.getByRole("searchbox").first();
   await search.fill("5");
   await search.press("Enter");
-  const heart = page.getByRole("button", { name: "Ankafiziko", exact: true });
-  await heart.click();
+  await heart(page).click();
   await expect(page.locator(".toast")).toContainText("Tsy voatahiry izay vao novaina");
-  await expect(heart).toHaveAttribute("aria-pressed", "false");
+  await expect(heart(page)).toHaveAttribute("aria-pressed", "false");
 
   await page.getByRole("button", { name: "Rehetra", exact: true }).click();
   await page.getByRole("button", { name: "Momba ny app" }).click();
   await page.getByText("Hijery ny voarakitra").click();
   await expect(page.locator(".journal")).toContainText("QuotaExceededError");
+});
+
+test("starts the engine again after it fell", async ({ page }) => {
+  await page.addInitScript(slipIntoTheEngine, FRAGILE_ENGINE);
+  await page.goto("");
+  await settle(page, "FJKM");
+  await ask(page, "5");
+  await heart(page).click();
+  await expect(page.locator(".toast")).toBeVisible();
+  await expect(heart(page)).toHaveAttribute("aria-pressed", "false");
+  await heart(page).click();
+  await expect(heart(page)).toHaveAttribute("aria-pressed", "true");
 });

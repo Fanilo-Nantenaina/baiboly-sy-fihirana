@@ -8,5 +8,5 @@ export const arrivals = {
   follow:
     (_: (state: Arrivals) => void): (() => void) =>
     () => {},
-  everything: () => {},
+  spare: (_: boolean) => {},
 };

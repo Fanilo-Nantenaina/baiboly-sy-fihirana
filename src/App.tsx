@@ -24,6 +24,7 @@ import { UpdatesProvider } from "./application/updates/store";
 import { useAwake } from "./application/useAwake";
 import { useDestination } from "./application/useDestination";
 import { useFailures } from "./application/useFailures";
+import { useFragileNotice } from "./application/useFragileNotice";
 import { useOutside } from "./application/useOutside";
 import { ArrivalNotice } from "./ui/organisms/ArrivalNotice";
 import { Dock } from "./ui/organisms/Dock";
@@ -79,6 +80,7 @@ function Shell() {
   useOutside();
   useArrivalFocus(state.current);
   useDestination();
+  useFragileNotice();
   useEffect(() => {
     enter().finally(() => setOpened(true));
   }, []);

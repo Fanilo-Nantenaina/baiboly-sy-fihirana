@@ -12,4 +12,8 @@ export interface Site {
 }
 
 /** Interface, moteur, polices et icônes, gardés pour ouvrir l’app sans réseau. */
-export const SHELL_CACHE = "app";
+export const SHELL_CACHE = "baiboly-app";
+export const TEXTS_CACHE = "baiboly-soratra";
+
+/** Le lecteur ne veut télécharger que ce qu’il ouvre ; absent, le navigateur décide. */
+export const THRIFTY_KEY = "baiboly.thrifty";

@@ -19,6 +19,7 @@ export const test = base.extend<{ quiet: void }>({
 });
 
 export const dock = (page: Page) => page.getByRole("navigation", { name: "Fizarana", exact: true });
+export const heart = (page: Page) => page.getByRole("button", { name: "Ankafiziko", exact: true });
 export const start = (page: Page) => page.getByRole("dialog");
 
 export async function ask(page: Page, query: string) {

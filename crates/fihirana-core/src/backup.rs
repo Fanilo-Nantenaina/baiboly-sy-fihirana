@@ -7,7 +7,8 @@ use serde::{Deserialize, Serialize};
 
 /// Nom de l’écriture commune, le même que dans `platform/web/backup.ts`.
 pub const FORMAT: &str = "baiboly-web";
-/// À augmenter avec une étape de reprise. Un champ de plus n’en demande pas.
+/// À augmenter avec une étape de reprise dès qu’une forme change ; un champ de plus, à côté des autres,
+/// n’en demande pas.
 pub const VERSION: u32 = 1;
 
 /// Ce qu’une sauvegarde contient en plus des données : deux réglages opaques de l’interface.

@@ -1,9 +1,7 @@
 import type { Page } from "@playwright/test";
-import { ask, dock, expect, settle, start, test } from "./steps";
+import { ask, dock, expect, heart, settle, start, test } from "./steps";
 
 const LATE_MS = 4_000;
-
-const heart = (page: Page) => page.getByRole("button", { name: "Ankafiziko", exact: true });
 
 /** Le culte, une fois dit si la Sainte-Cène a lieu quand le livre le demande. */
 async function openService(page: Page) {

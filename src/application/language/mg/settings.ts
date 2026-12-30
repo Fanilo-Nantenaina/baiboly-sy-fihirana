@@ -93,7 +93,7 @@ export const settings = {
       `Tonga avokoa ny soratra (${size}) : azo vakina na aiza na aiza, na tsy misy aterineto aza.`,
     partial: (share: string, size: string) => `Tonga ny ${share} amin’ny soratra (${size}).`,
     arrived: "Soratra efa tonga",
-    fetchRest: "Alaina avokoa ny ambiny",
+    thrifty: "Izay vakiko ihany no tehirizina",
   },
   reset: "Averina amin’ny fikirana voalohany",
   backup: {
@@ -103,6 +103,8 @@ export const settings = {
     notSaved: "Tsy voatahiry ny angona.",
     saveFirst: "Tehirizina aloha ny angonao ankehitriny",
     lost: "Simba ny rakitra nitahiry ny angonao, ka nanomboka tamin’ny banga ny app. Raha manana tahiry ianao, dia azo averina ao amin’ny Fikirana.",
+    fragile:
+      "Fafan’i Safari izay tehirizinao rehefa herinandro tsy nitsidika. Ny tahiry ao amin’ny Fikirana no hamerina azy.",
     restore: "Averina ny tahiry",
     restored: "Tafaverina ny tahiry",
     notRestored: "Tsy tafaverina ny tahiry. Tsy niova ny angonao.",

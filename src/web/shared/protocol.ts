@@ -8,6 +8,7 @@ export interface Opening {
   /** Déjà téléchargés par la page à sa première visite. */
   engine?: ArrayBuffer;
   base?: ArrayBuffer;
+  thrifty?: boolean;
 }
 
 export type Request =
@@ -15,8 +16,8 @@ export type Request =
   | { id: number; command: string; args: Record<string, unknown> }
   /** Lit, ou remplace, tout ce que l’utilisateur garde. */
   | { id: number; kept: string | null }
-  /** Télécharge tous les textes malgré l’économie de données. */
-  | { everything: true };
+  /** Vrai : seulement les textes que le lecteur ouvre. */
+  | { thrifty: boolean };
 
 /** Où en sont les textes de l’Église choisie. */
 export interface Arrivals {
@@ -27,7 +28,7 @@ export interface Arrivals {
   waiting: boolean;
   /** Le réseau ne répond plus. */
   stalled: boolean;
-  /** Le reste n’arrive qu’à la demande : le navigateur économise les données. */
+  /** Le reste n’arrive qu’à la demande. */
   thrifty: boolean;
 }
 

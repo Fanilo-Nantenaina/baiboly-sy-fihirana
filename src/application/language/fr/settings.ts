@@ -103,7 +103,7 @@ export const settings: Pick<
       `Tous les textes sont arrivés (${size}) : ils se lisent partout, même sans réseau.`,
     partial: (share, size) => `${share} des textes sont arrivés (${size}).`,
     arrived: "Textes arrivés",
-    fetchRest: "Télécharger le reste",
+    thrifty: "Ne garder que ce que je lis",
   },
   reset: "Rétablir les réglages d’origine",
   backup: {
@@ -113,6 +113,8 @@ export const settings: Pick<
     notSaved: "Les données ne sont pas sauvegardées.",
     saveFirst: "Sauvegarder d’abord mes données actuelles",
     lost: "Le fichier de vos données est abîmé : l’app est repartie sans elles. Si vous avez une sauvegarde, elle se restaure dans les Réglages.",
+    fragile:
+      "Safari efface ce que vous gardez après une semaine sans visite. Une sauvegarde, dans les Réglages, permet de le retrouver.",
     restore: "Restaurer une sauvegarde",
     restored: "Sauvegarde restaurée",
     notRestored: "La sauvegarde n’est pas restaurée. Vos données n’ont pas changé.",

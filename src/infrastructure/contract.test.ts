@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { FAILURE_CODES } from "../domain/failure";
+import { isPersonal } from "../web/worker/saved";
 import { api } from "./api";
 
 type Commands = Map<string, string[]>;
@@ -77,6 +78,14 @@ describe("commands", () => {
       if (BY_THE_PAGE.includes(name)) continue;
       expect([name, web.get(name)]).toEqual([name, NOTHING_TO_DO.includes(name) ? [] : args]);
     }
+  });
+
+  /** Une commande oubliée travaillerait sur un état ancien, et l’enregistrerait. */
+  it("re-read what the reader keeps before touching it, on the web", () => {
+    const [, ...arms] = read("crates/fihirana-web/src/commands.rs").split(/^ {8}(?=")/m);
+    const named = arms.map((arm) => ({ name: arm.split('"')[1], isKept: /\bkept\./.test(arm) }));
+    expect(named.filter(({ isKept }) => isKept).length).toBeGreaterThan(12);
+    for (const { name, isKept } of named) expect([name, isPersonal(name)]).toEqual([name, isKept]);
   });
 
   it("write the same backups", () => {

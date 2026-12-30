@@ -1,4 +1,6 @@
 import type { Arrivals, Notice, Request } from "../../../web/shared/protocol";
+import { THRIFTY_KEY } from "../../../web/shared/site";
+import { writeIfPossible } from "../../storage";
 import { worker } from "./worker";
 
 /** Les textes arrivent un à un, après l’app. */
@@ -20,5 +22,8 @@ export const arrivals = {
     if (latest) listener(latest);
     return () => listeners.delete(listener);
   },
-  everything: () => worker.postMessage({ everything: true } satisfies Request),
+  spare: (thrifty: boolean) => {
+    writeIfPossible(THRIFTY_KEY, thrifty);
+    worker.postMessage({ thrifty } satisfies Request);
+  },
 };

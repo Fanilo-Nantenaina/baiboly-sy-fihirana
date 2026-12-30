@@ -50,18 +50,12 @@ pub unsafe extern "C" fn release(start: *mut u8, length: usize) {
 }
 
 /// # Safety
-/// Voir `taken`, pour chacune des deux zones.
+/// Voir `taken`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn open(
-    base: *mut u8,
-    base_length: usize,
-    kept: *mut u8,
-    kept_length: usize,
-) -> *mut u8 {
+pub unsafe extern "C" fn open(base: *mut u8, length: usize) -> *mut u8 {
     // SAFETY: garanti par l’appelant.
-    let (base, kept) = unsafe { (taken(base, base_length), taken(kept, kept_length)) };
-    let opened = App::open(&base, &String::from_utf8_lossy(&kept));
-    outcome(opened.map(|opened| *app() = Some(opened)))
+    let base = unsafe { taken(base, length) };
+    outcome(App::open(&base).map(|opened| *app() = Some(opened)))
 }
 
 /// # Safety

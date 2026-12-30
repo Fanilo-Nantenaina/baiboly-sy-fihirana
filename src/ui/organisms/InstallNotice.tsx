@@ -12,9 +12,12 @@ export function InstallNotice() {
       <section className="install-notice">
         <strong>{words.title}</strong>
         {way === "share-menu" ? (
-          <p>
-            {words.steps[0]} <Icon name="share" /> {words.steps[1]} {words.promise}
-          </p>
+          <>
+            <p>
+              {words.steps[0]} <Icon name="share" /> {words.steps[1]} {words.promise}
+            </p>
+            <p>{words.moving}</p>
+          </>
         ) : (
           <p>{words.promise}</p>
         )}

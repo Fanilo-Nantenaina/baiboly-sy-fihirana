@@ -14,6 +14,8 @@ export const app: Pick<
     title: `L’app s’installe sur ${device.the}`,
     steps: ["Toucher", "Partager, puis « Sur l’écran d’accueil »."],
     promise: "Elle s’ouvrira comme toutes les autres, même sans réseau.",
+    moving:
+      "Ce que vous gardez ici n’y suit pas de lui-même : une sauvegarde, dans les Réglages, l’y emmène.",
     accept: "Installer",
     understood: "Compris",
   },

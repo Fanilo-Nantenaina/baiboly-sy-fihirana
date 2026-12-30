@@ -20,7 +20,7 @@ const toldHere = (church: string): Told =>
     church: church !== DEFAULT_SETTINGS.profile,
   };
 
-const isTyping = () => document.activeElement instanceof HTMLInputElement;
+const isTyping = () => document.activeElement?.matches("input, textarea") ?? false;
 
 /** Ce que l’app dit en s’ouvrant : l’Église à choisir, les nouveautés, la mise à jour à faire. */
 export function useStart(ready: boolean) {

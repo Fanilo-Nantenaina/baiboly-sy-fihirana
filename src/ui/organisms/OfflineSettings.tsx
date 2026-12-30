@@ -1,8 +1,9 @@
 import { useWords } from "../../application/language/store";
-import { gatherEverything, isComplete, useArrivals } from "../../application/useArrivals";
-import { Button } from "../atoms/Button";
+import { isComplete, spareData, useArrivals } from "../../application/useArrivals";
 import { Heading } from "../atoms/Heading";
 import { ProgressBar } from "../atoms/ProgressBar";
+import { Switch } from "../atoms/Switch";
+import { SettingRow } from "../molecules/SettingRow";
 
 /** Les textes de l’Église choisie, gardés sur l’appareil pour se passer du réseau. */
 export function OfflineSettings() {
@@ -20,11 +21,9 @@ export function OfflineSettings() {
           : words.partial(units.percent(arrived / total), size)}
       </p>
       {!isComplete(state) && <ProgressBar label={words.arrived} value={arrived} total={total} />}
-      {thrifty && !isComplete(state) && (
-        <Button variant="ghost" onClick={gatherEverything}>
-          {words.fetchRest}
-        </Button>
-      )}
+      <SettingRow title={words.thrifty}>
+        <Switch label={words.thrifty} checked={thrifty} onChange={spareData} />
+      </SettingRow>
     </section>
   );
 }

@@ -3,8 +3,7 @@
 import { Failure } from "../../domain/failure";
 import { Arrival, complete, Gone } from "../shared/download";
 import type { Arrivals } from "../shared/protocol";
-
-export const TEXTS_CACHE = "soratra";
+import { TEXTS_CACHE } from "../shared/site";
 
 export type PartList = Record<string, { file: string; size: number }>;
 
@@ -33,9 +32,11 @@ export class Parts {
   private order: string[] = [];
   private background: AbortController | null = null;
   private stalled = false;
-  private eager = !thrifty();
+  /** Faux : seulement ce que le lecteur ouvre. */
+  private eager: boolean;
 
-  constructor(site: string, list: PartList, watch: Watch) {
+  constructor(site: string, list: PartList, isThrifty = thrifty(), watch: Watch) {
+    this.eager = !isThrifty;
     this.site = site;
     this.list = list;
     this.watch = watch;
@@ -52,7 +53,7 @@ export class Parts {
     if (!cache) return new Set();
     const names = new Map(Object.keys(this.list).map((name) => [this.url(name), name]));
     const kept = new Set<string>();
-    for (const { url } of await cache.keys()) {
+    for (const { url } of await cache.keys().catch(() => [])) {
       const name = names.get(url);
       if (name) kept.add(name);
     }
@@ -62,8 +63,18 @@ export class Parts {
   /** Un texte déjà sur l’appareil. */
   async stored(name: string): Promise<Uint8Array | null> {
     if (!(await this.kept).has(name)) return null;
-    const response = await (await this.cache)?.match(this.url(name));
-    return response ? new Uint8Array(await response.arrayBuffer()) : null;
+    try {
+      const response = await (await this.cache)?.match(this.url(name));
+      return response ? new Uint8Array(await response.arrayBuffer()) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Le moteur ne sait pas le lire : il sera téléchargé de nouveau. */
+  async forget(name: string) {
+    (await this.kept).delete(name);
+    await (await this.cache)?.delete(this.url(name)).catch(console.warn);
   }
 
   /** Un texte qu’une page attend : il passe devant tous les autres. */
@@ -93,9 +104,10 @@ export class Parts {
     void this.continue();
   }
 
-  /** Malgré l’économie de données. */
-  gatherEverything() {
-    this.eager = true;
+  /** Tout garder d’avance, ou seulement ce que le lecteur ouvre. */
+  spare(isThrifty: boolean) {
+    this.eager = !isThrifty;
+    if (isThrifty) this.background?.abort();
     this.tell();
     void this.continue();
   }
@@ -120,13 +132,24 @@ export class Parts {
       throw error;
     }
     onStall(false);
-    const cache = await this.cache?.catch(() => null);
-    await cache?.put(file.url, new Response(arrival.bytes)).catch(console.warn);
-    (await this.kept).add(name);
     this.started.delete(name);
+    /* Sans place où le ranger, ce qui n’est pas demandé serait téléchargé pour rien à chaque ouverture. */
+    if (await this.store(file.url, arrival.bytes)) (await this.kept).add(name);
+    else this.eager = false;
     this.watch.onStored();
     this.tell();
     return arrival.bytes;
+  }
+
+  private async store(url: string, bytes: Uint8Array<ArrayBuffer>): Promise<boolean> {
+    try {
+      const cache = await this.cache;
+      await cache?.put(url, new Response(bytes));
+      return cache !== null;
+    } catch (error) {
+      console.warn(error);
+      return false;
+    }
   }
 
   private async continue() {

@@ -14,6 +14,8 @@ export const app: Pick<
     title: `The app can be installed on this ${device}`,
     steps: ["Tap", "Share, then “Add to Home Screen”."],
     promise: "It will open like any other app, even without a network.",
+    moving:
+      "What you keep here does not follow on its own: a backup, in Settings, carries it over.",
     accept: "Install",
     understood: "Got it",
   },

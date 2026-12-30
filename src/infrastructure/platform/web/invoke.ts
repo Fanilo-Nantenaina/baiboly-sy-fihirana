@@ -1,7 +1,7 @@
-import { failureOf } from "../../../domain/failure";
+import { Failure, failureOf } from "../../../domain/failure";
 import type { Notice, Request } from "../../../web/shared/protocol";
 import { chooseBackup, restoreBackup, saveBackup } from "./backup";
-import { worker } from "./worker";
+import { dead, worker } from "./worker";
 
 type Arguments = Record<string, unknown>;
 
@@ -21,7 +21,17 @@ worker.addEventListener("message", ({ data }: MessageEvent<Notice>) => {
   else asked?.resolve(data.value);
 });
 
+/** Un travailleur qui n’a pas démarré ne répondra jamais. */
+let gone: Failure | null = null;
+
+dead.catch((error: unknown) => {
+  gone = failureOf(error);
+  for (const { reject } of pending.values()) reject(gone);
+  pending.clear();
+});
+
 function send(request: (id: number) => Request): Promise<unknown> {
+  if (gone) return Promise.reject(gone);
   const id = ++last;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });

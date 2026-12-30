@@ -3,9 +3,8 @@
 import { Arrival, complete, type File } from "../shared/download";
 import { unlzma } from "../shared/lzma";
 import { unpack } from "../shared/pack";
-import { SHELL_CACHE } from "../shared/site";
+import { SHELL_CACHE, TEXTS_CACHE } from "../shared/site";
 import type { PartList } from "./parts";
-import { TEXTS_CACHE } from "./parts";
 
 /** Écrits par la construction du site. */
 declare const PAGE: string;
@@ -24,6 +23,35 @@ async function fetched(file: File): Promise<Uint8Array<ArrayBuffer>> {
   const arrival = new Arrival({ ...file, url: root + file.url });
   await complete(arrival);
   return arrival.bytes;
+}
+
+/** Noms d’avant la 0.11.0, trop courants pour une adresse que d’autres sites partagent. */
+const FORMER = [
+  ["app", SHELL_CACHE],
+  ["soratra", TEXTS_CACHE],
+];
+
+const ours = async (cache: Cache) => (await cache.keys()).filter(({ url }) => url.startsWith(root));
+
+/** Ce qui est déjà sur l’appareil ne se télécharge pas de nouveau. */
+async function takeOver() {
+  for (const [former, name] of FORMER) {
+    if (!(await caches.has(former))) continue;
+    const [from, to] = [await caches.open(former), await caches.open(name)];
+    for (const request of await ours(from)) {
+      const response = await from.match(request);
+      if (response && !(await to.match(request))) await to.put(request, response);
+    }
+  }
+}
+
+async function forgetFormer() {
+  for (const [former] of FORMER) {
+    if (!(await caches.has(former))) continue;
+    const cache = await caches.open(former);
+    for (const request of await ours(cache)) await cache.delete(request);
+    if ((await cache.keys()).length === 0) await caches.delete(former);
+  }
 }
 
 async function prepareShell() {
@@ -74,14 +102,19 @@ async function kept(request: Request, url: string): Promise<Response> {
 
 scope.addEventListener("install", (event) => {
   event.waitUntil(
-    prepareShell()
+    takeOver()
+      .then(prepareShell)
       .then(renewTexts)
       .then(() => scope.skipWaiting()),
   );
 });
 
 scope.addEventListener("activate", (event) => {
-  event.waitUntil(forgetOldVersion().then(() => scope.clients.claim()));
+  event.waitUntil(
+    forgetOldVersion()
+      .then(forgetFormer)
+      .then(() => scope.clients.claim()),
+  );
 });
 
 scope.addEventListener("fetch", (event) => {

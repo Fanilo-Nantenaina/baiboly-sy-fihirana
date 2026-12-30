@@ -1,14 +1,14 @@
 /** Écrit dans la page elle-même : montre où en est le téléchargement, puis lance l’app. */
 
-import { Arrival, complete } from "../shared/download";
+import { Arrival, complete, Gone } from "../shared/download";
 import { unlzma } from "../shared/lzma";
 import { unpack, type Files } from "../shared/pack";
 import type { Notice, Request } from "../shared/protocol";
-import { SHELL_CACHE, type Site } from "../shared/site";
+import { SHELL_CACHE, THRIFTY_KEY, type Site } from "../shared/site";
 import { follow, say, showProgress } from "./progress";
 import { keepSite, renew } from "./keeping";
 import { countVisit } from "./visit";
-import { words } from "./words";
+import { readKept, words } from "./words";
 
 declare const SITE: Site;
 
@@ -79,11 +79,16 @@ const add = <K extends "link" | "script" | "style">(tag: K, content: object) =>
 
 /** Le service de la page a déjà tout : les adresses habituelles suffisent. */
 async function openKept() {
-  start(root + SITE.worker, {});
-  await new Promise((onload, onerror) =>
-    add("link", { rel: "stylesheet", href: root + SITE.style, onload, onerror }),
-  );
-  add("script", { type: "module", src: root + SITE.script });
+  const { worker, dead } = start(root + SITE.worker, {});
+  const added = (tag: "link" | "script", content: object) =>
+    new Promise((onload, onerror) => add(tag, { ...content, onload, onerror }));
+  try {
+    await Promise.race([dead, added("link", { rel: "stylesheet", href: root + SITE.style })]);
+    await added("script", { type: "module", src: root + SITE.script });
+  } catch (error) {
+    worker.terminate();
+    throw error;
+  }
 }
 
 const FONT_FACES = /@font-face\s*\{[^}]*\}/g;
@@ -112,17 +117,33 @@ async function openReceived() {
   await store(files).catch(console.warn);
 }
 
+/** Le choix du lecteur ; sans choix, le navigateur dit s’il économise les données. */
+function thrifty(): boolean | undefined {
+  const chosen = readKept(THRIFTY_KEY);
+  return typeof chosen === "boolean" ? chosen : undefined;
+}
+
 const CALM_MS = 1500;
 let calm: ReturnType<typeof setTimeout> | undefined;
 let arrived: () => void;
 /** Plus aucune page n’attend de texte depuis un moment. */
 const firstTexts = new Promise<void>((resolve) => (arrived = resolve));
 
-function start(address: string, received: { engine?: ArrayBuffer; base?: ArrayBuffer }) {
+interface Started {
+  worker: Worker;
+  /** Rompue si le travailleur ne peut pas démarrer. */
+  dead: Promise<never>;
+}
+
+function start(address: string, received: { engine?: ArrayBuffer; base?: ArrayBuffer }): Started {
   const worker = new Worker(address);
+  const dead = new Promise<never>((_, reject) => {
+    worker.addEventListener("error", ({ message }) => reject(new Error(message ?? address)));
+  });
+  dead.catch(console.error);
   const { engine, base } = received;
   worker.postMessage(
-    { open: { site: root, ...received } } satisfies Request,
+    { open: { site: root, thrifty: thrifty(), ...received } } satisfies Request,
     [engine, base].filter((it) => it !== undefined),
   );
   worker.addEventListener("message", ({ data }: MessageEvent<Notice>) => {
@@ -136,7 +157,9 @@ function start(address: string, received: { engine?: ArrayBuffer; base?: ArrayBu
     }
     if ("outdated" in data) void renew(root);
   });
-  Object.assign(globalThis, { engineWorker: worker });
+  const started = { worker, dead };
+  Object.assign(globalThis, { engine: started });
+  return started;
 }
 
 const kept = Boolean(navigator.serviceWorker?.controller);
@@ -149,6 +172,7 @@ const kept = Boolean(navigator.serviceWorker?.controller);
   },
   (error: unknown) => {
     console.error(error);
-    say(words.unsupported);
+    say("WebAssembly" in globalThis ? words.failed : words.unsupported);
+    if (error instanceof Gone) void renew(root);
   },
 );

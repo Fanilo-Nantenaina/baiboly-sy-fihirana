@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { arrivals, HAS_ARRIVALS, type Arrivals } from "../infrastructure/arrivals";
 
-/** Télécharge tous les textes malgré l’économie de données. */
-export const gatherEverything = () => arrivals.everything();
+/** Vrai : seulement les textes que le lecteur ouvre ; faux : tous, d’avance. */
+export const spareData = (thrifty: boolean) => arrivals.spare(thrifty);
 
 /** Où en sont les textes ; rien tant que tout est sur place. */
 export function useArrivals(): Arrivals | null {
