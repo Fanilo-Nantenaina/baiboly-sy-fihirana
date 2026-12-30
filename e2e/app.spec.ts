@@ -130,17 +130,6 @@ test("shows the service of the church one chose, even when its texts come late",
   expect(await (await openService(page)).innerText()).toBe(shown);
 });
 
-test("reaches nothing but its own site", async ({ page }) => {
-  await page.route(/github/, (route) => route.fulfill({ body: "1" }));
-  const reached = await page.evaluate(() =>
-    fetch("https://github.com/a", { mode: "no-cors" }).then(
-      () => true,
-      () => false,
-    ),
-  );
-  expect(reached).toBe(false);
-});
-
 test("starts with the smallest text on a phone, and leaves a computer as it was", async ({
   page,
   browser,

@@ -62,3 +62,15 @@ test("starts the engine again after it fell", async ({ page }) => {
   await heart(page).click();
   await expect(heart(page)).toHaveAttribute("aria-pressed", "true");
 });
+
+test("reaches nothing but its own site", async ({ page }) => {
+  await page.goto("");
+  const refused = await page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        addEventListener("securitypolicyviolation", (event) => resolve(event.effectiveDirective));
+        fetch("https://github.com/a", { mode: "no-cors" }).catch(() => {});
+      }),
+  );
+  expect(refused).toBe("connect-src");
+});
