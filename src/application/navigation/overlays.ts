@@ -12,15 +12,18 @@ export class Overlays {
     };
   }
 
-  /** Vrai si « retour » a servi à fermer celle du dessus. */
+  /**
+   * Vrai si « retour » a servi à fermer celle du dessus. Elle s’oublie aussitôt : sur un appareil lent,
+   * un second « retour » arrive avant que la page se redessine sans elle.
+   */
   closeLast(): boolean {
-    const close = this.open.at(-1);
+    const close = this.open.pop();
     close?.();
     return close !== undefined;
   }
 
   /** Changer de page les laisse toutes derrière soi. */
   closeAll() {
-    for (const close of [...this.open].reverse()) close();
+    while (this.closeLast());
   }
 }

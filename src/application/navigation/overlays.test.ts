@@ -24,6 +24,17 @@ describe("overlays", () => {
     expect(closed).toEqual(["sheet", "selection"]);
   });
 
+  it("serve once, even before the page has drawn them closed", () => {
+    const overlays = new Overlays();
+    const closed: string[] = [];
+    overlays.add(() => closed.push("selection"));
+    overlays.closeAll();
+    expect(overlays.closeLast()).toBe(false);
+    overlays.add(() => closed.push("sheet"));
+    expect([overlays.closeLast(), overlays.closeLast()]).toEqual([true, false]);
+    expect(closed).toEqual(["selection", "sheet"]);
+  });
+
   it("never follow the reader to another page", () => {
     const { overlays, closed } = stacked(["selection", "sheet"]);
     overlays.closeAll();
