@@ -32,12 +32,6 @@ pub(crate) fn first_line<'a>(loaded: &'a Loaded, hymn: &'a HymnText) -> Option<&
     }
 }
 
-/// Bornes d’une plage, un verset valant `chapitre * 1000 + verset`.
-pub(crate) fn verse_bounds(range: &Range) -> std::ops::RangeInclusive<u32> {
-    let first = range.from.0 * 1000 + range.from.1.unwrap_or(0);
-    first..=range.to.0 * 1000 + range.to.1.unwrap_or(999)
-}
-
 impl PartsRepository {
     pub fn new(shelves: Arc<Shelves>) -> Self {
         let catalog = shelves.catalog();
@@ -225,7 +219,7 @@ impl ContentRepository for PartsRepository {
             return Ok(None);
         }
         self.need_book(&range.book)?;
-        let bounds = verse_bounds(range);
+        let bounds = range.bounds();
         let loaded = self.shelves.lock();
         let chapters = loaded.books.get(&range.book).into_iter().flatten();
         let verses = chapters
@@ -233,29 +227,23 @@ impl ContentRepository for PartsRepository {
             .skip(range.from.0.saturating_sub(1) as usize)
             .take_while(|(_, chapter)| *chapter <= range.to.0)
             .flat_map(|(verses, chapter)| verses.iter().map(move |verse| (chapter, verse)))
-            .filter(|(chapter, verse)| bounds.contains(&(chapter * 1000 + verse.n)))
+            .filter(|(chapter, verse)| bounds.contains(&(*chapter, verse.n)))
             .map(|(chapter, verse)| PassageVerse {
                 chapter,
                 verse: verse.clone(),
                 links: Vec::new(),
             });
-        Ok(Some(Passage {
-            book: book.id.clone(),
-            book_name: book.name.clone(),
-            label: range.label(&book.name),
-            chapter: range.from.0,
-            verses: verses.collect(),
-        }))
+        Ok(Passage::found(book, range, verses.collect()))
     }
 
     fn holds(&self, range: &Range) -> bool {
         let Some(book) = self.books().iter().position(|b| b.id == range.book) else {
             return false;
         };
-        let bounds = verse_bounds(range);
+        let bounds = range.bounds();
         let sizes = self.shelves.catalog.sizes[book].iter().zip(1..);
         sizes
-            .map(|(verses, chapter)| (chapter * 1000 + 1, chapter * 1000 + verses))
+            .map(|(verses, chapter)| ((chapter, 1), (chapter, *verses)))
             .any(|(first, last)| first.max(*bounds.start()) <= last.min(*bounds.end()))
     }
 

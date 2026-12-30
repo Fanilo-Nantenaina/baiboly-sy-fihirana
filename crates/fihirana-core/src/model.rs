@@ -1,5 +1,6 @@
 use crate::board::Board;
 use crate::prayers::ReadPrayer;
+use crate::reference::Range;
 use crate::shelf::Entry;
 use serde::{Deserialize, Serialize};
 
@@ -55,7 +56,11 @@ impl Hymnal {
             [letter] => u32::from(letter.to_ascii_lowercase() - b'a'),
             _ => return None,
         };
-        Some(Self::on_page(page.parse().ok()?, rank))
+        let page = page
+            .parse()
+            .ok()
+            .filter(|page| *page < u32::MAX / PAGE_ROOM)?;
+        Some(Self::on_page(page, rank))
     }
 }
 
@@ -169,6 +174,19 @@ pub struct Passage {
 }
 
 impl Passage {
+    /// Ce que l’on a trouvé de la plage demandée ; rien si aucun verset n’y tombe.
+    pub fn found(book: &Book, range: &Range, verses: Vec<PassageVerse>) -> Option<Self> {
+        let place = |verse: &PassageVerse| (verse.chapter, verse.verse.n);
+        let (first, last) = (place(verses.first()?), place(verses.last()?));
+        Some(Self {
+            book: book.id.clone(),
+            book_name: book.name.clone(),
+            label: range.within(first, last).label(&book.name),
+            chapter: first.0,
+            verses,
+        })
+    }
+
     pub fn entry(&self) -> Entry {
         Entry {
             query: self.label.clone(),

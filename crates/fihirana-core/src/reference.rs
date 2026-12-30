@@ -1,8 +1,12 @@
 use crate::model::Book;
+use crate::repository::ContentRepository;
 use crate::text::fold;
+use std::ops::RangeInclusive;
 
 pub const BOOK_NUMBERS: [&str; 3] = ["I", "II", "III"];
-const VERSES_MAX: u32 = 1000;
+
+/// Chapitre et verset.
+pub type VersePlace = (u32, u32);
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Range {
@@ -37,16 +41,34 @@ impl Range {
         }
     }
 
-    fn bounds(&self) -> (u32, u32) {
-        let place = |(chapter, verse): (u32, Option<u32>), open: u32| {
-            chapter * VERSES_MAX + verse.unwrap_or(open)
-        };
-        (place(self.from, 0), place(self.to, VERSES_MAX - 1))
+    /// Du premier au dernier verset demandés ; un chapitre entier va aussi loin qu’il peut.
+    pub fn bounds(&self) -> RangeInclusive<VersePlace> {
+        let place = |(chapter, verse): (u32, Option<u32>), open| (chapter, verse.unwrap_or(open));
+        place(self.from, 0)..=place(self.to, u32::MAX)
     }
 
     pub fn overlaps(&self, other: &Range) -> bool {
-        let ((a, b), (c, d)) = (self.bounds(), other.bounds());
-        self.book == other.book && a <= d && c <= b
+        let (own, theirs) = (self.bounds(), other.bounds());
+        self.book == other.book && own.start() <= theirs.end() && theirs.start() <= own.end()
+    }
+
+    /// La même plage, ramenée aux versets qui existent.
+    pub fn within(&self, first: VersePlace, last: VersePlace) -> Self {
+        let edge =
+            |(_, asked): (u32, Option<u32>), (chapter, verse)| (chapter, asked.map(|_| verse));
+        Self {
+            book: self.book.clone(),
+            from: edge(self.from, first),
+            to: edge(self.to, last),
+        }
+    }
+
+    fn ends(&self) -> [Self; 2] {
+        [self.from, self.to].map(|end| Self {
+            book: self.book.clone(),
+            from: end,
+            to: end,
+        })
     }
 
     pub fn label(&self, name: &str) -> String {
@@ -169,11 +191,15 @@ fn parse_location(book: &str, loc: &str) -> Option<Vec<Range>> {
             None => from,
         };
         chapter = from.1.map(|_| to.0);
-        out.push(Range {
+        let range = Range {
             book: book.to_owned(),
             from,
             to,
-        });
+        };
+        if range.bounds().is_empty() {
+            return None;
+        }
+        out.push(range);
     }
     (!out.is_empty()).then_some(out)
 }
@@ -200,6 +226,13 @@ pub fn parse(input: &str, index: &BookIndex) -> Option<Vec<Range>> {
         out.extend(ranges?);
     }
     (!out.is_empty()).then_some(out)
+}
+
+/// Chaque passage de la référence commence et finit dans cette Baiboly.
+pub fn stands(store: &dyn ContentRepository, reference: &str) -> bool {
+    let ranges = parse(reference, store.book_index()).unwrap_or_default();
+    let ends = ranges.iter().flat_map(Range::ends);
+    !ranges.is_empty() && ends.into_iter().all(|end| store.holds(&end))
 }
 
 #[cfg(test)]
@@ -286,6 +319,27 @@ mod tests {
             let name = input.rsplit_once(' ').unwrap().0;
             assert_eq!(range.label(name), input);
         }
+    }
+
+    #[test]
+    fn a_range_goes_forward_and_keeps_to_its_chapters() {
+        assert!(parse("Jao 13:17-2", &index()).is_none());
+        assert!(parse("Jao 3-2", &index()).is_none());
+        let far = &parse("Jao 3:1001", &index()).unwrap()[0];
+        assert!(!far.overlaps(&Range::chapter("JHN", 4)));
+        let huge = &parse("Jao 4294968", &index()).unwrap()[0];
+        assert!(!huge.overlaps(&Range::chapter("JHN", 1)));
+    }
+
+    #[test]
+    fn a_range_is_named_after_the_verses_found() {
+        let named = |input, first, last| {
+            let range = &parse(input, &index()).unwrap()[0];
+            range.within(first, last).label("Jaona")
+        };
+        assert_eq!(named("Jao 3:16-99", (3, 16), (3, 36)), "Jaona 3:16-36");
+        assert_eq!(named("Jao 20-25", (20, 1), (21, 25)), "Jaona 20-21");
+        assert_eq!(named("Jao 20", (20, 1), (20, 31)), "Jaona 20");
     }
 
     #[test]

@@ -8,7 +8,7 @@ use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
 use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResult};
 use fihirana_core::text::fold;
-use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, params};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, ToSql, named_params, params};
 use std::path::Path;
 
 /// Recueils et Église proposés ; la table reste en mémoire, la base du contenu n’est jamais écrite.
@@ -69,12 +69,16 @@ const SHOWN: &str =
     "(kind = 'verse' OR substr(target, 1, instr(target, ' ') - 1) IN (SELECT id FROM shown))";
 const ANYWHERE: &str = "TRUE";
 
-/// Bornes d’une plage, un verset valant `chapitre * 1000 + verset`.
-pub(crate) fn verse_bounds(range: &Range) -> (u32, u32) {
-    (
-        range.from.0 * 1000 + range.from.1.unwrap_or(0),
-        range.to.0 * 1000 + range.to.1.unwrap_or(999),
-    )
+/// Versets d’une plage ; les chapitres sont dits à part pour que l’index y mène.
+pub(crate) const IN_RANGE: &str = "book = :book AND chapter BETWEEN :from AND :to
+     AND (chapter, verse) BETWEEN (:from, :first) AND (:to, :last)";
+
+pub(crate) fn within<R>(range: &Range, ask: impl FnOnce(&[(&str, &dyn ToSql)]) -> R) -> R {
+    let bounds = range.bounds();
+    let ((from, first), (to, last)) = (*bounds.start(), *bounds.end());
+    ask(named_params! {
+        ":book": range.book, ":from": from, ":first": first, ":to": to, ":last": last,
+    })
 }
 
 fn hymnal_at(r: &Row<'_>, from: usize) -> rusqlite::Result<Hymnal> {
@@ -93,6 +97,20 @@ fn summary(r: &Row<'_>) -> rusqlite::Result<HymnSummary> {
         mark: hymnal_at(r, 3)?.mark(number),
         first_line: r.get(1)?,
         section: json(r.get(2)?)?,
+    })
+}
+
+fn passage_verse(r: &Row<'_>) -> rusqlite::Result<PassageVerse> {
+    Ok(PassageVerse {
+        chapter: r.get(0)?,
+        verse: Verse {
+            n: r.get(1)?,
+            text: r.get(2)?,
+            heading: r.get(3)?,
+            notes: json(r.get(4)?)?.unwrap_or_default(),
+            breaks: json(r.get(5)?)?.unwrap_or_default(),
+        },
+        links: Vec::new(),
     })
 }
 
@@ -155,37 +173,21 @@ impl SqliteRepository {
         let Some(book) = self.books.iter().find(|b| b.id == range.book) else {
             return Ok(None);
         };
-        let (from, to) = verse_bounds(range);
-        let verses = self
+        let mut asked = self.db.prepare_cached(&format!(
+            "SELECT chapter, verse, text, heading, notes, breaks FROM verses
+             WHERE {IN_RANGE} ORDER BY chapter, verse"
+        ))?;
+        let verses: rusqlite::Result<_> = within(range, |bounds| {
+            asked.query_map(bounds, passage_verse)?.collect()
+        });
+        Ok(Passage::found(book, range, verses?))
+    }
+
+    fn has_verses(&self, range: &Range) -> rusqlite::Result<bool> {
+        let mut asked = self
             .db
-            .prepare(
-                "SELECT chapter, verse, text, heading, notes, breaks FROM verses
-                 WHERE book = ?1 AND chapter * 1000 + verse BETWEEN ?2 AND ?3 ORDER BY chapter, verse",
-            )?
-            .query_map(params![range.book, from, to], |r| {
-                Ok(PassageVerse {
-                    chapter: r.get(0)?,
-                    verse: Verse {
-                        n: r.get(1)?,
-                        text: r.get(2)?,
-                        heading: r.get(3)?,
-                        notes: json(r.get(4)?)?.unwrap_or_default(),
-                        breaks: json(r.get(5)?)?.unwrap_or_default(),
-                    },
-                    links: Vec::new(),
-                })
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
-        if verses.is_empty() {
-            return Ok(None);
-        }
-        Ok(Some(Passage {
-            book: book.id.clone(),
-            book_name: book.name.clone(),
-            label: range.label(&book.name),
-            chapter: range.from.0,
-            verses,
-        }))
+            .prepare_cached(&format!("SELECT 1 FROM verses WHERE {IN_RANGE}"))?;
+        within(range, |bounds| asked.exists(bounds))
     }
 
     fn load_chapter_sizes(&self) -> rusqlite::Result<Vec<ChapterSize>> {
@@ -331,6 +333,10 @@ impl ContentRepository for SqliteRepository {
 
     fn passage(&self, range: &Range) -> RepositoryResult<Option<Passage>> {
         self.load_passage(range).map_err(failure)
+    }
+
+    fn holds(&self, range: &Range) -> bool {
+        self.has_verses(range).unwrap_or(false)
     }
 
     fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults> {

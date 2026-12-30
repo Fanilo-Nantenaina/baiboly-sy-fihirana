@@ -29,7 +29,7 @@ pub fn roman(word: &str) -> Option<u32> {
             _ => return None,
         };
         total = if value < last {
-            total - value
+            u32::checked_sub(total, value)?
         } else {
             total + value
         };

@@ -1,6 +1,6 @@
 use crate::catalog::Holding;
 use crate::links::HymnRef;
-use crate::repository::{PartsRepository, verse_bounds};
+use crate::repository::PartsRepository;
 use fihirana_core::echoes::{Echo, EchoRepository, HymnId};
 use fihirana_core::reference::Range;
 use fihirana_core::repository::RepositoryResult;
@@ -47,9 +47,9 @@ impl PartsRepository {
 impl EchoRepository for PartsRepository {
     fn echoes_of(&self, range: &Range) -> RepositoryResult<Vec<Echo>> {
         self.hope_for_links(|held| matches!(held, Holding::VerseLinks))?;
-        let bounds = verse_bounds(range);
+        let bounds = range.bounds();
         let within = |(book, chapter, n): &(String, u32, u32)| {
-            *book == range.book && bounds.contains(&(chapter * 1000 + n))
+            *book == range.book && bounds.contains(&(*chapter, *n))
         };
         let loaded = self.shelves.lock();
         let pairs = loaded.verse_links.0.iter();
@@ -86,11 +86,11 @@ impl EchoRepository for PartsRepository {
 
     fn hymns_singing(&self, range: &Range) -> RepositoryResult<Vec<HymnId>> {
         self.hope_for_hymn_links(&self.shown)?;
-        let bounds = verse_bounds(range);
+        let bounds = range.bounds();
         let mut found: BTreeMap<HymnRef, f32> = BTreeMap::new();
         for (hymn, verses) in self.shelves.lock().hymn_links.iter().flat_map(|l| &l.sung) {
             let sung = verses.iter().filter(|((book, chapter, n), _)| {
-                *book == range.book && bounds.contains(&(chapter * 1000 + n))
+                *book == range.book && bounds.contains(&(*chapter, *n))
             });
             let score: f32 = sung.map(|(_, score)| score).sum();
             if score > 0.0 && self.shown.contains(&hymn.0) {
