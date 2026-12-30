@@ -1,5 +1,5 @@
-import { dominantBetween, lastChord, swayOf } from "./harmony";
-import { isInSix, sizeAt, spanOf } from "./metre";
+import { lastChord, swayOf } from "./harmony";
+import { sizeAt, spanOf } from "./metre";
 import { placesOf } from "./metronome";
 import { parting } from "./shaping";
 import { pacesOf } from "./pace";
@@ -24,9 +24,6 @@ const TRAIL = 0.2;
 const NEGLIGIBLE = 0.15;
 /** Le dernier accord s’adoucit pendant qu’on le tient. */
 const HELD_LEVELS = [1, 0.85, 0.7];
-const LED_LEVELS = [0.7, 0.75];
-/** En secondes : plus bref, l’accord qui mène à la musique ne s’entend pas, et prend un appui entier. */
-const LEAST_LEAD = 0.4;
 /** En secondes, l’« Amen » sans paroles qui finit un chant : une demi-mesure suffit si elle est lente ; puis l’accord final. */
 const LONG_SWAY = 2.6;
 const FINAL_CHORD = 3.6;
@@ -82,14 +79,6 @@ function beatFrom(at: number, { length }: Performance, ending: Ending, entry: nu
   return length + (least + late) * beat;
 }
 
-/** Les temps que dure l’accord qui mène à la musique : un seul, ou un appui entier s’il passerait trop vite. */
-const leadOf = ({ beat, size }: Ending, second: number) =>
-  beat / second >= LEAST_LEAD ? 1 : isInSix(size) ? 3 : 2;
-
-/** La note par où chaque voix du dernier accord reprend. */
-const entriesOf = (chord: SungNote[], { notes }: Performance) =>
-  chord.map(({ voice, height }) => notes.find((note) => note.voice === voice)?.height ?? height);
-
 /** Le même passage, son dernier accord mené jusqu’à `until`. */
 function held(performance: Performance, { chord, beat }: Ending, until: number, end: number) {
   const notes = performance.notes.map((note) =>
@@ -100,7 +89,7 @@ function held(performance: Performance, { chord, beat }: Ending, until: number, 
   return { notes, steps: beating(performance, beat, end), length: end };
 }
 
-/** Le même passage, et ce qui le sépare du suivant : une respiration avant une strophe, un accord qui mène à la musique. */
+/** Le même passage, et ce qui le sépare du suivant : une respiration avant une strophe ; la musique, elle, entre dans la mesure sans rien attendre. */
 export function joined(
   tune: Tune,
   performance: Performance,
@@ -108,7 +97,7 @@ export function joined(
   isSung: boolean,
 ): Performance {
   const ending = endingOf(tune, performance);
-  const { chord, beat } = ending;
+  const { chord } = ending;
   if (!chord.length) return performance;
   const second = pacesOf(tune)[0] / 60;
   const from = Math.max(...chord.map(({ start }) => start));
@@ -125,33 +114,16 @@ export function joined(
     return parting(held(performance, ending, until, end), from, until, second);
   }
 
-  const shaped = (whole: Performance, levels: number[]) => ({
+  const end = beatFrom(hold, performance, ending, entry);
+  const whole = held(performance, ending, end + rest, end);
+  const softened = (note: SungNote) =>
+    HELD_LEVELS.map((level) => level * (note.levels?.slice(-1)[0] ?? 1));
+  return {
     ...whole,
     notes: whole.notes.map((note, rank) =>
-      chord.includes(performance.notes[rank])
-        ? { ...note, levels: levels.map((level) => level * (note.levels?.slice(-1)[0] ?? 1)) }
-        : note,
+      chord.includes(performance.notes[rank]) ? { ...note, levels: softened(note) } : note,
     ),
-  });
-
-  const led = dominantBetween(
-    chord.map(({ height }) => height),
-    entriesOf(chord, next),
-  );
-  const lead = led ? leadOf(ending, second) * beat : 0;
-  const end = beatFrom(hold + lead, performance, ending, entry);
-  const turn = end - lead;
-  if (!led) return shaped(held(performance, ending, turn + rest, turn), HELD_LEVELS);
-  const whole = shaped(held(performance, ending, turn, end), HELD_LEVELS);
-  const leading = led.map((height, rank): SungNote => ({
-    voice: chord[rank].voice,
-    height,
-    start: turn,
-    length: lead + rest,
-    levels: LED_LEVELS,
-    bound: true,
-  }));
-  return { ...whole, notes: [...whole.notes, ...leading] };
+  };
 }
 
 /** Un passage qui finit : son dernier accord commence à `from`, et l’écrit s’arrête à `turn`. */

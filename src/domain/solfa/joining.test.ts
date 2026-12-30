@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dominantBetween, swayOf, triadOf } from "./harmony";
+import { swayOf, triadOf } from "./harmony";
 import { concluded, joined } from "./joining";
 import { endOf, perform } from "./performance";
 import type { Tune } from "./score";
@@ -65,24 +65,6 @@ describe("l’harmonie qui relie", () => {
     expect(triadOf([0, 4, 10])).toBeUndefined();
   });
 
-  it("mène à la tonique par la septième de dominante, sans saut", () => {
-    const from = [12, 7, 4, -12];
-    const chord = dominantBetween(from, from)!;
-    expect(new Set(chord.map((height) => ((height % 12) + 12) % 12))).toEqual(new Set([11, 7, 5]));
-    chord.slice(0, 3).forEach((height, voice) => {
-      expect(Math.abs(height - from[voice])).toBeLessThanOrEqual(4);
-    });
-    expect(dominantBetween(from, [9, 5, 0, -7])).toBeUndefined();
-    expect(dominantBetween([12, 0], [12, 0])).toBeUndefined();
-  });
-
-  it("ne prend la septième que là où elle descend, et ne croise aucune voix", () => {
-    const pitches = (chord: number[]) => chord.map((height) => ((height % 12) + 12) % 12);
-    expect(pitches(dominantBetween([12, 7, 4, -12], [16, 12, 7, -12])!)).not.toContain(5);
-    const [high, low] = dominantBetween([12, 12, 4, -12], [12, 12, 4, -12])!;
-    expect(high).toBeGreaterThan(low);
-  });
-
   it("va à la sous-dominante et en revient, en majeur et en mineur", () => {
     const major = swayOf([0, 4, 7]);
     expect([0, 4, 7].map(major).map((it) => it?.away)).toEqual([undefined, 5, 9]);
@@ -95,19 +77,14 @@ describe("l’harmonie qui relie", () => {
 describe("un passage lié au suivant", () => {
   const led = joined(choir, whole, whole, false);
 
-  it("tient son dernier accord, puis un autre mène à la musique, qui entre dans la mesure", () => {
-    expect(led.length).toBe(8 + 2);
-    expect(chordAt(led.notes, 8.5)).toEqual(TONIC);
-    expect(chordAt(led.notes, 9.5)).toHaveLength(4);
-    expect(chordAt(led.notes, 9.5)).not.toEqual(TONIC);
-    expect(led.steps.map(({ at }) => at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  });
-
-  it("prend à l’accord tenu son dernier temps quand il est assez long", () => {
+  it("tient son dernier accord ce qu’il est écrit, sans rien ajouter : la musique entre dans la mesure", () => {
+    expect(led.length).toBe(8);
+    expect(led.notes).toHaveLength(whole.notes.length);
+    expect(chordAt(led.notes, 7.5)).toEqual(TONIC);
+    expect(led.steps.map(({ at }) => at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     const { notes, length } = joined(waltz, turning, turning, false);
     expect(length).toBe(6);
-    expect(chordAt(notes, 4.5)).toEqual([7, 4, 0, -12]);
-    expect(chordAt(notes, 5.5)).toEqual([7, 5, -1, -17]);
+    expect(chordAt(notes, 5.5)).toEqual([7, 4, 0, -12]);
   });
 
   it("s’éteint peu à peu avant une strophe, qui entre dans la mesure", () => {
