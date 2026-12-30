@@ -2,6 +2,7 @@
 name = "fihirana-sources"
 edition.workspace = true
 version.workspace = true
+rust-version.workspace = true
 description = "Lit les périkopa publiés par les Églises et en fait des lectures de l’app."
 
 [dependencies]

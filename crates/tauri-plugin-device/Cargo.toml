@@ -2,6 +2,7 @@
 name = "tauri-plugin-device"
 edition.workspace = true
 version.workspace = true
+rust-version.workspace = true
 description = "Partage, documents, écran allumé, barres système et widget."
 links = "tauri-plugin-device"
 

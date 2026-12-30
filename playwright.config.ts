@@ -24,5 +24,9 @@ export default defineConfig({
       use: { ...devices["Pixel 7"], contextOptions: { reducedMotion: "no-preference" } },
     },
   ],
-  webServer: { command: "node scripts/web/serve.mjs", url: ADDRESS, reuseExistingServer: true },
+  webServer: {
+    command: "node scripts/web/serve.mjs",
+    url: ADDRESS,
+    reuseExistingServer: !process.env.CI,
+  },
 });

@@ -111,6 +111,8 @@ dependencies = [
 name = "baiboly-app"
 version = "0.10.0"
 dependencies = [
+ "brotli",
+ "brotli-decompressor",
  "fihirana-core",
  "fihirana-library",
  "fihirana-sources",

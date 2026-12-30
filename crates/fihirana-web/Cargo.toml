@@ -2,6 +2,7 @@
 name = "fihirana-web"
 edition.workspace = true
 version.workspace = true
+rust-version.workspace = true
 description = "L’app dans un navigateur : mêmes commandes que sous Tauri, sans SQLite ni système."
 
 [lib]

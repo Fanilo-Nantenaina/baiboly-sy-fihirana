@@ -2,6 +2,7 @@
 name = "fihirana-parts"
 edition.workspace = true
 version.workspace = true
+rust-version.workspace = true
 description = "Les textes de l’app en petits morceaux compressés, lus dès qu’ils arrivent."
 
 [dependencies]

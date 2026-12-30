@@ -2,6 +2,7 @@
 name = "fihirana-library"
 edition.workspace = true
 version.workspace = true
+rust-version.workspace = true
 description = "Ce que l’app sait faire de ses textes, quel que soit l’endroit où elle les garde."
 
 [dependencies]

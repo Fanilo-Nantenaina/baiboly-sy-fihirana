@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "pnpm typecheck && vite build",
     "tauri": "tauri",
+    "content": "node scripts/content.mjs",
     "web": "node scripts/web/build.mjs",
     "web:serve": "node scripts/web/serve.mjs",
     "web:publish": "node scripts/web/publish.mjs",

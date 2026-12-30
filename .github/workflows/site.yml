@@ -4,6 +4,10 @@ name: Site
 
 on:
   workflow_dispatch:
+    inputs:
+      archive:
+        description: Archive de la préversion « web » à mettre en ligne
+        default: site.tar.gz
 
 permissions:
   contents: read
@@ -26,8 +30,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          ARCHIVE: ${{ inputs.archive }}
         run: |
-          gh release download web --pattern site.tar.gz
+          gh release download web --pattern "$ARCHIVE" --output site.tar.gz
           mkdir site
           tar --extract --gzip --file site.tar.gz --directory site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

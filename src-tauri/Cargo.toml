@@ -3,15 +3,18 @@ name = "baiboly-app"
 description = "Baiboly sy Fihirana"
 edition.workspace = true
 version.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "baiboly_app"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
+brotli = "9"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+brotli-decompressor = "6"
 fihirana-core = { path = "../crates/fihirana-core" }
 fihirana-library = { path = "../crates/fihirana-library" }
 fihirana-sources = { path = "../crates/fihirana-sources" }

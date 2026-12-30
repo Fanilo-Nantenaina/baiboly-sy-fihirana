@@ -2,6 +2,7 @@
 name = "fihirana-store"
 edition.workspace = true
 version.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 fihirana-core = { path = "../fihirana-core" }

@@ -5,7 +5,17 @@ import { join } from "node:path";
 
 const TARGET = "wasm32-unknown-unknown";
 const CARGO = [
-  ...["build", "--quiet", "--package", "fihirana-web", "--profile", "web", "--target", TARGET],
+  ...[
+    "build",
+    "--quiet",
+    "--locked",
+    "--package",
+    "fihirana-web",
+    "--profile",
+    "web",
+    "--target",
+    TARGET,
+  ],
   ...["-Zbuild-std=std,panic_abort", "-Zbuild-std-features=optimize_for_size"],
 ];
 const RUSTFLAGS = "-Zunstable-options -Cpanic=immediate-abort -Zlocation-detail=none";
