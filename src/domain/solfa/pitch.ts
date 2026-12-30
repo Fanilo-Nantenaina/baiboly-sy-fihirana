@@ -25,3 +25,6 @@ export const frequencyOf = (tone: number, height: number) =>
   CONCERT_A.hertz * 2 ** ((MIDDLE_C + tone + height - CONCERT_A.note) / OCTAVE);
 
 export const LOWER_VOICES_DROP = -OCTAVE;
+
+/** Le rang d’une note dans l’octave. */
+export const pitchOf = (height: number) => ((height % OCTAVE) + OCTAVE) % OCTAVE;

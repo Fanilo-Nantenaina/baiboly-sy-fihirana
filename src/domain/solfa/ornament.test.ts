@@ -107,6 +107,76 @@ describe("les ornements des longues tenues", () => {
       }
   });
 
+  it("ne contredisent pas le « fa » que la mélodie vient de quitter", () => {
+    const lines = ["f - - l s - - -", "r - - - r - - -", "l - - - t - - -", "d - r - s, - - -"];
+    const raised = dress(tuneOf("SATB", lines)).notes.filter(
+      ({ added, height }) => added && ((height % 12) + 12) % 12 === 6,
+    );
+    expect(raised).toEqual([]);
+  });
+
+  it("résolvent la septième en descendant, et rejoignent la note écrite sans saut", () => {
+    const tune = tuneOf("SATB", [
+      "s, - - - - - d l,",
+      "m, - - - - - s, f,",
+      "d - - - - - m d",
+      "d - l, - - - d f,",
+    ]);
+    expect(line(dress(tune), "A").slice(1, 3)).toEqual([
+      [3, -7],
+      [4, -8],
+    ]);
+    for (const played of [dress(tune), dress(waiting)])
+      for (const voice of ["A", "T"] as const) {
+        const own = played.notes
+          .filter((note) => note.voice === voice)
+          .sort((one, other) => one.start - other.start);
+        own.slice(1).forEach((note, rank) => {
+          const leap = Math.abs(note.height - own[rank].height);
+          if (own[rank].added && !note.added) expect(leap).toBeLessThanOrEqual(4);
+        });
+      }
+  });
+
+  it("regroupent les temps vifs sans enjamber un appui", () => {
+    const held = (first: string) => [first, "-", "-", "-", "-", "-"];
+    const tune: Tune = {
+      ...waiting,
+      time: "6/8",
+      mood: "P=180",
+      groups: [
+        {
+          rows: "SATB",
+          bars: [
+            { beats: " ::|::", lines: ["f'", "l", "d'", "f"].map(held) },
+            { beats: " ::|::", lines: ["m'", "s", "d'", "d"].map(held) },
+          ],
+        },
+      ],
+    };
+    const added = dress(tune).notes.filter((note) => note.added);
+    expect(new Set(added.map(({ start }) => start))).toEqual(new Set([3]));
+  });
+
+  it("laissent l’appui à la note écrite", () => {
+    const accented = tuneOf("SAB", ["s - - s s - - -", "m - - r m - - -", "d - - f d - - -"]);
+    expect(line(dress(accented), "B").map(([start]) => start)).toEqual([0, 3, 4]);
+    const weak = tuneOf("SAB", ["s - s - s - - -", "m - r - m - - -", "d - f - d - - -"]);
+    expect(
+      line(dress(weak), "B")
+        .slice(0, 4)
+        .map(([start]) => start),
+    ).toEqual([0, 1, 1.5, 2]);
+  });
+
+  it("ne doublent pas à l’octave le pas d’une autre voix", () => {
+    const tune = tuneOf("SAB", ["r' - - - d' - - -", "t - - - s - - -", "s - - - d - - -"]);
+    expect(line(dress(tune), "B")).toEqual([
+      [0, 7 - 12],
+      [4, -12],
+    ]);
+  });
+
   it("ne sonnent que si on les demande", () => {
     const tune = { ...waiting, frame: { again: [[0, 8]] as [number, number][] } };
     const added = (isAdorned: boolean) =>

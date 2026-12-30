@@ -1,4 +1,4 @@
-import { pitchOf } from "./harmony";
+import { pitchOf } from "./pitch";
 
 /** Un accord : sa fondamentale, et ses notes comptées depuis elle. */
 export interface Chord {

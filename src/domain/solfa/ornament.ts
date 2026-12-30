@@ -1,5 +1,6 @@
 import { linkOver, type Slot } from "./linking";
 import { endsAt, entersWithin, isBefore, isUnder, linesOf, noteAt, type Lines } from "./lines";
+import { isAccented, placesOf, strengthOf, type Place as Beat } from "./metronome";
 import { pacesOf } from "./pace";
 import { passThrough, type Place } from "./passing";
 import { shiftsOf, stepAt, type Performance, type Step } from "./performance";
@@ -11,14 +12,21 @@ const LONG_BEAT = 0.85;
 /** Une note de passage prend la moitié du temps, sauf s’il est déjà bref. */
 const LEAST_UNIT = 0.2;
 const MOST_SLOTS = 3;
+/** Le poids de la seconde moitié d’un temps : moindre que celui de tout temps. */
+const OFFBEAT = 0.25;
 
 /** Les moments où la basse tient une note déjà posée, d’affilée. */
-function waitsOf(lines: Lines, steps: Step[], second: number): { slots: Slot[]; beat: number }[] {
+function waitsOf(
+  lines: Lines,
+  steps: Step[],
+  second: number,
+  metre: Beat[],
+): { slots: Slot[]; beat: number }[] {
   const [bass] = [...lines.values()].slice(-1);
   const waits: { slots: Slot[]; beat: number }[] = [];
   let run: Step[] = [];
   const close = () => {
-    if (run.length) waits.push({ slots: slotsOf(run, second), beat: run[0].beat });
+    if (run.length) waits.push({ slots: slotsOf(run, second, metre), beat: run[0].beat });
     run = [];
   };
   for (const step of steps) {
@@ -34,22 +42,41 @@ function waitsOf(lines: Lines, steps: Step[], second: number): { slots: Slot[]; 
   return waits;
 }
 
+/** À vive allure, les temps vont par deux ou par trois, depuis le plus lourd : aucun groupe n’enjambe un appui. */
+function gathered(beats: Slot[]): Slot[] {
+  const slots: Slot[] = [];
+  let end = beats.length;
+  while (end > 1) {
+    const [size] = [2, 3]
+      .filter((count) => {
+        const group = beats.slice(Math.max(0, end - count), end);
+        return group.length === count && group.every(({ weight }) => weight <= group[0].weight);
+      })
+      .sort((one, other) => beats[end - other].weight - beats[end - one].weight);
+    if (!size) break;
+    slots.unshift({ ...beats[end - size], to: beats[end - 1].to });
+    end -= size;
+  }
+  return slots;
+}
+
 /** Les temps d’une attente, regroupés ou partagés selon l’allure ; seuls les derniers bougent. */
-function slotsOf(run: Step[], second: number): Slot[] {
+function slotsOf(run: Step[], second: number, metre: Beat[]): Slot[] {
   const seconds = run[0].length / second;
-  const bounds = [...run.map(({ at }) => at), run[run.length - 1].at + run[run.length - 1].length];
-  const pairs = bounds.slice(1).map((to, rank) => ({ from: bounds[rank], to }));
+  const beats = run.map(({ at, length, beat }, rank) => ({
+    from: at,
+    to: run[rank + 1]?.at ?? at + length,
+    weight: strengthOf(metre[beat]),
+  }));
   const slots =
     seconds >= LONG_BEAT
-      ? pairs.flatMap(({ from, to }) => [
-          { from, to: (from + to) / 2 },
-          { from: (from + to) / 2, to },
+      ? beats.flatMap(({ from, to, weight }) => [
+          { from, to: (from + to) / 2, weight },
+          { from: (from + to) / 2, to, weight: OFFBEAT },
         ])
       : seconds < LEAST_SLOT
-        ? pairs.flatMap(({ to }, rank) =>
-            (pairs.length - rank) % 2 && rank ? [{ from: pairs[rank - 1].from, to }] : [],
-          )
-        : pairs;
+        ? gathered(beats)
+        : beats;
   return slots.slice(-MOST_SLOTS);
 }
 
@@ -63,12 +90,18 @@ export function ornamented(tune: Tune, performance: Performance): Performance {
   const kept = notes.filter(({ voice }) => !lines.has(voice));
   const second = pacesOf(tune)[0] / 60;
   const shifts = shiftsOf(tune);
-  for (const { slots, beat } of waitsOf(lines, steps, second))
+  const metre = placesOf(tune);
+  for (const { slots, beat } of waitsOf(lines, steps, second, metre))
     if (slots.length) lines = linkOver(lines, { slots, tonic: shifts[beat] }) ?? lines;
   const placeAt = (at: number): Place => {
-    const { beat, length } = stepAt(performance, at);
+    const { beat, length, at: from } = stepAt(performance, at);
     const half = length / 2;
-    return { beat: length, unit: half / second < LEAST_UNIT ? length : half, tonic: shifts[beat] };
+    return {
+      beat: length,
+      unit: half / second < LEAST_UNIT ? length : half,
+      tonic: shifts[beat],
+      accent: isAccented(metre[beat]) ? from : undefined,
+    };
   };
   for (const voice of [...lines.keys()].filter(isUnder).reverse())
     lines = passThrough(lines, voice, placeAt);

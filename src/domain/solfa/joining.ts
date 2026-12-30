@@ -1,5 +1,5 @@
 import { dominantBetween, lastChord, swayOf } from "./harmony";
-import { sizeAt } from "./metre";
+import { isInSix, sizeAt, spanOf } from "./metre";
 import { placesOf } from "./metronome";
 import { parting } from "./shaping";
 import { pacesOf } from "./pace";
@@ -25,10 +25,13 @@ const NEGLIGIBLE = 0.15;
 /** Le dernier accord s’adoucit pendant qu’on le tient. */
 const HELD_LEVELS = [1, 0.85, 0.7];
 const LED_LEVELS = [0.7, 0.75];
+/** En secondes : plus bref, l’accord qui mène à la musique ne s’entend pas, et prend un appui entier. */
+const LEAST_LEAD = 0.4;
 /** En secondes, l’« Amen » sans paroles qui finit un chant : une demi-mesure suffit si elle est lente ; puis l’accord final. */
 const LONG_SWAY = 2.6;
 const FINAL_CHORD = 3.6;
 const LONGEST_DELAY = 1.3;
+const LEAST_DELAY = 1;
 /** En secondes : plus court, un chant est une réponse, et le culte continue aussitôt. */
 const LEAST_SONG = 24;
 
@@ -70,9 +73,18 @@ const lasting = (note: SungNote, until: number): SungNote => ({
 const holdOf = (written: number, { least, kept, given }: Hold) =>
   Math.min(MOST_HOLD, Math.max(least, Math.min(written, kept), written - given));
 
-/** Le premier temps battu à partir de cet instant : la pulsation continue. */
-const beatFrom = (at: number, { length }: Performance, beat: number) =>
-  length + Math.ceil((at - length) / beat - NEGLIGIBLE) * beat;
+/** Le premier temps, à partir de cet instant, où la suite retombe à sa place dans la mesure : la pulsation continue, et la mesure aussi. */
+function beatFrom(at: number, { length }: Performance, ending: Ending, entry: number): number {
+  const { beat, size, rank } = ending;
+  const span = spanOf(size);
+  const least = Math.ceil((at - length) / beat - NEGLIGIBLE);
+  const late = (((entry - rank - 1 - least) % span) + span) % span;
+  return length + (least + late) * beat;
+}
+
+/** Les temps que dure l’accord qui mène à la musique : un seul, ou un appui entier s’il passerait trop vite. */
+const leadOf = ({ beat, size }: Ending, second: number) =>
+  beat / second >= LEAST_LEAD ? 1 : isInSix(size) ? 3 : 2;
 
 /** La note par où chaque voix du dernier accord reprend. */
 const entriesOf = (chord: SungNote[], { notes }: Performance) =>
@@ -104,8 +116,10 @@ export function joined(
   const hold = from + holdOf(written, isSung ? BEFORE_VERSE : BEFORE_MUSIC) * second;
   /* Le passage suivant peut s’ouvrir sur un silence. */
   const rest = Math.min(...next.notes.map(({ start }) => start));
+  /* Le rang, dans sa mesure, du temps par où la suite commence. */
+  const entry = placesOf(tune)[next.steps[0]?.beat ?? 0].rank;
   if (isSung) {
-    const end = beatFrom(hold + LEAST_PAUSE * second - rest, performance, beat);
+    const end = beatFrom(hold + LEAST_PAUSE * second - rest, performance, ending, entry);
     const pause = Math.min(MOST_PAUSE, Math.max(LEAST_PAUSE, (end + rest - hold) / second));
     const until = end + rest - (pause - TRAIL) * second;
     return parting(held(performance, ending, until, end), from, until, second);
@@ -120,18 +134,20 @@ export function joined(
     ),
   });
 
-  const turn = beatFrom(hold, performance, beat);
   const led = dominantBetween(
     chord.map(({ height }) => height),
     entriesOf(chord, next),
   );
+  const lead = led ? leadOf(ending, second) * beat : 0;
+  const end = beatFrom(hold + lead, performance, ending, entry);
+  const turn = end - lead;
   if (!led) return shaped(held(performance, ending, turn + rest, turn), HELD_LEVELS);
-  const whole = shaped(held(performance, ending, turn, turn + beat), HELD_LEVELS);
+  const whole = shaped(held(performance, ending, turn, end), HELD_LEVELS);
   const leading = led.map((height, rank): SungNote => ({
     voice: chord[rank].voice,
     height,
     start: turn,
-    length: beat + rest,
+    length: lead + rest,
     levels: LED_LEVELS,
     bound: true,
   }));
@@ -163,7 +179,9 @@ export function concluded(tune: Tune, performance: Performance): Closing {
   const turn = performance.length + (size - 1 - rank) * beat;
   const back = turn + bar * beat;
   const end = back + FINAL_CHORD * second;
-  const delay = Math.min(Math.ceil(bar / 2) * beat, LONGEST_DELAY * second);
+  /* Le retard se résout sur un temps. */
+  const most = Math.max(LEAST_DELAY, Math.floor((LONGEST_DELAY * second) / beat));
+  const delay = Math.min(Math.ceil(bar / 2), most) * beat;
   const swayed = swayOf(chord.map(({ height }) => height));
   const sways = chord.flatMap((note): SungNote[] => {
     const sway = swayed(note.height);

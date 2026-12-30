@@ -102,9 +102,9 @@ describe("une lecture comme à l’église", () => {
       undefined,
     ]);
     expect(beatsOf(own)).toEqual([
-      [0, 10],
+      [0, 11],
       [8, 11],
-      [0, 10],
+      [0, 11],
       [8, 15],
     ]);
   });
@@ -119,7 +119,7 @@ describe("une lecture comme à l’église", () => {
     expect(beatsOf(own)).toEqual([
       [0, 15],
       [4, 7],
-      [0, 6],
+      [0, 7],
       [4, 7],
     ]);
   });

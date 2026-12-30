@@ -30,6 +30,27 @@ const choir: Tune = {
   ],
 };
 const whole = perform(choir);
+/** Deux mesures à trois temps, sur l’accord de « do ». */
+const waltz: Tune = {
+  ...choir,
+  time: "3/4",
+  groups: [
+    {
+      rows: "SATB",
+      bars: [0, 1].map(() => ({
+        beats: " ::",
+        lines: [
+          ["s", "-", "-"],
+          ["m", "-", "-"],
+          ["d'", "-", "-"],
+          ["d", "-", "-"],
+        ],
+      })),
+    },
+  ],
+};
+const turning = perform(waltz);
+const TONIC = [0, -5, -8, -24];
 const chordAt = (notes: typeof whole.notes, at: number) =>
   notes
     .filter(({ start, length }) => start <= at && start + length > at)
@@ -55,6 +76,13 @@ describe("l’harmonie qui relie", () => {
     expect(dominantBetween([12, 0], [12, 0])).toBeUndefined();
   });
 
+  it("ne prend la septième que là où elle descend, et ne croise aucune voix", () => {
+    const pitches = (chord: number[]) => chord.map((height) => ((height % 12) + 12) % 12);
+    expect(pitches(dominantBetween([12, 7, 4, -12], [16, 12, 7, -12])!)).not.toContain(5);
+    const [high, low] = dominantBetween([12, 12, 4, -12], [12, 12, 4, -12])!;
+    expect(high).toBeGreaterThan(low);
+  });
+
   it("va à la sous-dominante et en revient, en majeur et en mineur", () => {
     const major = swayOf([0, 4, 7]);
     expect([0, 4, 7].map(major).map((it) => it?.away)).toEqual([undefined, 5, 9]);
@@ -67,19 +95,27 @@ describe("l’harmonie qui relie", () => {
 describe("un passage lié au suivant", () => {
   const led = joined(choir, whole, whole, false);
 
-  it("tient son dernier accord, puis un autre mène à la musique, sur la même pulsation", () => {
-    expect(led.length).toBe(8 + 1);
-    expect(chordAt(led.notes, 7.5)).toEqual([0, -5, -8, -24]);
-    expect(chordAt(led.notes, 8.5)).toHaveLength(4);
-    expect(chordAt(led.notes, 8.5)).not.toEqual(chordAt(led.notes, 7.5));
-    expect(led.steps.map(({ at }) => at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  it("tient son dernier accord, puis un autre mène à la musique, qui entre dans la mesure", () => {
+    expect(led.length).toBe(8 + 2);
+    expect(chordAt(led.notes, 8.5)).toEqual(TONIC);
+    expect(chordAt(led.notes, 9.5)).toHaveLength(4);
+    expect(chordAt(led.notes, 9.5)).not.toEqual(TONIC);
+    expect(led.steps.map(({ at }) => at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
-  it("s’éteint peu à peu avant une strophe, qui entre sur un temps", () => {
+  it("prend à l’accord tenu son dernier temps quand il est assez long", () => {
+    const { notes, length } = joined(waltz, turning, turning, false);
+    expect(length).toBe(6);
+    expect(chordAt(notes, 4.5)).toEqual([7, 4, 0, -12]);
+    expect(chordAt(notes, 5.5)).toEqual([7, 5, -1, -17]);
+  });
+
+  it("s’éteint peu à peu avant une strophe, qui entre dans la mesure", () => {
     const { notes, length } = joined(choir, whole, whole, true);
-    expect(length).toBe(9);
-    expect(chordAt(notes, 7.6)).toEqual([0, -5, -8, -24]);
-    expect(chordAt(notes, 8.8)).toEqual([]);
+    expect(length).toBe(8 + 2);
+    expect(joined(waltz, turning, turning, true).length).toBe(6 + 3);
+    expect(chordAt(notes, 9.2)).toEqual(TONIC);
+    expect(chordAt(notes, 9.8)).toEqual([]);
     const levels = notes[notes.length - 1].levels!;
     levels.slice(1).forEach((level, rank) => {
       expect(level).toBeLessThanOrEqual(levels[rank]);
@@ -108,6 +144,12 @@ describe("un passage lié au suivant", () => {
     expect(end.turn).toBe(8);
     expect(chordAt(end.notes, 9)).toEqual([0, -3, -7, -24]);
     expect((end.length - end.turn) * (60 / 84)).toBeLessThan(6.5);
-    expect(chordAt(end.notes, end.length - 1)).toEqual([0, -5, -8, -24]);
+    expect(chordAt(end.notes, end.length - 1)).toEqual(TONIC);
+  });
+
+  it("résout le retard de la conclusion sur un temps", () => {
+    const { notes } = concluded(waltz, turning);
+    const alto = notes.filter(({ voice }) => voice === "A").map(({ start }) => start);
+    expect(alto).toEqual([0, 3, 6, 10]);
   });
 });

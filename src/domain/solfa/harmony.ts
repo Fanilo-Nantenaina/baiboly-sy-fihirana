@@ -1,4 +1,6 @@
+import { isParallel, resolves } from "./leading";
 import { endOf, type Performance, type SungNote } from "./performance";
+import { pitchOf } from "./pitch";
 
 /** Un accord parfait à l’état fondamental, en demi-tons. */
 export interface Triad {
@@ -20,10 +22,8 @@ const FARTHEST = 4;
 /** Il faut trois voix pour faire entendre un accord. */
 const LEAST_VOICES = 3;
 /** Ce que coûte, en demi-tons, une faute d’écriture. */
-const FAULTS = { missingLead: 8, missingSeventh: 4, doubled: 8, crossed: 8, parallel: 6 };
+const FAULTS = { missingLead: 8, missingSeventh: 4, doubled: 8 };
 const ROUNDING = 1e-6;
-
-export const pitchOf = (height: number) => ((height % OCTAVE) + OCTAVE) % OCTAVE;
 
 /** Les notes qui sonnent ensemble à la fin ; `beat` : une voix peut finir un temps avant les autres. */
 export function lastChord(performance: Performance, beat: number): SungNote[] {
@@ -69,12 +69,6 @@ export function swayOf(heights: number[]): (height: number) => Sway | undefined 
   };
 }
 
-const isParallel = (from: [number, number], to: [number, number]) =>
-  from[0] !== to[0] &&
-  from[1] !== to[1] &&
-  pitchOf(from[0] - from[1]) === pitchOf(to[0] - to[1]) &&
-  [0, FIFTH].includes(pitchOf(to[0] - to[1]));
-
 /** Les défauts d’un accord entre deux autres. */
 function faultsOf(from: number[], chord: number[], to: number[], root: number): number {
   const degrees = chord.map((height) => pitchOf(height - root));
@@ -85,13 +79,21 @@ function faultsOf(from: number[], chord: number[], to: number[], root: number): 
   if (count(LEADING_TONE) > 1 || count(FOURTH) > 1) cost += FAULTS.doubled;
   chord.forEach((height, one) => {
     cost += Math.abs(height - from[one]) + Math.abs(to[one] - height);
-    for (let other = one + 1; other < chord.length; other++) {
-      if (from[one] > from[other] && height <= chord[other]) cost += FAULTS.crossed;
-      const pairs = [from, chord, to].map((it): [number, number] => [it[one], it[other]]);
-      if (isParallel(pairs[0], pairs[1]) || isParallel(pairs[1], pairs[2])) cost += FAULTS.parallel;
-    }
   });
   return cost;
+}
+
+/** Les voix gardent leur ordre, et aucune paire ne fait de quintes ou d’octaves de suite. */
+function isWellLed(from: number[], chord: number[], to: number[]): boolean {
+  return chord.every((height, one) =>
+    chord.slice(one + 1).every((below, gap) => {
+      const other = one + 1 + gap;
+      const order = Math.sign(from[one] - from[other]);
+      const isKept = order ? Math.sign(height - below) === order : height >= below;
+      const pairs = [from, chord, to].map((it): [number, number] => [it[one], it[other]]);
+      return isKept && !isParallel(pairs[0], pairs[1]) && !isParallel(pairs[1], pairs[2]);
+    }),
+  );
 }
 
 /** La septième de dominante qui mène d’un accord de tonique au suivant, voix par voix, de la plus haute à la basse. */
@@ -100,17 +102,24 @@ export function dominantBetween(from: number[], to: number[]): number[] | undefi
   if (from.length < LEAST_VOICES || !here || here.root !== there?.root) return undefined;
   const { root } = here;
   const low = Math.min(...from);
+  const lowest = from.lastIndexOf(low);
   const bass = low + (FIFTH - OCTAVE);
-  const choices = from.map((height) =>
-    height === low
+  /* La septième ne se prend que là où elle peut descendre. */
+  const fits = (height: number, rank: number) => {
+    const degree = pitchOf(height - root);
+    return DOMINANT.includes(degree) && (degree !== FOURTH || resolves(height, to[rank]));
+  };
+  const choices = from.map((height, rank) =>
+    rank === lowest
       ? [bass, bass + OCTAVE]
       : Array.from({ length: 2 * FARTHEST + 1 }, (_, at) => height - FARTHEST + at).filter((it) =>
-          DOMINANT.includes(pitchOf(it - root)),
+          fits(it, rank),
         ),
   );
   let best: { cost: number; chord: number[] } | undefined;
   const search = (chord: number[]) => {
     if (chord.length === from.length) {
+      if (!isWellLed(from, chord, to)) return;
       const cost = faultsOf(from, chord, to, root);
       if (!best || cost < best.cost) best = { cost, chord };
       return;

@@ -1,4 +1,4 @@
-import { sizesOf } from "./metre";
+import { isInSix, sizesOf } from "./metre";
 import type { Tune } from "./score";
 
 /** Le temps qui ouvre la mesure, celui qui la partage, et les autres. */
@@ -67,6 +67,17 @@ export function placesOf(tune: Tune): Place[] {
     return { accent, rank, whole };
   });
 }
+
+const STRENGTHS: Record<Accent, number> = { strong: 3, middle: 2, weak: 1 };
+/** Dans une mesure en six, le deuxième temps de chaque groupe pèse moins que le troisième, qui mène au suivant. */
+const INSIDE_A_GROUP = 0.5;
+
+/** Le poids d’un temps dans sa mesure : une harmonie ne s’installe pas sur un temps pour en enjamber un plus lourd. */
+export const strengthOf = ({ accent, rank, whole }: Place) =>
+  accent === "weak" && isInSix(whole.length) && rank % 3 === 1 ? INSIDE_A_GROUP : STRENGTHS[accent];
+
+/** Un temps qui porte un appui : le premier de la mesure, ou celui qui la partage. */
+export const isAccented = ({ accent }: Place) => accent !== "weak";
 
 /** Les battements comptés avant de partir de ce temps : une mesure, ou ce qui précède la levée. */
 export const countIn = ({ rank, whole }: Place): Accent[] =>

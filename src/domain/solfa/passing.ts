@@ -1,7 +1,8 @@
 import { rubs } from "./chords";
-import { pitchOf } from "./harmony";
+import { crosses, isFalseRelation, isParallel } from "./leading";
 import { cutAt, endsAt, isBefore, isSame, isUnder, noteAt, type Lines } from "./lines";
 import type { SungNote } from "./performance";
+import { pitchOf } from "./pitch";
 import type { Voice } from "./score";
 
 /** Où l’on est : la durée d’un temps, celle d’une note de passage, et le « do ». */
@@ -9,6 +10,8 @@ export interface Place {
   beat: number;
   unit: number;
   tonic: number;
+  /** L’instant où ce temps commence, s’il porte un appui. */
+  accent?: number;
 }
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -22,6 +25,8 @@ const STEPS_OF_BASS = 2;
 const LEVELS = [0.75];
 /** Deux voix ne passent ensemble qu’à la tierce ou à la sixte. */
 const TOGETHER = [3, 4, 8, 9];
+/** Juste avant un instant : ce qui sonnait encore. */
+const BEFORE = 1e-3;
 
 const isInScale = (height: number, tonic: number) => SCALE.includes(pitchOf(height - tonic));
 
@@ -37,7 +42,7 @@ function wayOf(from: number, to: number, isBass: boolean, tonic: number): number
 }
 
 /** Une note de passage ne frotte ni la mélodie ni ses voisines ; loin sous elles, la basse peut le faire. */
-function fits(lines: Lines, voice: Voice, height: number, at: number): boolean {
+function fits(lines: Lines, voice: Voice, height: number, at: number, tonic: number): boolean {
   const voices = [...lines.keys()];
   const own = voices.indexOf(voice);
   return voices.every((other, rank) => {
@@ -46,8 +51,23 @@ function fits(lines: Lines, voice: Voice, height: number, at: number): boolean {
     if (!note) return true;
     if (rank < own ? note.height <= height : note.height >= height) return false;
     if (note.added && !TOGETHER.includes(pitchOf(Math.abs(note.height - height)))) return false;
+    if (isFalseRelation(note.height, height, tonic)) return false;
     const isFar = isUnder(other) && own === voices.length - 1 && note.height - height > OCTAVE;
     return isFar || !rubs(note.height, height);
+  });
+}
+
+/** Ces notes, chacune prise à son instant, ne font avec cette voix ni quintes ou octaves de suite, ni fausse relation. */
+function leadsBeside(other: SungNote[], heights: number[], instants: number[], tonic: number) {
+  return heights.slice(1).every((height, rank) => {
+    const at = instants[rank];
+    const [was, now] = [at - BEFORE, at].map((moment) => noteAt(other, moment)?.height);
+    if (was === undefined || now === undefined) return true;
+    const pairs: [number, number][] = [
+      [heights[rank], was],
+      [height, now],
+    ];
+    return !isParallel(pairs[0], pairs[1]) && !crosses(pairs[0], pairs[1], tonic);
   });
 }
 
@@ -60,7 +80,7 @@ export function passThrough(lines: Lines, voice: Voice, placeAt: (at: number) =>
   const own = line.flatMap((note, rank): SungNote[] => {
     const next = line[rank + 1];
     if (!next || note.added || note.settled || !isSame(endsAt(note), next.start)) return [note];
-    const { beat, unit, tonic } = placeAt(next.start - 1e-3);
+    const { beat, unit, tonic } = placeAt(next.start - BEFORE);
     if (isBefore(note.length, LEAST_BEATS * beat)) return [note];
     const way = wayOf(note.height, next.height, isBass, tonic);
     const start = next.start - way.length * unit;
@@ -69,9 +89,16 @@ export function passThrough(lines: Lines, voice: Voice, placeAt: (at: number) =>
     /* La note écrite s’entend toujours avant celles qui la prolongent. */
     if (!way.length || !sung || !isBefore(note.start, start)) return [note];
     if (isRepeated && isSame(sung.start, start)) return [note];
+    /* Sur un appui, c’est la note écrite qui s’entend. */
+    const isAccented = (at: number) => isSame(placeAt(at).accent ?? NaN, at);
+    if (way.some((_, rank) => isAccented(start + rank * unit))) return [note];
     const isClear = (height: number, at: number) =>
-      [at, at + unit / 2].every((moment) => fits(lines, voice, height, moment));
+      [at, at + unit / 2].every((moment) => fits(lines, voice, height, moment, tonic));
     if (!way.every((height, at) => isClear(height, start + at * unit))) return [note];
+    const heights = [note.height, ...way, next.height];
+    const instants = [...way, next.height].map((_, at) => start + at * unit);
+    const others = [...lines.values()].filter((other) => other !== line);
+    if (!others.every((other) => leadsBeside(other, heights, instants, tonic))) return [note];
     return [
       cutAt(note, start),
       ...way.map((height, at) => ({

@@ -1,5 +1,5 @@
-import { chordOf, DOMINANT_SEVENTH, isIn, MAJOR, MINOR_SEVENTH, type Chord } from "./chords";
-import { pitchOf } from "./harmony";
+import { chordOf, DOMINANT_SEVENTH, isIn, MAJOR, MINOR_SEVENTH, rubs, type Chord } from "./chords";
+import { leadsWell, resolves } from "./leading";
 import {
   cutAt,
   endsAt,
@@ -11,6 +11,7 @@ import {
   type Lines,
 } from "./lines";
 import type { SungNote } from "./performance";
+import { pitchOf } from "./pitch";
 import type { Voice } from "./score";
 
 /** Un accord de liaison : ce qu’il fait entendre par rapport à celui qu’il amène. */
@@ -23,6 +24,8 @@ interface Choice extends Chord {
 export interface Slot {
   from: number;
   to: number;
+  /** Le poids du temps où il commence. */
+  weight: number;
 }
 
 /** Une attente, de son premier moment libre à l’accord qui la suit. */
@@ -32,9 +35,26 @@ export interface Wait {
   tonic: number;
 }
 
+/** Un moment de l’attente : ce que la partition y écrit, et les voix qu’elle laisse libres. */
+interface Moment {
+  written: number[];
+  isFree: boolean[];
+  weight: number;
+}
+
+/** Une attente, de l’accord qui la précède à celui qui la suit. */
+interface Passage {
+  moments: Moment[];
+  before: number[];
+  after: number[];
+  here?: Chord;
+  tonic: number;
+  floor: number;
+}
+
 interface Path {
   cost: number;
-  roles: Role[];
+  chords: Choice[];
   /** Les hauteurs de chaque moment, au début puis à la fin. */
   heights: { opened: number[]; closed: number[] }[];
 }
@@ -77,17 +97,17 @@ const FAULTS = {
   seventh: 2,
   root: 1.5,
   doubled: 5,
-  parallel: 5,
   still: 1.5,
   inverted: 4,
 };
 /** Une voix du milieu ne saute pas ; la basse marche, ou descend chercher sa fondamentale. */
 const NEAR = 4;
 const BASS_NEAR = 7;
+const OCTAVE = 12;
 /** La basse ne descend guère sous ce que l’air lui écrit. */
 const BELOW = 2;
 const LEAST_VOICES = 3;
-const KEPT_PATHS = 10;
+const KEPT_PATHS = 24;
 const ARRIVING = 0.4;
 const RISING_BASS = 2.5;
 /** Un peu sous les voix qui chantent. */
@@ -119,13 +139,6 @@ function choicesFor(target: Chord, here: Chord | undefined, tonic: number): Choi
   );
 }
 
-/** Une quarte ou une sixte sur la dominante se résout en cours de route. */
-function settled(height: number, { role, root }: Choice): number | undefined {
-  if (role !== "dominant" && role !== "beyond") return undefined;
-  const degree = pitchOf(height - root);
-  return degree === 9 ? height - 2 : degree === 5 ? height - 1 : undefined;
-}
-
 /** La basse descend de la dominante à la tierce par la septième. */
 function leaning(height: number, next: number, { role, root }: Choice): number {
   const isLeaning = role === "dominant" && pitchOf(height - root) === 0 && height - next === 3;
@@ -138,14 +151,39 @@ function moveCost(from: number, to: number, isBass: boolean): number {
   return size === 0 ? FAULTS.still : size <= 2 ? 0 : size <= 4 ? 1 : 2;
 }
 
-function isParallel(from: number[], to: number[], one: number, other: number): boolean {
-  const gaps = [from[one] - from[other], to[one] - to[other]].map(pitchOf);
-  return (
-    (to[one] - from[one]) * (to[other] - from[other]) > 0 &&
-    gaps[0] === gaps[1] &&
-    [0, 7].includes(gaps[1])
-  );
+/** Ce qui passe d’un accord au suivant : ce que la partition écrit sous chacun, et l’accord quitté. */
+interface Move {
+  from: number[];
+  to: number[];
+  sung: [number[], number[]];
+  left?: Choice;
+  tonic: number;
 }
+
+/** Une note ajoutée rejoint l’écrit de près, sans fausse relation ni quintes de suite ; la septième d’un accord ajouté descend. */
+function follows({ from, to, sung, left, tonic }: Move): boolean {
+  const bass = from.length - 1;
+  const isAdded = (rank: number) => [from[rank] !== sung[0][rank], to[rank] !== sung[1][rank]];
+  const isLed = (rank: number) => isAdded(rank).some(Boolean);
+  const steps = from.every((height, rank) => {
+    const [leaves, joins] = isAdded(rank);
+    const size = Math.abs(to[rank] - height);
+    const isNear = size <= (rank === bass ? BASS_NEAR : NEAR) || (rank === bass && size === OCTAVE);
+    if (leaves && !joins && !isNear) return false;
+    const isSeventh = left?.tones.length === 4 && pitchOf(height - left.root) === left.tones[3];
+    const isOwed = left?.role !== "stay" || isLed(rank);
+    return !(isSeventh && isOwed) || to[rank] === height || resolves(height, to[rank]);
+  });
+  return steps && leadsWell(from, to, isLed, tonic);
+}
+
+/** Une note ajoutée ne frotte aucune autre. */
+const clashes = (heights: number[], written: number[]) =>
+  heights.some(
+    (height, rank) =>
+      height !== written[rank] &&
+      heights.some((other, mate) => mate !== rank && rubs(height, other)),
+  );
 
 /** Les défauts d’un accord après un autre, de la voix haute à la basse. */
 function costOf(before: number[], after: number[], chord?: Choice): number {
@@ -154,10 +192,7 @@ function costOf(before: number[], after: number[], chord?: Choice): number {
   let cost = 0;
   after.forEach((height, rank) => {
     if (rank) cost += share * moveCost(before[rank], height, rank === after.length - 1);
-    for (let other = rank + 1; other < after.length; other++) {
-      if (height <= after[other]) cost += NEVER;
-      if (isParallel(before, after, rank, other)) cost += share * FAULTS.parallel;
-    }
+    if (after.slice(rank + 1).some((other) => height <= other)) cost += NEVER;
   });
   if (!chord || chord.role === "stay") return cost;
   const degrees = after.map((height) => pitchOf(height - chord.root));
@@ -183,49 +218,52 @@ function reachOf(from: number, chord: Chord, isBass: boolean, floor: number): nu
 }
 
 /** Le meilleur chemin d’accords pendant l’attente, sans toucher aux notes écrites. */
-function pathOf(
-  fixed: (number | undefined)[][],
-  before: number[],
-  after: number[],
-  choices: Choice[],
-  floor: number,
-) {
-  let paths: Path[] = [{ cost: 0, roles: [], heights: [] }];
-  fixed.forEach((own, slot) => {
-    const isLast = slot === fixed.length - 1;
+function pathOf(passage: Passage, choices: Choice[]): Path | undefined {
+  const { moments, before, after, here, tonic, floor } = passage;
+  const bass = before.length - 1;
+  const stay: Choice | undefined = here && { ...here, role: "stay" };
+  let paths: Path[] = [{ cost: 0, chords: [], heights: [] }];
+  moments.forEach(({ written, isFree, weight }, slot) => {
+    const isLast = slot === moments.length - 1;
+    const earlier = moments[slot - 1];
     const next: Path[] = [];
     for (const path of paths)
       for (const choice of choices) {
-        const role = path.roles[slot - 1] ?? "stay";
+        const left = path.chords[slot - 1] ?? stay;
+        const role = left?.role ?? "stay";
         const worth =
           (isLast ? LAST : EARLIER)[choice.role] + (FOLLOWING[`${role}-${choice.role}`] ?? 0);
-        if (worth >= NEVER || (role === "beyond" && choice.role !== "dominant")) continue;
+        /* Un accord ne s’installe pas sur un temps pour en enjamber un plus lourd. */
+        const isHeldOver =
+          slot > 0 && choice.role !== "stay" && role === choice.role && weight > earlier.weight;
+        if (worth >= NEVER || isHeldOver || (role === "beyond" && choice.role !== "dominant"))
+          continue;
         const from = path.heights[slot - 1]?.closed ?? before;
-        const options = own.map((height, rank) => {
-          if (height === undefined)
-            return choice.role === "stay" && slot === 0
-              ? [from[rank]]
-              : reachOf(from[rank], choice, rank === own.length - 1, floor);
-          const isInner = rank > 0 && rank < own.length - 1;
-          return isIn(choice, height) ||
-            (isInner && choice.role === "stay") ||
-            (isInner && settled(height, choice) !== undefined)
+        const sung = slot ? earlier.written : before;
+        const options = written.map((height, rank) => {
+          const isInner = rank > 0 && rank < bass;
+          if (!isFree[rank])
+            return isIn(choice, height) || (isInner && choice.role === "stay") ? [height] : [];
+          return choice.role === "stay" && !slot
             ? [height]
-            : [];
+            : reachOf(from[rank], choice, rank === bass, floor);
         });
         const search = (opened: number[]) => {
-          if (opened.length < own.length)
+          if (opened.length < written.length)
             return options[opened.length].forEach((it) => {
               if (!opened.length || it < opened[opened.length - 1]) search([...opened, it]);
             });
-          const closed = opened.map((height, rank) => {
-            if (isLast && rank === own.length - 1) return leaning(height, after[rank], choice);
-            const isFree = own[rank] === undefined || !rank || isIn(choice, height);
-            return isFree ? height : (settled(height, choice) ?? height);
-          });
+          const closed = opened.map((height, rank) =>
+            isLast && rank === bass ? leaning(height, after[rank], choice) : height,
+          );
+          if (clashes(opened, written) || clashes(closed, written)) return;
+          if (!follows({ from, to: opened, sung: [sung, written], left, tonic })) return;
+          const lands = () =>
+            follows({ from: closed, to: after, sung: [written, after], left: choice, tonic });
+          if (isLast && !lands()) return;
           const isInverted =
             choice.tones === DOMINANT_SEVENTH &&
-            pitchOf(opened[opened.length - 1] - choice.root) === DOMINANT_SEVENTH[3];
+            pitchOf(opened[bass] - choice.root) === DOMINANT_SEVENTH[3];
           const cost =
             (isInverted ? FAULTS.inverted : 0) +
             path.cost +
@@ -235,7 +273,7 @@ function pathOf(
           if (cost < NEVER)
             next.push({
               cost,
-              roles: [...path.roles, choice.role],
+              chords: [...path.chords, choice],
               heights: [...path.heights, { opened, closed }],
             });
         };
@@ -249,8 +287,9 @@ function pathOf(
 /** Pendant l’attente, les voix du dessous vont vers l’accord suivant ; rien, si aucun chemin ne vaut mieux que tenir. */
 export function linkOver(lines: Lines, { slots, tonic }: Wait): Lines | undefined {
   const voices = [...lines.keys()];
+  const own = [...lines.values()];
   const [first, last] = [slots[0], slots[slots.length - 1]];
-  const heightsAt = (at: number) => voices.map((voice) => noteAt(lines.get(voice)!, at)?.height);
+  const heightsAt = (at: number) => own.map((line) => noteAt(line, at)?.height);
   const before = heightsAt(first.from - (first.to - first.from) / 8);
   const after = heightsAt(last.to);
   const isWhole = (heights: (number | undefined)[]): heights is number[] =>
@@ -258,13 +297,6 @@ export function linkOver(lines: Lines, { slots, tonic }: Wait): Lines | undefine
   if (voices.length < LEAST_VOICES || !isWhole(before) || !isWhole(after)) return undefined;
   const [here, target] = [chordOf(before), chordOf(after)];
   if (!target || (slots.length === 1 && here?.root === target.root)) return undefined;
-  const fixed = slots.map(({ from }) =>
-    voices.map((voice) => {
-      const note = noteAt(lines.get(voice)!, from);
-      return note && isUnder(voice) && isBefore(note.start, from) ? undefined : note?.height;
-    }),
-  );
-  const own = [...lines.values()];
   const isOpen = ({ from, to }: Slot) =>
     own.some((line) => {
       const note = noteAt(line, from);
@@ -274,11 +306,20 @@ export function linkOver(lines: Lines, { slots, tonic }: Wait): Lines | undefine
   const melody = lines.get("S") ?? own[0];
   const isSinging = ({ from }: Slot) => isSame(noteAt(melody, from)!.start, from);
   if (slots.some(isOpen) || slots.slice(0, -1).some(isSinging)) return undefined;
+  const moments = slots.map(({ from, weight }): Moment => {
+    const notes = own.map((line) => noteAt(line, from)!);
+    return {
+      weight,
+      written: notes.map(({ height }) => height),
+      isFree: notes.map(({ voice, start }) => isUnder(voice) && isBefore(start, from)),
+    };
+  });
   const bass = own[own.length - 1].filter(({ added }) => !added);
   const floor = Math.min(...bass.map(({ height }) => height)) - BELOW;
-  const path = pathOf(fixed, before, after, choicesFor(target, here, tonic), floor);
-  if (!path || path.roles.every((role) => role === "stay")) return undefined;
-  if (slots.length === 1 && path.roles[0] !== "dominant") return undefined;
+  const passage = { moments, before, after, here, tonic, floor };
+  const path = pathOf(passage, choicesFor(target, here, tonic));
+  if (!path || path.chords.every(({ role }) => role === "stay")) return undefined;
+  if (slots.length === 1 && path.chords[0].role !== "dominant") return undefined;
   const linked: Lines = new Map(lines);
   voices.forEach((voice, rank) => {
     if (isUnder(voice))

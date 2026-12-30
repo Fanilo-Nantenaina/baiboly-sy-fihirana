@@ -11,6 +11,12 @@ function usualSize({ groups }: Tune): number {
 /** Une mesure en six écrit des temps plus courts. */
 export const isInSix = (beats: number) => beats >= 6 && beats % 3 === 0;
 
+/** Ce dont la suite peut se décaler sans sortir de la mesure : deux appuis, ou la mesure entière quand ils vont par trois. */
+export function spanOf(beats: number): number {
+  const pulse = isInSix(beats) ? 3 : 1;
+  return (beats / pulse) % 2 ? beats : 2 * pulse;
+}
+
 /** Les temps d’une mesure entière, groupe par groupe. */
 export function sizesOf(tune: Tune): number[] {
   let size = parseInt(tune.time) || usualSize(tune);
