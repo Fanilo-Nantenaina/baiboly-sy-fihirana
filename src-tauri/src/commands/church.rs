@@ -8,7 +8,7 @@ use tauri::State;
 
 type Shared<'a> = State<'a, Mutex<Library>>;
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn profiles(state: Shared<'_>) -> CommandResult<Vec<Profile>> {
     with(&state, |l| Ok(l.profiles().to_vec()))
 }
@@ -18,7 +18,7 @@ pub fn choose_profile(state: Shared<'_>, id: String) -> CommandResult<Profile> {
     with(&state, |l| l.choose(&id).cloned())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn readings_freshness(state: Shared<'_>, today: Date) -> CommandResult<Option<Freshness>> {
     with(&state, |l| l.freshness(today))
 }

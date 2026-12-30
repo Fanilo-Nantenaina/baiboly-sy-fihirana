@@ -8,7 +8,7 @@ use tauri::State;
 
 type Shared<'a> = State<'a, Mutex<SqliteAnnotations>>;
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn annotations(
     state: Shared<'_>,
     library: State<'_, Mutex<Library>>,
