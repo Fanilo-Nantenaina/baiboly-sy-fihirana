@@ -167,8 +167,9 @@ fn movable(date: Date) -> Option<String> {
         return Some(format!("Alahady {} manaraka ny Paska", roman(offset / 7)));
     }
     if (57..next_advent - easter).contains(&offset) {
-        let first_november = Date::new(year + 1, 11, 1).sunday_on_or_after();
-        if date == first_november {
+        /* Le 1er novembre a sa propre fête : quand il est un dimanche, celle-ci vient huit jours après. */
+        let remembrance = Date::new(year + 1, 11, 2).sunday_on_or_after();
+        if date == remembrance {
             return Some("Alahady fahatsiarovana ny olo-masina".to_owned());
         }
         return Some(format!(
@@ -328,7 +329,9 @@ mod tests {
             ((2024, 1, 7), "Alahady I manaraka ny Epifania"),
             ((2024, 11, 3), "Alahady fahatsiarovana ny olo-masina"),
             ((2026, 11, 1), "Fetin’ny Filazantsara (1 Novambra)"),
-            ((2026, 11, 8), "Alahady XXIII manaraka ny Trinite"),
+            ((2026, 11, 8), "Alahady fahatsiarovana ny olo-masina"),
+            ((2026, 11, 15), "Alahady XXIV manaraka ny Trinite"),
+            ((2037, 11, 8), "Alahady fahatsiarovana ny olo-masina"),
         ] {
             assert_eq!(name(y, m, d), expected, "{y}-{m}-{d}");
         }
