@@ -18,6 +18,11 @@ export default defineConfig({
   projects: [
     { name: "android", use: devices["Pixel 7"] },
     { name: "iphone", use: devices["iPhone 14"] },
+    {
+      name: "android-animated",
+      grep: /@animated/,
+      use: { ...devices["Pixel 7"], contextOptions: { reducedMotion: "no-preference" } },
+    },
   ],
   webServer: { command: "node scripts/web/serve.mjs", url: ADDRESS, reuseExistingServer: true },
 });
