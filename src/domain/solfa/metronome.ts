@@ -25,11 +25,14 @@ const LEAST_COUNTED = 2;
 
 const accentOf = (sign: string): Accent => (sign === "|" ? "middle" : "weak");
 
+/** Un temps fort écrit au milieu d’une mesure en ouvre une autre : la fiche a oublié la barre. */
+const piecesOf = (beats: string) => beats.match(/.[^ ]*/g) ?? [];
+
 /** Les accents d’une mesure entière, lus sur la première que l’air écrit d’un seul tenant. */
 function modelOf({ groups }: Tune, size: number): Accent[] | undefined {
   const whole = groups
     .flatMap(({ bars }) => bars)
-    .find(({ beats }) => beats.length === size && beats.startsWith(" "));
+    .find(({ beats }) => beats.length === size && beats.lastIndexOf(" ") === 0);
   return whole && [...whole.beats].map((sign, rank) => (rank ? accentOf(sign) : "strong"));
 }
 
@@ -40,24 +43,26 @@ export function placesOf(tune: Tune): Place[] {
   const written = tune.groups.flatMap((group, index) => {
     const size = sizes[index];
     const model = modelOf(tune, size);
-    return group.bars.flatMap(({ beats }, bar) => {
-      const changes = bar === 0 && group.time !== undefined;
-      const opens = !current || changes || beats.length > current.room;
-      if (opens) {
-        const isPickup = beats.length < size && (!current || !beats.startsWith(" "));
-        const offset = isPickup ? size - beats.length : 0;
-        current = { offset, accents: [], room: size - offset };
-      }
-      const measure = current!;
-      return [...beats].map((sign) => {
-        const rank = measure.offset + measure.accents.length;
-        const inside = sign === " " ? (model?.[rank] ?? "middle") : accentOf(sign);
-        const accent = rank ? inside : "strong";
-        measure.accents.push(accent);
-        measure.room--;
-        return { accent, rank, measure, model };
-      });
-    });
+    return group.bars.flatMap(({ beats }, bar) =>
+      piecesOf(beats).flatMap((piece, part) => {
+        // Un passage qui change de mesure commence, comme l’air, par une levée s’il n’écrit pas la sienne entière.
+        const leads = !current || (bar === 0 && part === 0 && group.time !== undefined);
+        if (leads || part > 0 || piece.length > current!.room) {
+          const isPickup = piece.length < size && (leads || !piece.startsWith(" "));
+          const offset = isPickup ? size - piece.length : 0;
+          current = { offset, accents: [], room: size - offset };
+        }
+        const measure = current!;
+        return [...piece].map((sign) => {
+          const rank = measure.offset + measure.accents.length;
+          const inside = sign === " " ? (model?.[rank] ?? "middle") : accentOf(sign);
+          const accent = rank ? inside : "strong";
+          measure.accents.push(accent);
+          measure.room--;
+          return { accent, rank, measure, model };
+        });
+      }),
+    );
   });
   return written.map(({ accent, rank, measure, model }) => {
     const missing = Array.from({ length: measure.offset }, (_, at): Accent =>

@@ -46,6 +46,15 @@ describe("the metronome", () => {
     expect(heard(tuneOf("4/4", " :|:/ :", { bars: " ::/ ::", time: "3/4" }))).toBe("F.m.F.F..F..");
   });
 
+  it("opens a bar at a strong beat written inside another, where the sheet forgot the line", () => {
+    expect(heard(tuneOf("3/4", " :: ::/ ::"))).toBe("F..F..F..");
+    expect(heard(tuneOf("4/4", ":/ :|/  :|:/ :|:"))).toBe(".F.m.F.m.F.m.");
+  });
+
+  it("takes a short bar that begins another metre for its pickup", () => {
+    expect(heard(tuneOf("3/4", " ::/ ::", { bars: " / :/ :", time: "2/4" }))).toBe("F..F...F.F.");
+  });
+
   it("counts one bar before the first beat, and only what precedes a long enough pickup", () => {
     expect(counted(tuneOf("4/4", " :|:/ :|:"), 4)).toBe("F.m.");
     expect(counted(tuneOf("4/4", ":/ :|:"), 0)).toBe("F.m");

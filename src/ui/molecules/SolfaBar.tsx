@@ -63,13 +63,13 @@ export const SolfaBar = memo(function SolfaBar(props: SolfaBarProps) {
                 </b>
                 {beats.map((sign, index) => (
                   <Fragment key={index}>
-                    {sign !== " " && (
+                    {(sign !== " " || index > 0) && (
                       <i
                         className="solfa-bar__sign"
-                        data-strong={sign === "|"}
+                        data-strong={sign !== ":"}
                         style={{ gridRow, gridColumn: index * 2 + 1 }}
                       >
-                        {sign === "|" ? "" : sign}
+                        {sign === ":" ? sign : ""}
                       </i>
                     )}
                     <span
