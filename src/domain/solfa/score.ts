@@ -24,8 +24,8 @@ export interface Ending {
   lines: Partial<Record<Voice, string[]>>;
   /** Ce qu’elle ajoute se chante plus doucement. */
   light?: boolean;
-  /** Les temps, comptés depuis le sien, où une voix porte l’harmonie : elle s’y affirme. */
-  strong?: Partial<Record<Voice, number[]>>;
+  /** Le silence où le chœur respire avant le vers suivant, en millisecondes, s’il n’est pas celui de coutume. */
+  breath?: number;
 }
 
 export interface Bar {

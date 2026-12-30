@@ -158,7 +158,12 @@ export function usePlayback(tune: Tune, options: PlaybackOptions): Playback {
     ];
     const waiting = passes
       .flatMap(({ notes, start, sung }) =>
-        notes.map((note) => ({ ...note, start: note.start + start, soft: !sung })),
+        /* À la fin d’un vers, l’octave du grand jeu doublerait les voix qui tiennent. */
+        notes.map((note) => ({
+          ...note,
+          start: note.start + start,
+          soft: !sung || Boolean(note.settled && note.added),
+        })),
       )
       .filter((note) => note.start + note.length > first + ROUNDING)
       .sort((one, other) => one.start - other.start);

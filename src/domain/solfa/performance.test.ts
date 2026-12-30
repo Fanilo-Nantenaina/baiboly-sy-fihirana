@@ -165,13 +165,11 @@ describe("a line end sung as the choir adorns it", () => {
     expect(blended.every(([, level], at) => level < 1 && soft[at][1] < level)).toBe(true);
   });
 
-  it("lets the note that carries the harmony stand out", () => {
+  it("breathes as long as the score says", () => {
     const tune = tuneWith();
-    tune.groups[0].bars[0].ending!.strong = { T: [2] };
+    tune.groups[0].bars[0].ending!.breath = 400;
     const { notes } = perform(tune, undefined, true);
-    const forceAt = (at: number) => notes.find(({ start }) => start === at)!.levels![0];
-    expect(forceAt(3)).toBeGreaterThan(1);
-    expect(forceAt(2.5)).toBeLessThan(1);
+    expect(notes[notes.length - 1].start).toBeCloseTo(4 + (0.4 * pacesOf(tune)[0]) / 60);
   });
 
   it("stays as written without ornaments, or when the path stops before its end", () => {

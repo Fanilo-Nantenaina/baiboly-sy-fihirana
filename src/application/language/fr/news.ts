@@ -4,7 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.1",
     notes: [
-      "Liturgie FLM : dans « Ry Tompon’ny harena ô », les notes de fin de vers durent plus longtemps, la troisième se détache, et le chœur respire avant le vers suivant",
+      "Liturgie FLM : dans « Ry Tompon’ny harena ô », le chœur respire entre deux vers, et les notes qui les relient sont plus douces",
     ],
   },
   {

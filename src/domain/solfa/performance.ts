@@ -45,8 +45,6 @@ interface Part {
   line: string;
   voice: Voice;
   pulse: string;
-  /** Elle porte l’harmonie à la fin d’un vers orné. */
-  isStrong?: boolean;
 }
 
 /** Ce que la partition écrit sur un temps. */
@@ -57,7 +55,7 @@ interface Beat {
   /** Ce que sa dernière note dure en plus. */
   more: number;
   /** Ce que le chœur chante à partir d’ici à la place des `count` derniers temps du vers. */
-  ending?: { beats: Beat[]; count: number; light: boolean };
+  ending?: { beats: Beat[]; count: number; light: boolean; breath: number };
 }
 
 const DROPS: Record<Voice, number> = {
@@ -67,12 +65,11 @@ const DROPS: Record<Voice, number> = {
   T: LOWER_VOICES_DROP,
   B: LOWER_VOICES_DROP,
 };
-/** La force de ce que le chœur ajoute à la fin d’un vers : fondu dans l’accord tenu, sauf la note qui porte l’harmonie. */
-const FULL = { blended: [0.65], strong: [1.3, 1.1] };
-/** La même fin, plus légère. */
-const LIGHT = { blended: [0.42], strong: [0.95, 0.8] };
-/** Le chœur respire, en secondes, entre la fin ornée d’un vers et le vers suivant. */
-const LINE_BREATH = 0.9;
+/** La force de ce que le chœur ajoute à la fin d’un vers : fondu dans l’accord tenu, ou plus léger encore. */
+const BLENDED = [0.65];
+const LIGHT = [0.42];
+/** Le chœur respire, en millisecondes, entre la fin ornée d’un vers et le vers suivant. */
+const LINE_BREATH = 900;
 /** Un point d’orgue tient la note un temps de plus. */
 const FERMATA = 1;
 const ROUNDING = 1e-6;
@@ -103,7 +100,6 @@ function endingOf({ beats, ending }: Bar, shift: number, length: number): Beat["
         line: `${voice}1`,
         voice,
         pulse: pulses[beat] ?? "",
-        isStrong: ending.strong?.[voice]?.includes(beat),
       })),
       shift,
       length,
@@ -111,6 +107,7 @@ function endingOf({ beats, ending }: Bar, shift: number, length: number): Beat["
     })),
     count: beats.length - ending.from,
     light: ending.light ?? false,
+    breath: ending.breath ?? LINE_BREATH,
   };
 }
 
@@ -188,22 +185,20 @@ export function perform(tune: Tune, trail?: Trail, isAdorned = false): Performan
     });
   };
 
-  const pause = (LINE_BREATH * pacesOf(tune)[0]) / 60;
+  const perMillisecond = pacesOf(tune)[0] / 60_000;
   for (const [from, to] of trail ?? [[0, written.length]])
     for (let beat = from; beat < to;) {
       const own = written[beat];
       const ending = isAdorned && beat + (own.ending?.count ?? 0) <= to ? own.ending : undefined;
       const count = ending?.count ?? 1;
       (ending?.beats ?? [own]).forEach((it, rank) => {
-        const { blended, strong } = ending?.light ? LIGHT : FULL;
+        const levels = ending?.light ? LIGHT : BLENDED;
+        const marks = ending && { settled: true, ...(rank ? { added: true, levels } : {}) };
         steps.push({ at, beat: beat + Math.min(rank, count - 1), length: it.length });
-        it.parts.forEach((part) => {
-          const added = rank > 0 && { added: true, levels: part.isStrong ? strong : blended };
-          sing(part, it, ending && { settled: true, ...added });
-        });
+        it.parts.forEach((part) => sing(part, it, marks));
         at += (1 + it.more) * it.length;
       });
-      if (ending) at += pause;
+      if (ending) at += ending.breath * perMillisecond;
       beat += count;
     }
   return { notes, steps, length: at };
