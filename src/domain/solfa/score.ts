@@ -22,9 +22,9 @@ export interface Ending {
   /** Le premier temps de la mesure qu’elle remplace, jusqu’à la barre. */
   from: number;
   lines: Partial<Record<Voice, string[]>>;
-  /** Ce qu’elle ajoute se chante plus doucement. */
-  light?: boolean;
-  /** Le silence où le chœur respire avant le vers suivant, en millisecondes, s’il n’est pas celui de coutume. */
+  /** La force de ce qu’elle ajoute, en part de celle du chant ; pleine si rien ne le dit. */
+  force?: number;
+  /** Le silence où le chœur respire avant le vers suivant, en millisecondes. */
   breath?: number;
 }
 

@@ -4,7 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.1",
     notes: [
-      "FLM service: in “Ry Tompon’ny harena ô”, the choir breathes between two lines, and the notes linking them are softer",
+      "FLM service: in “Ry Tompon’ny harena ô”, the notes leading from one line to the next are as strong as the song, and one note links “an-tsitrapo” to “Atolotray”",
     ],
   },
   {

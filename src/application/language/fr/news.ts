@@ -4,7 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.1",
     notes: [
-      "Liturgie FLM : dans « Ry Tompon’ny harena ô », le chœur respire entre deux vers, et les notes qui les relient sont plus douces",
+      "Liturgie FLM : dans « Ry Tompon’ny harena ô », les notes qui mènent d’un vers au suivant s’entendent autant que le chant, et une note relie « an-tsitrapo » à « Atolotray »",
     ],
   },
   {

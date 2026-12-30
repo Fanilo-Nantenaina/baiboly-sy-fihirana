@@ -111,7 +111,7 @@ describe("a tune", () => {
 
 describe("a line end sung as the choir adorns it", () => {
   const ending = { from: 1, lines: { S: ["m", "-", "-"], T: ["d", "-.r", "d.r"] } };
-  const tuneWith = (light = false) =>
+  const tuneWith = (own: { force?: number; breath?: number } = {}) =>
     tuneOf([
       {
         rows: "ST",
@@ -121,7 +121,7 @@ describe("a line end sung as the choir adorns it", () => {
               ["d", "m"],
               ["d", "d"],
             ],
-            { ending: { ...ending, light } },
+            { ending: { ...ending, ...own } },
           ),
           bar([
             ["s", "-"],
@@ -130,18 +130,15 @@ describe("a line end sung as the choir adorns it", () => {
         ],
       },
     ]);
-  const sung = (light = false) => perform(tuneWith(light), undefined, true);
 
-  it("lasts longer than written, then the choir breathes before the next line", () => {
-    const tune = tuneWith();
-    const { notes, steps, length } = perform(tune, undefined, true);
-    const next = 4 + (0.9 * pacesOf(tune)[0]) / 60;
+  it("lasts longer than written, and the next line waits for it", () => {
+    const { notes, steps, length } = perform(tuneWith(), undefined, true);
     const own = (voice: Voice) =>
       notes.filter((note) => note.voice === voice).map((note) => [note.start, note.length]);
     expect(own("S")).toEqual([
       [0, 1],
       [1, 3],
-      [next, 2],
+      [4, 2],
     ]);
     expect(own("T")).toEqual([
       [0, 1],
@@ -149,25 +146,26 @@ describe("a line end sung as the choir adorns it", () => {
       [2.5, 0.5],
       [3, 0.5],
       [3.5, 0.5],
-      [next, 2],
+      [4, 2],
     ]);
     expect(steps.map(({ beat }) => beat)).toEqual([0, 1, 1, 1, 2, 3]);
-    expect(length).toBe(next + 2);
+    expect(length).toBe(6);
   });
 
-  it("softens only what the choir adds", () => {
-    const levelsOf = (light: boolean) =>
-      sung(light)
-        .notes.filter(({ added }) => added)
-        .map(({ start, levels }) => [start, levels![0]]);
-    const [blended, soft] = [levelsOf(false), levelsOf(true)];
-    expect(blended.map(([start]) => start)).toEqual([2.5, 3, 3.5]);
-    expect(blended.every(([, level], at) => level < 1 && soft[at][1] < level)).toBe(true);
+  it("adds notes as strong as the song, unless the score softens them", () => {
+    const addedTo = (tune: Tune) => perform(tune, undefined, true).notes.filter((it) => it.added);
+    expect(addedTo(tuneWith()).map(({ start, levels }) => [start, levels])).toEqual([
+      [2.5, undefined],
+      [3, undefined],
+      [3.5, undefined],
+    ]);
+    expect(addedTo(tuneWith({ force: 0.65 })).every(({ levels }) => levels![0] === 0.65)).toBe(
+      true,
+    );
   });
 
-  it("breathes as long as the score says", () => {
-    const tune = tuneWith();
-    tune.groups[0].bars[0].ending!.breath = 400;
+  it("breathes before the next line as long as the score says", () => {
+    const tune = tuneWith({ breath: 400 });
     const { notes } = perform(tune, undefined, true);
     expect(notes[notes.length - 1].start).toBeCloseTo(4 + (0.4 * pacesOf(tune)[0]) / 60);
   });

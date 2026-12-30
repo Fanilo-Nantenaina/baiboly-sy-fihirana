@@ -4,7 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.1",
     notes: [
-      "Litorjia FLM : ao amin’ny « Ry Tompon’ny harena ô », maka rivotra ny antoko mpihira eo anelanelan’ny andalana, ary malefaka kokoa ny naoty mampitohy azy",
+      "Litorjia FLM : ao amin’ny « Ry Tompon’ny harena ô », mitovy hery amin’ny hira ny naoty mampitohy ny andalana, ary misy naoty mampitohy ny « an-tsitrapo » amin’ny « Atolotray »",
     ],
   },
   {

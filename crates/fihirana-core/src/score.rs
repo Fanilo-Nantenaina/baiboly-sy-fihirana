@@ -14,10 +14,10 @@ pub struct Ending {
     pub from: usize,
     /// Pour chaque voix, ses temps.
     pub lines: BTreeMap<String, Vec<String>>,
-    /// Ce qu’elle ajoute se chante plus doucement.
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub light: bool,
-    /// Le silence avant le vers suivant, en millisecondes, s’il n’est pas celui de coutume.
+    /// La force de ce qu’elle ajoute, en part de celle du chant ; pleine si rien ne le dit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub force: Option<f64>,
+    /// Le silence avant le vers suivant, en millisecondes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub breath: Option<u32>,
 }
@@ -109,7 +109,7 @@ mod tests {
                     .iter()
                     .map(|(voice, line)| ((*voice).into(), owned(line)))
                     .collect(),
-                light: false,
+                force: None,
                 breath: None,
             }),
             ..Bar::default()

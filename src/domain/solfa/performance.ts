@@ -55,7 +55,7 @@ interface Beat {
   /** Ce que sa dernière note dure en plus. */
   more: number;
   /** Ce que le chœur chante à partir d’ici à la place des `count` derniers temps du vers. */
-  ending?: { beats: Beat[]; count: number; light: boolean; breath: number };
+  ending?: { beats: Beat[]; count: number; levels?: number[]; breath: number };
 }
 
 const DROPS: Record<Voice, number> = {
@@ -65,11 +65,6 @@ const DROPS: Record<Voice, number> = {
   T: LOWER_VOICES_DROP,
   B: LOWER_VOICES_DROP,
 };
-/** La force de ce que le chœur ajoute à la fin d’un vers : fondu dans l’accord tenu, ou plus léger encore. */
-const BLENDED = [0.65];
-const LIGHT = [0.42];
-/** Le chœur respire, en millisecondes, entre la fin ornée d’un vers et le vers suivant. */
-const LINE_BREATH = 900;
 /** Un point d’orgue tient la note un temps de plus. */
 const FERMATA = 1;
 const ROUNDING = 1e-6;
@@ -106,8 +101,8 @@ function endingOf({ beats, ending }: Bar, shift: number, length: number): Beat["
       more: 0,
     })),
     count: beats.length - ending.from,
-    light: ending.light ?? false,
-    breath: ending.breath ?? LINE_BREATH,
+    levels: ending.force === undefined ? undefined : [ending.force],
+    breath: ending.breath ?? 0,
   };
 }
 
@@ -192,10 +187,9 @@ export function perform(tune: Tune, trail?: Trail, isAdorned = false): Performan
       const ending = isAdorned && beat + (own.ending?.count ?? 0) <= to ? own.ending : undefined;
       const count = ending?.count ?? 1;
       (ending?.beats ?? [own]).forEach((it, rank) => {
-        const levels = ending?.light ? LIGHT : BLENDED;
-        const marks = ending && { settled: true, ...(rank ? { added: true, levels } : {}) };
+        const added = rank ? { added: true, levels: ending?.levels } : {};
         steps.push({ at, beat: beat + Math.min(rank, count - 1), length: it.length });
-        it.parts.forEach((part) => sing(part, it, marks));
+        it.parts.forEach((part) => sing(part, it, ending && { settled: true, ...added }));
         at += (1 + it.more) * it.length;
       });
       if (ending) at += ending.breath * perMillisecond;
