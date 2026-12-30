@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { countIn, placesOf, type Accent } from "../../domain/solfa/metronome";
 import type { Mix } from "../../domain/solfa/mix";
 import { pacesOf } from "../../domain/solfa/pace";
-import { courseOf, type Leg } from "../../domain/solfa/course";
+import { courseOf } from "../../domain/solfa/course";
 import { momentOf, stepAt, type SungNote } from "../../domain/solfa/performance";
 import { frequencyOf, toneOf } from "../../domain/solfa/pitch";
 import type { Trail, Tune } from "../../domain/solfa/score";
 import { preparePiano } from "../../infrastructure/instrument/piano";
 import { sharedSynth, type Part, type Synth } from "../../infrastructure/synth";
 import { report } from "../journal";
+import { movedTo, rankAt, ROUNDING, type Pass } from "./place";
 import { takeTurn } from "./turn";
 
 export interface PlaybackOptions {
@@ -43,16 +44,10 @@ const START_DELAY = 0.12;
 /** Les notes se préparent d’avance : un onglet en arrière-plan ne se réveille qu’une fois par seconde. */
 const AHEAD = 1.6;
 const PREPARE_EVERY_MS = 250;
-const ROUNDING = 1e-6;
 /** Au-delà, l’orgue part seul, et le piano le rejoint. */
 const PIANO_WAIT_MS = 1500;
 
 const patience = () => new Promise((resolve) => setTimeout(resolve, PIANO_WAIT_MS));
-
-/** Un passage, et le moment où il commence. */
-interface Pass extends Leg {
-  start: number;
-}
 
 function passesOf(tune: Tune, { trails, turns, ornaments }: PlaybackOptions): Pass[] {
   let start = 0;
@@ -61,11 +56,6 @@ function passesOf(tune: Tune, { trails, turns, ornaments }: PlaybackOptions): Pa
     start += leg.length + leg.breath;
     return pass;
   });
-}
-
-function rankAt(passes: Pass[], position: number): number {
-  const later = passes.findIndex(({ start }) => start > position + ROUNDING);
-  return (later < 0 ? passes.length : later) - 1;
 }
 
 /** Un battement, en temps depuis le début de la lecture. */
@@ -136,8 +126,14 @@ export function usePlayback(tune: Tune, options: PlaybackOptions): Playback {
     position.current = 0;
   }, []);
 
-  /* Les ornements changent les notes, jamais le chemin : la lecture garde sa place. */
   useEffect(rewind, [tune, course, rewind]);
+
+  /* Les ornements ne changent pas le chemin : la lecture garde sa place. */
+  const known = useRef(passes);
+  useEffect(() => {
+    position.current = movedTo(known.current, passes, position.current);
+    known.current = passes;
+  }, [passes]);
 
   useEffect(() => {
     position.current = from?.beat ?? position.current;

@@ -4,7 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.0",
     notes: [
-      "Liturgie FLM : entre deux vers, des voix prolongent la dernière syllabe et mènent au suivant, comme dans « Ry Tompon’ny harena ô » ; chaque chant se pose doucement à la fin",
+      "Liturgie FLM : dans « Ry Tompon’ny harena ô », le chœur mène chaque vers au suivant, comme au culte ; chaque chant de l’assemblée se pose doucement à la fin",
       "Liturgie FLM : ce que chante le pasteur reste tel qu’il est écrit",
     ],
   },

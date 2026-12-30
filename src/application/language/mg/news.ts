@@ -4,7 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.0",
     notes: [
-      "Litorjia FLM : misy naoty kely manohy ny vaninteny farany eo anelanelan’ny andalana, toy ny ao amin’ny « Ry Tompon’ny harena ô », ary mifarana moramora ny hira tsirairay",
+      "Litorjia FLM : ao amin’ny « Ry Tompon’ny harena ô », ny antoko mpihira no mampitohy ny andalana tsirairay amin’ny manaraka, toy ny any am-piangonana ; mifarana moramora ny hira tsirairay ataon’ny fiangonana",
       "Litorjia FLM : mijanona araka ny voasoratra izay hirain’ny Pastora",
     ],
   },

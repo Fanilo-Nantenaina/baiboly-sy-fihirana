@@ -4,7 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.0",
     notes: [
-      "FLM service: between two lines, some voices carry on the last syllable and lead to the next one, as in “Ry Tompon’ny harena ô”; each song settles gently at the end",
+      "FLM service: in “Ry Tompon’ny harena ô”, the choir leads each line into the next, as at church; each song of the congregation settles gently at the end",
       "FLM service: what the pastor sings stays as written",
     ],
   },

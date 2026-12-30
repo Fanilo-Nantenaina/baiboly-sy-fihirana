@@ -1,5 +1,4 @@
 import { breathing } from "./breathing";
-import { echoed } from "./echoing";
 import { concluded, joined, settled } from "./joining";
 import { sizesOf } from "./metre";
 import { ornamented } from "./ornament";
@@ -146,14 +145,20 @@ function framed(
   return linked(tune, passages, verses, departing);
 }
 
-/** Ce que l’assemblée répond pendant le culte : ses vers se répondent, puis elle se pose. */
-const answered = (tune: Tune, trails: Trail[], verses: number[][], adorn: Adorn) =>
-  linked(
+/** Ce que l’assemblée répond pendant le culte : le chœur mène chaque vers au suivant, puis il se pose. */
+const answered = (tune: Tune, trails: Trail[], verses: number[][], isAdorned: boolean) => {
+  const adorn = adornerOf(tune, isAdorned);
+  return linked(
     tune,
-    trails.map((trail, turn) => ({ played: adorn(perform(tune, trail)), turn, sung: true })),
+    trails.map((trail, turn) => ({
+      played: adorn(perform(tune, trail, isAdorned)),
+      turn,
+      sung: true,
+    })),
     verses,
     settling,
   );
+};
 
 /** Les derniers temps d’un trajet. */
 function lastOf(trail: Trail, count: number): Trail {
@@ -174,8 +179,7 @@ function adornerOf(tune: Tune, isAdorned: boolean): Adorn {
   const known = new Map<string, Performance>();
   return (performance) => {
     const key = performance.steps.map(({ at, beat }) => `${at}:${beat}`).join();
-    const adorned =
-      known.get(key) ?? ornamented(tune, tune.frame ? performance : echoed(tune, performance));
+    const adorned = known.get(key) ?? ornamented(tune, performance);
     known.set(key, adorned);
     return adorned;
   };
@@ -189,9 +193,8 @@ export function courseOf(
   isAdorned = false,
 ): Leg[] {
   const paths = trails.map((trail) => trail ?? wholeOf(tune));
-  const adorn = adornerOf(tune, isAdorned);
-  if (tune.frame) return framed(tune, paths, verses, adorn, tune.frame);
-  if (!isSolo(tune)) return answered(tune, paths, verses, adorn);
+  if (tune.frame) return framed(tune, paths, verses, adornerOf(tune, isAdorned), tune.frame);
+  if (!isSolo(tune)) return answered(tune, paths, verses, isAdorned);
   /* Ce que le pasteur chante seul reste tel qu’il est écrit. */
   return paths.map((trail, turn) => ({
     ...perform(tune, trail),

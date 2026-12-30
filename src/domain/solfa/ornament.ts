@@ -24,7 +24,8 @@ function waitsOf(lines: Lines, steps: Step[], second: number): { slots: Slot[]; 
   for (const step of steps) {
     const end = step.at + step.length;
     const note = noteAt(bass, step.at);
-    const isHeld = !!note && isBefore(note.start, step.at) && !isBefore(endsAt(note), end);
+    const isHeld =
+      !!note && !note.settled && isBefore(note.start, step.at) && !isBefore(endsAt(note), end);
     const isStill = [...lines.values()].every((line) => !entersWithin(line, step.at, end));
     if (!isHeld || !isStill) close();
     if (isHeld && isStill) run.push(step);

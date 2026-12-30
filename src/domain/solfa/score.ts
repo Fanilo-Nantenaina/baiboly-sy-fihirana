@@ -17,6 +17,15 @@ export type Hairpin = ["<" | ">", from: number, to: number, begun: number, ended
 /** Des morceaux chantés à la suite, du premier temps compris au dernier exclu. */
 export type Trail = [from: number, to: number][];
 
+/** La fin d’un vers telle que le chœur l’orne : elle peut compter plus de temps que l’écrit, et le vers suivant l’attend. */
+export interface Ending {
+  /** Le premier temps de la mesure qu’elle remplace, jusqu’à la barre. */
+  from: number;
+  lines: Partial<Record<Voice, string[]>>;
+  /** Ce qu’elle ajoute se chante plus doucement. */
+  light?: boolean;
+}
+
 export interface Bar {
   /** Ce qui précède chaque temps : « : », « | » au temps fort du milieu, une espace au début. */
   beats: string;
@@ -34,6 +43,7 @@ export interface Bar {
   recited?: [beat: number, length: number][];
   /** Les nouvelles tonalités, chacune à partir de son temps. */
   keys?: [beat: number, key: string][];
+  ending?: Ending;
 }
 
 export interface Group {

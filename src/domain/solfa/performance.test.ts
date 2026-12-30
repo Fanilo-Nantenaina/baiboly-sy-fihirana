@@ -109,6 +109,68 @@ describe("a tune", () => {
   });
 });
 
+describe("a line end sung as the choir adorns it", () => {
+  const ending = { from: 1, lines: { S: ["m", "-", "-"], T: ["d", "-.r", "d.r"] } };
+  const tuneWith = (light = false) =>
+    tuneOf([
+      {
+        rows: "ST",
+        bars: [
+          bar(
+            [
+              ["d", "m"],
+              ["d", "d"],
+            ],
+            { ending: { ...ending, light } },
+          ),
+          bar([
+            ["s", "-"],
+            ["m", "-"],
+          ]),
+        ],
+      },
+    ]);
+  const sung = (light = false) => perform(tuneWith(light), undefined, true);
+
+  it("lasts longer than written, and the next line waits for it", () => {
+    const { notes, steps, length } = sung();
+    const own = (voice: Voice) =>
+      notes.filter((note) => note.voice === voice).map((note) => [note.start, note.length]);
+    expect(own("S")).toEqual([
+      [0, 1],
+      [1, 3],
+      [4, 2],
+    ]);
+    expect(own("T")).toEqual([
+      [0, 1],
+      [1, 1.5],
+      [2.5, 0.5],
+      [3, 0.5],
+      [3.5, 0.5],
+      [4, 2],
+    ]);
+    expect(steps.map(({ beat }) => beat)).toEqual([0, 1, 1, 1, 2, 3]);
+    expect(length).toBe(6);
+  });
+
+  it("softens only what the choir adds", () => {
+    const levelsOf = (light: boolean) =>
+      sung(light)
+        .notes.filter(({ added }) => added)
+        .map(({ start, levels }) => [start, levels![0]]);
+    const [blended, soft] = [levelsOf(false), levelsOf(true)];
+    expect(blended.map(([start]) => start)).toEqual([2.5, 3, 3.5]);
+    expect(blended.every(([, level], at) => level < 1 && soft[at][1] < level)).toBe(true);
+  });
+
+  it("stays as written without ornaments, or when the path stops before its end", () => {
+    const plain = perform(tuneWith());
+    expect(plain.length).toBe(4);
+    expect(plain.notes.some(({ added, settled }) => added || settled)).toBe(false);
+    expect(perform(tuneWith(), [[0, 1]], true).length).toBe(1);
+  });
+});
+
 describe("the path of a stanza", () => {
   const notes = ["d", "r", "m", "f"];
   const tune = tuneOf([{ rows: "S", bars: [bar([notes.slice(0, 2)]), bar([notes.slice(2)])] }], {

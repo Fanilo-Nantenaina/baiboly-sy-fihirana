@@ -16,6 +16,8 @@ export interface SungNote {
   bound?: boolean;
   /** La partition ne l’écrit pas : elle orne une tenue. */
   added?: boolean;
+  /** Elle appartient à une fin de vers déjà ornée : rien ne s’y ajoute. */
+  settled?: boolean;
 }
 
 /** Un temps chanté : quand il tombe, et lequel c’est sur la partition. */
@@ -52,6 +54,8 @@ interface Beat {
   length: number;
   /** Ce que sa dernière note dure en plus. */
   more: number;
+  /** Ce que le chœur chante à partir d’ici à la place des `count` derniers temps du vers. */
+  ending?: { beats: Beat[]; count: number; light: boolean };
 }
 
 const DROPS: Record<Voice, number> = {
@@ -61,6 +65,9 @@ const DROPS: Record<Voice, number> = {
   T: LOWER_VOICES_DROP,
   B: LOWER_VOICES_DROP,
 };
+/** La force de ce que le chœur ajoute à la fin d’un vers : fondu dans l’accord tenu, ou plus léger encore. */
+const BLENDED = [0.65];
+const LIGHT = [0.42];
 /** Un point d’orgue tient la note un temps de plus. */
 const FERMATA = 1;
 const ROUNDING = 1e-6;
@@ -81,6 +88,26 @@ function partsOf(group: Group, bar: Bar, beat: number): Part[] {
   });
 }
 
+function endingOf({ beats, ending }: Bar, shift: number, length: number): Beat["ending"] {
+  if (!ending) return undefined;
+  const lines = Object.entries(ending.lines) as [Voice, string[]][];
+  const count = Math.max(...lines.map(([, pulses]) => pulses.length));
+  return {
+    beats: Array.from({ length: count }, (_, beat) => ({
+      parts: lines.map(([voice, pulses]) => ({
+        line: `${voice}1`,
+        voice,
+        pulse: pulses[beat] ?? "",
+      })),
+      shift,
+      length,
+      more: 0,
+    })),
+    count: beats.length - ending.from,
+    light: ending.light ?? false,
+  };
+}
+
 /** Les temps de l’air, dans l’ordre où ils sont écrits. */
 function beatsOf(tune: Tune): Beat[] {
   const paces = pacesOf(tune);
@@ -90,10 +117,12 @@ function beatsOf(tune: Tune): Beat[] {
       Array.from({ length: bar.beats.length }, (_, beat): Beat => {
         const key = bar.keys?.find(([from]) => from === beat)?.[1];
         if (key) shift = shiftTo(key, tune.key);
+        const length = paces[0] / paces[index];
         return {
+          ending: bar.ending?.from === beat ? endingOf(bar, shift, length) : undefined,
           parts: partsOf(group, bar, beat),
           shift,
-          length: paces[0] / paces[index],
+          length,
           more: Math.max(
             bar.signs?.some(([kind, at]) => kind === "fermata" && at === beat) ? FERMATA : 0,
             (bar.recited?.find(([at]) => at === beat)?.[1] ?? 1) - 1,
@@ -123,14 +152,19 @@ export function barStarts({ groups }: Tune): number[] {
 export const trailOf = ({ routes }: Tune, verse: number, isLast: boolean): Trail | undefined =>
   (isLast ? routes?.last : undefined) ?? routes?.[verse] ?? routes?.["*"];
 
-export function perform(tune: Tune, trail?: Trail): Performance {
+/** `isAdorned` : les fins de vers se chantent comme le chœur les orne. */
+export function perform(tune: Tune, trail?: Trail, isAdorned = false): Performance {
   const written = beatsOf(tune);
   const notes: SungNote[] = [];
   const steps: Step[] = [];
   const lasts = new Map<string, SungNote>();
   let at = 0;
 
-  const sing = ({ line, voice, pulse }: Part, { shift, length, more }: Beat) => {
+  const sing = (
+    { line, voice, pulse }: Part,
+    { shift, length, more }: Beat,
+    marks: Partial<SungNote> = {},
+  ) => {
     const shares = readPulse(pulse);
     let start = at;
     shares.forEach(({ sound, length: part }, rank) => {
@@ -140,7 +174,7 @@ export function perform(tune: Tune, trail?: Trail): Performance {
         if (last && Math.abs(last.start + last.length - start) < ROUNDING) last.length += lasting;
       } else if (sound !== "rest") {
         const height = heightOf(sound.name, sound.octave) + shift + DROPS[voice];
-        const note = { voice, height, start, length: lasting };
+        const note = { voice, height, start, length: lasting, ...marks };
         lasts.set(line, note);
         notes.push(note);
       }
@@ -149,11 +183,18 @@ export function perform(tune: Tune, trail?: Trail): Performance {
   };
 
   for (const [from, to] of trail ?? [[0, written.length]])
-    for (let beat = from; beat < to; beat++) {
+    for (let beat = from; beat < to;) {
       const own = written[beat];
-      steps.push({ at, beat, length: own.length });
-      own.parts.forEach((part) => sing(part, own));
-      at += (1 + own.more) * own.length;
+      const ending = isAdorned && beat + (own.ending?.count ?? 0) <= to ? own.ending : undefined;
+      const count = ending?.count ?? 1;
+      (ending?.beats ?? [own]).forEach((it, rank) => {
+        const levels = ending?.light ? LIGHT : BLENDED;
+        const marks = ending && { settled: true, ...(rank ? { added: true, levels } : {}) };
+        steps.push({ at, beat: beat + Math.min(rank, count - 1), length: it.length });
+        it.parts.forEach((part) => sing(part, it, marks));
+        at += (1 + it.more) * it.length;
+      });
+      beat += count;
     }
   return { notes, steps, length: at };
 }

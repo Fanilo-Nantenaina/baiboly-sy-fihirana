@@ -59,7 +59,7 @@ export function passThrough(lines: Lines, voice: Voice, placeAt: (at: number) =>
   const line = lines.get(voice)!;
   const own = line.flatMap((note, rank): SungNote[] => {
     const next = line[rank + 1];
-    if (!next || note.added || !isSame(endsAt(note), next.start)) return [note];
+    if (!next || note.added || note.settled || !isSame(endsAt(note), next.start)) return [note];
     const { beat, unit, tonic } = placeAt(next.start - 1e-3);
     if (isBefore(note.length, LEAST_BEATS * beat)) return [note];
     const way = wayOf(note.height, next.height, isBass, tonic);
