@@ -27,6 +27,12 @@ test("keeps its place in the tune when another voice is brought forward", async 
     .first();
   await tune.getByRole("button", { name: "Alefa ny feony" }).click();
   await expect.poll(() => barNow(page)).toBeGreaterThan(0);
+  const [now, card] = await tune.evaluate((view) =>
+    [view.querySelector(".solfa-bar__now"), view.closest(".step")].map(
+      (it) => it && getComputedStyle(it).backgroundColor,
+    ),
+  );
+  expect(now).not.toBe(card);
   await tune.getByRole("button", { name: "Tenor", exact: true }).click();
   await expect(tune.getByRole("button", { name: "Tenor", exact: true })).toHaveAttribute(
     "aria-pressed",

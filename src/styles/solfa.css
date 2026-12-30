@@ -313,7 +313,7 @@
 
 .solfa-bar__word[data-now="true"] {
   border-radius: 8px;
-  background: var(--tint-warm);
+  background: var(--sung-now, var(--tint-warm));
 }
 
 .solfa-bar__number {
@@ -389,6 +389,6 @@
 .solfa-bar__now {
   margin-inline: -0.1em;
   border-radius: 10px;
-  background: var(--tint-warm);
+  background: var(--sung-now, var(--tint-warm));
   animation: entrance-fade 0.18s ease;
 }
