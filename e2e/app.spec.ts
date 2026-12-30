@@ -1,18 +1,7 @@
 import type { Page } from "@playwright/test";
-import { ask, dock, expect, heart, settle, start, test } from "./steps";
+import { ask, dock, expect, heart, openService, settle, start, test } from "./steps";
 
 const LATE_MS = 4_000;
-
-/** Le culte, une fois dit si la Sainte-Cène a lieu quand le livre le demande. */
-async function openService(page: Page) {
-  await dock(page).getByRole("button", { name: "Litorjia" }).click();
-  const service = page.locator(".liturgy");
-  const question = page.getByRole("group", { name: "Fanasan’ny Tompo" }).getByRole("button");
-  await expect(question.first().or(service)).toBeVisible();
-  if (await question.first().isVisible()) await question.first().click();
-  await expect(service).toBeVisible();
-  return service;
-}
 
 const menu = (page: Page, name: string) =>
   page.getByRole("dialog", { name: "Rehetra" }).getByRole("button", { name });

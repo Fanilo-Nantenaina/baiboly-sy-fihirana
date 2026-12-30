@@ -1,4 +1,4 @@
-import { sizesOf } from "./metre";
+import { isInSix, sizesOf } from "./metre";
 import type { Tune } from "./score";
 
 /** Temps par minute que suggère l’indication de l’auteur. */
@@ -14,10 +14,8 @@ const PACES: [RegExp, number][] = [
 /** « P=80 » : le métronome de l’auteur l’emporte sur ses mots. */
 const METRONOME = /\b[PM] ?= ?(\d{2,3})/;
 const USUAL_PACE = 84;
-/** Une mesure en six écrit des temps plus courts. */
+/** Les temps d’une mesure en six vont plus vite. */
 const PACE_IN_SIX = 1.6;
-
-const isInSix = (beats: number) => beats >= 6 && beats % 3 === 0;
 
 /** Temps par minute d’un air ou d’une de ses parties ; `beats` compte ceux de sa mesure. */
 export function paceOf(mood: string, beats: number): number {
@@ -33,6 +31,6 @@ export function pacesOf(tune: Tune): number[] {
   let mood = tune.mood;
   return tune.groups.map((group, index) => {
     mood = group.mood ?? mood;
-    return paceOf(mood, sizes[index]);
+    return tune.pace ?? paceOf(mood, sizes[index]);
   });
 }

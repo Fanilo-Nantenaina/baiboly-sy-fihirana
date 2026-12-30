@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pacesOf, paceOf } from "./pace";
 import { barStarts, momentOf, perform, stepAt, trailOf } from "./performance";
-import type { Bar, Group, Tune, Voice } from "./score";
+import { openingOf, type Bar, type Group, type Tune, type Voice } from "./score";
 
 const bar = (lines: string[][], more: Partial<Bar> = {}): Bar => ({
   beats: " :".padEnd(lines[0].length, ":").slice(0, lines[0].length),
@@ -94,6 +94,19 @@ describe("a tune", () => {
       [-17, 2, 1],
     ]);
   });
+
+  it("gives a recited note the time of its words, pause included", () => {
+    const recited = tuneOf([
+      {
+        rows: "S",
+        bars: [bar([["s,", "d"]], { signs: [["fermata", 0]], recited: [[0, 4]] })],
+      },
+    ]);
+    expect(heard(recited, "S")).toEqual([
+      [-5, 0, 4],
+      [0, 4, 1],
+    ]);
+  });
 });
 
 describe("the path of a stanza", () => {
@@ -146,5 +159,31 @@ describe("the pace", () => {
     expect(pacesOf(parts)).toEqual([120, 60, 60]);
     expect(perform(parts).length).toBe(10);
     expect(barStarts(parts)).toEqual([0, 2, 4]);
+  });
+});
+
+describe("a tune as congregations sing it", () => {
+  const written = tuneOf([{ rows: "S", bars: [bar([["d", "r"]])] }]);
+  const sung = tuneOf([{ rows: "S", bars: [bar([["s.-,s", "-,l.-,f"]])] }], {
+    pace: 108,
+    heard: true,
+  });
+
+  it("opens before the tunes of the sheet", () => {
+    expect(openingOf([written, sung])).toBe(1);
+    expect(openingOf([written, written])).toBe(0);
+  });
+
+  it("keeps the pace of the recording", () => {
+    expect(pacesOf(sung)).toEqual([108]);
+  });
+
+  it("enters between the beats", () => {
+    expect(heard(sung, "S").map(([, start, length]) => [start, length])).toEqual([
+      [0, 0.75],
+      [0.75, 0.5],
+      [1.25, 0.5],
+      [1.75, 0.25],
+    ]);
   });
 });

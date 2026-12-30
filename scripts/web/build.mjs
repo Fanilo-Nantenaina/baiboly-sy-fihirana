@@ -87,10 +87,11 @@ const keptPage = addMarked("assets", "pejy", ".html", html);
 /** Une police que l’on ne choisit que dans les réglages. */
 const OPTIONAL_FONT = "atkinson";
 const fonts = [...files.keys()].filter((name) => name.endsWith(".woff2"));
+const sounds = [...files.keys()].filter((name) => name.endsWith(".mp3"));
 const [optional, usual] = [true, false].map((wanted) =>
   fonts.filter((name) => name.startsWith(OPTIONAL_FONT) === wanted).map((name) => `assets/${name}`),
 );
-const shell = [keptPage, ...opening, ...usual];
+const shell = [keptPage, ...opening, ...usual, ...sounds.map((name) => `assets/${name}`)];
 const weights = Object.fromEntries(shell.map((path) => [path, weightOf(path, site.get(path))]));
 const service = await bundleScript(root, "src/web/worker/service.ts", {
   PAGE: keptPage,
@@ -115,7 +116,9 @@ const kilobytes = (paths) => {
   return `${(total / 1024).toFixed(0)} Ko`;
 };
 console.log(`page : ${kilobytes(["index.html"])}, app : ${kilobytes([packPath])}`);
-console.log(`polices : ${kilobytes(usual)}, service : ${kilobytes(["sw.js"])}`);
+console.log(
+  `polices : ${kilobytes(usual)}, sons : ${kilobytes(sounds.map((name) => `assets/${name}`))}, service : ${kilobytes(["sw.js"])}`,
+);
 console.log(
   `textes : ${kilobytes([...site.keys()].filter((path) => path.startsWith("soratra/")))}`,
 );

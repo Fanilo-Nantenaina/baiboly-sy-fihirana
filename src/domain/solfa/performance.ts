@@ -10,14 +10,22 @@ export interface SungNote {
   height: number;
   start: number;
   length: number;
+  /** Sa force, de son début à sa fin, à intervalles égaux ; pleine si rien ne le dit. */
+  levels?: number[];
+  /** Elle sonne jusqu’à la suivante, sans se détacher. */
+  bound?: boolean;
+  /** La partition ne l’écrit pas : elle orne une tenue. */
+  added?: boolean;
 }
 
 /** Un temps chanté : quand il tombe, et lequel c’est sur la partition. */
-interface Step {
+export interface Step {
   at: number;
   beat: number;
   /** Sans ce que le point d’orgue ajoute. */
   length: number;
+  /** Sa force ; pleine si rien ne le dit. */
+  level?: number;
 }
 
 export interface Performance {
@@ -25,6 +33,10 @@ export interface Performance {
   steps: Step[];
   length: number;
 }
+
+/** Quand la dernière voix se tait : un air peut s’écrire avec un silence à la fin. */
+export const endOf = ({ notes }: Performance) =>
+  Math.max(0, ...notes.map(({ start, length }) => start + length));
 
 interface Part {
   /** Deux lignes d’une même voix ne se prolongent pas l’une l’autre. */
@@ -38,7 +50,8 @@ interface Beat {
   parts: Part[];
   shift: number;
   length: number;
-  held: boolean;
+  /** Ce que sa dernière note dure en plus. */
+  more: number;
 }
 
 const DROPS: Record<Voice, number> = {
@@ -81,12 +94,18 @@ function beatsOf(tune: Tune): Beat[] {
           parts: partsOf(group, bar, beat),
           shift,
           length: paces[0] / paces[index],
-          held: bar.signs?.some(([kind, at]) => kind === "fermata" && at === beat) ?? false,
+          more: Math.max(
+            bar.signs?.some(([kind, at]) => kind === "fermata" && at === beat) ? FERMATA : 0,
+            (bar.recited?.find(([at]) => at === beat)?.[1] ?? 1) - 1,
+          ),
         };
       }),
     ),
   );
 }
+
+/** Le « do » de chaque temps écrit, en demi-tons depuis celui de l’air. */
+export const shiftsOf = (tune: Tune) => beatsOf(tune).map(({ shift }) => shift);
 
 /** Début de chaque mesure, en temps écrits. */
 export function barStarts({ groups }: Tune): number[] {
@@ -111,12 +130,11 @@ export function perform(tune: Tune, trail?: Trail): Performance {
   const lasts = new Map<string, SungNote>();
   let at = 0;
 
-  const sing = ({ line, voice, pulse }: Part, { shift, length, held }: Beat) => {
+  const sing = ({ line, voice, pulse }: Part, { shift, length, more }: Beat) => {
     const shares = readPulse(pulse);
     let start = at;
     shares.forEach(({ sound, length: part }, rank) => {
-      const more = held && rank === shares.length - 1 ? FERMATA : 0;
-      const lasting = (part + more) * length;
+      const lasting = (part + (rank === shares.length - 1 ? more : 0)) * length;
       const last = lasts.get(line);
       if (sound === "hold") {
         if (last && Math.abs(last.start + last.length - start) < ROUNDING) last.length += lasting;
@@ -135,7 +153,7 @@ export function perform(tune: Tune, trail?: Trail): Performance {
       const own = written[beat];
       steps.push({ at, beat, length: own.length });
       own.parts.forEach((part) => sing(part, own));
-      at += (own.held ? 1 + FERMATA : 1) * own.length;
+      at += (1 + own.more) * own.length;
     }
   return { notes, steps, length: at };
 }

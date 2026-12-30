@@ -8,8 +8,22 @@ function usualSize({ groups }: Tune): number {
   return [...counts].sort(([, one], [, other]) => other - one)[0]?.[0] ?? 0;
 }
 
+/** Une mesure en six écrit des temps plus courts. */
+export const isInSix = (beats: number) => beats >= 6 && beats % 3 === 0;
+
 /** Les temps d’une mesure entière, groupe par groupe. */
 export function sizesOf(tune: Tune): number[] {
   let size = parseInt(tune.time) || usualSize(tune);
   return tune.groups.map(({ time }) => (size = time ? parseInt(time) : size));
+}
+
+/** Les temps de la mesure où se trouve ce temps écrit. */
+export function sizeAt(tune: Tune, beat: number): number {
+  const sizes = sizesOf(tune);
+  let left = beat;
+  const at = tune.groups.findIndex(({ bars }) => {
+    left -= bars.reduce((sum, { beats }) => sum + beats.length, 0);
+    return left < 0;
+  });
+  return sizes[at < 0 ? sizes.length - 1 : at];
 }

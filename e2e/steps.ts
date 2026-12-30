@@ -36,3 +36,14 @@ export async function settle(page: Page, church: string) {
   await start(page).getByRole("button", { name: "Hanomboka" }).click();
   await expect(start(page)).toHaveCount(0);
 }
+
+/** Le culte, une fois dit si la Sainte-Cène a lieu quand le livre le demande. */
+export async function openService(page: Page) {
+  await dock(page).getByRole("button", { name: "Litorjia" }).click();
+  const service = page.locator(".liturgy");
+  const question = page.getByRole("group", { name: "Fanasan’ny Tompo" }).getByRole("button");
+  await expect(question.first().or(service)).toBeVisible();
+  if (await question.first().isVisible()) await question.first().click();
+  await expect(service).toBeVisible();
+  return service;
+}

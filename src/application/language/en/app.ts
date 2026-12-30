@@ -75,6 +75,11 @@ export const app: Pick<
       { title: "Catholic hymns and masses", detail: "katolika.org" },
       { title: "Readings", detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org" },
       { title: "Liturgies and prayers", detail: "The books of each church" },
+      {
+        title: "Piano",
+        detail:
+          "“Salamander Grand Piano” by Alexander Holm (CC BY 3.0): one note in three, shortened and compressed",
+      },
     ],
     rights:
       "App © 2026 Fanilo Nantenaina. The contents (Bible, hymns, liturgies, readings and prayers) belong to their respective owners.",

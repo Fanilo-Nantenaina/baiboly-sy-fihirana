@@ -12,6 +12,9 @@ export const solfa: (typeof mg)["solfa"] = {
   beatsPerMinute: (n) => `${n} bpm`,
   metronome: "Métronome",
   metronomeDetail: "Bat les temps ; une mesure est comptée avant le chant.",
+  ornaments: "Ornements",
+  ornamentsDetail:
+    "Des notes de passage animent les longues tenues, quand toutes les voix chantent.",
   volume: "Volume des voix",
   voiceVolume: (voice) => `Volume : ${voice}`,
   voices: "Voix mise en avant",

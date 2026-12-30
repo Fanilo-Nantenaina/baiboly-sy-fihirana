@@ -30,6 +30,8 @@ export interface Bar {
   /** Ce qui se lit à la fin : un renvoi, « Farany ». */
   ends?: string[];
   signs?: (Sign | Hairpin)[];
+  /** Les notes qui portent plusieurs mots, et combien de temps elles durent. */
+  recited?: [beat: number, length: number][];
   /** Les nouvelles tonalités, chacune à partir de son temps. */
   keys?: [beat: number, key: string][];
 }
@@ -39,6 +41,8 @@ export interface Group {
   bars: Bar[];
   /** La strophe de chaque ligne de paroles, quand les strophes se suivent sur leurs propres notes. */
   verses?: number[];
+  /** Le refrain commence-t-il ici ? Dit quand la strophe finit déjà sur des vers communs à toutes. */
+  refrain?: boolean;
   /** Le geste à faire avant de chanter ce groupe. */
   cue?: string;
   /** Une autre partie du même air commence ici, avec sa mesure et son allure. */
@@ -46,10 +50,28 @@ export interface Group {
   mood?: string;
 }
 
+/** Ce qui se joue autour des strophes, comme à l’église. */
+export interface Frame {
+  /** La reprise : la mélodie qui revient le plus. Elle annonce le chant. */
+  again?: Trail;
+  /** Les dernières phrases de l’air, qui relient les deux dernières strophes. */
+  transition?: Trail;
+  /** La transition prise un vers ou deux plus tôt, pour l’air qui la ferait passer trop vite. */
+  fuller?: Trail;
+  /** Ce qui referme le chant en s’éteignant : sa dernière phrase, jamais tout son refrain. */
+  closing?: Trail;
+  /** Les temps de l’« Amena » final, qui ne se dit qu’une fois tout chanté. */
+  amen?: number;
+}
+
 export interface Tune {
   key: string;
   time: string;
   mood: string;
+  /** Temps par minute relevés sur un enregistrement ; ils l’emportent sur les mots de l’auteur. */
+  pace?: number;
+  /** L’air que les assemblées chantent, et non celui d’une fiche. */
+  heard?: boolean;
   /** Auteurs des paroles et de la musique. */
   credits?: string[];
   groups: Group[];
@@ -59,6 +81,15 @@ export interface Tune {
   verses: Partial<Record<string, string[][][]>>;
   /** L’ordre de lecture quand la fiche renvoie en arrière : par strophe, « last » pour la dernière, « * » sinon. */
   routes?: Partial<Record<string, Trail>>;
+  /** Absent, les strophes se suivent sans rien autour. */
+  frame?: Frame;
+}
+
+/** Ce que la fiche d’un chant apporte. */
+export interface Score {
+  tunes: Tune[];
+  /** Pour une ligne de paroles, la place des voyelles qui s’écrivent sans se chanter. */
+  silent: Partial<Record<string, number[]>>;
 }
 
 export const isVoice = (row: unknown): row is Voice => VOICES.some((voice) => voice === row);
@@ -68,6 +99,13 @@ export const rowsOf = (group: Group) => [...group.rows] as Row[];
 /** Les voix que l’air fait entendre, de haut en bas. */
 export const voicesOf = ({ groups }: Tune) =>
   VOICES.filter((voice) => groups.some(({ rows }) => rows.includes(voice)));
+
+/** L’air qui s’ouvre : celui que les assemblées chantent, sinon le premier. */
+export const openingOf = (tunes: Tune[]) =>
+  Math.max(
+    0,
+    tunes.findIndex(({ heard }) => heard),
+  );
 
 /** Un seul chante tout l’air, comme un pasteur devant l’assemblée. */
 export const isSolo = (tune: Tune) => voicesOf(tune).length === 1;

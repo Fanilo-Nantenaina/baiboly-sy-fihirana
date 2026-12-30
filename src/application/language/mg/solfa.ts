@@ -10,6 +10,8 @@ export const solfa = {
   beatsPerMinute: (n: number) => `${n} bpm`,
   metronome: "Metronome",
   metronomeDetail: "Manome ny gadona ; bara iray no isaina alohan’ny hira.",
+  ornaments: "Haingo",
+  ornamentsDetail: "Naoty kely mameno ny feo tazonina ela, rehefa miara-mihira ny feo rehetra.",
   volume: "Hamafin’ny feo",
   voiceVolume: (voice: string) => `Hamafin’ny ${voice}`,
   voices: "Feo asongadina",

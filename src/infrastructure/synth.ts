@@ -1,5 +1,9 @@
-/** Un son d’harmonium : quelques harmoniques douces, deux anches à peine désaccordées ; et le bois d’un métronome. */
+/** Le piano et l’orgue d’une église, mêlés, sous leur voûte ; et le bois d’un métronome. */
 import type { Accent } from "../domain/solfa/metronome";
+import { envelopeOf } from "./instrument/envelope";
+import { hallOf } from "./instrument/hall";
+import { organOf, type Stop } from "./instrument/organ";
+import { struck } from "./instrument/piano";
 
 export interface Tone {
   frequency: number;
@@ -8,11 +12,20 @@ export interface Tone {
   length: number;
   /** La voix qui la chante. */
   channel: string;
+  /** Sa force, du début à la fin, à intervalles égaux ; pleine si rien ne le dit. */
+  levels?: number[];
+  /** Elle se fond dans la suivante, sans se détacher. */
+  bound?: boolean;
+  /** L’orgue y passe à la flûte : la musique joue seule. */
+  soft?: boolean;
+  /** La basse : une octave plus grave la soutient. */
+  deep?: boolean;
 }
 
 export interface Tick {
   start: number;
   accent: Accent;
+  level?: number;
 }
 
 export interface Synth {
@@ -31,11 +44,26 @@ export interface Part {
   silence: () => void;
 }
 
-const HARMONICS = [0, 1, 0.55, 0.32, 0.2, 0.1, 0.07, 0.03];
-const DETUNE_CENTS = [-3, 3];
-const BRIGHTNESS_HERTZ = 2600;
-const ATTACK = 0.035;
-const RELEASE = 0.09;
+interface Layer {
+  force: number;
+  attack: number;
+  /** Une note liée s’efface sous celle qui la suit. */
+  release: { bound: number; apart: number };
+}
+
+/** Le piano frappe chaque note et s’éteint ; l’orgue, dessous, la tient. */
+const PIANO: Layer = { force: 2, attack: 0.003, release: { bound: 0.3, apart: 0.16 } };
+const ORGAN: Layer = { force: 0.34, attack: 0.07, release: { bound: 0.22, apart: 0.14 } };
+/** Quand la musique joue seule, l’orgue se retire ; le pédalier, lui, porte tout le chœur. */
+const STOP_FORCES: Record<Stop, number> = { full: 1, flute: 0.85, pedal: 2 };
+/** La main gauche double la basse à l’octave. */
+const DOUBLED = 0.9;
+const BRIGHTNESS_HERTZ = 3800;
+const HALL = 0.3;
+/** De la marge avant le limiteur : il retient les crêtes sans écraser les nuances. */
+const HEADROOM = 0.4;
+const MAKEUP = 2;
+const LIMITER = { threshold: -10, knee: 6, ratio: 12 };
 /** Deux notes répétées s’entendent séparées. */
 const BREATH = 0.04;
 const FADE = 0.05;
@@ -47,21 +75,37 @@ const TICKS: Record<Accent, { frequency: number; force: number }> = {
 };
 const TICK_LENGTH = 0.06;
 const ALMOST_SILENT = 0.001;
+/** Le temps que la voûte se taise. */
+const SLEEP_AFTER_MS = 5000;
 
 function createSynth(): Synth {
   const session = (navigator as { audioSession?: { type: string } }).audioSession;
   if (session) session.type = "playback";
   const context = new AudioContext();
-  const wave = context.createPeriodicWave(
-    new Float32Array(HARMONICS.length),
-    new Float32Array(HARMONICS),
-  );
-  const limiter = context.createDynamicsCompressor();
+  const pipes = organOf(context);
+  const limiter = new DynamicsCompressorNode(context, LIMITER);
+  const output = new GainNode(context, { gain: MAKEUP });
   const filter = new BiquadFilterNode(context, { type: "lowpass", frequency: BRIGHTNESS_HERTZ });
-  filter.connect(limiter).connect(context.destination);
+  filter.connect(limiter).connect(output).connect(context.destination);
+  const hall = new GainNode(context, { gain: HALL });
+  filter.connect(hallOf(context)).connect(hall).connect(limiter);
+
+  /** Un instrument réveillé garde la carte son en marche : il se rendort quand plus rien ne joue. */
+  let opened = 0;
+  let sleeping: ReturnType<typeof setTimeout> | undefined;
+  const rest = () => {
+    clearTimeout(sleeping);
+    if (!opened) sleeping = setTimeout(() => void context.suspend(), SLEEP_AFTER_MS);
+  };
+  const wake = () => {
+    rest();
+    return context.resume();
+  };
 
   const open = (): Part => {
-    const bus = new GainNode(context, { gain: 1 });
+    opened++;
+    rest();
+    const bus = new GainNode(context, { gain: HEADROOM });
     bus.connect(filter);
     /* Hors du limiteur : chaque battement y ferait baisser les voix. */
     const metronome = new GainNode(context, { gain: 0 });
@@ -70,32 +114,47 @@ function createSynth(): Synth {
     const channelOf = (name: string) => {
       const known = channels.get(name);
       if (known) return known;
-      const opened = new GainNode(context, { gain: 0 });
-      opened.connect(bus);
-      channels.set(name, opened);
-      return opened;
+      const channel = new GainNode(context, { gain: 0 });
+      channel.connect(bus);
+      channels.set(name, channel);
+      return channel;
     };
     return {
-      play({ frequency, start, length, channel }) {
-        const end = Math.max(start + length - BREATH, start + ATTACK);
-        const envelope = new GainNode(context, { gain: 0 });
-        envelope.gain.setValueAtTime(0, start);
-        envelope.gain.linearRampToValueAtTime(1, start + ATTACK);
-        envelope.gain.setValueAtTime(1, end);
-        envelope.gain.linearRampToValueAtTime(0, end + RELEASE);
-        envelope.connect(channelOf(channel));
-        for (const detune of DETUNE_CENTS) {
-          const reed = new OscillatorNode(context, { frequency, detune });
-          reed.setPeriodicWave(wave);
-          reed.connect(envelope);
-          reed.start(start);
-          reed.stop(end + RELEASE);
+      play({ frequency, start, length, channel, levels = [1, 1], bound = false, soft, deep }) {
+        const output = channelOf(channel);
+        const end = start + length - (bound ? 0 : BREATH);
+        const sounding = ({ force, attack, release }: Layer) => {
+          const envelope = envelopeOf(context, {
+            start,
+            end,
+            levels: levels.map((level) => level * force),
+            attack,
+            release: bound ? release.bound : release.apart,
+          });
+          envelope.connect(output);
+          return envelope;
+        };
+        const strike = (hertz: number, force: number) => {
+          const string = struck(context, hertz);
+          if (!string) return;
+          string.source.connect(sounding({ ...PIANO, force: PIANO.force * force }));
+          string.source.start(start, string.offset);
+          string.source.stop(end + PIANO.release.bound);
+        };
+        strike(frequency, 1);
+        if (deep) strike(frequency / 2, DOUBLED);
+        const stop = deep ? "pedal" : soft ? "flute" : "full";
+        const held = sounding({ ...ORGAN, force: ORGAN.force * STOP_FORCES[stop] });
+        for (const pipe of pipes(frequency, stop)) {
+          pipe.connect(held);
+          pipe.start(start);
+          pipe.stop(Math.max(end, start + ORGAN.attack) + ORGAN.release.bound);
         }
       },
-      tick({ start, accent }) {
+      tick({ start, accent, level = 1 }) {
         const { frequency, force } = TICKS[accent];
         const envelope = new GainNode(context, { gain: 0 });
-        envelope.gain.setValueAtTime(force, start);
+        envelope.gain.setValueAtTime(Math.max(force * level, ALMOST_SILENT), start);
         envelope.gain.exponentialRampToValueAtTime(ALMOST_SILENT, start + TICK_LENGTH);
         envelope.connect(metronome);
         const wood = new OscillatorNode(context, { frequency });
@@ -109,6 +168,8 @@ function createSynth(): Synth {
           channelOf(name).gain.setTargetAtTime(level, context.currentTime, GLIDE);
       },
       silence() {
+        opened--;
+        rest();
         for (const output of [bus, metronome]) {
           output.gain.setTargetAtTime(0, context.currentTime, FADE / 3);
           setTimeout(() => output.disconnect(), FADE * 1000 * 4);
@@ -116,7 +177,7 @@ function createSynth(): Synth {
       },
     };
   };
-  return { now: () => context.currentTime, wake: () => context.resume(), open };
+  return { now: () => context.currentTime, wake, open };
 }
 
 let shared: Synth | undefined;

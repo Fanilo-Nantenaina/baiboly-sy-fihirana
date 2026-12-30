@@ -1,6 +1,6 @@
 import { Fragment, memo, type CSSProperties, type MouseEvent } from "react";
 import type { Bar } from "../../domain/solfa/score";
-import type { StaffRow } from "../../domain/solfa/underlay";
+import { isSung, type StaffRow } from "../../domain/solfa/underlay";
 import { PulseText } from "../atoms/PulseText";
 import { SolfaMarks } from "./SolfaMarks";
 import { ROWS_ABOVE, SolfaSigns } from "./SolfaSigns";
@@ -12,8 +12,8 @@ interface SolfaBarProps {
   /** Rang du temps en cours dans cette mesure ; -1 s’il est ailleurs. */
   beat: number;
   start: number;
-  /** Strophe qui se chante ; absente à l’arrêt. */
-  verse?: number;
+  /** Strophes qui se chantent ; aucune quand la musique joue seule, absentes à l’arrêt. */
+  turn?: number[];
   keyOf: (key: string) => string;
   /** Toucher les paroles d’une strophe la fait chanter. */
   onPlay: (start: number, verse?: number) => void;
@@ -24,7 +24,7 @@ const syllablesOf = (text: string) =>
   text.split("*").map((part, index) => (index % 2 ? <em key={index}>{part}</em> : part));
 
 export const SolfaBar = memo(function SolfaBar(props: SolfaBarProps) {
-  const { bar, rows, label, beat, start, verse, keyOf, onPlay } = props;
+  const { bar, rows, label, beat, start, turn, keyOf, onPlay } = props;
   const beats = [...bar.beats];
   const voices = rows.flatMap((row, line) =>
     typeof row === "string" ? [line + ROWS_ABOVE + 1] : [],
@@ -39,7 +39,14 @@ export const SolfaBar = memo(function SolfaBar(props: SolfaBarProps) {
   /** Rang de la ligne dans sa pile de paroles. */
   let rank = 0;
   return (
-    <button type="button" className="solfa-bar" aria-label={label} style={style} onClick={play}>
+    <button
+      type="button"
+      className="solfa-bar"
+      data-recited={bar.recited && true}
+      aria-label={label}
+      style={style}
+      onClick={play}
+    >
       <SolfaMarks marks={bar.marks} ends={bar.ends} />
       <span className="solfa-bar__grid">
         <SolfaSigns bar={bar} keyOf={keyOf} />
@@ -80,14 +87,14 @@ export const SolfaBar = memo(function SolfaBar(props: SolfaBarProps) {
           const alone = !("verse" in row) || row.alone;
           const own = "verse" in row ? row.verse : undefined;
           const numbered = alone || rows.some((it) => typeof it !== "string" && it !== row);
-          const sung = verse !== undefined && (alone || own === verse || !numbered);
+          const sung = !!turn?.length && (isSung(row, turn) || !numbered);
           const striped = rank++ % 2 === 1 && own !== undefined;
           return (
             <span
               key={line}
               className="solfa-bar__verse"
-              data-verse={alone ? undefined : own}
-              data-sung={verse === undefined ? undefined : sung}
+              data-verse={own}
+              data-sung={turn === undefined ? undefined : sung}
             >
               {striped && <i className="solfa-bar__stripe" style={{ gridRow }} />}
               {numbered && own !== undefined && (

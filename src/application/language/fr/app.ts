@@ -75,6 +75,11 @@ export const app: Pick<
       { title: "Cantiques et messes catholiques", detail: "katolika.org" },
       { title: "Lectures", detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org" },
       { title: "Liturgies et prières", detail: "Les livres de chaque Église" },
+      {
+        title: "Piano",
+        detail:
+          "« Salamander Grand Piano » d’Alexander Holm (CC BY 3.0) : une note sur trois, raccourcie et compressée",
+      },
     ],
     rights:
       "App © 2026 Fanilo Nantenaina. Les contenus (Bible, cantiques, liturgies, lectures et prières) appartiennent à leurs propriétaires respectifs.",

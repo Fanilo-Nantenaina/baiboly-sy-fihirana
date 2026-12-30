@@ -1,8 +1,17 @@
 import { expect, it } from "vitest";
 import { FULL_VOLUMES, mixOf } from "./mix";
 import { perform } from "./performance";
-import { isSolo, type Tune } from "./score";
-import { hasRefrain, isLaid, runsOn, staffOf, versesOf } from "./underlay";
+import { isSolo, type Tune, type Voice } from "./score";
+import {
+  hasRefrain,
+  isLaid,
+  isSung,
+  runsOn,
+  staffOf,
+  turnsOf,
+  versesOf,
+  type StaffRow,
+} from "./underlay";
 
 const bar = (words: string[], double = false) => ({
   beats: " :",
@@ -54,6 +63,13 @@ it("nomme un « Amena » autrement qu’un refrain", () => {
   expect(staffOf(closing, [1])[1].opensRefrain).toBe(false);
 });
 
+it("nomme le refrain à sa place quand la strophe finit déjà sur des vers communs", () => {
+  const [verse, shared, own] = tune.groups;
+  const groups = [verse, { ...shared, refrain: false }, { ...own, refrain: true }];
+  const named = staffOf({ ...tune, groups }, [1]).map(({ opensRefrain }) => opensRefrain);
+  expect(named).toEqual([false, false, true]);
+});
+
 it("laisse sous la partition la strophe que la fiche ne sait pas poser", () => {
   expect(isLaid(tune, 3)).toBe(false);
   expect(staffOf(tune, [2, 3])[0].rows).toEqual(["S", { verse: 2 }, "B"]);
@@ -101,4 +117,65 @@ it("dit quelles strophes l’air porte, et si une seule voix le chante", () => {
   const alone = { ...tune, groups: [{ rows: "Tw", bars: [], cue: "Mitodika" }], verses: {} };
   expect([isSolo(tune), isSolo(alone)]).toEqual([false, true]);
   expect(staffOf(alone, [1])[0].cue).toBe("Mitodika");
+});
+
+it("met sous le refrain les mots qu’une strophe y chante à elle seule", () => {
+  const own = {
+    ...tune,
+    verses: { 2: [...tune.verses[2]!.slice(0, 2), [["Dia", "e-"]], [["to", "re"]], []] },
+  };
+  const [verse, refrain] = staffOf(own, [1, 2]);
+  expect(refrain.rows).toEqual([
+    "S",
+    { refrain: true, except: [2] },
+    { verse: 2, alone: true },
+    "B",
+  ]);
+  expect(refrain.bars[0].lines.slice(1, 3)).toEqual([
+    ["Mi-", "sao-"],
+    ["Dia", "e-"],
+  ]);
+  const [, shared, special] = refrain.rows as Exclude<StaffRow, Voice>[];
+  expect([isSung(shared, [1]), isSung(special, [1])]).toEqual([true, false]);
+  expect([isSung(shared, [2]), isSung(special, [2])]).toEqual([false, true]);
+  expect(isSung(verse.rows[1] as { verse: number }, [1])).toBe(true);
+});
+
+it("fait chanter à leur tour les strophes que la fiche n’écrit pas", () => {
+  const [first, second] = tune.groups;
+  const words = (one: string, other: string) => [[[one]], [[one]], [[other]], [[other]]];
+  const chain = {
+    ...tune,
+    groups: [
+      { ...first, verses: [1] },
+      { ...second, rows: "SwB", verses: [2] },
+    ],
+    verses: { 3: words("Ka", ""), 4: words("", "Sy"), 5: words("Fa", "") },
+  };
+  expect(turnsOf(chain, [1, 2, 3, 4, 5])).toEqual([
+    [1, 2],
+    [3, 4],
+    [5, 2],
+  ]);
+  expect(staffOf(chain, [1, 2, 3, 4, 5])[1].rows).toEqual([
+    "S",
+    { verse: 2, alone: true },
+    { verse: 4, alone: true },
+    "B",
+  ]);
+  expect(turnsOf(tune, [1, 2])).toEqual([[1], [2]]);
+});
+
+it("écrit à part l’ouverture que seule la première strophe chante", () => {
+  const [verse] = tune.groups;
+  const bars = [...verse.bars, ...verse.bars];
+  const opened = {
+    ...tune,
+    groups: [{ ...verse, bars }],
+    verses: { 2: [[["", ""]], [["", ""]], [["Ry", "Zana-"]], [["ka", "tia"]]] },
+  };
+  const [opening, rest] = staffOf(opened, [1, 2]);
+  expect([opening.rows, opening.bars.length]).toEqual([["S", { verse: 1 }, "B"], 2]);
+  expect(rest.rows).toEqual(["S", { verse: 1 }, { verse: 2 }, "B"]);
+  expect(rest.bars[0].lines[2]).toEqual(["Ry", "Zana-"]);
 });

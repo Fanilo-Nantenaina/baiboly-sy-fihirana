@@ -2,15 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { countIn, placesOf, type Accent } from "../../domain/solfa/metronome";
 import type { Mix } from "../../domain/solfa/mix";
 import { pacesOf } from "../../domain/solfa/pace";
-import {
-  momentOf,
-  perform,
-  stepAt,
-  type Performance,
-  type SungNote,
-} from "../../domain/solfa/performance";
+import { courseOf, type Leg } from "../../domain/solfa/course";
+import { momentOf, stepAt, type SungNote } from "../../domain/solfa/performance";
 import { frequencyOf, toneOf } from "../../domain/solfa/pitch";
 import type { Trail, Tune } from "../../domain/solfa/score";
+import { preparePiano } from "../../infrastructure/instrument/piano";
 import { sharedSynth, type Part, type Synth } from "../../infrastructure/synth";
 import { report } from "../journal";
 import { takeTurn } from "./turn";
@@ -22,39 +18,47 @@ export interface PlaybackOptions {
   pace: number;
   /** Force de chaque voix et du métronome ; quand il bat, il compte une mesure avant de partir. */
   mix: Mix;
-  /** Le chemin de chaque strophe dans la partition, dans l’ordre où elles se chantent. */
+  /** Le chemin de chaque tour de strophes dans la partition, dans l’ordre où ils se chantent. */
   trails: (Trail | undefined)[];
+  /** Les strophes que chante chaque tour. */
+  turns: number[][];
+  /** Des notes de passage animent les longues tenues. */
+  ornaments: boolean;
 }
 
 export interface Playback {
   playing: boolean;
-  /** Rang de la strophe en cours. */
-  pass: number;
+  /** Rang du tour de strophes en cours. */
+  turn: number;
+  /** Le chœur chante-t-il ? Une reprise, une transition se jouent sans paroles. */
+  sings: boolean;
   /** Temps de la partition qui se chante ; -1 à l’arrêt. */
   beat: number;
   toggle: () => void;
-  /** Joue à partir de ce temps d’une strophe, puis les suivantes. */
-  playFrom: (beat: number, pass: number) => void;
+  /** Joue à partir de ce temps d’un tour, puis les suivants. */
+  playFrom: (beat: number, turn: number) => void;
 }
 
 const START_DELAY = 0.12;
 /** Les notes se préparent d’avance : un onglet en arrière-plan ne se réveille qu’une fois par seconde. */
 const AHEAD = 1.6;
 const PREPARE_EVERY_MS = 250;
-/** Le temps de reprendre son souffle entre deux strophes. */
-const BREATH_BEATS = 1;
 const ROUNDING = 1e-6;
+/** Au-delà, l’orgue part seul, et le piano le rejoint. */
+const PIANO_WAIT_MS = 1500;
 
-/** Une strophe chantée, et le moment où elle commence. */
-interface Pass extends Performance {
+const patience = () => new Promise((resolve) => setTimeout(resolve, PIANO_WAIT_MS));
+
+/** Un passage, et le moment où il commence. */
+interface Pass extends Leg {
   start: number;
 }
 
-function passesOf(tune: Tune, trails: PlaybackOptions["trails"]): Pass[] {
+function passesOf(tune: Tune, { trails, turns, ornaments }: PlaybackOptions): Pass[] {
   let start = 0;
-  return trails.map((trail) => {
-    const pass = { ...perform(tune, trail), start };
-    start += pass.length + BREATH_BEATS;
+  return courseOf(tune, trails, turns, ornaments).map((leg) => {
+    const pass = { ...leg, start };
+    start += leg.length + leg.breath;
     return pass;
   });
 }
@@ -64,18 +68,25 @@ function rankAt(passes: Pass[], position: number): number {
   return (later < 0 ? passes.length : later) - 1;
 }
 
-/** Un battement, en temps depuis le début de la première strophe. */
+/** Un battement, en temps depuis le début de la lecture. */
 interface Tick {
   start: number;
   accent: Accent;
+  level?: number;
 }
 
-/** Le métronome bat aussi pendant le souffle entre deux strophes. */
+/** Le métronome bat aussi pendant le souffle entre deux passages. */
 function ticksOf(tune: Tune, passes: Pass[]): Tick[] {
   const places = placesOf(tune);
-  return passes.flatMap(({ steps, start, length }, rank): Tick[] => [
-    ...steps.map(({ at, beat }) => ({ start: start + at, accent: places[beat].accent })),
-    ...(rank < passes.length - 1 ? [{ start: start + length, accent: "weak" as const }] : []),
+  return passes.flatMap(({ steps, start, length, breath }, rank): Tick[] => [
+    ...steps.map(({ at, beat, level }) => ({
+      start: start + at,
+      accent: places[beat].accent,
+      level,
+    })),
+    ...(breath && rank < passes.length - 1
+      ? [{ start: start + length, accent: "weak" as const }]
+      : []),
   ]);
 }
 
@@ -97,30 +108,36 @@ function beatAt(passes: Pass[], position: number): number {
 }
 
 export function usePlayback(tune: Tune, options: PlaybackOptions): Playback {
-  const { shift, pace, mix, trails } = options;
-  const passes = useMemo(() => passesOf(tune, trails), [tune, JSON.stringify(trails)]);
+  const { shift, pace, mix, trails, turns, ornaments } = options;
+  const course = JSON.stringify([trails, turns]);
+  const passes = useMemo(() => passesOf(tune, options), [tune, course, ornaments]);
   const synth = useRef<Synth>(undefined);
   const part = useRef<Part>(undefined);
-  /** En temps depuis le début de la première strophe. */
+  /** En temps depuis le début de la lecture. */
   const position = useRef(0);
   const frame = useRef(0);
   const [from, setFrom] = useState<{ beat: number } | null>(null);
+  /** Le départ demandé, le temps que le piano arrive. */
+  const awaited = useRef<object>(undefined);
   /** Le départ déjà compté : changer le tempo en route ne recompte pas. */
   const counted = useRef<typeof from>(null);
-  const [pass, setPass] = useState(0);
+  const [turn, setTurn] = useState(0);
+  const [sings, setSings] = useState(true);
   const [beat, setBeat] = useState(-1);
   const playing = from !== null;
   const secondsPerBeat = 60 / (pacesOf(tune)[0] * pace);
 
   const rewind = useCallback(() => {
+    awaited.current = undefined;
     cancelAnimationFrame(frame.current);
     setFrom(null);
-    setPass(0);
+    setTurn(0);
     setBeat(-1);
     position.current = 0;
   }, []);
 
-  useEffect(rewind, [tune, passes, rewind]);
+  /* Les ornements changent les notes, jamais le chemin : la lecture garde sa place. */
+  useEffect(rewind, [tune, course, rewind]);
 
   useEffect(() => {
     position.current = from?.beat ?? position.current;
@@ -144,24 +161,30 @@ export function usePlayback(tune: Tune, options: PlaybackOptions): Playback {
       ...ticksOf(tune, passes).filter(({ start }) => start > first - ROUNDING),
     ];
     const waiting = passes
-      .flatMap(({ notes, start }) => notes.map((note) => ({ ...note, start: note.start + start })))
+      .flatMap(({ notes, start, sung }) =>
+        notes.map((note) => ({ ...note, start: note.start + start, soft: !sung })),
+      )
       .filter((note) => note.start + note.length > first + ROUNDING)
       .sort((one, other) => one.start - other.start);
-    const play = (note: SungNote) => {
+    const play = (note: SungNote & { soft: boolean }) => {
       const start = Math.max(note.start, first);
       opened.play({
         frequency: frequencyOf(tone, note.height),
         start: timeOf(start),
         length: (note.start + note.length - start) * secondsPerBeat,
         channel: note.voice,
+        levels: note.levels,
+        bound: note.bound,
+        soft: note.soft,
+        deep: note.voice === "B",
       });
     };
     const prepare = () => {
       const until = (player.now() + AHEAD - origin) / secondsPerBeat;
       while (waiting.length && waiting[0].start < until) play(waiting.shift()!);
       while (ticks.length && ticks[0].start < until) {
-        const { start, accent } = ticks.shift()!;
-        opened.tick({ start: timeOf(start), accent });
+        const tick = ticks.shift()!;
+        opened.tick({ ...tick, start: timeOf(tick.start) });
       }
     };
     const follow = () => {
@@ -169,7 +192,8 @@ export function usePlayback(tune: Tune, options: PlaybackOptions): Playback {
       if (position.current >= end) return rewind();
       const rank = rankAt(passes, position.current);
       const own = position.current - passes[rank].start;
-      setPass(rank);
+      setTurn(passes[rank].turn);
+      setSings(passes[rank].sung);
       setBeat(own < passes[rank].length ? stepAt(passes[rank], own).beat : -1);
       frame.current = requestAnimationFrame(follow);
     };
@@ -186,17 +210,28 @@ export function usePlayback(tune: Tune, options: PlaybackOptions): Playback {
   useEffect(() => part.current?.mix(mix), [mix, from, secondsPerBeat, shift]);
 
   const stop = useCallback(() => setFrom(null), []);
-  const start = (at: number) => {
+  const start = async (at: number) => {
     takeTurn(rewind);
     synth.current = sharedSynth();
     synth.current.wake().catch(report);
+    const asked = (awaited.current = {});
+    await Promise.race([preparePiano().catch(report), patience()]);
+    if (awaited.current !== asked) return;
+    const pass = passes[rankAt(passes, at)];
+    setTurn(pass.turn);
+    setSings(pass.sung);
     setFrom({ beat: at });
   };
   return {
     playing,
-    pass,
+    turn,
+    sings,
     beat,
-    toggle: () => (playing ? stop() : start(beatAt(passes, position.current))),
-    playFrom: (own, rank) => start(passes[rank].start + momentOf(passes[rank], own)),
+    toggle: () => (playing ? stop() : void start(beatAt(passes, position.current))),
+    playFrom: (own, asked) => {
+      const turns = passes.filter((it) => it.sung && it.turn === asked);
+      const pass = turns.find(({ steps }) => steps.some((step) => step.beat === own)) ?? turns[0];
+      void start(pass.start + momentOf(pass, own));
+    },
   };
 }

@@ -30,6 +30,13 @@ export default defineConfig(({ mode }) => ({
     watch: { ignored: ["**/src-tauri/**", "**/target/**", "**/content/**"] },
   },
   base: mode === "web" ? "./" : "/",
+  /** À la première visite, le script vient d’un paquet : il n’a pas d’adresse d’où chercher ses sons. */
+  experimental: {
+    renderBuiltUrl: (file, { hostType }) =>
+      mode === "web" && hostType === "js"
+        ? { runtime: `new URL(${JSON.stringify(file)}, document.baseURI).href` }
+        : undefined,
+  },
   build: {
     target: mode === "web" ? "safari15" : "es2022",
     outDir: "dist",

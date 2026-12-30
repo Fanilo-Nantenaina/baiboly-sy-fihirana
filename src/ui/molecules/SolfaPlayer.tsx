@@ -21,6 +21,8 @@ export interface SolfaChoices {
   voice: Voice | "all";
   volumes: Volumes;
   metronome: boolean;
+  /** Des notes de passage dans les longues tenues, quand toutes les voix chantent. */
+  ornaments: boolean;
 }
 
 interface SolfaPlayerProps {
@@ -44,7 +46,7 @@ const signed = (value: number) => (value > 0 ? `+${value}` : String(value).repla
 export function SolfaPlayer({ tune, solo, playback, choices, onChange }: SolfaPlayerProps) {
   const { solfa: words } = useWords();
   const [open, setOpen] = useState(false);
-  const { shift, pace, voice, volumes, metronome } = choices;
+  const { shift, pace, voice, volumes, metronome, ornaments } = choices;
   const written = pacesOf(tune)[0];
   const present = voicesOf(tune);
   return (
@@ -115,6 +117,15 @@ export function SolfaPlayer({ tune, solo, playback, choices, onChange }: SolfaPl
               onChange={(next) => onChange({ metronome: next })}
             />
           </SettingRow>
+          {!solo && tune.frame && (
+            <SettingRow title={words.ornaments} detail={words.ornamentsDetail}>
+              <Switch
+                label={words.ornaments}
+                checked={ornaments}
+                onChange={(next) => onChange({ ornaments: next })}
+              />
+            </SettingRow>
+          )}
           {!solo && (
             <>
               <span>{words.volume}</span>

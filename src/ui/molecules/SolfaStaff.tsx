@@ -11,8 +11,8 @@ interface SolfaStaffProps {
   starts: number[];
   beat: number;
   voice: Voice | "all";
-  /** Strophe qui se chante ; absente à l’arrêt. */
-  verse?: number;
+  /** Strophes qui se chantent ; aucune quand la musique joue seule, absentes à l’arrêt. */
+  turn?: number[];
   nameOf: (bar: number) => string;
   keyOf: (key: string) => string;
   onPlay: (start: number, verse?: number) => void;
@@ -60,7 +60,7 @@ function markLines(staff: HTMLElement) {
 
 /** Les mesures passent à la ligne d’elles-mêmes, comme des mots. */
 export function SolfaStaff(props: SolfaStaffProps) {
-  const { group, offset, starts, beat, voice, verse, nameOf, keyOf, onPlay } = props;
+  const { group, offset, starts, beat, voice, turn, nameOf, keyOf, onPlay } = props;
   const staff = useRef<HTMLDivElement>(null);
   const own = group.bars.map((bar, index) => {
     const start = starts[offset + index];
@@ -104,7 +104,7 @@ export function SolfaStaff(props: SolfaStaffProps) {
           label={nameOf(offset + index + 1)}
           beat={rank}
           start={start}
-          verse={verse}
+          turn={turn}
           keyOf={keyOf}
           onPlay={onPlay}
         />

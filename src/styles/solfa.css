@@ -225,7 +225,7 @@
 }
 
 /* Une levée seule sur sa ligne ne s’étire pas d’un bord à l’autre. */
-.solfa-bar:first-child {
+.solfa-bar:first-child:not([data-recited]) {
   max-width: calc(var(--beats) * 7em);
 }
 
