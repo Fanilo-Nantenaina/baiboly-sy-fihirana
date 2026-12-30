@@ -1,5 +1,6 @@
-use std::fs;
-use std::io;
+use fihirana_store::SqliteRepository;
+use std::fs::{self, File};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 const PACK: &[u8] = include_bytes!("../../content/fihirana.sqlite");
@@ -7,16 +8,32 @@ const PACK: &[u8] = include_bytes!("../../content/fihirana.sqlite");
 /// Calculée à la construction : relire tout le contenu retarderait chaque lancement.
 const FINGERPRINT: &str = env!("PACK_FINGERPRINT");
 
-pub fn install(dir: &Path) -> io::Result<PathBuf> {
+fn marker(dir: &Path) -> PathBuf {
+    dir.join("fihirana.version")
+}
+
+/// Le fichier est sur le disque avant que la marque ne le dise.
+fn install(dir: &Path) -> io::Result<PathBuf> {
     fs::create_dir_all(dir)?;
     let pack = dir.join("fihirana.sqlite");
-    let marker = dir.join("fihirana.version");
-    let current = fs::read_to_string(&marker).unwrap_or_default();
+    let current = fs::read_to_string(marker(dir)).unwrap_or_default();
     if current != FINGERPRINT || !pack.exists() {
         let staging = dir.join("fihirana.sqlite.part");
-        fs::write(&staging, PACK)?;
+        let mut file = File::create(&staging)?;
+        file.write_all(PACK)?;
+        file.sync_all()?;
         fs::rename(&staging, &pack)?;
-        fs::write(&marker, FINGERPRINT)?;
+        fs::write(marker(dir), FINGERPRINT)?;
     }
     Ok(pack)
+}
+
+/// Un contenu abîmé se pose de nouveau, une fois, depuis l’app elle-même.
+pub fn open(dir: &Path) -> Result<SqliteRepository, Box<dyn std::error::Error>> {
+    let opened = |pack: PathBuf| SqliteRepository::open(&pack);
+    if let Ok(repository) = opened(install(dir)?) {
+        return Ok(repository);
+    }
+    fs::remove_file(marker(dir))?;
+    Ok(opened(install(dir)?)?)
 }

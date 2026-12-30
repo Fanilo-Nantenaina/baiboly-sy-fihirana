@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 
 const REFERENCE: &str = "Perikopa : passage introuvable";
 const HYMN: &str = "Perikopa : chant introuvable";
+const NAME: &str = "Nom que l’interface ne reconnaîtrait pas";
 const SAME_AS: &str = "Perikopa : renvoi à un autre dimanche";
 
 struct Proof<'a> {
@@ -96,7 +97,35 @@ impl Proof<'_> {
     }
 }
 
+/// L’interface reconnaît un chant à « ffpm 452b » et une prière à « fjkm apostolika ».
+fn names(contents: &dyn ContentRepository, report: &mut Report) -> RepositoryResult<()> {
+    let is_word = |id: &str| !id.is_empty() && id.bytes().all(|b| b.is_ascii_lowercase());
+    for hymnal in contents.hymnals()? {
+        if !is_word(&hymnal.id) {
+            report.fault(NAME, &hymnal.name, &hymnal.id);
+        }
+        for hymn in contents.hymn_index(&hymnal.id)? {
+            let number = hymn.mark.trim_end_matches(|c: char| c.is_ascii_lowercase());
+            let letters = hymn.mark.len() - number.len();
+            if letters > 1 || number.is_empty() || !number.bytes().all(|b| b.is_ascii_digit()) {
+                report.fault(NAME, &hymnal.name, &hymn.mark);
+            }
+        }
+    }
+    let profiles: Vec<Profile> = document::read(contents, profile::DOCUMENT)?;
+    for Profile { id, .. } in &profiles {
+        let prayers = contents.prayers(id)?.into_iter().flat_map(|g| g.prayers);
+        for name in prayers.map(|p| p.id.replace('-', "")).chain([id.clone()]) {
+            if !is_word(&name) {
+                report.fault(NAME, id, name);
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn check(contents: &dyn ContentRepository, report: &mut Report) -> RepositoryResult<()> {
+    names(contents, report)?;
     let profiles: Vec<Profile> = document::read(contents, profile::DOCUMENT)?;
     for profile in &profiles {
         let hymns = contents.hymn_index(profile.main_hymnal())?;

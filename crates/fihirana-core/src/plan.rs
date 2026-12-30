@@ -65,7 +65,7 @@ pub struct PlanDraft {
     pub steps: Vec<PlanStep>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Plan {
     pub title: String,
     pub steps: Vec<PlanStep>,

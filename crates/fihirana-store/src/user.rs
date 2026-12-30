@@ -1,9 +1,10 @@
 //! Base des données du lecteur : une connexion par service, une seule suite de migrations.
 
 use fihirana_core::failure::Failure;
-use rusqlite::{Connection, TransactionBehavior};
-use std::path::Path;
-use std::time::Duration;
+use rusqlite::{Connection, ErrorCode, TransactionBehavior};
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::{fs, io};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 const VERSION: &str = "user_version";
@@ -50,6 +51,40 @@ pub(crate) fn prepared(mut db: Connection) -> rusqlite::Result<Connection> {
     db.busy_timeout(BUSY_TIMEOUT)?;
     migrate(&mut db, &MIGRATIONS)?;
     Ok(db)
+}
+
+/// SQLite ne sait plus lire ce fichier ; une base occupée ou refusée n’est pas une base abîmée.
+fn is_broken(path: &Path) -> bool {
+    let health = Connection::open(path)
+        .and_then(|db| db.query_row("PRAGMA quick_check(1)", [], |row| row.get::<_, String>(0)));
+    match health {
+        Ok(health) => health != "ok",
+        Err(error) => matches!(
+            error.sqlite_error_code(),
+            Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase)
+        ),
+    }
+}
+
+/// Garde de côté, sans l’effacer, une base que l’on ne sait plus lire : l’app repart d’une base vide.
+pub fn set_aside_if_broken(path: &Path) -> io::Result<Option<PathBuf>> {
+    if !path.exists() || !is_broken(path) {
+        return Ok(None);
+    }
+    let now = SystemTime::now().duration_since(UNIX_EPOCH);
+    let named = |suffix: &str| {
+        let mut name = path.as_os_str().to_owned();
+        name.push(suffix);
+        PathBuf::from(name)
+    };
+    let kept = named(&format!(".abime-{}", now.unwrap_or_default().as_secs()));
+    fs::rename(path, &kept)?;
+    for journal in ["-journal", "-wal", "-shm"].map(named) {
+        if journal.exists() {
+            fs::remove_file(journal)?;
+        }
+    }
+    Ok(Some(kept))
 }
 
 fn version(db: &Connection) -> rusqlite::Result<usize> {
@@ -142,6 +177,21 @@ mod tests {
         assert!(migrate(&mut db, &broken).is_err());
         assert_eq!(version(&db).unwrap(), 1);
         assert!(db.prepare("SELECT color FROM collections").is_err());
+    }
+
+    #[test]
+    fn a_broken_base_is_kept_aside() {
+        let folder = std::env::temp_dir().join(format!("baiboly-abime-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let path = folder.join("user.sqlite");
+        assert_eq!(set_aside_if_broken(&path).unwrap(), None);
+        drop(open(&path).unwrap());
+        assert_eq!(set_aside_if_broken(&path).unwrap(), None);
+        fs::write(&path, [7; 9000]).unwrap();
+        let kept = set_aside_if_broken(&path).unwrap().unwrap();
+        assert_eq!(fs::read(kept).unwrap(), [7; 9000]);
+        assert_eq!(version(&open(&path).unwrap()).unwrap(), MIGRATIONS.len());
+        fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]

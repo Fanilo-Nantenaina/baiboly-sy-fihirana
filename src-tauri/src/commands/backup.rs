@@ -1,5 +1,5 @@
 use super::{CommandResult, with};
-use fihirana_core::backup::{BackupInfo, BackupRepository};
+use fihirana_core::backup::BackupInfo;
 use fihirana_core::failure::Failure;
 use fihirana_store::SqliteShelf;
 use std::fs;

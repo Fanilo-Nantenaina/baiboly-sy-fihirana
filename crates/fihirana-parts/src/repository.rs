@@ -7,7 +7,7 @@ use fihirana_core::model::{Book, Hymn, HymnSummary, Hymnal, Passage, PassageVers
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
-use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResult};
+use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResult, SourceChoice};
 use std::sync::Arc;
 
 /// Le contenu, lu dans les morceaux déjà arrivés.
@@ -121,6 +121,13 @@ impl PartsRepository {
             true => hymns.range(number + 1..).next().map(|(n, _)| *n),
             false => hymns.range(..number).next_back().map(|(n, _)| *n),
         }))
+    }
+}
+
+impl SourceChoice for PartsRepository {
+    fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()> {
+        self.shown = sources.to_vec();
+        Ok(())
     }
 }
 
@@ -256,11 +263,6 @@ impl ContentRepository for PartsRepository {
             Some(json) => serde_json::from_str(&json).map_err(Failure::content),
             None => Ok(Vec::new()),
         }
-    }
-
-    fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()> {
-        self.shown = sources.to_vec();
-        Ok(())
     }
 
     fn document(&self, id: &str) -> RepositoryResult<Option<String>> {

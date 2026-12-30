@@ -25,9 +25,12 @@ pub trait ContentRepository {
     fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults>;
     /// Vide si l’Église n’a pas de livre de prières.
     fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>>;
+    fn document(&self, id: &str) -> RepositoryResult<Option<String>>;
+}
+
+pub trait SourceChoice {
     /// Recueils et Église à proposer ; les autres restent lisibles.
     fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()>;
-    fn document(&self, id: &str) -> RepositoryResult<Option<String>>;
 }
 
 /// Document lu en ligne, et le jour où il l’a été.

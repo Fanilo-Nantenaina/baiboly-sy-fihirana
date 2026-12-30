@@ -70,11 +70,11 @@ fn of_the_word(
     names: &Names,
     main_hymnal: &str,
     day: &DayReadings,
-    series_known: bool,
     proposed: &[Vec<Entry>],
 ) -> ThemeEntries {
     let published: Vec<HymnId> = day
-        .known(series_known)
+        .readings
+        .iter()
         .flat_map(|named| {
             let ranges = named.reading.hymn_ranges.iter();
             let listed = named.reading.hymns.iter().copied();
@@ -99,7 +99,6 @@ pub fn proposed(
     store: &dyn ContentRepository,
     profile: &Profile,
     day: &DayReadings,
-    series_known: bool,
     of_day: &[Vec<Entry>],
 ) -> RepositoryResult<Vec<ThemeEntries>> {
     let names = Names::read(store, &profile.hymnals)?;
@@ -108,6 +107,6 @@ pub fn proposed(
         .map(|season| names.theme(SEASON, &season.title, &season.hymns));
     let themes = profile.themes.iter();
     let themes = themes.map(|theme| names.theme(&theme.id, &theme.title, &theme.hymns));
-    let word = of_the_word(&names, profile.main_hymnal(), day, series_known, of_day);
+    let word = of_the_word(&names, profile.main_hymnal(), day, of_day);
     Ok([word].into_iter().chain(season).chain(themes).collect())
 }

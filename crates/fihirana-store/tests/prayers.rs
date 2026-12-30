@@ -2,7 +2,7 @@ use fihirana_core::liturgy::{Step, Voice};
 use fihirana_core::model::Answer;
 use fihirana_core::prayers::{Prayer, PrayerGroup, document};
 use fihirana_core::query::{Reply, Scope, reply};
-use fihirana_core::repository::ContentRepository;
+use fihirana_core::repository::SourceChoice;
 use fihirana_store::{SqliteRepository, schema};
 use rusqlite::{Connection, params};
 

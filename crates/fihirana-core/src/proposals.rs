@@ -26,9 +26,7 @@ pub fn for_day(
         .map(|named| {
             let ranges = reference::parse(&named.reading.reference, store.book_index());
             let ranges = ranges.unwrap_or_default();
-            let mut hymns = hymns_for(store, echoes, pairings, default_hymnal, &ranges)?;
-            hymns.truncate(PROPOSED);
-            Ok(hymns)
+            hymns_for(store, echoes, pairings, default_hymnal, &ranges, PROPOSED)
         })
         .collect()
 }

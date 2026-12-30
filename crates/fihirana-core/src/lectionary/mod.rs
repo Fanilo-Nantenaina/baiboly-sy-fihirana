@@ -3,11 +3,13 @@
 mod dated;
 mod roman;
 mod series;
+mod shown;
 mod year;
 
 pub use dated::{DatedDay, DatedLectionary, merged};
 pub use roman::{RomanDay, RomanLectionary};
 pub use series::{Series, SeriesLectionary, Sunday};
+pub use shown::ShownDay;
 pub use year::{LectionaryYear, days as whole_year, years};
 
 use crate::calendar::{Celebration, Date};
@@ -38,6 +40,13 @@ pub struct NamedReading {
     /// Une seule est faite parmi celles de même nature qui le portent.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub alternative: bool,
+}
+
+impl NamedReading {
+    /// On choisit entre cette lecture et celle qui la précède.
+    fn joins(&self, before: &Self) -> bool {
+        self.alternative && before.alternative && self.kind == before.kind
+    }
 }
 
 /// Place d’une année liturgique dans son cycle : troisième série, année A.
@@ -74,17 +83,14 @@ impl DayReadings {
 
     /// Une ligne par texte lu ; plusieurs références quand l’une d’elles est à choisir.
     pub fn references(&self, series_known: bool) -> Vec<Vec<String>> {
+        let known: Vec<_> = self.known(series_known).collect();
         let mut lines: Vec<Vec<String>> = Vec::new();
-        let mut choosing = false;
-        for read in self.known(series_known) {
-            let reference = &read.reading.reference;
-            if choosing && read.alternative {
-                let line = lines.last_mut().expect("un premier texte au choix");
-                line.push(reference.clone());
-            } else if !lines.iter().any(|line| line[..] == [reference.clone()]) {
-                lines.push(vec![reference.clone()]);
+        for choices in known.chunk_by(|before, read| read.joins(before)) {
+            let texts = choices.iter().map(|read| read.reading.reference.clone());
+            let line = texts.collect();
+            if !lines.contains(&line) {
+                lines.push(line);
             }
-            choosing = read.alternative;
         }
         lines
     }

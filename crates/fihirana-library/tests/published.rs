@@ -1,5 +1,5 @@
 use fihirana_core::calendar::Date;
-use fihirana_core::lectionary::{DatedDay, Direction, NamedReading, Reading, SeriesSetting};
+use fihirana_core::lectionary::{DatedDay, Direction, NamedReading, Reading};
 use fihirana_core::repository::RepositoryResult;
 use fihirana_library::{Library, PublishedReadings};
 use fihirana_store::{SqliteRepository, schema};
@@ -61,7 +61,7 @@ fn only_the_readings_that_open_are_shown() {
     let library = Library::new(contents, Box::new(received), None).unwrap();
     let shown = |date| {
         let from = Date::new(2027, 1, date);
-        let sunday = library.sunday(from, Direction::Forward, SeriesSetting::ANY);
+        let sunday = library.sunday(from, Direction::Forward, None);
         let sunday = serde_json::to_value(sunday.unwrap()).unwrap();
         let readings = sunday["readings"].as_array().unwrap().clone();
         let references = readings.into_iter().map(|r| r["reference"].clone());

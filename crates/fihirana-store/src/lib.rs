@@ -13,3 +13,4 @@ pub use plan::SqlitePlans;
 pub use shelf::SqliteShelf;
 pub use sqlite::SqliteRepository;
 pub use updates::SqliteUpdates;
+pub use user::set_aside_if_broken;

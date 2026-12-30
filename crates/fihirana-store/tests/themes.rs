@@ -74,7 +74,7 @@ fn numbers(theme: &ThemeEntries) -> Vec<&str> {
 #[test]
 fn a_place_draws_from_the_day_the_season_and_the_hymnal() {
     let sunday = day(12, 27, vec![701, 328, 701]);
-    let all = proposed(&repository(), &profile(), &sunday, true, &[]).unwrap();
+    let all = proposed(&repository(), &profile(), &sunday, &[]).unwrap();
     let ids: Vec<&str> = all.iter().map(|theme| &*theme.id).collect();
     assert_eq!(ids, [WORD, SEASON, "parting"]);
     assert_eq!(numbers(&all[0]), ["ffpm 701", "ffpm 328"]);
@@ -85,6 +85,6 @@ fn a_place_draws_from_the_day_the_season_and_the_hymnal() {
 
 #[test]
 fn an_ordinary_sunday_has_no_season() {
-    let all = proposed(&repository(), &profile(), &day(8, 2, vec![]), true, &[]).unwrap();
+    let all = proposed(&repository(), &profile(), &day(8, 2, vec![]), &[]).unwrap();
     assert!(all.iter().all(|theme| theme.id != SEASON));
 }

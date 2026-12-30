@@ -1,13 +1,14 @@
 use fihirana_core::annotations::{AnnotationRepository, MarkColor};
-use fihirana_core::backup::{BackupInfo, BackupRepository};
+use fihirana_core::backup::{Backup, BackupInfo, Belongings};
 use fihirana_core::calendar::Date;
 use fihirana_core::plan::{PlanDraft, PlanRepository, PlanStep};
 use fihirana_core::quote::VerseId;
+use fihirana_core::repository::{Update, UpdateRepository};
 use fihirana_core::shelf::{Entry, Shelf, ShelfRepository};
-use fihirana_store::{SqliteAnnotations, SqlitePlans, SqliteShelf};
+use fihirana_store::{SqliteAnnotations, SqlitePlans, SqliteShelf, SqliteUpdates};
 use rusqlite::Connection;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 struct Folder(PathBuf);
 
@@ -42,7 +43,30 @@ fn info() -> BackupInfo {
     BackupInfo {
         created: "2026-12-22".into(),
         settings: r#"{"version":2}"#.into(),
+        choices: Some(r#"{"baiboly.worship":{}}"#.into()),
     }
+}
+
+/// Ce qu’écrivait l’app avant la 0.11.0 : sa base entière.
+fn legacy(base: &Path, to: &Path) -> BackupInfo {
+    let base = Connection::open(base).unwrap();
+    base.execute("VACUUM INTO ?1", [to.to_str().unwrap()])
+        .unwrap();
+    let info = BackupInfo {
+        choices: None,
+        ..info()
+    };
+    let copy = Connection::open(to).unwrap();
+    copy.execute_batch(
+        "CREATE TABLE backup_meta (application TEXT, format INTEGER, created TEXT, settings TEXT);",
+    )
+    .unwrap();
+    copy.execute(
+        "INSERT INTO backup_meta VALUES ('baiboly-sy-fihirana', 1, ?1, ?2)",
+        (&info.created, &info.settings),
+    )
+    .unwrap();
+    info
 }
 
 fn filled(folder: &Folder, name: &str) -> SqliteShelf {
@@ -74,30 +98,64 @@ fn a_backup_restores_everything_it_saved() {
     assert_eq!(target.inspect(&file).unwrap(), info());
     assert_eq!(target.restore(&file).unwrap(), info());
     assert_eq!(target.shelf().unwrap(), source.shelf().unwrap());
+
+    let old = folder.path("taloha");
+    let expected = legacy(&folder.path("user.sqlite"), &old);
+    let (target, _) = other(&folder);
+    assert_eq!(target.inspect(&old).unwrap(), expected);
+    assert_eq!(target.restore(&old).unwrap(), expected);
+    assert_eq!(target.shelf().unwrap(), source.shelf().unwrap());
 }
 
 #[test]
-fn unlisted_tables_travel_too() {
-    let folder = Folder::new("generic");
-    let schema = "CREATE TABLE groups (id INTEGER PRIMARY KEY, name TEXT);
-                  CREATE TABLE days (plan INTEGER REFERENCES groups(id) ON DELETE CASCADE, day INTEGER);";
-    let open = |name: &str, rows: &str| {
-        let path = folder.path(name);
-        drop(SqliteShelf::open(&path).unwrap());
-        let db = Connection::open(&path).unwrap();
-        db.execute_batch(&format!("{schema}{rows}")).unwrap();
-        (SqliteShelf::open(&path).unwrap(), db)
+fn a_backup_from_the_browser_is_restored() {
+    let folder = Folder::new("browser");
+    let file = folder.path("tahiry");
+    let kept = r#"{"version":1,"favorites":[{"query":"ffpm 2","label":"FFPM 2"}],"history":[],
+        "collections":[{"id":3,"name":"Noely","entries":[]}],
+        "annotations":[{"book":"JHN","chapter":3,"n":16,"note":"Fitiavana","updated":1800000000}],
+        "plan":{"title":"Marka","steps":[{"query":"Marka 1","verses":45}],
+                "done":[{"year":2026,"month":12,"day":22}]}}"#;
+    let backup = serde_json::json!({
+        "format": "baiboly-web", "created": "2026-12-22", "settings": "{}", "kept": kept,
+    });
+    fs::write(&file, backup.to_string()).unwrap();
+    let (target, plans, annotations) = services(&folder, "a.sqlite");
+    target.restore(&file).unwrap();
+    let shelf = target.shelf().unwrap();
+    assert_eq!(shelf.favorites[0].query, "ffpm 2");
+    assert_eq!(shelf.collections[0].id, 3);
+    assert_eq!(annotations.annotations().unwrap()[0].updated, 1_800_000_000);
+    let plan = plans.plan().unwrap().unwrap();
+    assert_eq!(plan.done, [Some(Date::new(2026, 12, 22))]);
+
+    target.export(&file, &info()).unwrap();
+    let written: Backup = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+    let before: Belongings = serde_json::from_str(kept).unwrap();
+    let after: Belongings = serde_json::from_str(&written.kept).unwrap();
+    assert_eq!(after, before);
+}
+
+#[test]
+fn the_readings_received_stay_with_the_phone() {
+    let folder = Folder::new("received");
+    let (old, new) = (folder.path("old.sqlite"), folder.path("new.sqlite"));
+    let received = |path: &Path, json: &str| {
+        let update = Update {
+            json: json.into(),
+            checked: Date::new(2026, 12, 22),
+        };
+        let updates = SqliteUpdates::open(path).unwrap();
+        updates.save_update("perikopa/fjkm", &update).unwrap();
     };
-    let (source, _) = open(
-        "a.sqlite",
-        "INSERT INTO groups VALUES (4, 'Baiboly'); INSERT INTO days VALUES (4, 1), (4, 2);",
-    );
-    let (target, db) = open("b.sqlite", "INSERT INTO groups VALUES (9, 'Taloha');");
-    source.export(&folder.path("tahiry"), &info()).unwrap();
-    target.restore(&folder.path("tahiry")).unwrap();
-    let count = |sql: &str| db.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
-    assert_eq!(count("SELECT id FROM groups"), 4);
-    assert_eq!(count("SELECT COUNT(*) FROM days"), 2);
+    received(&old, "tapaka");
+    received(&new, "[]");
+    legacy(&old, &folder.path("tahiry"));
+    let shelf = SqliteShelf::open(&new).unwrap();
+    shelf.restore(&folder.path("tahiry")).unwrap();
+    let updates = SqliteUpdates::open(&new).unwrap();
+    let kept = updates.update("perikopa/fjkm").unwrap().unwrap();
+    assert_eq!(kept.json, "[]");
 }
 
 fn services(folder: &Folder, name: &str) -> (SqliteShelf, SqlitePlans, SqliteAnnotations) {
@@ -162,9 +220,8 @@ fn plans_and_annotations_are_restored() {
 fn a_backup_from_before_plans_and_annotations_stays_readable() {
     let folder = Folder::new("before");
     let file = folder.path("tahiry");
-    filled(&folder, "old.sqlite")
-        .export(&file, &info())
-        .unwrap();
+    drop(filled(&folder, "old.sqlite"));
+    legacy(&folder.path("old.sqlite"), &file);
     Connection::open(&file)
         .unwrap()
         .execute_batch("DROP TABLE plans; DROP TABLE plan_done; DROP TABLE annotations;")
@@ -185,7 +242,7 @@ fn an_unreadable_plan_is_refused() {
     let file = folder.path("tahiry");
     let (shelf, plans, _) = services(&folder, "a.sqlite");
     start(&plans, "Marka", 0);
-    shelf.export(&file, &info()).unwrap();
+    legacy(&folder.path("a.sqlite"), &file);
     Connection::open(&file)
         .unwrap()
         .execute_batch("UPDATE plans SET steps = '['")
@@ -199,9 +256,8 @@ fn an_unreadable_plan_is_refused() {
 fn an_older_backup_keeps_what_it_never_knew() {
     let folder = Folder::new("older");
     let file = folder.path("tahiry");
-    filled(&folder, "user.sqlite")
-        .export(&file, &info())
-        .unwrap();
+    drop(filled(&folder, "user.sqlite"));
+    legacy(&folder.path("user.sqlite"), &file);
     let old = Connection::open(&file).unwrap();
     old.execute_batch(
         "DROP TABLE collections; ALTER TABLE favorites DROP COLUMN detail;
@@ -220,10 +276,16 @@ fn an_older_backup_keeps_what_it_never_knew() {
 #[test]
 fn a_refused_file_changes_nothing() {
     let folder = Folder::new("refused");
-    let good = folder.path("good");
-    filled(&folder, "user.sqlite")
-        .export(&good, &info())
-        .unwrap();
+    let (good, json) = (folder.path("good"), folder.path("json"));
+    let source = filled(&folder, "user.sqlite");
+    source.export(&json, &info()).unwrap();
+    legacy(&folder.path("user.sqlite"), &good);
+    let rewritten = |name: &str, from: &str, to: &str| {
+        let text = fs::read_to_string(&json).unwrap();
+        assert!(text.contains(from), "{from}");
+        fs::write(folder.path(name), text.replace(from, to)).unwrap();
+        folder.path(name)
+    };
     let altered = |name: &str, sql: &str| {
         let path = folder.path(name);
         fs::copy(&good, &path).unwrap();
@@ -239,6 +301,9 @@ fn a_refused_file_changes_nothing() {
     for path in [
         text,
         truncated,
+        rewritten("other-app", "baiboly-web", "hafa"),
+        rewritten("later", r#"\"version\":1"#, r#"\"version\":9"#),
+        rewritten("cut", "ffpm 7", "\u{7}"),
         folder.path("absent"),
         folder.path("user.sqlite"),
         altered("foreign", "UPDATE backup_meta SET application = 'hafa'"),

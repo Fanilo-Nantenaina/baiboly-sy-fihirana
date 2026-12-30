@@ -52,22 +52,52 @@ pub(crate) fn load(db: &Connection) -> RepositoryResult<Option<Plan>> {
     }))
 }
 
+/// Le seul plan suivi ; `started` ne sert qu’à relire les bases des versions antérieures.
+fn insert(db: &Connection, title: &str, steps: &[PlanStep], day: Date) -> RepositoryResult<()> {
+    let steps = serde_json::to_string(steps).map_err(failure)?;
+    let day = serde_json::to_string(&day).map_err(failure)?;
+    db.execute_batch(CLEAR).map_err(failure)?;
+    db.execute(
+        "INSERT INTO plans (title, started, steps) VALUES (?1, ?2, ?3)",
+        params![title, day, steps],
+    )
+    .map(drop)
+    .map_err(failure)
+}
+
+fn mark_done(db: &Connection, plan: i64, step: usize, day: Date) -> RepositoryResult<()> {
+    let day = serde_json::to_string(&day).map_err(failure)?;
+    db.execute(
+        "INSERT OR IGNORE INTO plan_done (plan, step, day) VALUES (?1, ?2, ?3)",
+        params![plan, step, day],
+    )
+    .map(drop)
+    .map_err(failure)
+}
+
+pub(crate) fn replace(db: &Connection, plan: Option<&Plan>) -> RepositoryResult<()> {
+    let Some(Plan { title, steps, done }) = plan else {
+        return db.execute_batch(CLEAR).map_err(failure);
+    };
+    let first = done.iter().flatten().min().copied();
+    insert(db, title, steps, first.unwrap_or(Date::new(1970, 1, 1)))?;
+    let id = db.last_insert_rowid();
+    for (step, day) in done.iter().enumerate() {
+        if let Some(day) = day {
+            mark_done(db, id, step, *day)?;
+        }
+    }
+    Ok(())
+}
+
 impl PlanRepository for SqlitePlans {
     fn plan(&self) -> RepositoryResult<Option<Plan>> {
         load(&self.db)
     }
 
     fn start(&self, draft: &PlanDraft, day: Date) -> RepositoryResult<()> {
-        let steps = serde_json::to_string(&draft.steps).map_err(failure)?;
-        let day = serde_json::to_string(&day).map_err(failure)?;
         let change = self.db.unchecked_transaction().map_err(failure)?;
-        change.execute_batch(CLEAR).map_err(failure)?;
-        change
-            .execute(
-                "INSERT INTO plans (title, started, steps) VALUES (?1, ?2, ?3)",
-                params![draft.title, day, steps],
-            )
-            .map_err(failure)?;
+        insert(&change, &draft.title, &draft.steps, day)?;
         change.commit().map_err(failure)
     }
 
@@ -75,21 +105,16 @@ impl PlanRepository for SqlitePlans {
         let Some((id, ..)) = active(&self.db).map_err(failure)? else {
             return Ok(());
         };
-        match done {
-            Some(day) => {
-                let day = serde_json::to_string(&day).map_err(failure)?;
-                self.db.execute(
-                    "INSERT OR IGNORE INTO plan_done (plan, step, day) VALUES (?1, ?2, ?3)",
-                    params![id, step, day],
-                )
-            }
-            None => self.db.execute(
+        if let Some(day) = done {
+            return mark_done(&self.db, id, step, day);
+        }
+        self.db
+            .execute(
                 "DELETE FROM plan_done WHERE plan = ?1 AND step = ?2",
                 params![id, step],
-            ),
-        }
-        .map(drop)
-        .map_err(failure)
+            )
+            .map(drop)
+            .map_err(failure)
     }
 
     fn stop(&self) -> RepositoryResult<()> {

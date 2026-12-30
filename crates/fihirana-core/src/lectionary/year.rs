@@ -1,6 +1,6 @@
 //! Le perikopa entier : tous les jours fêtés d’une année liturgique, de l’Avent à l’Avent.
 
-use super::{CycleYear, DayReadings, Lectionary, SeriesSetting, upcoming};
+use super::{CycleYear, Lectionary, SeriesSetting, ShownDay, upcoming};
 use crate::calendar::{Date, advent, liturgical_year};
 use serde::Serialize;
 
@@ -28,16 +28,13 @@ pub fn days(
     lectionary: &dyn Lectionary,
     liturgical_year: i32,
     setting: Option<SeriesSetting>,
-) -> Vec<DayReadings> {
+) -> Vec<ShownDay> {
     let end = advent(liturgical_year + 1);
     let series = setting.unwrap_or(SeriesSetting::ANY);
     upcoming(lectionary, advent(liturgical_year), series)
         .take_while(|day| day.celebration.date < end)
-        .map(|day| DayReadings {
-            readings: day.known(setting.is_some()).cloned().collect(),
-            ..day
-        })
-        .filter(|day| !day.readings.is_empty())
+        .filter(|day| day.known(setting.is_some()).next().is_some())
+        .map(|day| ShownDay::new(day, setting.is_some()))
         .collect()
 }
 
@@ -80,5 +77,6 @@ mod tests {
         let year = days(&lectionary, 2025, None);
         assert_eq!(year.len(), 1);
         assert_eq!(year[0].celebration.date, Date::new(2025, 11, 30));
+        assert_eq!(year[0].readings.len(), 1);
     }
 }

@@ -7,7 +7,13 @@ use std::collections::BTreeMap;
 pub type VerseRef = (String, u32, u32);
 pub type HymnRef = (String, u32);
 
-const FULL_SCORE: f32 = 100.0;
+/// Une puissance de deux : les scores s’additionnent sans arrondi, donc se classent partout pareil.
+const FULL_SCORE: f32 = 128.0;
+
+/// Le score tel qu’il se relira, à la même précision dans tous les paquets.
+pub fn settled(score: f32) -> f32 {
+    (score * FULL_SCORE).round() / FULL_SCORE
+}
 
 /// Versets qui se répondent, chaque paire donnée une seule fois.
 #[derive(Clone, Default, Debug, PartialEq)]
@@ -197,7 +203,7 @@ mod tests {
         let (books, sizes) = books();
         let ranks = VerseRanks::new(&books, &sizes);
         let verse = |id: &str, chapter, n| (id.to_owned(), chapter, n);
-        let pair = (verse("JHN", 2, 200), verse("ACT", 1, 4), 0.62);
+        let pair = (verse("JHN", 2, 200), verse("ACT", 1, 4), 0.625);
         let both = VerseLinks(vec![
             (pair.1.clone(), pair.0.clone(), pair.2),
             (pair.0.clone(), pair.1.clone(), pair.2),

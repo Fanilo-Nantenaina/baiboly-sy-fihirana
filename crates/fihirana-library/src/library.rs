@@ -8,7 +8,7 @@ use fihirana_core::daily::{self, Picks};
 use fihirana_core::echoes::EchoRepository;
 use fihirana_core::failure::Failure;
 use fihirana_core::lectionary::{
-    self, DatedDay, DayReadings, Direction, LectionaryYear, SeriesSetting,
+    self, DatedDay, DayReadings, Direction, LectionaryYear, SeriesSetting, ShownDay,
 };
 use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, HymnSummary, Hymnal};
@@ -22,17 +22,17 @@ use fihirana_core::query::{self, Reply, Scope};
 use fihirana_core::quote::{self, Quote, VerseId};
 use fihirana_core::reference;
 use fihirana_core::related::{self, Related};
-use fihirana_core::repository::{ContentRepository, RepositoryResult};
-use fihirana_core::shelf::{self, Entry, Shelf};
+use fihirana_core::repository::{ContentRepository, RepositoryResult, SourceChoice};
+use fihirana_core::shelf::{Entry, Shelf};
 use fihirana_core::themes::{self, ThemeEntries};
 use serde::Serialize;
 
-const AGENDA_DAYS: usize = 60;
-const AGENDA_VERSES: i64 = 120;
+const AGENDA_DAYS: usize = 72;
+const AGENDA_VERSES: i64 = 366;
 
-pub trait Contents: ContentRepository + EchoRepository + Send {}
+pub trait Contents: ContentRepository + EchoRepository + SourceChoice + Send {}
 
-impl<T: ContentRepository + EchoRepository + Send> Contents for T {}
+impl<T: ContentRepository + EchoRepository + SourceChoice + Send> Contents for T {}
 
 type Published = Box<dyn PublishedReadings + Send>;
 
@@ -40,7 +40,7 @@ type Published = Box<dyn PublishedReadings + Send>;
 #[derive(Serialize)]
 pub struct Sunday {
     #[serde(flatten)]
-    day: DayReadings,
+    day: ShownDay,
     proposed: Vec<Vec<Entry>>,
 }
 
@@ -211,7 +211,8 @@ impl Library {
 
     pub fn renewed(&self, shelf: Shelf) -> RepositoryResult<Shelf> {
         let main_hymnal = self.church.profile.main_hymnal();
-        shelf::renewed(self.repository.as_ref(), main_hymnal, shelf)
+        let openings = &self.church.openings;
+        openings.renewed(self.repository.as_ref(), main_hymnal, shelf)
     }
 
     pub fn books(&self) -> Vec<Book> {
@@ -226,13 +227,16 @@ impl Library {
         self.repository.hymn_index(hymnal)
     }
 
-    pub fn sunday(
+    /// Le jour demandé, réduit à ce qui en est sûr, et les chants proposés à chaque lecture.
+    fn day(
         &self,
         from: Date,
         direction: Direction,
-        setting: SeriesSetting,
-    ) -> RepositoryResult<Sunday> {
-        let day = self.church.lectionary.nearest(from, direction, setting);
+        setting: Option<SeriesSetting>,
+    ) -> RepositoryResult<(DayReadings, Vec<Vec<Entry>>)> {
+        let series = setting.unwrap_or(SeriesSetting::ANY);
+        let mut day = self.church.lectionary.nearest(from, direction, series);
+        day.readings = day.known(setting.is_some()).cloned().collect();
         let contents = self.repository.as_ref();
         let proposed = proposals::for_day(
             contents,
@@ -241,6 +245,17 @@ impl Library {
             self.church.profile.main_hymnal(),
             &day,
         )?;
+        Ok((day, proposed))
+    }
+
+    pub fn sunday(
+        &self,
+        from: Date,
+        direction: Direction,
+        setting: Option<SeriesSetting>,
+    ) -> RepositoryResult<Sunday> {
+        let (day, proposed) = self.day(from, direction, setting)?;
+        let day = ShownDay::new(day, true);
         Ok(Sunday { day, proposed })
     }
 
@@ -250,11 +265,10 @@ impl Library {
         from: Date,
         setting: Option<SeriesSetting>,
     ) -> RepositoryResult<Vec<ThemeEntries>> {
-        let known = setting.unwrap_or(SeriesSetting::ANY);
-        let Sunday { day, proposed } = self.sunday(from, Direction::Forward, known)?;
+        let (day, proposed) = self.day(from, Direction::Forward, setting)?;
         let profile = &self.church.profile;
         let contents = self.repository.as_ref();
-        themes::proposed(contents, profile, &day, setting.is_some(), &proposed)
+        themes::proposed(contents, profile, &day, &proposed)
     }
 
     pub fn lectionary_years(
@@ -265,7 +279,7 @@ impl Library {
         lectionary::years(self.church.lectionary.as_ref(), today, setting)
     }
 
-    pub fn lectionary_year(&self, year: i32, setting: Option<SeriesSetting>) -> Vec<DayReadings> {
+    pub fn lectionary_year(&self, year: i32, setting: Option<SeriesSetting>) -> Vec<ShownDay> {
         lectionary::whole_year(self.church.lectionary.as_ref(), year, setting)
     }
 

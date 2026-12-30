@@ -1,18 +1,19 @@
-use crate::shelf::SqliteShelf;
+//! Sauvegardes d’avant la 0.11.0 : la base SQLite elle-même, que l’on sait encore relire.
+
 use crate::user::failure;
 use crate::{annotations, plan};
-use fihirana_core::backup::{BackupInfo, BackupRepository};
+use fihirana_core::backup::BackupInfo;
 use fihirana_core::failure::Failure;
 use fihirana_core::repository::RepositoryResult;
-use fihirana_core::shelf::ShelfRepository;
 use rusqlite::types::Value;
 use rusqlite::{Connection, OpenFlags, params_from_iter};
-use std::fs;
 use std::path::Path;
 
 const APPLICATION: &str = "baiboly-sy-fihirana";
 const FORMAT: u32 = 1;
 const META: &str = "backup_meta";
+/// Lectures reçues en ligne : elles appartiennent au téléphone, pas au lecteur.
+const RECEIVED: &str = "updates";
 
 type Check = fn(&Connection) -> RepositoryResult<()>;
 
@@ -43,19 +44,7 @@ fn columns(db: &Connection, table: &str) -> rusqlite::Result<Vec<String>> {
         .collect()
 }
 
-fn stamp(copy: &Connection, info: &BackupInfo) -> rusqlite::Result<()> {
-    copy.execute_batch(&format!(
-        "DROP TABLE IF EXISTS {META};
-         CREATE TABLE {META} (application TEXT, format INTEGER, created TEXT, settings TEXT);"
-    ))?;
-    copy.execute(
-        &format!("INSERT INTO {META} VALUES (?1, ?2, ?3, ?4)"),
-        (APPLICATION, FORMAT, &info.created, &info.settings),
-    )?;
-    Ok(())
-}
-
-fn open(path: &Path) -> RepositoryResult<(Connection, BackupInfo)> {
+pub fn open(path: &Path) -> RepositoryResult<(Connection, BackupInfo)> {
     let copy = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(Failure::backup)?;
     let (application, format, info): (String, u32, BackupInfo) = copy
@@ -66,6 +55,7 @@ fn open(path: &Path) -> RepositoryResult<(Connection, BackupInfo)> {
                 let info = BackupInfo {
                     created: r.get(2)?,
                     settings: r.get(3)?,
+                    choices: None,
                 };
                 Ok((r.get(0)?, r.get(1)?, info))
             },
@@ -113,7 +103,7 @@ fn replace(from: &Connection, to: &Connection) -> rusqlite::Result<Vec<String>> 
     let saved = tables(from)?;
     let shared: Vec<String> = tables(to)?
         .into_iter()
-        .filter(|table| table != META && saved.contains(table))
+        .filter(|table| ![META, RECEIVED].contains(&table.as_str()) && saved.contains(table))
         .collect();
     for table in &shared {
         to.execute(&format!("DELETE FROM {}", quoted(table)), [])?;
@@ -124,33 +114,15 @@ fn replace(from: &Connection, to: &Connection) -> rusqlite::Result<Vec<String>> 
     Ok(shared)
 }
 
-impl BackupRepository for SqliteShelf {
-    fn export(&self, to: &Path, info: &BackupInfo) -> RepositoryResult<()> {
-        if to.exists() {
-            fs::remove_file(to).map_err(failure)?;
-        }
-        let target = to.to_str().ok_or_else(|| failure("chemin illisible"))?;
-        self.db
-            .execute("VACUUM INTO ?1", [target])
-            .map_err(failure)?;
-        stamp(&Connection::open(to).map_err(failure)?, info).map_err(failure)
-    }
-
-    fn inspect(&self, from: &Path) -> RepositoryResult<BackupInfo> {
-        open(from).map(|(_, info)| info)
-    }
-
-    fn restore(&self, from: &Path) -> RepositoryResult<BackupInfo> {
-        let (copy, info) = open(from)?;
-        let transaction = self.db.unchecked_transaction().map_err(failure)?;
-        let replaced = replace(&copy, &transaction).map_err(Failure::backup)?;
-        self.shelf()?;
-        for (table, check) in CHECKS {
-            if replaced.iter().any(|name| name == table) {
-                check(&transaction)?;
-            }
-        }
-        transaction.commit().map_err(failure)?;
-        Ok(info)
-    }
+pub fn restore(from: &Connection, to: &Connection) -> RepositoryResult<()> {
+    let replaced = replace(from, to).map_err(Failure::backup)?;
+    let mut checks = CHECKS.into_iter();
+    checks
+        .try_for_each(
+            |(table, check)| match replaced.iter().any(|name| name == table) {
+                true => check(to),
+                false => Ok(()),
+            },
+        )
+        .map_err(Failure::backup)
 }

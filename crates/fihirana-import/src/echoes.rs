@@ -7,6 +7,7 @@ use fihirana_core::lectionary::{Reading, Sunday};
 use fihirana_core::model::{self, PassageVerse};
 use fihirana_core::reference::{self, BookIndex, Range};
 use fihirana_core::text::fold;
+use fihirana_parts::settled;
 use std::collections::{BTreeMap, HashMap};
 
 const CROWD: usize = 250;
@@ -104,7 +105,7 @@ impl<'a> Bible<'a> {
 
 fn raise<K: Ord>(scores: &mut BTreeMap<K, f32>, key: K, score: f32) {
     let known = scores.entry(key).or_default();
-    *known = known.max(score);
+    *known = known.max(settled(score));
 }
 
 fn near(a: VerseKey, b: VerseKey, distance: u32) -> bool {

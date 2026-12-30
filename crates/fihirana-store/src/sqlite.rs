@@ -6,7 +6,7 @@ use fihirana_core::model::{
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
-use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResult};
+use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResult, SourceChoice};
 use fihirana_core::text::fold;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, ToSql, named_params, params};
 use std::path::Path;
@@ -302,6 +302,12 @@ impl SqliteRepository {
     }
 }
 
+impl SourceChoice for SqliteRepository {
+    fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()> {
+        self.restrict(sources).map_err(failure)
+    }
+}
+
 impl ContentRepository for SqliteRepository {
     fn books(&self) -> &[Book] {
         &self.books
@@ -345,10 +351,6 @@ impl ContentRepository for SqliteRepository {
 
     fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>> {
         self.load_prayers(church).map_err(failure)
-    }
-
-    fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()> {
-        self.restrict(sources).map_err(failure)
     }
 
     fn document(&self, id: &str) -> RepositoryResult<Option<String>> {

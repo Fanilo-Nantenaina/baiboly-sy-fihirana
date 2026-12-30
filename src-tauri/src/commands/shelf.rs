@@ -7,7 +7,7 @@ use tauri::State;
 
 type Shared<'a> = State<'a, Mutex<SqliteShelf>>;
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn shelf(state: Shared<'_>, library: State<'_, Mutex<Library>>) -> CommandResult<Shelf> {
     let shelf = with(&state, |s| s.shelf())?;
     with(&library, |l| l.renewed(shelf))

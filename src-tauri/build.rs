@@ -13,6 +13,5 @@ fn main() {
     println!("cargo:rerun-if-changed={PACK}");
     let pack = fs::read(PACK).expect("contenu généré par fihirana-import");
     println!("cargo:rustc-env=PACK_FINGERPRINT={}", fingerprint(&pack));
-    println!("cargo:rerun-if-changed=../content/fihirana.sqlite");
     tauri_build::build()
 }

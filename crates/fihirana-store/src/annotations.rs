@@ -63,6 +63,27 @@ pub(crate) fn load(db: &Connection) -> rusqlite::Result<Vec<Annotation>> {
         .collect()
 }
 
+pub(crate) fn replace(db: &Connection, annotations: &[Annotation]) -> RepositoryResult<()> {
+    db.execute("DELETE FROM annotations", []).map_err(failure)?;
+    for mark in annotations {
+        let color = mark.color.map(color_name).transpose()?;
+        db.execute(
+            "INSERT INTO annotations (book, chapter, n, color, note, updated)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                mark.book,
+                mark.chapter,
+                mark.n,
+                color,
+                mark.note,
+                mark.updated
+            ],
+        )
+        .map_err(failure)?;
+    }
+    Ok(())
+}
+
 impl AnnotationRepository for SqliteAnnotations {
     fn annotations(&self) -> RepositoryResult<Vec<Annotation>> {
         load(&self.db).map_err(failure)

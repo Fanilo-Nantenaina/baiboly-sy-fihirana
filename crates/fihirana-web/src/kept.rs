@@ -1,8 +1,9 @@
 //! Ce que l’utilisateur garde : en mémoire ici, enregistré par la page.
 
 use fihirana_core::annotations::{Annotation, AnnotationRepository, MarkColor};
+use fihirana_core::backup::{Belongings, VERSION};
 use fihirana_core::calendar::Date;
-use fihirana_core::plan::{Plan, PlanDraft, PlanRepository, PlanStep};
+use fihirana_core::plan::{Plan, PlanDraft, PlanRepository};
 use fihirana_core::quote::VerseId;
 use fihirana_core::repository::RepositoryResult;
 use fihirana_core::shelf::{Collection, Entry, Shelf, ShelfRepository};
@@ -11,37 +12,21 @@ use serde_json::{Map, Value};
 use std::cell::{Cell, RefCell, RefMut};
 
 const HISTORY_LIMIT: usize = 100;
-/// À augmenter avec une étape dans `migrated`. Un champ de plus n’en demande pas : une page restée
-/// ouverte sur une version antérieure garde sans y toucher ce qu’elle ne connaît pas.
-const VERSION: u32 = 1;
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-struct SavedPlan {
-    title: String,
-    steps: Vec<PlanStep>,
-    done: Vec<Option<Date>>,
-}
-
+/// Une page restée ouverte sur une version antérieure garde sans y toucher ce qu’elle ne connaît pas.
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 #[serde(default)]
 struct Saved {
-    /// Absente d’avant la 0.8.0.
-    version: u32,
-    favorites: Vec<Entry>,
-    history: Vec<Entry>,
-    collections: Vec<Collection>,
-    annotations: Vec<Annotation>,
-    plan: Option<SavedPlan>,
+    #[serde(flatten)]
+    known: Belongings,
     #[serde(flatten)]
     later: Map<String, Value>,
 }
 
 /// Les versions 0 et 1 s’écrivent de la même façon.
-fn migrated(saved: Saved) -> Saved {
-    Saved {
-        version: saved.version.max(VERSION),
-        ..saved
-    }
+fn migrated(mut saved: Saved) -> Saved {
+    saved.known.version = saved.known.version.max(VERSION);
+    saved
 }
 
 #[derive(Default)]
@@ -74,9 +59,9 @@ impl Kept {
         self.changed.take()
     }
 
-    fn edit(&self) -> RefMut<'_, Saved> {
+    fn edit(&self) -> RefMut<'_, Belongings> {
         self.changed.set(true);
-        self.saved.borrow_mut()
+        RefMut::map(self.saved.borrow_mut(), |saved| &mut saved.known)
     }
 
     fn annotate(&self, verse: &VerseId, change: impl FnOnce(&mut Annotation)) {
@@ -103,11 +88,16 @@ impl Kept {
 
 impl ShelfRepository for Kept {
     fn shelf(&self) -> RepositoryResult<Shelf> {
-        let saved = self.saved.borrow();
+        let Belongings {
+            favorites,
+            history,
+            collections,
+            ..
+        } = &self.saved.borrow().known;
         Ok(Shelf {
-            favorites: saved.favorites.clone(),
-            history: saved.history.clone(),
-            collections: saved.collections.clone(),
+            favorites: favorites.clone(),
+            history: history.clone(),
+            collections: collections.clone(),
         })
     }
 
@@ -161,7 +151,7 @@ impl ShelfRepository for Kept {
 
 impl AnnotationRepository for Kept {
     fn annotations(&self) -> RepositoryResult<Vec<Annotation>> {
-        Ok(self.saved.borrow().annotations.clone())
+        Ok(self.saved.borrow().known.annotations.clone())
     }
 
     fn set_color(&self, verses: &[VerseId], color: Option<MarkColor>) -> RepositoryResult<()> {
@@ -180,12 +170,11 @@ impl AnnotationRepository for Kept {
 
 impl PlanRepository for Kept {
     fn plan(&self) -> RepositoryResult<Option<Plan>> {
-        let plan = self.saved.borrow().plan.clone();
-        Ok(plan.map(|SavedPlan { title, steps, done }| Plan { title, steps, done }))
+        Ok(self.saved.borrow().known.plan.clone())
     }
 
     fn start(&self, draft: &PlanDraft, _: Date) -> RepositoryResult<()> {
-        self.edit().plan = Some(SavedPlan {
+        self.edit().plan = Some(Plan {
             title: draft.title.clone(),
             steps: draft.steps.clone(),
             done: vec![None; draft.steps.len()],
@@ -211,6 +200,7 @@ impl PlanRepository for Kept {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use fihirana_core::plan::PlanStep;
 
     #[test]
     fn keeps_what_every_adapter_keeps() {

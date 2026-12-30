@@ -3,10 +3,30 @@ pub mod roman;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(try_from = "Written")]
 pub struct Date {
     pub year: i32,
     pub month: u32,
     pub day: u32,
+}
+
+#[derive(Deserialize)]
+struct Written {
+    year: i32,
+    month: u32,
+    day: u32,
+}
+
+impl TryFrom<Written> for Date {
+    type Error = String;
+
+    fn try_from(Written { year, month, day }: Written) -> Result<Self, String> {
+        let date = Self::new(year, month, day);
+        let exists = (1..=9999).contains(&year) && Self::from_days(date.days()) == date;
+        exists
+            .then_some(date)
+            .ok_or_else(|| format!("date impossible : {year}-{month}-{day}"))
+    }
 }
 
 impl Date {
@@ -194,8 +214,8 @@ pub fn previous(from: Date) -> Celebration {
 }
 
 pub fn series(liturgical_year: i32, reference_year: i32, reference_series: u8) -> u8 {
-    let shift = (liturgical_year - reference_year).rem_euclid(3) as u8;
-    (reference_series - 1 + shift) % 3 + 1
+    let shift = i64::from(liturgical_year) - i64::from(reference_year);
+    ((i64::from(reference_series) - 1 + shift).rem_euclid(3) + 1) as u8
 }
 
 #[cfg(test)]
@@ -286,5 +306,31 @@ mod tests {
         assert_eq!(series(2026, 2026, 2), 2);
         assert_eq!(series(2027, 2026, 3), 1);
         assert_eq!(series(2024, 2026, 1), 2);
+        assert_eq!(series(2026, 2026, 0), 3);
+    }
+
+    /// Pâques au plus tôt et au plus tard, Noël un dimanche, 27 dimanches après la Trinité.
+    #[test]
+    fn church_years_at_their_limits() {
+        for ((y, m, d), expected) in [
+            ((2008, 3, 23), "Andro Paska I"),
+            ((2008, 1, 13), "Alahady I manaraka ny Epifania"),
+            ((2008, 1, 20), "Alahady IX alohan’ny Paska"),
+            ((2008, 11, 23), "Alahady XXVII manaraka ny Trinite"),
+            ((2038, 4, 25), "Andro Paska I"),
+            ((2038, 2, 14), "Alahady VI manaraka ny Epifania"),
+            ((2038, 2, 21), "Alahady IX alohan’ny Paska"),
+            ((2038, 6, 20), "Alahadin’ny Trinite"),
+            ((2022, 11, 27), "Alahady I amin’ny Advento"),
+            ((2022, 12, 25), "Andro Noely I"),
+            ((2023, 1, 1), "Taom-baovao"),
+            ((2023, 1, 8), "Alahady I manaraka ny Epifania"),
+            ((2024, 1, 7), "Alahady I manaraka ny Epifania"),
+            ((2024, 11, 3), "Alahady fahatsiarovana ny olo-masina"),
+            ((2026, 11, 1), "Fetin’ny Filazantsara (1 Novambra)"),
+            ((2026, 11, 8), "Alahady XXIII manaraka ny Trinite"),
+        ] {
+            assert_eq!(name(y, m, d), expected, "{y}-{m}-{d}");
+        }
     }
 }

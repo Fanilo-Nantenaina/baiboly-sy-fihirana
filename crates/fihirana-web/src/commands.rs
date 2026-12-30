@@ -38,7 +38,7 @@ pub fn answer(app: &mut App, command: &str, mut args: Arguments) -> RepositoryRe
         // Les lectures publiées après coup arrivent avec les mises à jour du site.
         "readings_freshness" | "update_readings" | "publish_agenda" => return json(()),
         // Le navigateur ne s’arrête pas avec le moteur : la page a déjà vu la panne.
-        "last_crash" => return json(()),
+        "last_crash" | "belongings_lost" => return json(()),
         _ => (),
     }
     let (library, kept) = app.opened(None)?;

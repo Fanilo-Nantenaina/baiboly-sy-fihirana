@@ -1,17 +1,42 @@
-use crate::repository::RepositoryResult;
-use serde::{Deserialize, Serialize};
-use std::path::Path;
+//! Ce que le lecteur garde, écrit de la même façon sur Android et dans le navigateur.
 
-/// Ce qu’une sauvegarde contient en plus des données : `settings` est le réglage opaque de l’interface.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+use crate::annotations::Annotation;
+use crate::plan::Plan;
+use crate::shelf::{Collection, Entry};
+use serde::{Deserialize, Serialize};
+
+/// Nom de l’écriture commune, le même que dans `platform/web/backup.ts`.
+pub const FORMAT: &str = "baiboly-web";
+/// À augmenter avec une étape de reprise. Un champ de plus n’en demande pas.
+pub const VERSION: u32 = 1;
+
+/// Ce qu’une sauvegarde contient en plus des données : deux réglages opaques de l’interface.
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 pub struct BackupInfo {
     pub created: String,
     pub settings: String,
+    /// Cultes préparés et choix de page ; absents des sauvegardes d’avant la 0.11.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub choices: Option<String>,
 }
 
-pub trait BackupRepository {
-    fn export(&self, to: &Path, info: &BackupInfo) -> RepositoryResult<()>;
-    fn inspect(&self, from: &Path) -> RepositoryResult<BackupInfo>;
-    /// Remplace les données par celles de la sauvegarde, ou les laisse intactes en cas d’échec.
-    fn restore(&self, from: &Path) -> RepositoryResult<BackupInfo>;
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Backup {
+    pub format: String,
+    #[serde(flatten)]
+    pub info: BackupInfo,
+    /// `Belongings`, écrit à part pour que l’interface le transporte sans le lire.
+    pub kept: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
+#[serde(default)]
+pub struct Belongings {
+    /// Absente d’avant la 0.8.0.
+    pub version: u32,
+    pub favorites: Vec<Entry>,
+    pub history: Vec<Entry>,
+    pub collections: Vec<Collection>,
+    pub annotations: Vec<Annotation>,
+    pub plan: Option<Plan>,
 }

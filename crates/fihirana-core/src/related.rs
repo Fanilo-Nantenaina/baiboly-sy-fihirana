@@ -133,9 +133,13 @@ fn passage_entries(
 fn hymn_entries(
     store: &dyn ContentRepository,
     hymns: impl IntoIterator<Item = HymnId>,
+    limit: usize,
 ) -> RepositoryResult<Vec<Entry>> {
     let mut entries: Vec<Entry> = Vec::new();
     for (hymnal, number) in hymns {
+        if entries.len() == limit {
+            break;
+        }
         if let Some(hymn) = store.hymn(&hymnal, number)? {
             let entry = hymn.entry();
             if !entries.contains(&entry) {
@@ -180,7 +184,7 @@ fn around_hymn(
         },
         Related {
             kind: Kinship::Kindred,
-            entries: hymn_entries(store, echoes.kindred_hymns(&hymnal, number)?)?,
+            entries: hymn_entries(store, echoes.kindred_hymns(&hymnal, number)?, usize::MAX)?,
         },
     ])
 }
@@ -192,6 +196,7 @@ pub(crate) fn hymns_for(
     pairings: &Pairings,
     default_hymnal: &str,
     ranges: &[Range],
+    limit: usize,
 ) -> RepositoryResult<Vec<Entry>> {
     let mut singing = Vec::new();
     for range in ranges {
@@ -199,7 +204,7 @@ pub(crate) fn hymns_for(
     }
     let paired = pairings.hymns_for(ranges).into_iter();
     singing.extend(paired.map(|number| (default_hymnal.to_owned(), number)));
-    hymn_entries(store, singing)
+    hymn_entries(store, singing, limit)
 }
 
 fn around_passages(
@@ -220,7 +225,7 @@ fn around_passages(
         },
         Related {
             kind: Kinship::Hymns,
-            entries: hymns_for(store, echoes, pairings, default_hymnal, ranges)?,
+            entries: hymns_for(store, echoes, pairings, default_hymnal, ranges, usize::MAX)?,
         },
     ])
 }

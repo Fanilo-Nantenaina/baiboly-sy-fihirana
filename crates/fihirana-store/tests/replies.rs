@@ -6,7 +6,7 @@ use fihirana_core::query::{Reply, Scope, reply};
 use fihirana_core::quote::{self, VerseId};
 use fihirana_core::reference::BookIndex;
 use fihirana_core::related::{self, Kinship, Pairings};
-use fihirana_core::shelf::{Collection, Entry, Shelf, renewed};
+use fihirana_core::shelf::{Collection, Entry, Openings, Shelf};
 use fihirana_store::{SqliteRepository, schema};
 use rusqlite::{Connection, params};
 
@@ -117,7 +117,9 @@ fn saved_previews_follow_the_corrected_text() {
             entries: vec![entry("ffpm 1", None), entry("Tobia 4:5", Some("Sitraka"))],
         }],
     };
-    let shelf = renewed(&repository(), "ffpm", shelf).unwrap();
+    let shelf = Openings::default()
+        .renewed(&repository(), "ffpm", shelf)
+        .unwrap();
     let previews = |entries: &[Entry]| -> Vec<Option<String>> {
         entries.iter().map(|e| e.detail.clone()).collect()
     };

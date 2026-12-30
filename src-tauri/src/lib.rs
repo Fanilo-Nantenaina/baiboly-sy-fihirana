@@ -5,10 +5,10 @@ mod pack;
 mod published;
 mod updates;
 
-use crash::Crash;
+use crash::{Crash, Loss};
 use fihirana_library::Library;
 use fihirana_store::{
-    SqliteAnnotations, SqlitePlans, SqliteRepository, SqliteShelf, SqliteUpdates,
+    SqliteAnnotations, SqlitePlans, SqliteShelf, SqliteUpdates, set_aside_if_broken,
 };
 use published::SavedReadings;
 use std::sync::Mutex;
@@ -19,8 +19,9 @@ type Services = (Library, SqliteShelf, SqlitePlans, SqliteAnnotations);
 
 fn open_services(app: &tauri::App) -> Result<Services, Box<dyn std::error::Error>> {
     let data = app.path().app_data_dir()?;
-    let repository = SqliteRepository::open(&pack::install(&data)?)?;
+    let repository = pack::open(&data)?;
     let user = data.join("user.sqlite");
+    app.manage(Loss::new(set_aside_if_broken(&user)?.is_some()));
     Ok((
         Library::new(
             Box::new(repository),
@@ -94,6 +95,7 @@ pub fn run() {
             commands::backup::restore_backup,
             commands::agenda::publish_agenda,
             commands::crash::last_crash,
+            commands::crash::belongings_lost,
             commands::updates::check_update,
             commands::updates::download_update,
             commands::updates::stop_update,

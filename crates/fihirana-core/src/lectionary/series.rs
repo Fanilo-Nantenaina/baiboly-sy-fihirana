@@ -102,10 +102,13 @@ impl SeriesLectionary {
 
     fn find(&self, name: &str) -> Option<&Sunday> {
         let sunday = self.sundays.iter().find(|s| s.name == name)?;
-        match &sunday.same_as {
-            Some(target) if sunday.readings.is_empty() => self.find(target).or(Some(sunday)),
-            _ => Some(sunday),
-        }
+        let target = sunday
+            .same_as
+            .as_ref()
+            .filter(|_| sunday.readings.is_empty());
+        let mut followed = self.sundays.iter().filter(|s| !s.readings.is_empty());
+        let followed = target.and_then(|target| followed.find(|s| s.name == *target));
+        followed.or(Some(sunday))
     }
 
     fn readings(&self, celebration: Celebration, setting: SeriesSetting) -> DayReadings {

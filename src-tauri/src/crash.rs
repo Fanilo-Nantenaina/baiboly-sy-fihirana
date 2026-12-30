@@ -1,6 +1,7 @@
 //! Une panique arrête l’app sans rien montrer : sa trace attend dans un fichier l’ouverture suivante.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::{fs, io, panic};
 
 pub struct Crash(PathBuf);
@@ -24,6 +25,20 @@ impl Crash {
         let trace = fs::read_to_string(&self.0).ok()?;
         fs::remove_file(&self.0).ok()?;
         Some(trace)
+    }
+}
+
+/// La base du lecteur ne se lisait plus : l’app est repartie d’une base vide.
+pub struct Loss(AtomicBool);
+
+impl Loss {
+    pub fn new(happened: bool) -> Self {
+        Self(AtomicBool::new(happened))
+    }
+
+    /// Dite une seule fois.
+    pub fn take(&self) -> bool {
+        self.0.swap(false, Ordering::Relaxed)
     }
 }
 

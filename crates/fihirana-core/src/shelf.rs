@@ -1,6 +1,8 @@
 use crate::query;
 use crate::repository::{ContentRepository, RepositoryResult};
 use serde::{Deserialize, Serialize};
+use std::cell::RefCell;
+use std::collections::HashMap;
 
 /// Tout ce que la barre unique sait rouvrir : `query` est une saisie valide.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -25,24 +27,44 @@ pub struct Shelf {
     pub collections: Vec<Collection>,
 }
 
-/// L’aperçu gardé avec une entrée suit les corrections faites depuis au contenu ; il reste tel quel si
-/// son texte ne se lit pas.
-pub fn renewed(
-    store: &dyn ContentRepository,
-    default_hymnal: &str,
-    mut shelf: Shelf,
-) -> RepositoryResult<Shelf> {
-    let hymnals = store.hymnals()?;
-    let listed = shelf.collections.iter_mut().map(|c| &mut c.entries);
-    let kept = [&mut shelf.favorites, &mut shelf.history];
-    for entry in kept.into_iter().chain(listed).flatten() {
-        if entry.detail.is_some()
-            && let Ok(Some(opening)) = query::opening(store, &hymnals, default_hymnal, &entry.query)
-        {
-            entry.detail = Some(opening);
+/// Premiers mots déjà lus : les textes ne changent pas tant que l’app est ouverte.
+#[derive(Default)]
+pub struct Openings(RefCell<HashMap<String, String>>);
+
+impl Openings {
+    fn of(&self, query: &str, read: impl Fn() -> Option<String>) -> Option<String> {
+        if let Some(known) = self.0.borrow().get(query) {
+            return Some(known.clone());
         }
+        let opening = read()?;
+        self.0.borrow_mut().insert(query.into(), opening.clone());
+        Some(opening)
     }
-    Ok(shelf)
+
+    /// L’aperçu gardé avec une entrée suit les corrections faites depuis au contenu ; il reste tel quel
+    /// si son texte ne se lit pas.
+    pub fn renewed(
+        &self,
+        store: &dyn ContentRepository,
+        default_hymnal: &str,
+        mut shelf: Shelf,
+    ) -> RepositoryResult<Shelf> {
+        let hymnals = store.hymnals()?;
+        let listed = shelf.collections.iter_mut().map(|c| &mut c.entries);
+        let kept = [&mut shelf.favorites, &mut shelf.history];
+        for Entry { query, detail, .. } in kept.into_iter().chain(listed).flatten() {
+            let read = || {
+                let opening = query::opening(store, &hymnals, default_hymnal, query);
+                opening.ok().flatten()
+            };
+            if detail.is_some()
+                && let Some(opening) = self.of(query, read)
+            {
+                *detail = Some(opening);
+            }
+        }
+        Ok(shelf)
+    }
 }
 
 pub trait ShelfRepository {

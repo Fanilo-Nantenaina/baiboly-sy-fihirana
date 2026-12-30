@@ -6,6 +6,7 @@ use fihirana_core::liturgy::Service;
 use fihirana_core::profile::{Cycle, LectionarySource, Profile};
 use fihirana_core::related::Pairings;
 use fihirana_core::repository::{ContentRepository, RepositoryResult};
+use fihirana_core::shelf::Openings;
 
 /// L’Église choisie, avec ce que l’app a lu pour elle.
 pub struct Church {
@@ -13,6 +14,7 @@ pub struct Church {
     pub lectionary: Box<dyn Lectionary>,
     pub pairings: Pairings,
     pub liturgy: Vec<Service>,
+    pub openings: Openings,
 }
 
 fn lectionary(
@@ -72,6 +74,7 @@ impl Church {
             pairings: pairings(contents, lectionary.as_ref(), &profile, profiles)?,
             lectionary,
             liturgy,
+            openings: Openings::default(),
             profile,
         })
     }

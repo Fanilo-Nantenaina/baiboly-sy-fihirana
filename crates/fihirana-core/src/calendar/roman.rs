@@ -158,3 +158,80 @@ pub fn celebration(date: Date) -> Option<Celebration> {
         liturgical_year: liturgical_year(date),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn name(y: i32, m: u32, d: u32) -> String {
+        celebration(Date::new(y, m, d))
+            .map(|c| c.name)
+            .unwrap_or_default()
+    }
+
+    #[test]
+    fn the_years_follow_each_other() {
+        assert_eq!([2025, 2026, 2027].map(|y| YEARS[year(y)]), ['A', 'B', 'C']);
+    }
+
+    #[test]
+    fn known_days() {
+        for ((y, m, d), expected) in [
+            ((2024, 2, 14), "Alarobian’ny lavenona"),
+            ((2024, 2, 18), "Alahady I amin’ny Karemy"),
+            ((2024, 3, 24), "Alahadin’ny sampankazo"),
+            ((2024, 3, 31), "Alahadin’ny Paka"),
+            ((2024, 4, 7), "Alahady II amin’ny Paka"),
+            ((2024, 5, 19), "Pentekôsta"),
+            ((2024, 6, 2), "Vatana sy Ran’i Kristy"),
+            ((2024, 6, 9), "Alahady X mandavan-taona"),
+            ((2024, 11, 24), "Kristy Mpanjakan’izao rehetra izao"),
+            ((2024, 12, 1), "Alahady I amin’ny Fiaviana"),
+            ((2024, 12, 29), "Fianakaviana Masina"),
+            ((2025, 1, 5), "Epifania"),
+            ((2025, 1, 12), "Batemin’ny Tompo"),
+            ((2025, 1, 19), "Alahady II mandavan-taona"),
+            ((2025, 2, 2), "Nanolorana ny Tompo"),
+            ((2025, 6, 29), "Masindahy Piera sy Paoly"),
+            ((2025, 8, 10), "Alahady XIX mandavan-taona"),
+            ((2025, 11, 2), "Fahatsiarovana ny maty"),
+            ((2025, 11, 9), "Fitokanana ny Bazilikan’i Latran"),
+            ((2022, 12, 30), "Fianakaviana Masina"),
+            ((2023, 1, 8), "Epifania"),
+            ((2023, 1, 9), "Batemin’ny Tompo"),
+            ((2023, 1, 15), "Alahady II mandavan-taona"),
+        ] {
+            assert_eq!(name(y, m, d), expected, "{y}-{m}-{d}");
+        }
+    }
+
+    #[test]
+    fn feasts_leave_the_days_that_outrank_them() {
+        for ((y, m, d), expected) in [
+            // Annonciation : semaine sainte, dimanche de Pâques, dimanche de carême.
+            ((2024, 4, 8), "Nanambarana tamin’i Maria"),
+            ((2035, 4, 2), "Nanambarana tamin’i Maria"),
+            ((2029, 4, 9), "Nanambarana tamin’i Maria"),
+            ((2029, 3, 25), "Alahadin’ny sampankazo"),
+            ((2012, 3, 26), "Nanambarana tamin’i Maria"),
+            // Saint Joseph : dimanche de carême, semaine sainte.
+            ((2023, 3, 20), "Masindahy Josefa, vadin’i Maria"),
+            ((2008, 3, 15), "Masindahy Josefa, vadin’i Maria"),
+            // Immaculée Conception : dimanche de l’Avent.
+            ((2024, 12, 8), "Alahady II amin’ny Fiaviana"),
+            ((2024, 12, 9), "Maria tsy azon-keloka tamin’ny fototra"),
+        ] {
+            assert_eq!(name(y, m, d), expected, "{y}-{m}-{d}");
+        }
+    }
+
+    #[test]
+    fn every_sunday_has_a_name() {
+        let first = advent(2020);
+        let unnamed: Vec<Date> = (0..52 * 60)
+            .map(|week| first.plus(week * 7))
+            .filter(|sunday| celebration(*sunday).is_none())
+            .collect();
+        assert_eq!(unnamed, []);
+    }
+}

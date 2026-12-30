@@ -10,6 +10,36 @@ pub struct SqliteShelf {
     pub(crate) db: Connection,
 }
 
+fn put_first(db: &Connection, table: &str, entry: &Entry) -> rusqlite::Result<usize> {
+    db.execute(
+        &format!(
+            "INSERT OR REPLACE INTO {table} (query, label, detail, seq)
+             VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(seq), 0) + 1 FROM {table}))"
+        ),
+        params![entry.query, entry.label, entry.detail],
+    )
+}
+
+pub(crate) fn replace(db: &Connection, shelf: &Shelf) -> RepositoryResult<()> {
+    for (table, entries) in [("favorites", &shelf.favorites), ("history", &shelf.history)] {
+        db.execute(&format!("DELETE FROM {table}"), [])
+            .map_err(failure)?;
+        for entry in entries.iter().rev() {
+            put_first(db, table, entry).map_err(failure)?;
+        }
+    }
+    db.execute("DELETE FROM collections", []).map_err(failure)?;
+    for Collection { id, name, entries } in &shelf.collections {
+        let json = serde_json::to_string(entries).map_err(failure)?;
+        db.execute(
+            "INSERT INTO collections (id, name, entries) VALUES (?1, ?2, ?3)",
+            params![id, name, json],
+        )
+        .map_err(failure)?;
+    }
+    Ok(())
+}
+
 impl SqliteShelf {
     pub fn open(path: &Path) -> rusqlite::Result<Self> {
         Ok(Self {
@@ -30,16 +60,6 @@ impl SqliteShelf {
                 })
             })?
             .collect()
-    }
-
-    fn put_first(&self, table: &str, entry: &Entry) -> rusqlite::Result<usize> {
-        self.db.execute(
-            &format!(
-                "INSERT OR REPLACE INTO {table} (query, label, detail, seq)
-                 VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(seq), 0) + 1 FROM {table}))"
-            ),
-            params![entry.query, entry.label, entry.detail],
-        )
     }
 
     fn collections(&self) -> RepositoryResult<Vec<Collection>> {
@@ -74,7 +94,7 @@ impl ShelfRepository for SqliteShelf {
 
     fn set_favorite(&self, entry: &Entry, favorite: bool) -> RepositoryResult<()> {
         if favorite {
-            self.put_first("favorites", entry)
+            put_first(&self.db, "favorites", entry)
         } else {
             self.db
                 .execute("DELETE FROM favorites WHERE query = ?1", [&entry.query])
@@ -84,7 +104,7 @@ impl ShelfRepository for SqliteShelf {
     }
 
     fn record(&self, entry: &Entry) -> RepositoryResult<()> {
-        self.put_first("history", entry).map_err(failure)?;
+        put_first(&self.db, "history", entry).map_err(failure)?;
         self.db
             .execute(
                 "DELETE FROM history WHERE query NOT IN
