@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { verseKey } from "../domain/annotations";
 import type { VerseId } from "../domain/types";
 import { useAnnotating, type Annotating } from "./annotations/useAnnotating";
@@ -12,11 +12,16 @@ export interface Selection {
   annotating: Annotating;
 }
 
+/** Se vide au changement de lecture, dès l’affichage : après, un verset touché aussitôt se perdrait. */
 export function useSelection(scope: string | undefined): Selection {
   const [selected, setSelected] = useState<Map<string, VerseId>>(new Map());
+  const [read, setRead] = useState(scope);
   const annotating = useAnnotating();
   const clear = () => setSelected(new Map());
-  useEffect(clear, [scope]);
+  if (read !== scope) {
+    setRead(scope);
+    clear();
+  }
   useBackGuard(selected.size > 0, clear);
   return {
     verses: [...selected.values()],

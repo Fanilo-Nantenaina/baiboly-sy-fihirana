@@ -40,6 +40,23 @@ test("goes back one step at a time", ANIMATED, async ({ page }) => {
   await expect(page.getByRole("searchbox").first()).toBeVisible();
 });
 
+test("keeps a verse touched as soon as it shows", async ({ page }) => {
+  await settle(page, "FLM");
+  await page.evaluate(() => {
+    const touch = new MutationObserver(() => {
+      const verse = document.querySelector<HTMLElement>(".verse");
+      if (!verse) return;
+      touch.disconnect();
+      verse.click();
+    });
+    touch.observe(document, { subtree: true, childList: true });
+  });
+  await ask(page, "Jao 3:16");
+  await expect(heading(page, "Jaona 3:16")).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(bar(page)).toBeVisible();
+});
+
 test("leaves a selection behind when going elsewhere", ANIMATED, async ({ page }) => {
   await selectVerse(page);
   await dock(page)
