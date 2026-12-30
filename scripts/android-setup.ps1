@@ -3,10 +3,12 @@ Configure le projet généré par « pnpm tauri android init ». À relancer apr
   -JavaHome     JDK 21 utilisé par Gradle (par défaut : BAIBOLY_JAVA_HOME, puis JAVA_HOME)
   -KeystoreFile fichier de propriétés de signature : storeFile, storePassword, keyAlias, keyPassword
                 (par défaut : BAIBOLY_KEYSTORE_PROPERTIES ; sans lui, l’APK release n’est pas signé)
+  -Suffix       fin d’identifiant d’un APK d’essai, qui s’installe alors à côté de l’app publiée
 #>
 param(
     [string]$JavaHome = ($env:BAIBOLY_JAVA_HOME ?? $env:JAVA_HOME),
-    [string]$KeystoreFile = $env:BAIBOLY_KEYSTORE_PROPERTIES
+    [string]$KeystoreFile = $env:BAIBOLY_KEYSTORE_PROPERTIES,
+    [string]$Suffix = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -74,6 +76,12 @@ $gradle = Add-Block $gradle 'signingConfigs.findByName' "getByName(`"release`") 
             signingConfig = signingConfigs.findByName("release")
 
 '@
+if ($Suffix) {
+    $gradle = Add-Block $gradle "applicationIdSuffix = `".$Suffix`"" "getByName(`"release`") {`n" @"
+            applicationIdSuffix = ".$Suffix"
+
+"@
+}
 Save-Text $gradlePath $gradle
 
 $manifestPath = Join-Path $app 'src/main/AndroidManifest.xml'

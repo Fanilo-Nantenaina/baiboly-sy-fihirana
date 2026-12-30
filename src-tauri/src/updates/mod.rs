@@ -30,6 +30,8 @@ pub struct Updates {
     current: Version,
     found: Mutex<Option<Release>>,
     stopped: AtomicBool,
+    /// Deux téléchargements écriraient dans le même fichier.
+    downloading: Mutex<()>,
 }
 
 impl Updates {
@@ -39,6 +41,7 @@ impl Updates {
             current,
             found: Mutex::new(None),
             stopped: AtomicBool::new(false),
+            downloading: Mutex::new(()),
         }
     }
 
@@ -53,6 +56,10 @@ impl Updates {
     /// `false` si l’on a renoncé en route.
     pub fn download(&self, progress: &dyn Fn(u64)) -> io::Result<bool> {
         let release = self.release()?;
+        let _alone = self.downloading.lock().map_err(poisoned)?;
+        if self.offer(&release).ready {
+            return Ok(true);
+        }
         self.stopped.store(false, Ordering::Relaxed);
         fs::create_dir_all(&self.folder)?;
         Download {

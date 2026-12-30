@@ -1,0 +1,54 @@
+# L’enveloppe Android est générée, puis réglée par scripts/android-setup.ps1 : rien d’autre ne vérifie
+# qu’elle se construit encore, ni que le Kotlin du plugin se compile.
+name: Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android.yml"
+      - "crates/tauri-plugin-device/**"
+      - "scripts/android*"
+      - "scripts/android/**"
+      - "src-tauri/build.rs"
+      - "src-tauri/Cargo.toml"
+      - "src-tauri/tauri.conf.json"
+      - "src-tauri/icons/**"
+      - "Cargo.lock"
+      - "pnpm-lock.yaml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: sh scripts/rust.sh --target x86_64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: pnpm install --frozen-lockfile
+      - run: cargo run --locked --package fihirana-import --example sample -- content
+      - name: Use the tools of the runner
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+      - run: pnpm tauri android init --ci --skip-targets-install
+      - shell: pwsh
+        run: scripts/android-setup.ps1
+      - shell: pwsh
+        run: scripts/android-build.ps1 -Dev -Target x86_64

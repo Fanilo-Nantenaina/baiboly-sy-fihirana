@@ -1,9 +1,12 @@
+use brotli_decompressor::Decompressor;
 use fihirana_store::SqliteRepository;
 use std::fs::{self, File};
-use std::io::{self, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 
-const PACK: &[u8] = include_bytes!("../../content/fihirana.sqlite");
+/// Compressé par `build.rs`.
+const PACK: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/fihirana.sqlite.br"));
+const BLOCK: usize = 64 * 1024;
 
 /// Calculée à la construction : relire tout le contenu retarderait chaque lancement.
 const FINGERPRINT: &str = env!("PACK_FINGERPRINT");
@@ -20,7 +23,7 @@ fn install(dir: &Path) -> io::Result<PathBuf> {
     if current != FINGERPRINT || !pack.exists() {
         let staging = dir.join("fihirana.sqlite.part");
         let mut file = File::create(&staging)?;
-        file.write_all(PACK)?;
+        io::copy(&mut Decompressor::new(PACK, BLOCK), &mut file)?;
         file.sync_all()?;
         fs::rename(&staging, &pack)?;
         fs::write(marker(dir), FINGERPRINT)?;
@@ -36,4 +39,22 @@ pub fn open(dir: &Path) -> Result<SqliteRepository, Box<dyn std::error::Error>> 
     }
     fs::remove_file(marker(dir))?;
     Ok(opened(install(dir)?)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_damaged_pack_is_put_back() {
+        let dir = std::env::temp_dir().join(format!("baiboly-pack-{}", std::process::id()));
+        drop(open(&dir).unwrap());
+        let pack = dir.join("fihirana.sqlite");
+        let length = fs::metadata(&pack).unwrap().len();
+        assert!(length > PACK.len() as u64);
+        fs::write(&pack, "coupé").unwrap();
+        drop(open(&dir).unwrap());
+        assert_eq!(fs::metadata(&pack).unwrap().len(), length);
+        fs::remove_dir_all(dir).unwrap();
+    }
 }
