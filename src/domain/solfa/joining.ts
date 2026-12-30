@@ -29,6 +29,8 @@ const LED_LEVELS = [0.7, 0.75];
 const LONG_SWAY = 2.6;
 const FINAL_CHORD = 3.6;
 const LONGEST_DELAY = 1.3;
+/** En secondes : plus court, un chant est une réponse, et le culte continue aussitôt. */
+const LEAST_SONG = 24;
 
 interface Ending {
   chord: SungNote[];
@@ -136,8 +138,24 @@ export function joined(
   return { ...whole, notes: [...whole.notes, ...leading] };
 }
 
+/** Un passage qui finit : son dernier accord commence à `from`, et l’écrit s’arrête à `turn`. */
+export interface Closing extends Performance {
+  from: number;
+  turn: number;
+}
+
+/** Le dernier accord se tient, sans rien d’autre. */
+function rested(tune: Tune, performance: Performance): Closing {
+  const ending = endingOf(tune, performance);
+  const second = pacesOf(tune)[0] / 60;
+  const { length: turn } = performance;
+  const from = Math.max(0, ...ending.chord.map(({ start }) => start));
+  const end = Math.max(turn, from + FINAL_CHORD * second);
+  return { ...held(performance, ending, end, end), from, turn: Math.min(turn, (from + end) / 2) };
+}
+
 /** Un « Amen » sans paroles : le dernier accord va à la sous-dominante, revient, et se pose. */
-export function concluded(tune: Tune, performance: Performance): Performance & { turn: number } {
+export function concluded(tune: Tune, performance: Performance): Closing {
   const { chord, beat, size, rank } = endingOf(tune, performance);
   const second = pacesOf(tune)[0] / 60;
   const full = size < 3 ? size * 2 : size;
@@ -161,6 +179,16 @@ export function concluded(tune: Tune, performance: Performance): Performance & {
     notes: [...performance.notes.filter((note) => !chord.includes(note)), ...sways],
     steps: beating(performance, beat, end),
     length: end,
+    from: Math.max(0, ...chord.map(({ start }) => start)),
     turn,
   };
+}
+
+/** Une réponse de l’assemblée : assez longue, elle a son « Amen » sans paroles, sauf si elle le chante déjà. */
+export function settled(tune: Tune, performance: Performance, isClosed: boolean): Closing {
+  const { chord } = endingOf(tune, performance);
+  const swayed = swayOf(chord.map(({ height }) => height));
+  const isLong = performance.length >= (LEAST_SONG * pacesOf(tune)[0]) / 60;
+  const sways = !isClosed && isLong && chord.some(({ height }) => swayed(height));
+  return sways ? concluded(tune, performance) : rested(tune, performance);
 }

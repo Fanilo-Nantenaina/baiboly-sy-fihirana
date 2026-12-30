@@ -117,7 +117,7 @@ export function SolfaPlayer({ tune, solo, playback, choices, onChange }: SolfaPl
               onChange={(next) => onChange({ metronome: next })}
             />
           </SettingRow>
-          {!solo && tune.frame && (
+          {!solo && (
             <SettingRow title={words.ornaments} detail={words.ornamentsDetail}>
               <Switch
                 label={words.ornaments}

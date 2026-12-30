@@ -1,11 +1,13 @@
 import { breathing } from "./breathing";
-import { concluded, joined } from "./joining";
+import { echoed } from "./echoing";
+import { concluded, joined, settled } from "./joining";
 import { sizesOf } from "./metre";
 import { ornamented } from "./ornament";
 import { pacesOf } from "./pace";
 import { perform, type Performance } from "./performance";
-import type { Frame, Trail, Tune } from "./score";
+import { isSolo, type Frame, type Trail, type Tune } from "./score";
 import { bound, eased, fading, flowing, slowed, sustained, swelling } from "./shaping";
+import { endsOnAmen } from "./underlay";
 
 /** Un passage de la lecture, et le tour de strophes dont il fait partie. */
 export interface Leg extends Performance {
@@ -75,11 +77,14 @@ interface Passage {
   slow?: boolean;
 }
 
+/** Comment finit le dernier passage. */
+type Depart = (tune: Tune, played: Performance, sung: boolean) => Performance;
+
 /** Les passages, chacun mené au suivant ; le dernier s’éteint. */
-function linked(tune: Tune, passages: Passage[], verses: number[][]): Leg[] {
+function linked(tune: Tune, passages: Passage[], verses: number[][], depart: Depart): Leg[] {
   return passages.map(({ played, turn, sung, slow }, rank) => {
     const next = passages[rank + 1];
-    const led = next ? joined(tune, played, next.played, next.sung) : departing(tune, played, sung);
+    const led = next ? joined(tune, played, next.played, next.sung) : depart(tune, played, sung);
     const own = slow
       ? slowed(led, EASE)
       : eased(led, Math.max(0, played.length - EASED_BEATS), EASE);
@@ -91,8 +96,14 @@ function linked(tune: Tune, passages: Passage[], verses: number[][]): Leg[] {
 
 /** Le dernier passage se conclut, et s’éloigne ; chanté, il garde sa force jusqu’à sa dernière phrase. */
 function departing(tune: Tune, played: Performance, sung: boolean): Performance {
-  const { turn, ...whole } = concluded(tune, played);
+  const { turn, from: _, ...whole } = concluded(tune, played);
   return fading(whole, sung ? Math.max(0, turn - LAST_PHRASE) : 0, turn);
+}
+
+/** Un chant de la liturgie garde sa force jusqu’à son dernier accord, et s’y pose. */
+function settling(tune: Tune, played: Performance): Performance {
+  const { turn, from, ...whole } = settled(tune, played, endsOnAmen(tune));
+  return fading(whole, from, turn);
 }
 
 /** Ce qui habille un passage avant qu’il se lie aux autres. */
@@ -132,8 +143,17 @@ function framed(
     ...sung,
     ...(farewell ? [{ played: farewell, turn: last, sung: false, slow: true }] : []),
   ];
-  return linked(tune, passages, verses);
+  return linked(tune, passages, verses, departing);
 }
+
+/** Ce que l’assemblée répond pendant le culte : ses vers se répondent, puis elle se pose. */
+const answered = (tune: Tune, trails: Trail[], verses: number[][], adorn: Adorn) =>
+  linked(
+    tune,
+    trails.map((trail, turn) => ({ played: adorn(perform(tune, trail)), turn, sung: true })),
+    verses,
+    settling,
+  );
 
 /** Les derniers temps d’un trajet. */
 function lastOf(trail: Trail, count: number): Trail {
@@ -154,7 +174,8 @@ function adornerOf(tune: Tune, isAdorned: boolean): Adorn {
   const known = new Map<string, Performance>();
   return (performance) => {
     const key = performance.steps.map(({ at, beat }) => `${at}:${beat}`).join();
-    const adorned = known.get(key) ?? ornamented(tune, performance);
+    const adorned =
+      known.get(key) ?? ornamented(tune, tune.frame ? performance : echoed(tune, performance));
     known.set(key, adorned);
     return adorned;
   };
@@ -168,7 +189,10 @@ export function courseOf(
   isAdorned = false,
 ): Leg[] {
   const paths = trails.map((trail) => trail ?? wholeOf(tune));
-  if (tune.frame) return framed(tune, paths, verses, adornerOf(tune, isAdorned), tune.frame);
+  const adorn = adornerOf(tune, isAdorned);
+  if (tune.frame) return framed(tune, paths, verses, adorn, tune.frame);
+  if (!isSolo(tune)) return answered(tune, paths, verses, adorn);
+  /* Ce que le pasteur chante seul reste tel qu’il est écrit. */
   return paths.map((trail, turn) => ({
     ...perform(tune, trail),
     turn,

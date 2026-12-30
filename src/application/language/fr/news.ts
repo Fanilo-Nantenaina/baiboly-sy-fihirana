@@ -2,6 +2,13 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.13.0",
+    notes: [
+      "Liturgie FLM : entre deux vers, des voix prolongent la dernière syllabe et mènent au suivant, comme dans « Ry Tompon’ny harena ô » ; chaque chant se pose doucement à la fin",
+      "Liturgie FLM : ce que chante le pasteur reste tel qu’il est écrit",
+    ],
+  },
+  {
     version: "0.12.0",
     notes: [
       "Écoute du solfa : un piano et un orgue jouent désormais, et les voix respirent entre les phrases",

@@ -2,6 +2,13 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.13.0",
+    notes: [
+      "FLM service: between two lines, some voices carry on the last syllable and lead to the next one, as in “Ry Tompon’ny harena ô”; each song settles gently at the end",
+      "FLM service: what the pastor sings stays as written",
+    ],
+  },
+  {
     version: "0.12.0",
     notes: [
       "Listening to the sol-fa: a piano and an organ now play, and the voices breathe between phrases",

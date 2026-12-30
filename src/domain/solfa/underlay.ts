@@ -94,6 +94,10 @@ const lettersOf = ({ rows, bars }: Group) =>
     .replace(/\P{L}/gu, "")
     .toLowerCase();
 
+/** Le chant dit-il déjà « Amen » à la fin ? */
+export const endsOnAmen = ({ groups }: Tune) =>
+  /amena?$/.test(lettersOf(groups[groups.length - 1]));
+
 /** Une ouverture que seule la première strophe chante s’écrit à part, sans lignes vides pour les autres. */
 export function parted(tune: Tune): Tune {
   const others = Object.keys(tune.verses).map(Number);

@@ -2,6 +2,13 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.13.0",
+    notes: [
+      "Litorjia FLM : misy naoty kely manohy ny vaninteny farany eo anelanelan’ny andalana, toy ny ao amin’ny « Ry Tompon’ny harena ô », ary mifarana moramora ny hira tsirairay",
+      "Litorjia FLM : mijanona araka ny voasoratra izay hirain’ny Pastora",
+    ],
+  },
+  {
     version: "0.12.0",
     notes: [
       "Fihainoana ny solfa : piano sy orga no maneno izao, ary maka aina eo anelanelan’ny andian-teny ny feo",
