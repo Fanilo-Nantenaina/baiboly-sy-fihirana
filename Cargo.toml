@@ -4,7 +4,7 @@ resolver = "3"
 
 [workspace.package]
 edition = "2024"
-version = "0.13.0"
+version = "0.13.1"
 # Le compilateur contrôlé par la CI, et le seul qui publie : voir scripts/checked.mjs.
 rust-version = "1.100.1"
 

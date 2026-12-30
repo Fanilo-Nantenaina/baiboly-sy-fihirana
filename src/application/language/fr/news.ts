@@ -2,6 +2,12 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.13.1",
+    notes: [
+      "Liturgie FLM : dans « Ry Tompon’ny harena ô », les notes de fin de vers durent plus longtemps, la troisième se détache, et le chœur respire avant le vers suivant",
+    ],
+  },
+  {
     version: "0.13.0",
     notes: [
       "Liturgie FLM : dans « Ry Tompon’ny harena ô », le chœur mène chaque vers au suivant, comme au culte ; chaque chant de l’assemblée se pose doucement à la fin",

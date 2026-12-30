@@ -2,6 +2,12 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.13.1",
+    notes: [
+      "Litorjia FLM : ao amin’ny « Ry Tompon’ny harena ô », maharitra kokoa ny naoty faran’ny andalana, miavaka ny fahatelo, ary maka rivotra ny antoko mpihira alohan’ny andalana manaraka",
+    ],
+  },
+  {
     version: "0.13.0",
     notes: [
       "Litorjia FLM : ao amin’ny « Ry Tompon’ny harena ô », ny antoko mpihira no mampitohy ny andalana tsirairay amin’ny manaraka, toy ny any am-piangonana ; mifarana moramora ny hira tsirairay ataon’ny fiangonana",

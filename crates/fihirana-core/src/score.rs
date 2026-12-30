@@ -17,6 +17,9 @@ pub struct Ending {
     /// Ce qu’elle ajoute se chante plus doucement.
     #[serde(default, skip_serializing_if = "is_false")]
     pub light: bool,
+    /// Pour chaque voix, les temps où elle porte l’harmonie, comptés depuis le début de la fin.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub strong: BTreeMap<String, Vec<usize>>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
@@ -61,10 +64,15 @@ impl Ending {
     /// Elle remplace la fin de sa mesure, et toutes ses voix comptent les mêmes temps, sans en perdre.
     fn is_whole(&self, beats: usize) -> bool {
         let counts: Vec<usize> = self.lines.values().map(Vec::len).collect();
+        let is_sung = |(voice, at): (&String, &Vec<usize>)| {
+            let line = self.lines.get(voice);
+            line.is_some_and(|line| at.iter().all(|beat| *beat < line.len()))
+        };
         self.from < beats
             && counts.first().is_some_and(|count| {
                 self.from + count >= beats && counts.iter().all(|it| it == count)
             })
+            && self.strong.iter().all(is_sung)
     }
 }
 
@@ -107,6 +115,7 @@ mod tests {
                     .map(|(voice, line)| ((*voice).into(), owned(line)))
                     .collect(),
                 light: false,
+                strong: BTreeMap::new(),
             }),
             ..Bar::default()
         }
@@ -119,5 +128,18 @@ mod tests {
         assert!(!bar(0, &[("S", &["m"])]).is_whole(1));
         assert!(!bar(2, &[("S", &["m"])]).is_whole(1));
         assert!(!bar(1, &[]).is_whole(1));
+    }
+
+    #[test]
+    fn a_note_stands_out_only_where_its_voice_sings() {
+        let strong_at = |voice: &str, beat: usize| {
+            let mut own = bar(1, &[("S", &["m", "-", "-"]), ("T", &["d", "-", "r"])]);
+            let ending = own.ending.as_mut().expect("une fin");
+            ending.strong.insert(voice.into(), vec![beat]);
+            own.is_whole(1)
+        };
+        assert!(strong_at("T", 2));
+        assert!(!strong_at("T", 3));
+        assert!(!strong_at("B", 0));
     }
 }

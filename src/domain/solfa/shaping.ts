@@ -145,13 +145,13 @@ function silencesOf({ notes }: Performance): [from: number, to: number][] {
   return silences;
 }
 
-/** Le même passage sans silence : le dernier accord sonne jusqu’au suivant. */
+/** Le même passage sans silence : le dernier accord sonne jusqu’au suivant, sauf après un vers orné, où le chœur respire. */
 export function sustained(performance: Performance): Performance {
   const silences = silencesOf(performance);
   const notes = performance.notes.map((note) => {
     const end = note.start + note.length;
     const silence = silences.find(([from]) => Math.abs(from - end) < ROUNDING);
-    return silence ? { ...note, length: silence[1] - note.start } : note;
+    return silence && !note.settled ? { ...note, length: silence[1] - note.start } : note;
   });
   return { ...performance, notes };
 }

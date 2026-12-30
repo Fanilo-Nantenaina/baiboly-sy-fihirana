@@ -2,6 +2,12 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.13.1",
+    notes: [
+      "FLM service: in “Ry Tompon’ny harena ô”, the notes closing each line last longer, the third one stands out, and the choir breathes before the next line",
+    ],
+  },
+  {
     version: "0.13.0",
     notes: [
       "FLM service: in “Ry Tompon’ny harena ô”, the choir leads each line into the next, as at church; each song of the congregation settles gently at the end",

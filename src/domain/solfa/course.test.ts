@@ -185,6 +185,9 @@ describe("la façon de jouer un passage", () => {
       groups: [{ rows: "S", bars: [bar(["d", "", "r", "m"])] }],
     });
     expect(sustained(rests).notes.map(({ length }) => length)).toEqual([2, 1, 1]);
+    const [first, ...others] = rests.notes;
+    const breathed = { ...rests, notes: [{ ...first, settled: true }, ...others] };
+    expect(sustained(breathed).notes.map(({ length }) => length)).toEqual([1, 1, 1]);
   });
 
   it("lie les notes, sauf celles qui se répètent", () => {
