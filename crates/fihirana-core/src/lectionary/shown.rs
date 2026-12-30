@@ -1,16 +1,33 @@
 //! Un jour tel que l’interface le montre.
 
-use super::{CycleYear, DayReadings, NamedReading};
+use super::{CycleYear, DayReadings, NamedReading, Reading};
 use crate::calendar::Celebration;
 use serde::Serialize;
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct ShownReading {
+    pub kind: String,
     #[serde(flatten)]
-    pub reading: NamedReading,
+    pub reading: Reading,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub absent: bool,
     /// Au choix avec celle qui la précède.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub joined: bool,
+}
+
+fn shown<'a>(readings: impl Iterator<Item = &'a NamedReading>) -> Vec<ShownReading> {
+    let mut before = None;
+    readings
+        .map(|named| ShownReading {
+            kind: named.kind.clone(),
+            reading: named.reading.clone(),
+            absent: named.absent,
+            joined: before
+                .replace(named)
+                .is_some_and(|before| named.joins(before)),
+        })
+        .collect()
 }
 
 /// Les lectures sûres, et les lignes qui les résument.
@@ -29,22 +46,14 @@ pub struct ShownDay {
 impl ShownDay {
     pub fn new(day: DayReadings, series_known: bool) -> Self {
         let references = day.references(series_known);
-        let mut readings: Vec<ShownReading> = Vec::new();
-        for reading in day.known(series_known) {
-            let before = readings.last();
-            readings.push(ShownReading {
-                joined: before.is_some_and(|before| reading.joins(&before.reading)),
-                reading: reading.clone(),
-            });
-        }
         Self {
+            readings: shown(day.known(series_known)),
             celebration: day.celebration,
             theme: day.theme,
             cycle: day.cycle,
             series: day.series,
             notes: day.notes,
             groups: day.groups,
-            readings,
             references,
         }
     }
@@ -54,7 +63,6 @@ impl ShownDay {
 mod tests {
     use super::*;
     use crate::calendar::Date;
-    use crate::lectionary::Reading;
 
     fn reading(kind: &str, reference: &str, alternative: bool, in_series: bool) -> NamedReading {
         NamedReading {

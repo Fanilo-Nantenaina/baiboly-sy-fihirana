@@ -247,7 +247,8 @@ fn trimmed(value: Value) -> Value {
 }
 
 fn open() -> App {
-    let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/web");
+    let usual = || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/web");
+    let folder = std::env::args_os().nth(1).map_or_else(usual, PathBuf::from);
     let list = fs::read_to_string(folder.join("parts.json")).expect("contenu importé");
     let list: serde_json::Map<String, Value> = serde_json::from_str(&list).expect("liste lisible");
     let read = |part: &Value| {
