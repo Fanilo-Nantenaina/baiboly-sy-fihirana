@@ -6,8 +6,10 @@ export const news: VersionNotes[] = [
     notes: [
       "Fihainoana ny solfa : piano sy orga no maneno izao, ary maka aina eo anelanelan’ny andian-teny ny feo",
       "Haingo : azo asiana naoty kely mameno ny feo tazonina ela, na esorina, ao amin’ny safidin’ny mpihaino",
+      "Fiaraha-mihira : hita mazava eo amin’ny anjaran’ny Fiangonana izay hiraina amin’izao fotoana izao",
       "Perikopa FLM : manana ny androny foana ny Alahady fahatsiarovana ny olo-masina, na Alahady aza ny 1 Novambra",
       "FFPM 117 : nampitovina amin’ny boky ny soratra",
+      "Fifantenana andininy : tsy very intsony ny andininy kitihina haingana, ary mikatona aloha foana izay voafidy vao miverina ny pejy",
       "Tranonkala : tsy misy fanisana ny fitsidihana intsony",
     ],
   },

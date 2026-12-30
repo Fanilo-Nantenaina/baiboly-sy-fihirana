@@ -6,8 +6,10 @@ export const news: VersionNotes[] = [
     notes: [
       "Écoute du solfa : un piano et un orgue jouent désormais, et les voix respirent entre les phrases",
       "Ornements : de petites notes animent les longues tenues ; elles se coupent dans les réglages de l’écoute",
+      "Parties de l’assemblée : le temps qui se chante se voit enfin sur la partition",
       "Lectures FLM : l’« Alahady fahatsiarovana ny olo-masina » garde toujours son jour, même quand le 1er novembre est un dimanche",
       "FFPM 117 : le texte suit exactement le livre",
+      "Choix d’un verset : un verset touché très vite reste choisi, et un retour rapide ferme le choix avant de quitter la page",
       "Site : les visites ne sont plus comptées",
     ],
   },

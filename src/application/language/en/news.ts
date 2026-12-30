@@ -6,8 +6,10 @@ export const news: VersionNotes[] = [
     notes: [
       "Listening to the sol-fa: a piano and an organ now play, and the voices breathe between phrases",
       "Ornaments: small notes fill the long held notes; they can be turned off in the listening options",
+      "Parts of the congregation: the beat being sung now shows on the score",
       "FLM readings: “Alahady fahatsiarovana ny olo-masina” always keeps its day, even when November 1st is a Sunday",
       "FFPM 117: the text follows the book exactly",
+      "Choosing a verse: a verse touched very quickly stays chosen, and a quick step back closes the choice before leaving the page",
       "Website: visits are no longer counted",
     ],
   },
