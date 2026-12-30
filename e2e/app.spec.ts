@@ -130,23 +130,15 @@ test("shows the service of the church one chose, even when its texts come late",
   expect(await (await openService(page)).innerText()).toBe(shown);
 });
 
-test("may only reach GitHub to count a visit", async ({ page }) => {
+test("reaches nothing but its own site", async ({ page }) => {
   await page.route(/github/, (route) => route.fulfill({ body: "1" }));
-  const reaches = (address: string) =>
-    page.evaluate(
-      (it) =>
-        fetch(it, { mode: "no-cors" }).then(
-          () => true,
-          () => false,
-        ),
-      address,
-    );
-  expect(await reaches("https://github.com/a")).toBe(true);
-  expect(await reaches("https://release-assets.githubusercontent.com/a")).toBe(true);
-  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
-    "content",
-    /connect-src 'self' https:\/\/github\.com https:\/\/\*\.githubusercontent\.com;/,
+  const reached = await page.evaluate(() =>
+    fetch("https://github.com/a", { mode: "no-cors" }).then(
+      () => true,
+      () => false,
+    ),
   );
+  expect(reached).toBe(false);
 });
 
 test("starts with the smallest text on a phone, and leaves a computer as it was", async ({

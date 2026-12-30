@@ -1,21 +1,13 @@
 /** Construit l’app web du commit déjà envoyé sur GitHub, et la met en ligne. */
 import { execFileSync } from "node:child_process";
-import {
-  copyFileSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { VISITS } from "../../src/domain/visits.ts";
 import { check } from "../checked.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const RELEASE = VISITS.tag;
+const RELEASE = "web";
 const WORKFLOW = "site.yml";
 const NOTES =
   "Le site de l’app web, tel que GitHub Pages le sert. L’app Android est dans la dernière version publiée.";
@@ -102,12 +94,6 @@ try {
   const former = assets().filter((name) => DATED.test(name));
   for (const name of former.sort().slice(0, -KEPT))
     show("gh", "release", "delete-asset", RELEASE, name, "--yes");
-  /* Jamais remplacé : GitHub remettrait son compte à zéro. */
-  if (!assets().includes(VISITS.file)) {
-    const visits = join(outgoing, VISITS.file);
-    writeFileSync(visits, "1");
-    show("gh", "release", "upload", RELEASE, visits);
-  }
 } finally {
   rmSync(outgoing, { recursive: true, force: true });
 }

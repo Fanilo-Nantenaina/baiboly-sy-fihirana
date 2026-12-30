@@ -120,10 +120,6 @@ const browser: Partial<Record<NoticeId, Notice>> = {
         title: "Ce qui vient d’Internet",
         text: "L’app et les textes viennent de github.io. Comme tout site, il voit votre adresse IP et les fichiers demandés. Une fois tous les textes arrivés, seules les nouvelles versions sont encore téléchargées.",
       },
-      {
-        title: "Le compte des visites",
-        text: "Une fois par jour, l’app demande un petit fichier à github.com, et le nombre de demandes compte les visites. github.com voit votre adresse IP, mais aucun nom, aucune marque ni aucune page lue ne l’accompagne.",
-      },
       app.privacy.parts[2],
       {
         title: "L’effacement",

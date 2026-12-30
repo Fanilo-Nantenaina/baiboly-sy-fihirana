@@ -120,10 +120,6 @@ const browser: Partial<Record<NoticeId, Notice>> = {
         title: "What comes from the internet",
         text: "The app and the texts come from github.io. Like any website, it sees your IP address and the files requested. Once all the texts have arrived, only new versions are downloaded.",
       },
-      {
-        title: "Counting visits",
-        text: "Once a day, the app asks github.com for a small file, and the number of requests counts the visits. github.com sees your IP address, but no name, no mark and no page read goes with it.",
-      },
       app.privacy.parts[2],
       {
         title: "Deletion",

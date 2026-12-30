@@ -7,7 +7,6 @@ import type { Notice, Request } from "../shared/protocol";
 import { SHELL_CACHE, THRIFTY_KEY, type Site } from "../shared/site";
 import { follow, say, showProgress } from "./progress";
 import { keepSite, renew } from "./keeping";
-import { countVisit } from "./visit";
 import { readKept, words } from "./words";
 
 declare const SITE: Site;
@@ -167,7 +166,6 @@ const kept = Boolean(navigator.serviceWorker?.controller);
 (kept ? openKept().catch(openReceived) : openReceived()).then(
   async () => {
     await firstTexts;
-    countVisit().catch(console.warn);
     await keepSite(root);
   },
   (error: unknown) => {
