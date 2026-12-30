@@ -2,29 +2,14 @@ import type { DayReadings, Entry, NamedReading } from "./types";
 
 export const needsSeries = ({ groups }: DayReadings) => groups.length > 1;
 
-/** Sans série choisie, seulement les lectures qui n’en dépendent pas. */
-export function knownReadings(day: DayReadings, seriesKnown: boolean): NamedReading[] {
-  const all = seriesKnown || !needsSeries(day);
-  return day.readings.filter(({ in_series }) => all || !in_series);
-}
-
 /** Lectures du jour ; celles entre lesquelles on choisit restent ensemble. */
 export function readingChoices(readings: NamedReading[]): NamedReading[][] {
   const choices: NamedReading[][] = [];
   for (const reading of readings) {
-    const last = choices.at(-1);
-    if (reading.alternative && last?.[0].alternative && last[0].kind === reading.kind)
-      last.push(reading);
+    if (reading.joined) choices.at(-1)?.push(reading);
     else choices.push([reading]);
   }
   return choices;
-}
-
-/** Une ligne par texte lu ; plusieurs références quand l’une d’elles est à choisir. */
-export function dayReferences(readings: NamedReading[]): string[][] {
-  const lines = readingChoices(readings).map((texts) => texts.map(({ reference }) => reference));
-  const key = (line: string[]) => line.join();
-  return lines.filter((line, at) => lines.findIndex((other) => key(other) === key(line)) === at);
 }
 
 /** Chants que l’Église associe aux lectures du jour, chacun une fois. */

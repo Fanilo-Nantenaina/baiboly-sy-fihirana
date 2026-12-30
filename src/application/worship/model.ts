@@ -1,3 +1,4 @@
+import { isRecord } from "../../domain/shape";
 import type { HymnChoices } from "../../domain/worship";
 import type { Occasion } from "../../domain/types";
 
@@ -13,6 +14,11 @@ export interface Preparation {
 
 /** Une préparation par culte, désigné par sa date puis son Église. */
 export type Preparations = Record<string, Preparation>;
+
+export const WORSHIP_KEY = "baiboly.worship";
+
+export const arePreparations = (stored: unknown) =>
+  isRecord(stored) && Object.values(stored).every((one) => isRecord(one) && isRecord(one.hymns));
 
 const KEPT = 12;
 

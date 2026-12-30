@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 import { LANGUAGE_KEY, languageOf, type Language } from "../../domain/language";
+import { isText } from "../../domain/shape";
 import { readStored, writeIfPossible } from "../../infrastructure/storage";
 import { CATALOGS, type Words } from "./catalogs";
 
-let current = languageOf(readStored(LANGUAGE_KEY));
+let current = languageOf(readStored(LANGUAGE_KEY, isText));
 const listeners = new Set<() => void>();
 
 const follow = (listener: () => void) => {

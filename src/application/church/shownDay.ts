@@ -1,3 +1,4 @@
+import { isRecord, isText } from "../../domain/shape";
 import type { CalendarDate, Direction } from "../../domain/types";
 import { toInputDate } from "../calendar";
 
@@ -7,6 +8,16 @@ export interface ShownDay {
   direction: Direction;
   asked: string;
 }
+
+const isDate = (stored: unknown) =>
+  isRecord(stored) &&
+  [stored.year, stored.month, stored.day].every((part) => typeof part === "number");
+
+export const isShownDay = (stored: unknown) =>
+  isRecord(stored) &&
+  isDate(stored.from) &&
+  isText(stored.asked) &&
+  ["forward", "backward"].includes(String(stored.direction));
 
 export const shownFrom = (
   from: CalendarDate,

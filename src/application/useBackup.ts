@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { BackupInfo } from "../domain/types";
 import { api } from "../infrastructure/api";
 import { toInputDate, today } from "./calendar";
+import { readChoices, writeChoices } from "./choices";
 import { useWords } from "./language/store";
 import { useRestart } from "./restart";
 import { readSettings, writeSettings } from "./settings/storage";
@@ -35,15 +36,20 @@ export function useBackup(): Backup {
     cancel: () => setChosen(null),
     save: () =>
       run(async () => {
-        const info = { created: toInputDate(today()), settings: readSettings() };
+        const info = {
+          created: toInputDate(today()),
+          settings: readSettings(),
+          choices: readChoices(),
+        };
         if (await api.saveBackup(info)) return done.saved;
       }, words.notSaved),
     choose: () => run(async () => setChosen(await api.chooseBackup()), failures.backup),
     confirm: () =>
       run(async () => {
         setChosen(null);
-        const { settings } = await api.restoreBackup();
+        const { settings, choices } = await api.restoreBackup();
         writeSettings(settings);
+        writeChoices(choices);
         restart();
         return words.restored;
       }, words.notRestored),

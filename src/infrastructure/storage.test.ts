@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { isList, isRecord } from "../domain/shape";
 import { readStored, writeIfPossible, writeStored } from "./storage";
 
 const full = {
@@ -22,6 +23,12 @@ describe("storage", () => {
     vi.stubGlobal("localStorage", full);
     vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(() => writeIfPossible("baiboly.scroll", [])).not.toThrow();
-    expect(readStored("baiboly.scroll")).toBeNull();
+    expect(readStored("baiboly.scroll", isList)).toBeNull();
+  });
+
+  it("leaves aside what another version wrote differently", () => {
+    vi.stubGlobal("localStorage", { getItem: () => '{"ask":120}' });
+    expect(readStored("baiboly.scroll", isList)).toBeNull();
+    expect(readStored("baiboly.scroll", isRecord)).toEqual({ ask: 120 });
   });
 });

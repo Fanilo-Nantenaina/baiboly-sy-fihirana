@@ -3,7 +3,6 @@ import { useState } from "react";
 import { fromInputDate } from "../../application/calendar";
 import { useHymnThemes, useLiturgy, useSunday } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
-import { useSeries } from "../../application/church/useSeries";
 import type { Location } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
 import { useAnchors } from "../../application/useAnchors";
@@ -11,7 +10,7 @@ import { useSelection } from "../../application/useSelection";
 import { worshipKey } from "../../application/worship/model";
 import { usePreparation } from "../../application/worship/usePreparation";
 import { asksOccasion, saidSections } from "../../domain/liturgy";
-import { knownReadings, readingChoices } from "../../domain/sunday";
+import { readingChoices } from "../../domain/sunday";
 import type { LiturgySlot } from "../../domain/types";
 import {
   fill,
@@ -46,7 +45,6 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
   const { query } = location;
   const { go, up } = useNavigation();
   const { profile } = useChurch();
-  const series = useSeries();
   const { preparation, prepare } = usePreparation(worshipKey(date, profile.id));
   const { service: chosen, occasion, hymns, texts = {} } = preparation;
   const selection = useSelection(date);
@@ -59,7 +57,7 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
   const services = useLiturgy();
   const all = services.data ?? [];
   const sunday = day.data;
-  const readings = sunday ? knownReadings(sunday, series !== null) : [];
+  const readings = sunday?.readings ?? [];
   const liturgy = all[chosen] ?? all[0];
   const sections = liturgy ? ordered(liturgy.sections) : plainOrder(readings, hymns, words);
   const said = saidSections(sections, occasion);

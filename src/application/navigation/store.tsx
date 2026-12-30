@@ -14,6 +14,7 @@ import {
   HOME,
   INITIAL,
   isDetour,
+  isLocation,
   isRoot,
   move,
   parentOf,
@@ -24,10 +25,10 @@ import {
   type Sequence,
   type Tab,
 } from "./model";
+import { Overlays } from "./overlays";
 import { readSession, resumed, writeSession } from "./session";
 
 interface Navigation {
-  state: NavigationState;
   go: (to: Location) => void;
   /** Remplace la page courante : balayage entre chapitres ou chants. */
   replace: (to: Location) => void;
@@ -45,7 +46,12 @@ interface HistoryEntry {
   previous?: Location;
 }
 
+/** Séparés : se déplacer ne redessine que ce qui dépend du lieu. */
 const NavigationContext = createContext<Navigation | null>(null);
+const StateContext = createContext<NavigationState | null>(null);
+
+/** Le lieu ouvert dans l’onglet de la page. */
+export const PlaceContext = createContext<Location>(HOME);
 
 interface NavigationProviderProps {
   /** Onglet montré à l’ouverture, selon celui où l’on était. */
@@ -63,7 +69,7 @@ const visited = (to: Location): Location =>
 export function NavigationProvider({ start, children }: NavigationProviderProps) {
   const [state, setState] = useState(() => resume(start));
   const latest = useRef(state);
-  const guards = useRef<(() => void)[]>([]);
+  const [overlays] = useState(() => new Overlays());
 
   const commit = useCallback((to: Location, previous?: Location) => {
     latest.current = move(latest.current, to, previous);
@@ -78,12 +84,11 @@ export function NavigationProvider({ start, children }: NavigationProviderProps)
     history[enter]({ location: latest.current.current } satisfies HistoryEntry, "");
     const onPop = (event: PopStateEvent) => {
       const entry = event.state as HistoryEntry | null;
-      const close = guards.current.at(-1);
-      if (close) {
+      if (overlays.closeLast()) {
         const { current: location, previous } = latest.current;
         history.pushState({ location, previous } satisfies HistoryEntry, "");
-        close();
-      } else if (entry) crossfade(() => commit(entry.location, entry.previous));
+      } else if (isLocation(entry?.location))
+        crossfade(() => commit(entry.location, entry.previous));
     };
     const onLeave = () => document.hidden && writeSession(latest.current);
     addEventListener("popstate", onPop);
@@ -92,12 +97,13 @@ export function NavigationProvider({ start, children }: NavigationProviderProps)
       removeEventListener("popstate", onPop);
       document.removeEventListener("visibilitychange", onLeave);
     };
-  }, [commit]);
+  }, [commit, overlays]);
 
   const navigation = useMemo<Navigation>(() => {
     const travel = (to: Location) => {
       const previous = latest.current.current;
       if (sameLocation(previous, to)) return;
+      overlays.closeAll();
       history.pushState({ location: to, previous } satisfies HistoryEntry, "");
       crossfade(() => commit(to, previous));
     };
@@ -108,7 +114,6 @@ export function NavigationProvider({ start, children }: NavigationProviderProps)
       commit(to, previous);
     };
     return {
-      state,
       go,
       replace,
       show: (tab) => travel(tabTarget(latest.current, tab)),
@@ -124,16 +129,15 @@ export function NavigationProvider({ start, children }: NavigationProviderProps)
         setState(latest.current);
         writeSession(latest.current);
       },
-      guard: (close) => {
-        guards.current.push(close);
-        return () => {
-          guards.current = guards.current.filter((other) => other !== close);
-        };
-      },
+      guard: (close) => overlays.add(close),
     };
-  }, [state, commit]);
+  }, [commit, overlays]);
 
-  return <NavigationContext.Provider value={navigation}>{children}</NavigationContext.Provider>;
+  return (
+    <NavigationContext.Provider value={navigation}>
+      <StateContext.Provider value={state}>{children}</StateContext.Provider>
+    </NavigationContext.Provider>
+  );
 }
 
 export function useNavigation(): Navigation {
@@ -142,9 +146,13 @@ export function useNavigation(): Navigation {
   return navigation;
 }
 
-export function useTabLocation(tab: Tab): Location {
-  return useNavigation().state.byTab[tab] ?? { tab };
+export function useNavigationState(): NavigationState {
+  const state = useContext(StateContext);
+  if (!state) throw new Error("NavigationProvider missing");
+  return state;
 }
+
+export const usePlace = (): Location => useContext(PlaceContext);
 
 export function useBackGuard(active: boolean, close: () => void) {
   const { guard } = useNavigation();

@@ -2,7 +2,7 @@ import { planOutline } from "../../application/language/plan";
 import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import { useBooks } from "../../application/content/texts";
-import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { useNavigation, usePlace } from "../../application/navigation/store";
 import { usePlan } from "../../application/plan/store";
 import { useShelf } from "../../application/shelf/store";
 import { useKept } from "../../application/useKept";
@@ -26,7 +26,7 @@ const RECENT = 4;
 export function BiblePage() {
   const words = useWords();
   const { bible } = words;
-  const location = useTabLocation("bible");
+  const location = usePlace();
   const { go } = useNavigation();
   const { data: books = [], error } = useBooks();
   const { favorites, history } = useShelf();

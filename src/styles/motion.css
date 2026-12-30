@@ -57,8 +57,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     transition: none !important;
+    animation: none !important;
     scroll-behavior: auto !important;
   }
 }

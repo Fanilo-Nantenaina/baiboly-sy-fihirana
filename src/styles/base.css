@@ -95,9 +95,9 @@ textarea {
 
 .screen__back {
   flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  margin-inline-start: -4px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin-inline-start: -6px;
   padding: 0;
   background: var(--surface);
 }

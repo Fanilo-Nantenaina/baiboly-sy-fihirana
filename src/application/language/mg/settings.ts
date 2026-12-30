@@ -101,6 +101,8 @@ export const settings = {
     note: "Ny angonao rehetra sy ny fikirana, ao anaty rakitra iray azonao tehirizina na afindra amin’ny fitaovana hafa.",
     save: "Tehirizina ny angonao",
     notSaved: "Tsy voatahiry ny angona.",
+    saveFirst: "Tehirizina aloha ny angonao ankehitriny",
+    lost: "Simba ny rakitra nitahiry ny angonao, ka nanomboka tamin’ny banga ny app. Raha manana tahiry ianao, dia azo averina ao amin’ny Fikirana.",
     restore: "Averina ny tahiry",
     restored: "Tafaverina ny tahiry",
     notRestored: "Tsy tafaverina ny tahiry. Tsy niova ny angonao.",

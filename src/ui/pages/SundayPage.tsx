@@ -1,12 +1,17 @@
 import { useWords } from "../../application/language/store";
 import { useEffect, useState } from "react";
 import { fromInputDate, plusDays, toInputDate } from "../../application/calendar";
-import { shownFrom, stillShown, type ShownDay } from "../../application/church/shownDay";
+import {
+  isShownDay,
+  shownFrom,
+  stillShown,
+  type ShownDay,
+} from "../../application/church/shownDay";
 import { useSunday } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
 import { useSeries } from "../../application/church/useSeries";
 import { hymnEntries } from "../../application/content/texts";
-import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { useNavigation, usePlace } from "../../application/navigation/store";
 import { useSettings } from "../../application/settings/store";
 import { placeOf } from "../../application/shelf/collections";
 import { useShelf } from "../../application/shelf/store";
@@ -31,9 +36,9 @@ export function SundayPage() {
   const { go, up, replace } = useNavigation();
   const { createCollection } = useShelf();
   const { profile } = useChurch();
-  const location = useTabLocation("sunday");
+  const location = usePlace();
   const day = useToday();
-  const [kept, keep] = useKept<ShownDay | null>("sunday", null);
+  const [kept, keep] = useKept<ShownDay | null>("sunday", null, isShownDay);
   const shown = stillShown(kept, day);
   const [picking, setPicking] = useState(false);
   const asked = location.date;

@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { loadRite } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
 import type { MenuEntry } from "../../application/navigation/model";
-import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { useNavigation, usePlace } from "../../application/navigation/store";
 import { AboutPage } from "./AboutPage";
 import { AnnotationsPage } from "./AnnotationsPage";
 import { BookletPage } from "./BookletPage";
@@ -31,7 +31,7 @@ const PAGES: Record<MenuEntry, () => ReactElement> = {
 };
 
 export function MenuPage() {
-  const location = useTabLocation("menu");
+  const location = usePlace();
   const { up } = useNavigation();
   const { rites = [] } = useChurch().profile;
   const { query, page = "settings", collection } = location;

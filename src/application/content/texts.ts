@@ -3,9 +3,9 @@ import { api } from "../../infrastructure/api";
 import { useAllArrived } from "../useArrivals";
 import { useAsync } from "../useAsync";
 
-export const useBooks = () => useAsync(api.books, []);
+export const useBooks = () => useAsync(() => api.books(), []);
 
-export const useHymnals = () => useAsync(api.hymnals, []);
+export const useHymnals = () => useAsync(() => api.hymnals(), []);
 
 export const useHymnIndex = (hymnal: string) => useAsync(() => api.hymnIndex(hymnal), [hymnal]);
 

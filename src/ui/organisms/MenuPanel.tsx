@@ -17,7 +17,14 @@ export function MenuPanel({ open, onClose }: MenuPanelProps) {
   const panel = useRef<HTMLDivElement>(null);
   useBackGuard(open, onClose);
   useEffect(() => {
-    if (open) panel.current?.focus({ preventScroll: true });
+    if (!open) return;
+    const opener = document.activeElement;
+    panel.current?.focus({ preventScroll: true });
+    return () => {
+      const { activeElement: held } = document;
+      const isInside = held === document.body || panel.current?.contains(held);
+      if (isInside && opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
   }, [open]);
   return (
     <div className="menu" data-open={open} inert={!open}>

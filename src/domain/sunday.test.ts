@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dayEntries, dayPosition, dayReferences, knownReadings, readingChoices } from "./sunday";
-import type { DayReadings, NamedReading } from "./types";
+import { dayEntries, dayPosition, readingChoices } from "./sunday";
+import type { NamedReading } from "./types";
 
 const READINGS: NamedReading[] = [
   { kind: "Testamenta Taloha", reference: "Jer. 33.14-18", hymns: [] },
@@ -36,35 +36,10 @@ describe("sunday", () => {
   });
 
   it("keeps together the texts one chooses from", () => {
-    const gospel = (reference: string): NamedReading => ({
-      kind: "Filazantsara",
-      reference,
-      hymns: [],
-      alternative: true,
-    });
+    const gospel: NamedReading = { kind: "Filazantsara", reference: "Lio. 2:33-40", hymns: [] };
+    const other = { ...gospel, reference: "Lio. 2:25-32", joined: true };
     const sermon = { kind: "Toriteny", reference: "Lio. 1:68-75", hymns: [] };
-    const readings = [READINGS[1], gospel("Lio. 2:33-40"), gospel("Lio. 2:25-32"), sermon];
-    expect(readingChoices(readings).map((texts) => texts.length)).toEqual([1, 2, 1]);
-    expect(dayReferences([...readings, { ...sermon, kind: "Filazantsara" }])).toEqual([
-      ["Rom. 13.11-14"],
-      ["Lio. 2:33-40", "Lio. 2:25-32"],
-      ["Lio. 1:68-75"],
-    ]);
-  });
-
-  it("keeps back what depends on an unknown series", () => {
-    const [first, ...others] = READINGS;
-    const day: DayReadings = {
-      celebration: { date: { year: 2026, month: 12, day: 27 }, name: "", liturgical_year: 2027 },
-      theme: null,
-      cycle: null,
-      series: 1,
-      readings: [{ ...first, in_series: true }, ...others],
-      notes: [],
-      groups: [[1], [2]],
-    };
-    expect(knownReadings(day, false)).toHaveLength(2);
-    expect(knownReadings(day, true)).toHaveLength(3);
-    expect(knownReadings({ ...day, groups: [] }, false)).toHaveLength(3);
+    const choices = readingChoices([READINGS[1], gospel, other, sermon]);
+    expect(choices.map((texts) => texts.length)).toEqual([1, 2, 1]);
   });
 });

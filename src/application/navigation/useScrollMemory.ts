@@ -1,17 +1,15 @@
-import { createContext, useContext, useLayoutEffect, type RefObject } from "react";
-import type { Tab } from "./model";
+import { useLayoutEffect, type RefObject } from "react";
 import { rememberScroll, scrollAt } from "./scroll";
+import { usePlace } from "./store";
 
 /** Le contenu arrive après la page : on l’attend ce temps-là pour retrouver sa place. */
 const PATIENCE_MS = 4000;
 /** Sans changement pendant ce temps, la page est complète. */
 const CALM_MS = 350;
 
-export const TabScope = createContext<Tab>("ask");
-
 /** Rend à la page la place où on l’a laissée, même après une fermeture de l’app. */
 export function useScrollMemory(page: RefObject<HTMLElement | null>, name: string) {
-  const key = `${useContext(TabScope)} ${name}`;
+  const key = `${usePlace().tab} ${name}`;
   useLayoutEffect(() => {
     const element = page.current;
     if (!element) return;

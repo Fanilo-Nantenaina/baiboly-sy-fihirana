@@ -40,9 +40,9 @@
 
 .search-bar .button {
   flex: none;
-  min-width: 42px;
-  min-height: 42px;
-  margin: 4px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin: 1px;
   padding: 0;
 }
 
@@ -175,7 +175,7 @@
 
 .segmented button {
   position: relative;
-  min-height: 42px;
+  min-height: var(--tap);
   padding: 0 4px;
   border: 0;
   border-radius: 999px;
@@ -299,7 +299,7 @@
   position: relative;
   flex: none;
   min-width: var(--tap);
-  min-height: 42px;
+  min-height: var(--tap);
   padding: 0 16px;
   border: 0;
   border-radius: 999px;

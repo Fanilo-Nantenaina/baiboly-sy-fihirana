@@ -1,7 +1,6 @@
 import { useWords } from "../../application/language/store";
 import { useNextSunday } from "../../application/church/useNextSunday";
 import { useNavigation } from "../../application/navigation/store";
-import { dayReferences } from "../../domain/sunday";
 import { Rosette } from "../art/Rosette";
 import { Icon } from "../atoms/Icon";
 import { ReferenceLine } from "../atoms/ReferenceLine";
@@ -12,7 +11,7 @@ export function NextSundayCard() {
   const { show } = useNavigation();
   const sunday = useNextSunday();
   if (!sunday) return null;
-  const { celebration, readings } = sunday;
+  const { celebration, references } = sunday;
   return (
     <button type="button" className="sunday-card" onClick={() => show("sunday")}>
       <Rosette />
@@ -20,9 +19,9 @@ export function NextSundayCard() {
       <span className="sunday-card__body">
         <strong>{celebration.name}</strong>
         <span className="sunday-card__date">{dates.day(celebration.date)}</span>
-        {readings.length > 0 && (
+        {references.length > 0 && (
           <span className="sunday-card__readings">
-            <ReferenceLine references={dayReferences(readings)} />
+            <ReferenceLine references={references} />
           </span>
         )}
       </span>

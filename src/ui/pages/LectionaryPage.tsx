@@ -6,7 +6,7 @@ import { useLectionaryYear, useLectionaryYears } from "../../application/church/
 import { useChurch } from "../../application/church/store";
 import { useNavigation } from "../../application/navigation/store";
 import { useKept } from "../../application/useKept";
-import { byMonth, dayReferences, hymnsOf } from "../../domain/sunday";
+import { byMonth, hymnsOf } from "../../domain/sunday";
 import type { DayReadings } from "../../domain/types";
 import { Heading } from "../atoms/Heading";
 import { ReferenceLine } from "../atoms/ReferenceLine";
@@ -20,7 +20,7 @@ function Outline({ day }: { day: DayReadings }) {
   return (
     <>
       {day.theme && <span className="lectionary__theme">{day.theme}</span>}
-      <ReferenceLine references={dayReferences(day.readings)} />
+      <ReferenceLine references={day.references} />
       {hymns.length > 0 && (
         <span className="lectionary__hymns">{sunday.hymns(hymns.join(", "))}</span>
       )}

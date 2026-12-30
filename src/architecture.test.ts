@@ -6,6 +6,12 @@ const SOURCES = import.meta.glob<string>(["./**/*.{ts,tsx}", "!./**/*.test.ts", 
   eager: true,
 });
 
+const STYLES = import.meta.glob<string>("./**/*.css", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
 /** Chaque couche, et celles qu’elle a le droit de connaître. */
 const LAYERS: Record<string, string[]> = {
   domain: ["domain"],
@@ -24,6 +30,14 @@ const PIECES = ["art", "atoms", "molecules", "organisms", "templates", "pages"];
 
 const LONGEST = 400;
 
+/** Ce qui vient d’ailleurs que de ces dossiers, et les seuls endroits qui s’en servent. */
+const OUTSIDE: [RegExp, RegExp][] = [
+  [/^#platform\//, /^(infrastructure|application)\//],
+  [/^@tauri-apps\//, /^infrastructure\/platform\/tauri\//],
+  [/^react(-dom)?(\/|$)/, /^(application|ui)\/|^(App|main)\./],
+  [/^@fontsource/, /^main\.tsx$/],
+];
+
 function resolve(file: string, target: string): string {
   const path = file.split("/").slice(0, -1);
   for (const step of target.split("/")) {
@@ -40,13 +54,17 @@ const layerOf = (path: string) =>
 
 const pieceOf = (path: string) => PIECES.indexOf(path.split("/")[1]);
 
-const files = Object.entries(SOURCES).map(([path, source]) => ({
-  path: path.slice(2),
-  source,
-  imports: [...source.matchAll(/(?:from|import)\s*\(?"(\.[^"]+)"/g)].map(([, target]) =>
-    resolve(path.slice(2), target),
-  ),
-}));
+const files = Object.entries(SOURCES).map(([path, source]) => {
+  const named = [...source.matchAll(/(?<!")\b(?:from|import)\s*\(?"([^"]+)"/g)].map(
+    ([, target]) => target,
+  );
+  return {
+    path: path.slice(2),
+    source,
+    imports: named.filter((to) => to.startsWith(".")).map((to) => resolve(path.slice(2), to)),
+    packages: named.filter((to) => !to.startsWith(".")),
+  };
+});
 
 const crossings = (isAllowed: (from: string, to: string) => boolean) =>
   files.flatMap(({ path, imports }) =>
@@ -63,6 +81,15 @@ describe("architecture", () => {
     expect(crossings(isAllowed)).toEqual([]);
   });
 
+  it("reaches packages only where they belong", () => {
+    const strays = files.flatMap(({ path, packages }) =>
+      packages
+        .filter((name) => !OUTSIDE.some(([known, place]) => known.test(name) && place.test(path)))
+        .map((name) => `${path} → ${name}`),
+    );
+    expect(strays).toEqual([]);
+  });
+
   it("builds pages from smaller pieces only", () => {
     const isAllowed = (from: string, to: string) =>
       layerOf(from) !== "ui" || layerOf(to) !== "ui" || pieceOf(to) <= pieceOf(from);
@@ -70,7 +97,11 @@ describe("architecture", () => {
   });
 
   it("keeps files short", () => {
-    const long = files.filter(({ source }) => source.split("\n").length > LONGEST);
+    const sheets = Object.entries(STYLES).map(([path, source]) => ({ path, source }));
+    expect(sheets.length).toBeGreaterThan(20);
+    const long = [...files, ...sheets].filter(
+      ({ source }) => source.trimEnd().split("\n").length > LONGEST,
+    );
     expect(long.map(({ path }) => path)).toEqual([]);
   });
 });

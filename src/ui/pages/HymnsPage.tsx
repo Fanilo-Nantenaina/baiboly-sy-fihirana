@@ -1,6 +1,6 @@
 import { useWords } from "../../application/language/store";
 import { useHymnals } from "../../application/content/texts";
-import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { useNavigation, usePlace } from "../../application/navigation/store";
 import { useShelf } from "../../application/shelf/store";
 import { useKept } from "../../application/useKept";
 import { hymnRefOf } from "../../domain/hymnEntry";
@@ -19,7 +19,7 @@ const RECENT = 5;
 
 export function HymnsPage() {
   const { tabs, hymns } = useWords();
-  const location = useTabLocation("hymns");
+  const location = usePlace();
   const { go } = useNavigation();
   const { favorites, history } = useShelf();
   const { data: hymnals = [], error } = useHymnals();

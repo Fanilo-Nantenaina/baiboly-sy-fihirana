@@ -2,7 +2,7 @@ import { Failure } from "../../../domain/failure";
 import type { BackupInfo } from "../../../domain/types";
 import { deliver } from "./files";
 
-/** Relue par l’app web seulement : celle d’Android garde ses données dans un autre format. */
+/** La même écriture que `fihirana-core::backup` : une sauvegarde passe d’un appareil à l’autre. */
 interface WebBackup extends BackupInfo {
   format: typeof FORMAT;
   kept: string;
@@ -12,6 +12,12 @@ const FORMAT = "baiboly-web";
 const TYPE = "application/octet-stream";
 
 let chosen: WebBackup | null = null;
+
+const infoOf = ({ created, settings, choices }: WebBackup): BackupInfo => ({
+  created,
+  settings,
+  choices,
+});
 
 export async function saveBackup(info: unknown, kept: () => Promise<string>): Promise<boolean> {
   const backup: WebBackup = { ...(info as BackupInfo), format: FORMAT, kept: await kept() };
@@ -46,14 +52,13 @@ export async function chooseBackup(): Promise<BackupInfo | null> {
   const file = await pickFile();
   if (!file) return null;
   chosen = await read(file);
-  const { created, settings } = chosen;
-  return { created, settings };
+  return infoOf(chosen);
 }
 
 export async function restoreBackup(replace: (kept: string) => Promise<unknown>) {
   if (!chosen) throw new Failure("backup", "aucune sauvegarde choisie");
-  const { created, settings, kept } = chosen;
-  await replace(kept);
+  const info = infoOf(chosen);
+  await replace(chosen.kept);
   chosen = null;
-  return { created, settings };
+  return info;
 }

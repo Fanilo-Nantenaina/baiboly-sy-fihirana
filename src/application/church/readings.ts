@@ -2,7 +2,6 @@ import type { Month } from "../../domain/dates";
 import type { CalendarDate } from "../../domain/types";
 import { api } from "../../infrastructure/api";
 import { toInputDate } from "../calendar";
-import { UNKNOWN_SERIES } from "../settings/model";
 import { useAsync } from "../useAsync";
 import { useToday } from "../useNow";
 import type { ShownDay } from "./shownDay";
@@ -11,7 +10,7 @@ import { useSeries } from "./useSeries";
 
 /** Le dimanche ou la fête le plus proche de `from`, dans la série choisie. */
 export function useSunday({ from, direction }: Pick<ShownDay, "from" | "direction">) {
-  const setting = useSeries() ?? UNKNOWN_SERIES;
+  const setting = useSeries();
   const { revision } = useChurch();
   return useAsync(
     () => api.sunday(from, direction, setting),

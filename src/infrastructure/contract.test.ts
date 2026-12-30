@@ -79,6 +79,12 @@ describe("commands", () => {
     }
   });
 
+  it("write the same backups", () => {
+    const [, rust] = /FORMAT: &str = "(.+)"/.exec(read("crates/fihirana-core/src/backup.rs"))!;
+    const [, page] = /FORMAT = "(.+)"/.exec(read("src/infrastructure/platform/web/backup.ts"))!;
+    expect(page).toBe(rust);
+  });
+
   it("fail with codes that both sides know", () => {
     const [, body] = read("crates/fihirana-core/src/failure.rs").split(/enum FailureCode \{|^\}/m);
     const codes = all(body, /^ {4}(\w+),/gm).map(([, name]) =>

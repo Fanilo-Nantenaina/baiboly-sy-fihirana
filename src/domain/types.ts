@@ -174,6 +174,7 @@ export interface Shelf {
 export interface BackupInfo {
   created: string;
   settings: string;
+  choices?: string;
 }
 
 export type Cycle = "series" | "dated" | "roman";
@@ -221,10 +222,8 @@ export interface NamedReading extends Reading {
   kind: string;
   /** Livre que cette Baiboly ne contient pas. */
   absent?: boolean;
-  /** Lue seulement dans la série choisie. */
-  in_series?: boolean;
-  /** Une seule est faite parmi celles de même nature qui le portent. */
-  alternative?: boolean;
+  /** Au choix avec celle qui la précède. */
+  joined?: boolean;
 }
 
 export interface Celebration {
@@ -250,7 +249,10 @@ export interface DayReadings {
   theme: string | null;
   cycle: CycleYear | null;
   series: number;
+  /** Sans série choisie, seulement les lectures qui n’en dépendent pas. */
   readings: NamedReading[];
+  /** Une ligne par texte lu ; plusieurs références quand l’une d’elles est à choisir. */
+  references: string[][];
   notes: string[];
   /** Vide si l’Église n’a pas de séries. */
   groups: number[][];
@@ -263,7 +265,6 @@ export interface Sunday extends DayReadings {
 
 export interface DayOutline {
   celebration: Celebration;
-  /** Une ligne par texte lu ; plusieurs références quand l’une d’elles est à choisir. */
   readings: string[][];
 }
 

@@ -155,7 +155,7 @@
 }
 
 .editable-row .button {
-  min-width: 42px;
+  min-width: var(--tap);
   padding: 0;
 }
 
@@ -170,7 +170,7 @@
 
 .section-strip .button {
   flex: none;
-  min-height: 42px;
+  min-height: var(--tap);
   padding-inline: 16px;
   font-size: 0.84rem;
 }

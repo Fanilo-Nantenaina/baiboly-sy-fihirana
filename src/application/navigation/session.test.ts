@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HOME, move, opened, tabTarget, type Location } from "./model";
-import { resumed, sessionOf } from "./session";
+import { openable, resumed, sessionOf, type Session } from "./session";
 
 const service: Location = { tab: "sunday", service: "2026-12-27" };
 const hymn: Location = { tab: "hymns", query: "ffpm 452" };
@@ -28,6 +28,12 @@ describe("session", () => {
   it("lets go of a service once its day is over", () => {
     const reopened = resumed(session, later(20, "2026-12-28"), home);
     expect(tabTarget(reopened, "sunday")).toEqual({ tab: "sunday" });
+  });
+
+  it("forgets a page that this version cannot open", () => {
+    const places = { hymns: hymn, menu: { tab: "menu", page: "radio" }, bible: { tab: "ask" } };
+    const { tab, at } = session;
+    expect(openable({ tab, at, places } as unknown as Session).places).toEqual({ hymns: hymn });
   });
 
   it("does not aim at a verse again", () => {

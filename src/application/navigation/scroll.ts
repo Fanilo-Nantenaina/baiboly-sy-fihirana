@@ -1,10 +1,16 @@
+import { isList, isText } from "../../domain/shape";
 import { readStored, writeIfPossible } from "../../infrastructure/storage";
 
 const STORAGE_KEY = "baiboly.scroll";
 const KEPT = 80;
 const SAVE_AFTER_MS = 400;
 
-const positions = new Map<string, number>(readStored<[string, number][]>(STORAGE_KEY) ?? []);
+const isPlace = (place: unknown) =>
+  isList(place) && isText(place[0]) && typeof place[1] === "number";
+
+const positions = new Map<string, number>(
+  readStored(STORAGE_KEY, (kept) => isList(kept) && kept.every(isPlace)),
+);
 let saving: ReturnType<typeof setTimeout> | undefined;
 
 function save() {

@@ -1,10 +1,10 @@
-import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { useNavigation, usePlace } from "../../application/navigation/store";
 import { SearchBar } from "../molecules/SearchBar";
 import { HomePage } from "./HomePage";
 import { ReaderPage } from "./ReaderPage";
 
 export function AskPage() {
-  const location = useTabLocation("ask");
+  const location = usePlace();
   const { open } = useNavigation();
   const { query } = location;
   if (query !== undefined) {

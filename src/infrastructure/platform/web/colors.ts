@@ -1,9 +1,10 @@
 /** Safari 15 ne sait pas mélanger deux couleurs : les mélanges de `tokens.css` sont calculés ici. */
 
 const MIX = /color-mix\(in srgb,\s*(.+?)\s+([\d.]+)%,\s*(.+)\)$/;
-const MIXED = [
+export const MIXED = [
   "--tint-soft",
   "--tint-warm",
+  "--tint-script",
   "--bg-clear",
   "--switch-off",
   "--accent-veil",

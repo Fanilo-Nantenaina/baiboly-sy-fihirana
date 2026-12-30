@@ -1,4 +1,5 @@
-import { invoke } from "#platform/invoke";
+import { invoke as call } from "#platform/invoke";
+import { failureAsking } from "../domain/failure";
 import type {
   AnnotatedVerse,
   BackupInfo,
@@ -33,6 +34,22 @@ import type {
   VerseId,
 } from "../domain/types";
 
+const invoke = <T>(command: string, args?: Record<string, unknown>): Promise<T> =>
+  call<T>(command, args).catch((error: unknown) =>
+    Promise.reject(failureAsking(error, command, args)),
+  );
+
+/** Les livres et les chants ne changent pas tant que l’app est ouverte : on ne les demande qu’une fois. */
+function once<T>(load: (name: string) => Promise<T>): (name?: string) => Promise<T> {
+  const known = new Map<string, Promise<T>>();
+  return (name = "") => {
+    const asked = known.get(name) ?? load(name);
+    known.set(name, asked);
+    asked.catch(() => known.delete(name));
+    return asked;
+  };
+}
+
 export const api = {
   profiles: () => invoke<Profile[]>("profiles"),
   chooseProfile: (id: string) => invoke<Profile>("choose_profile", { id }),
@@ -55,10 +72,10 @@ export const api = {
     invoke<DayReadings[]>("lectionary_year", { year, setting }),
   prayers: (church: string) => invoke<PrayerGroup[]>("prayers", { church }),
   quotePrayer: (church: string, id: string) => invoke<string>("quote_prayer", { church, id }),
-  books: () => invoke<Book[]>("books"),
-  hymnals: () => invoke<Hymnal[]>("hymnals"),
-  hymnIndex: (hymnal: string) => invoke<HymnSummary[]>("hymn_index", { hymnal }),
-  sunday: (from: CalendarDate, direction: Direction, setting: SeriesSetting) =>
+  books: once(() => invoke<Book[]>("books")),
+  hymnals: once(() => invoke<Hymnal[]>("hymnals")),
+  hymnIndex: once((hymnal) => invoke<HymnSummary[]>("hymn_index", { hymnal })),
+  sunday: (from: CalendarDate, direction: Direction, setting: SeriesSetting | null) =>
     invoke<Sunday>("sunday", { from, direction, setting }),
   month: (year: number, month: number, setting: SeriesSetting | null) =>
     invoke<DayOutline[]>("month", { year, month, setting }),
@@ -90,6 +107,8 @@ export const api = {
   restoreBackup: () => invoke<BackupInfo>("restore_backup"),
   /** Ce qui a arrêté le moteur la dernière fois ; dit une seule fois. */
   lastCrash: () => invoke<string | null>("last_crash"),
+  /** Les données illisibles ont été mises de côté ; dit une seule fois. */
+  belongingsLost: () => invoke<boolean | null>("belongings_lost"),
   publishAgenda: (from: CalendarDate, setting: SeriesSetting | null) =>
     invoke<void>("publish_agenda", { from, setting }),
 };

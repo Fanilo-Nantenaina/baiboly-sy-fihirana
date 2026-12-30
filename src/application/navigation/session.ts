@@ -1,5 +1,6 @@
+import { isRecord } from "../../domain/shape";
 import { readStored, writeIfPossible } from "../../infrastructure/storage";
-import { opened, type Location, type NavigationState, type Tab } from "./model";
+import { isLocation, opened, TABS, type Location, type NavigationState, type Tab } from "./model";
 
 const STORAGE_KEY = "baiboly.session";
 /** Le téléphone ferme volontiers une app en veille : revenir pendant l’office n’est pas repartir. */
@@ -46,7 +47,27 @@ export function resumed(
   return opened(start(tab), kept);
 }
 
-export const readSession = () => readStored<Session>(STORAGE_KEY);
+const isSession = (stored: unknown) =>
+  isRecord(stored) &&
+  isRecord(stored.places) &&
+  typeof stored.at === "number" &&
+  TABS.some((tab) => tab === stored.tab);
+
+/** Une page que cette version ne connaît plus est oubliée ; les autres gardent leur place. */
+export function openable({ places, ...session }: Session): Session {
+  const known = Object.entries(places).filter(
+    ([tab, place]) => isLocation(place) && place.tab === tab,
+  );
+  return { ...session, places: Object.fromEntries(known) };
+}
+
+export function readSession(): Session | null {
+  const stored = readStored<Session>(STORAGE_KEY, isSession);
+  return stored && openable(stored);
+}
+
+/** L’app ne s’est pas affichée là où elle reprenait : elle repartira de l’accueil. */
+export const forgetSession = () => writeIfPossible(STORAGE_KEY, null);
 
 export const writeSession = (state: NavigationState) =>
   writeIfPossible(STORAGE_KEY, sessionOf(state, Date.now()));

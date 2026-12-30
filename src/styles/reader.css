@@ -111,7 +111,7 @@
 
 .selection-bar .button {
   flex: none;
-  min-width: 46px;
+  min-width: var(--tap);
   min-height: 54px;
   padding: 0;
   color: inherit;

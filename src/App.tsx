@@ -1,12 +1,18 @@
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { AnnotationsProvider } from "./application/annotations/store";
 import { restoreChrome } from "./application/appearance/chrome";
 import { enter } from "./application/appearance/entrance";
 import { ChurchProvider, useChurch } from "./application/church/store";
-import { isReading, type Tab } from "./application/navigation/model";
-import { NavigationProvider, useNavigation } from "./application/navigation/store";
+import { isReading, isRoot, type Location, type Tab } from "./application/navigation/model";
+import { forgetSession } from "./application/navigation/session";
+import {
+  NavigationProvider,
+  PlaceContext,
+  useNavigation,
+  useNavigationState,
+} from "./application/navigation/store";
 import { openingTab } from "./application/navigation/tabs";
-import { TabScope } from "./application/navigation/useScrollMemory";
+import { useArrivalFocus } from "./application/navigation/useArrivalFocus";
 import { useVisited } from "./application/navigation/useVisited";
 import { PlanProvider } from "./application/plan/store";
 import { HAS_ARRIVALS } from "./application/platform";
@@ -41,8 +47,27 @@ const PAGES: Record<Tab, () => ReactElement> = {
   menu: () => <MenuPage />,
 };
 
+const ROOTS = Object.fromEntries(Object.keys(PAGES).map((tab) => [tab, { tab }])) as Record<
+  Tab,
+  Location
+>;
+
+/** Une page ne se redessine que si son propre lieu change, pas à chaque pas fait ailleurs. */
+const TabPage = memo(function TabPage({ place }: { place: Location }) {
+  const { replace } = useNavigation();
+  const { tab } = place;
+  return (
+    <PlaceContext.Provider value={place}>
+      <Boundary place={place} onLeave={isRoot(place) ? undefined : () => replace({ tab })}>
+        {PAGES[tab]()}
+      </Boundary>
+    </PlaceContext.Provider>
+  );
+});
+
 function Shell() {
-  const { state, show, forget } = useNavigation();
+  const { show, forget } = useNavigation();
+  const state = useNavigationState();
   const { profile } = useChurch();
   const church = useRef(profile.id);
   const { settings } = useSettings();
@@ -52,6 +77,7 @@ function Shell() {
   const visited = useVisited(state.current, profile.id);
   useAwake(settings.reading.keepAwake && (isReading(state.current) || tab === "liturgy"));
   useOutside();
+  useArrivalFocus(state.current);
   useDestination();
   useEffect(() => {
     enter().finally(() => setOpened(true));
@@ -69,10 +95,8 @@ function Shell() {
     <div className="app">
       {!opened && <Overture />}
       {visited.map(({ tab: page, church }) => (
-        <div key={`${page} ${church}`} className="app__page" hidden={page !== tab}>
-          <TabScope value={page}>
-            <Boundary>{PAGES[page]()}</Boundary>
-          </TabScope>
+        <div key={`${page} ${church}`} className="app__page" hidden={page !== tab} inert={unfolded}>
+          <TabPage place={state.byTab[page] ?? ROOTS[page]} />
         </div>
       ))}
       {HAS_ARRIVALS && <ArrivalNotice />}
@@ -104,7 +128,11 @@ function Navigation({ children }: { children: ReactNode }) {
 /** Autour de tout le reste : même l’ouverture peut échouer. */
 function Failures({ children }: { children: ReactNode }) {
   useFailures();
-  return <Boundary>{children}</Boundary>;
+  const startOver = () => {
+    forgetSession();
+    location.reload();
+  };
+  return <Boundary onLeave={startOver}>{children}</Boundary>;
 }
 
 export function App() {

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { startPages, type StartPage, type Told } from "../../domain/start";
+import { isRecord, isText } from "../../domain/shape";
 import { readStored, writeIfPossible } from "../../infrastructure/storage";
 import { APP_VERSION } from "../../infrastructure/updates";
 import { useWords } from "../language/store";
 import { HOME, sameLocation } from "../navigation/model";
-import { useNavigation } from "../navigation/store";
+import { useNavigationState } from "../navigation/store";
 import { DEFAULT_SETTINGS } from "../settings/model";
 import { useSettings } from "../settings/store";
 import { useUpdates } from "../updates/store";
@@ -14,8 +15,8 @@ const KEY = "baiboly.start";
 const FORMER_VERSION = "baiboly.kept.version";
 
 const toldHere = (church: string): Told =>
-  readStored<Told>(KEY) ?? {
-    version: readStored<string>(FORMER_VERSION) ?? undefined,
+  readStored<Told>(KEY, isRecord) ?? {
+    version: readStored<string>(FORMER_VERSION, isText) ?? undefined,
     church: church !== DEFAULT_SETTINGS.profile,
   };
 
@@ -24,7 +25,7 @@ const isTyping = () => document.activeElement instanceof HTMLInputElement;
 /** Ce que l’app dit en s’ouvrant : l’Église à choisir, les nouveautés, la mise à jour à faire. */
 export function useStart(ready: boolean) {
   const { settings } = useSettings();
-  const { state } = useNavigation();
+  const { current: place } = useNavigationState();
   const { news } = useWords();
   const update = useUpdates().release?.version;
   const [told, setTold] = useState(() => toldHere(settings.profile));
@@ -38,7 +39,7 @@ export function useStart(ready: boolean) {
     setSettled(true);
     const next = startPages(told, news[0].version, update);
     /* Trouvée plus tard, une mise à jour n’interrompt personne : l’accueil l’annonce aussi. */
-    const interrupts = settled && !open && (!sameLocation(state.current, HOME) || isTyping());
+    const interrupts = settled && !open && (!sameLocation(place, HOME) || isTyping());
     if (next.length === 0 || interrupts) return;
     if (!open) show(0);
     say({ pages: next, since: told.version });

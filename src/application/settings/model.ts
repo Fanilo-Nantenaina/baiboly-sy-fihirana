@@ -63,8 +63,6 @@ export const DEFAULT_SETTINGS: Settings = {
   series: null,
 };
 
-export const UNKNOWN_SERIES: SeriesSetting = { liturgical_year: 0, series: 1 };
-
 export const TEXT_LIMITS = {
   scale: { min: 0.8, max: 2.2, step: 0.05 },
   lineHeight: { min: 1.3, max: 2.2, step: 0.05 },

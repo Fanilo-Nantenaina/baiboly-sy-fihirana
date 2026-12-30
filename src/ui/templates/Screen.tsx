@@ -61,7 +61,9 @@ export function Screen({
       hidden={covered}
     >
       {bare ? (
-        <h1 className="visually-hidden">{title}</h1>
+        <h1 className="visually-hidden" tabIndex={-1}>
+          {title}
+        </h1>
       ) : (
         <header className="screen__bar">
           {onBack && (
@@ -76,7 +78,9 @@ export function Screen({
           )}
           <div className={headline ? "visually-hidden" : "screen__heading"}>
             {flourish && !onBack && <span className="flourish">{flourish}</span>}
-            <h1 className="screen__title">{title}</h1>
+            <h1 className="screen__title" tabIndex={-1}>
+              {title}
+            </h1>
           </div>
           {headline}
           {actions}

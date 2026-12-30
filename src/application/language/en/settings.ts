@@ -111,6 +111,8 @@ export const settings: Pick<
     note: "All your data and settings, in a single file to keep or to move to another device.",
     save: "Back up the data",
     notSaved: "The data was not backed up.",
+    saveFirst: "Save my current data first",
+    lost: "The file holding your data is damaged, so the app started without it. If you have a backup, you can restore it in Settings.",
     restore: "Restore a backup",
     restored: "Backup restored",
     notRestored: "The backup was not restored. Your data has not changed.",

@@ -111,6 +111,8 @@ export const settings: Pick<
     note: "Toutes vos données et vos réglages, dans un seul fichier à garder ou à transférer vers un autre appareil.",
     save: "Sauvegarder les données",
     notSaved: "Les données ne sont pas sauvegardées.",
+    saveFirst: "Sauvegarder d’abord mes données actuelles",
+    lost: "Le fichier de vos données est abîmé : l’app est repartie sans elles. Si vous avez une sauvegarde, elle se restaure dans les Réglages.",
     restore: "Restaurer une sauvegarde",
     restored: "Sauvegarde restaurée",
     notRestored: "La sauvegarde n’est pas restaurée. Vos données n’ont pas changé.",

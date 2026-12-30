@@ -1,20 +1,26 @@
+import { isList, isRecord } from "../../domain/shape";
 import type { Entry } from "../../domain/types";
 import type { NoticeId } from "../about/notices";
 
-export type Tab = "ask" | "bible" | "hymns" | "sunday" | "liturgy" | "menu";
+export const TABS = ["ask", "bible", "hymns", "sunday", "liturgy", "menu"] as const;
 
-/** Page que le menu ouvre de partout. */
-export type MenuEntry =
-  | "lectionary"
-  | "prayers"
-  | "plan"
-  | "history"
-  | "favorites"
-  | "collections"
-  | "annotations"
-  | "settings"
-  | "update"
-  | "about";
+export type Tab = (typeof TABS)[number];
+
+/** Pages que le menu ouvre de partout. */
+export const MENU_ENTRIES = [
+  "lectionary",
+  "prayers",
+  "plan",
+  "history",
+  "favorites",
+  "collections",
+  "annotations",
+  "settings",
+  "update",
+  "about",
+] as const;
+
+export type MenuEntry = (typeof MENU_ENTRIES)[number];
 
 /** Suite d’entrées parcourue par balayage, par exemple les chants d’une liste. */
 export interface Sequence {
@@ -63,6 +69,20 @@ const PLACES: (keyof Place)[] = [
   "date",
   "service",
 ];
+
+const isMaybe = (value: unknown, kind: string) => value === undefined || typeof value === kind;
+
+/** Une page que cette version de l’app sait ouvrir. */
+export function isLocation(stored: unknown): stored is Location {
+  if (!isRecord(stored)) return false;
+  const { tab, page, query, service, date, sequence } = stored;
+  return (
+    TABS.some((known) => known === tab) &&
+    (page === undefined || MENU_ENTRIES.some((known) => known === page)) &&
+    [query, service, date].every((text) => isMaybe(text, "string")) &&
+    (sequence === undefined || (isRecord(sequence) && isList(sequence.entries)))
+  );
+}
 
 export interface NavigationState {
   current: Location;

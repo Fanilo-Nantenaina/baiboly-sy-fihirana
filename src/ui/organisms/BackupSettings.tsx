@@ -24,6 +24,9 @@ export function BackupSettings() {
       </ul>
       <Sheet title={words.restore} open={chosen !== null} onClose={cancel}>
         <p>{words.warning(created ? dates.date(created) : undefined)}</p>
+        <Button variant="chip" className="button--wide" disabled={busy} onClick={save}>
+          {words.saveFirst}
+        </Button>
         <div className="button-row">
           <Button onClick={confirm}>{actions.restore}</Button>
           <Button variant="ghost" onClick={cancel}>

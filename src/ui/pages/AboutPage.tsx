@@ -2,7 +2,7 @@ import { useWords } from "../../application/language/store";
 import { useState } from "react";
 import type { NoticeId } from "../../application/about/notices";
 import { isShown, noticeOf } from "../../application/about/shownNotices";
-import { useNavigation, useTabLocation } from "../../application/navigation/store";
+import { useNavigation, usePlace } from "../../application/navigation/store";
 import { APP_VERSION } from "../../application/platform";
 import { Emblem } from "../art/Emblem";
 import { Scene } from "../art/Scene";
@@ -24,7 +24,7 @@ const NOTICE_ICONS: [NoticeId, IconName][] = [
 
 export function AboutPage() {
   const { pages, about, updates, notices, news } = useWords();
-  const { notice } = useTabLocation("menu");
+  const { notice } = usePlace();
   const { go, up } = useNavigation();
   const [telling, setTelling] = useState(false);
   if (notice) return <NoticePage notice={noticeOf(notice, notices)} onBack={up} />;
