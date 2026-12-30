@@ -1,34 +1,35 @@
 import { useWords } from "../../application/language/store";
 import { useState } from "react";
-import { hymnsOf, useHymnals } from "../../application/content/texts";
-import type { Entry } from "../../domain/types";
+import { useHymnals } from "../../application/content/texts";
 import { HymnalPicker } from "../molecules/HymnalPicker";
 import { Sheet } from "../molecules/Sheet";
 import { HymnPad } from "./HymnPad";
 
 interface HymnSheetProps {
   open: boolean;
-  /** Un chant, ou tous ceux du tableau dans l’ordre. */
-  onChoose: (hymns: Entry[]) => void;
+  /** Ce que fait l’appui sur le numéro écrit. */
+  action?: string;
+  /** Un chant, ou tous ceux du tableau dans l’ordre, en une seule saisie. */
+  onChoose: (input: string) => void;
   onClose: () => void;
 }
 
 /** Pavé numérique posé sur la page du culte. */
-export function HymnSheet({ open, onChoose, onClose }: HymnSheetProps) {
+export function HymnSheet({ open, action, onChoose, onClose }: HymnSheetProps) {
   const { hymns } = useWords();
   const hymnals = useHymnals().data ?? [];
   const [chosen, setChosen] = useState<string>();
   const hymnal = hymnals.find(({ id }) => id === chosen) ?? hymnals[0];
-  const choose = async (input: string) => {
+  const choose = (input: string) => {
     onClose();
-    onChoose(await hymnsOf(input));
+    onChoose(input);
   };
   return (
     <Sheet title={hymns.byNumber} open={open} onClose={onClose}>
       {hymnal && open && (
         <>
           <HymnalPicker hymnals={hymnals} value={hymnal.id} onChange={setChosen} />
-          <HymnPad hymnal={hymnal} action={hymns.place} onOpen={(input) => void choose(input)} />
+          <HymnPad hymnal={hymnal} action={action} onOpen={choose} />
         </>
       )}
     </Sheet>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { fromInputDate } from "../../application/calendar";
 import { useHymnThemes, useLiturgy, useSunday } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
+import { hymnsOf } from "../../application/content/texts";
 import type { Location } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
 import { useAnchors } from "../../application/useAnchors";
@@ -41,7 +42,7 @@ interface WorshipPageProps {
 
 /** Le culte d’un jour sur une seule page : liturgie, chants et lectures à leur place. */
 export function WorshipPage({ date, location }: WorshipPageProps) {
-  const { service: words, dates } = useWords();
+  const { service: words, hymns: hymnWords, dates } = useWords();
   const { query } = location;
   const { go, up } = useNavigation();
   const { profile } = useChurch();
@@ -65,6 +66,11 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
 
   const put = (slot: string, queries: string[]) =>
     prepare({ hymns: fill(slots, hymns, slot, queries) });
+  const type = async (slot: string, input: string) =>
+    put(
+      slot,
+      (await hymnsOf(input)).map(({ query }) => query),
+    );
   const clear = (slot: string) => {
     const { [slot]: _, ...others } = hymns;
     prepare({ hymns: others });
@@ -138,13 +144,8 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
         )}
         <HymnSheet
           open={typing !== null}
-          onChoose={(entries) =>
-            typing &&
-            put(
-              typing,
-              entries.map(({ query }) => query),
-            )
-          }
+          action={hymnWords.place}
+          onChoose={(input) => typing && void type(typing, input)}
           onClose={() => setTyping(null)}
         />
         <PeekSheet query={peeked} onOpen={read} onClose={() => setPeeked(null)} />

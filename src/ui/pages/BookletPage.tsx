@@ -10,10 +10,9 @@ import { useToday } from "../../application/useNow";
 import { asksOccasion, saidSections } from "../../domain/liturgy";
 import type { LiturgySlot, Occasion, ProposedHymn, Service } from "../../domain/types";
 import { isSung, ordered, themesAt } from "../../domain/worship";
-import { ContentCard } from "../atoms/ContentCard";
-import { ProposedHymns } from "../molecules/ProposedHymns";
 import { SectionStrip } from "../molecules/SectionStrip";
-import { HymnOffer } from "../organisms/HymnOffer";
+import { HymnChoice } from "../organisms/HymnChoice";
+import { HymnSheet } from "../organisms/HymnSheet";
 import { OccasionPicker } from "../organisms/OccasionPicker";
 import { OrderOfService } from "../organisms/OrderOfService";
 import { PeekSheet } from "../organisms/PeekSheet";
@@ -32,7 +31,7 @@ interface BookletPageProps {
 
 /** Une cérémonie telle que le livre la donne : liturgie du culte, enterrement. */
 export function BookletPage({ title, flourish, location, load, onBack }: BookletPageProps) {
-  const { hymns, service: words } = useWords();
+  const { service: words } = useWords();
   const { go } = useNavigation();
   const { liturgy: voices } = useChurch().profile;
   const services = useAsync(load, []);
@@ -41,6 +40,7 @@ export function BookletPage({ title, flourish, location, load, onBack }: Booklet
   const [chosen, setChosen] = useState(0);
   const [peeked, setPeeked] = useState<string | null>(null);
   const [hymn, setHymn] = useState<ProposedHymn | null>(null);
+  const [typing, setTyping] = useState(false);
   const { current, place, reach } = useAnchors();
   const { query } = location;
   const all = services.data ?? [];
@@ -50,14 +50,13 @@ export function BookletPage({ title, flourish, location, load, onBack }: Booklet
   const read = (query: string) => go({ ...location, query });
   const renderSlot = (slot: LiturgySlot) =>
     isSung(slot) && (
-      <ContentCard label={hymns.hymn}>
-        {slot.hymns && (
-          <div className="option-row">
-            <ProposedHymns hymns={slot.hymns} onSelect={setHymn} />
-          </div>
-        )}
-        <HymnOffer themes={themesAt(slot, themes)} onChoose={({ query }) => read(query)} />
-      </ContentCard>
+      <HymnChoice
+        proposed={slot.hymns}
+        themes={themesAt(slot, themes)}
+        onPropose={setHymn}
+        onChoose={({ query }) => read(query)}
+        onType={() => setTyping(true)}
+      />
     );
   return (
     <>
@@ -94,6 +93,7 @@ export function BookletPage({ title, flourish, location, load, onBack }: Booklet
             renderSlot={renderSlot}
           />
         )}
+        <HymnSheet open={typing} onChoose={read} onClose={() => setTyping(false)} />
         <PeekSheet query={peeked} onOpen={read} onClose={() => setPeeked(null)} />
         <ProposedHymnSheet hymn={hymn} onOpen={read} onClose={() => setHymn(null)} />
       </Screen>

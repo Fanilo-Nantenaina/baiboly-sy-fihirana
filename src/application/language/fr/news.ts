@@ -4,6 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.1",
     notes: [
+      "Culte et cérémonies : à chaque place de chant, « Numéro » ouvre n’importe quel cantique, et plus seulement ceux qui sont proposés",
       "Liturgie FLM : dans « Ry Tompon’ny harena ô », les notes qui mènent d’un vers au suivant s’entendent autant que le chant, et une note relie « an-tsitrapo » à « Atolotray »",
     ],
   },

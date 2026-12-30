@@ -113,6 +113,19 @@ test("always shows the sol-fa of what the FLM service sings", async ({ page }) =
   await expect(metronome).toBeChecked();
 });
 
+for (const church of ["FLM", "FJKM"])
+  test(`sings any hymn by its number during the ${church} service`, async ({ page }) => {
+    await settle(page, church);
+    const service = await openService(page);
+    await service.getByRole("button", { name: "Laharana", exact: true }).last().click();
+    const pad = page.getByRole("dialog");
+    for (const digit of ["3", "5", "7"])
+      await pad.getByRole("button", { name: digit, exact: true }).click();
+    await pad.locator(".hymn-pad__display").click();
+    await expect(pad).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: "357" })).toBeVisible();
+  });
+
 test("shows the service of the church one chose, even when its texts come late", async ({
   page,
   context,

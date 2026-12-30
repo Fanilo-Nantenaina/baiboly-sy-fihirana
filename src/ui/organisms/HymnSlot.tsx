@@ -4,10 +4,8 @@ import { useHymn } from "../../application/content/texts";
 import { stanzasOf } from "../../domain/proposedHymn";
 import type { HymnTheme, ProposedHymn } from "../../domain/types";
 import { Button } from "../atoms/Button";
-import { ContentCard } from "../atoms/ContentCard";
 import { Icon } from "../atoms/Icon";
-import { ProposedHymns } from "../molecules/ProposedHymns";
-import { HymnOffer } from "./HymnOffer";
+import { HymnChoice } from "./HymnChoice";
 import { HymnView } from "./HymnView";
 
 interface HymnSlotProps {
@@ -52,14 +50,12 @@ export function HymnSlot(props: HymnSlotProps) {
     );
   }
   return (
-    <ContentCard label={hymns.hymn}>
-      <div className="option-row">
-        <Button onClick={onType}>
-          <Icon name="add" /> {hymns.number}
-        </Button>
-        <ProposedHymns hymns={proposed} onSelect={({ number }) => onChoose(String(number))} />
-      </div>
-      <HymnOffer themes={themes} onChoose={({ query }) => onChoose(query)} />
-    </ContentCard>
+    <HymnChoice
+      proposed={proposed}
+      themes={themes}
+      onPropose={({ number }) => onChoose(String(number))}
+      onChoose={({ query }) => onChoose(query)}
+      onType={onType}
+    />
   );
 }

@@ -4,6 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.1",
     notes: [
+      "Litorjia sy fotoam-pivavahana hafa : isaky ny toerana misy hira, ny « Laharana » dia manokatra izay hira tiana, fa tsy ireo atolotra ihany",
       "Litorjia FLM : ao amin’ny « Ry Tompon’ny harena ô », mitovy hery amin’ny hira ny naoty mampitohy ny andalana, ary misy naoty mampitohy ny « an-tsitrapo » amin’ny « Atolotray »",
     ],
   },
