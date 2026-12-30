@@ -12,7 +12,7 @@ use fihirana_store::{
 };
 use published::SavedReadings;
 use std::sync::Mutex;
-use tauri::Manager;
+use tauri::{Manager, WebviewWindowBuilder};
 use updates::Updates;
 
 type Services = (Library, SqliteShelf, SqlitePlans, SqliteAnnotations);
@@ -34,6 +34,15 @@ fn open_services(app: &tauri::App) -> Result<Services, Box<dyn std::error::Error
     ))
 }
 
+/// Une fois les services prêts : l’interface les interroge dès qu’elle s’affiche.
+fn open_windows(app: &tauri::App) -> tauri::Result<()> {
+    let waiting = app.config().app.windows.iter().filter(|it| !it.create);
+    for window in waiting {
+        WebviewWindowBuilder::from_config(app, window)?.build()?;
+    }
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -49,6 +58,7 @@ pub fn run() {
                 app.path().app_cache_dir()?.join("updates"),
                 app.package_info().version.clone(),
             ));
+            open_windows(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -105,4 +115,16 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("échec du lancement de l’application");
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn no_window_opens_before_the_services() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let windows = config["app"]["windows"].as_array().unwrap();
+        assert!(!windows.is_empty());
+        assert!(windows.iter().all(|window| window["create"] == false));
+    }
 }

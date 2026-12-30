@@ -10,7 +10,7 @@
     "beforeBuildCommand": "pnpm build"
   },
   "app": {
-    "windows": [{ "title": "Baiboly sy Fihirana", "width": 420, "height": 860 }],
+    "windows": [{ "create": false, "title": "Baiboly sy Fihirana", "width": 420, "height": 860 }],
     "security": {
       "csp": {
         "default-src": "'self'",
