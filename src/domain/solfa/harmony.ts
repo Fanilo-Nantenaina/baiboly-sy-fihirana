@@ -59,11 +59,16 @@ export function swayOf(heights: number[]): (height: number) => Sway | undefined 
   if (!triad) return () => undefined;
   const { root, third } = triad;
   const sixth = FIFTH + third - 2;
+  /* Deux voix à l’octave ne montent pas ensemble : la plus grave descend dans l’accord, et revient avec l’autre. */
+  const isDoubled = (height: number) =>
+    heights.some((other) => other > height && pitchOf(other - height) === 0);
   return (height) => {
     const degree = pitchOf(height - root);
     const base = height - degree;
-    if (degree === third) return { away: base + FOURTH, home: height, late: true };
-    if (degree === FIFTH) return { away: base + sixth, home: height, late: false };
+    if (degree === third)
+      return { away: base + (isDoubled(height) ? 0 : FOURTH), home: height, late: true };
+    if (degree === FIFTH)
+      return { away: base + (isDoubled(height) ? FOURTH : sixth), home: height, late: false };
     if (degree === MINOR_SEVENTH) return { away: base + sixth, home: base + FIFTH, late: false };
     return undefined;
   };

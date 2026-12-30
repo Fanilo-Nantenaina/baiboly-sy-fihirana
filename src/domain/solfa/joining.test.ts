@@ -147,6 +147,15 @@ describe("un passage lié au suivant", () => {
     expect(chordAt(end.notes, end.length - 1)).toEqual(TONIC);
   });
 
+  it("ne mène pas ensemble deux voix à l’octave dans la conclusion", () => {
+    const sway = swayOf([19, 7, 4, -12]);
+    expect(sway(19)).toEqual({ away: 21, home: 19, late: false });
+    expect(sway(7)).toEqual({ away: 5, home: 7, late: false });
+    const thirds = swayOf([16, 7, 4, -12]);
+    expect(thirds(16)).toEqual({ away: 17, home: 16, late: true });
+    expect(thirds(4)).toEqual({ away: 0, home: 4, late: true });
+  });
+
   it("résout le retard de la conclusion sur un temps", () => {
     const { notes } = concluded(waltz, turning);
     const alto = notes.filter(({ voice }) => voice === "A").map(({ start }) => start);

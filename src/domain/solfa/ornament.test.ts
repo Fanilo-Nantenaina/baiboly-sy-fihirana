@@ -35,17 +35,30 @@ const waiting = tuneOf("SATB", [
 ]);
 
 describe("les ornements des longues tenues", () => {
-  it("mènent à la suite par la dominante de la dominante, puis la dominante", () => {
-    const played = dress(waiting);
-    const pitches = (at: number) =>
-      new Set(
-        played.notes
-          .filter(({ start, length }) => start <= at && start + length > at)
-          .map(({ height }) => ((height % 12) + 12) % 12),
-      );
-    expect(pitches(2.5)).toEqual(new Set([9, 2, 0, 6]));
+  const pitchesOf = (played: Performance) => (at: number) =>
+    new Set(
+      played.notes
+        .filter(({ start, length }) => start <= at && start + length > at)
+        .map(({ height }) => ((height % 12) + 12) % 12),
+    );
+
+  it("mènent à la suite sans note que l’air ne chante pas", () => {
+    const pitches = pitchesOf(dress(waiting));
+    expect(pitches(2.5)).not.toContain(6);
     expect(pitches(3.75)).toEqual(new Set([7, 2, 11]));
     expect(pitches(4)).toEqual(new Set([0, 4, 7]));
+  });
+
+  it("passent par la dominante de la dominante quand l’air chante sa note tout près", () => {
+    const coloured = tuneOf("SATB", [
+      "r' - - - m' - - -",
+      "s - - - s - fi -",
+      "d - - - d - - -",
+      "d - - - d, - - -",
+    ]);
+    const pitches = pitchesOf(dress(coloured));
+    expect(pitches(2.5)).toEqual(new Set([9, 2, 0, 6]));
+    expect(pitches(3.75)).toEqual(new Set([7, 2, 11]));
   });
 
   it("gardent la mélodie et toutes les notes écrites", () => {

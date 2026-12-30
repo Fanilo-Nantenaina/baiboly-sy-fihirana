@@ -11,7 +11,7 @@ import {
   type Lines,
 } from "./lines";
 import type { SungNote } from "./performance";
-import { pitchOf } from "./pitch";
+import { isInScale, pitchOf } from "./pitch";
 import type { Voice } from "./score";
 
 /** Un accord de liaison : ce qu’il fait entendre par rapport à celui qu’il amène. */
@@ -33,6 +33,8 @@ export interface Wait {
   slots: Slot[];
   /** Le « do » de l’endroit. */
   tonic: number;
+  /** Les notes que l’air chante lui-même tout près, à l’octave près. */
+  sung: ReadonlySet<number>;
 }
 
 /** Un moment de l’attente : ce que la partition y écrit, et les voix qu’elle laisse libres. */
@@ -113,8 +115,8 @@ const RISING_BASS = 2.5;
 /** Un peu sous les voix qui chantent. */
 const LEVELS = [0.85];
 
-/** Les accords qui amènent celui-ci, dans ce ton. */
-function choicesFor(target: Chord, here: Chord | undefined, tonic: number): Choice[] {
+/** Les accords qui amènent celui-ci, dans ce ton ; hors du ton, seulement avec des notes que l’air chante déjà. */
+function choicesFor(target: Chord, here: Chord | undefined, { tonic, sung }: Wait): Choice[] {
   const { root } = target;
   const degree = pitchOf(root - tonic);
   const on = (steps: number, role: Role, tones: readonly number[]): Choice => ({
@@ -124,7 +126,12 @@ function choicesFor(target: Chord, here: Chord | undefined, tonic: number): Choi
   });
   const choices: Choice[] = here ? [{ ...here, role: "stay" }] : [];
   const isMajor = target.tones[1] === MAJOR[1];
-  if (isMajor && [0, 5, 7].includes(degree)) choices.push(on(7, "dominant", DOMINANT_SEVENTH));
+  const belongs = ({ root: own, tones }: Chord) =>
+    tones.every((tone) => isInScale(own + tone, tonic) || sung.has(pitchOf(own + tone)));
+  /* Sans sa dominante, la dominante s’amène par le deuxième degré, et le quatrième par le premier. */
+  const plain = on(7, "dominant", degree === 7 ? MINOR_SEVENTH : MAJOR);
+  if (isMajor && [0, 5, 7].includes(degree))
+    choices.push([on(7, "dominant", DOMINANT_SEVENTH), plain].find(belongs) ?? plain);
   if (isMajor && degree === 0)
     choices.push(
       on(2, "beyond", DOMINANT_SEVENTH),
@@ -134,14 +141,16 @@ function choicesFor(target: Chord, here: Chord | undefined, tonic: number): Choi
     );
   /* L’accord déjà là ne s’amène pas lui-même. */
   return choices.filter(
-    ({ role, root: own, tones }) =>
-      role === "stay" || own !== here?.root || tones[1] !== here.tones[1],
+    (choice) =>
+      choice.role === "stay" ||
+      (belongs(choice) && (choice.root !== here?.root || choice.tones[1] !== here.tones[1])),
   );
 }
 
 /** La basse descend de la dominante à la tierce par la septième. */
-function leaning(height: number, next: number, { role, root }: Choice): number {
-  const isLeaning = role === "dominant" && pitchOf(height - root) === 0 && height - next === 3;
+function leaning(height: number, next: number, { role, root, tones }: Choice): number {
+  const isLeaning =
+    role === "dominant" && tones.length > 3 && pitchOf(height - root) === 0 && height - next === 3;
   return isLeaning ? height - 2 : height;
 }
 
@@ -285,7 +294,8 @@ function pathOf(passage: Passage, choices: Choice[]): Path | undefined {
 }
 
 /** Pendant l’attente, les voix du dessous vont vers l’accord suivant ; rien, si aucun chemin ne vaut mieux que tenir. */
-export function linkOver(lines: Lines, { slots, tonic }: Wait): Lines | undefined {
+export function linkOver(lines: Lines, wait: Wait): Lines | undefined {
+  const { slots, tonic } = wait;
   const voices = [...lines.keys()];
   const own = [...lines.values()];
   const [first, last] = [slots[0], slots[slots.length - 1]];
@@ -317,7 +327,7 @@ export function linkOver(lines: Lines, { slots, tonic }: Wait): Lines | undefine
   const bass = own[own.length - 1].filter(({ added }) => !added);
   const floor = Math.min(...bass.map(({ height }) => height)) - BELOW;
   const passage = { moments, before, after, here, tonic, floor };
-  const path = pathOf(passage, choicesFor(target, here, tonic));
+  const path = pathOf(passage, choicesFor(target, here, wait));
   if (!path || path.chords.every(({ role }) => role === "stay")) return undefined;
   if (slots.length === 1 && path.chords[0].role !== "dominant") return undefined;
   const linked: Lines = new Map(lines);

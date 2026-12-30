@@ -4,6 +4,7 @@ import { isAccented, placesOf, strengthOf, type Place as Beat } from "./metronom
 import { pacesOf } from "./pace";
 import { passThrough, type Place } from "./passing";
 import { shiftsOf, stepAt, type Performance, type Step } from "./performance";
+import { pitchOf } from "./pitch";
 import type { Tune } from "./score";
 
 /** En secondes : un accord de liaison plus court bouscule, un temps plus long en porte deux. */
@@ -14,6 +15,8 @@ const LEAST_UNIT = 0.2;
 const MOST_SLOTS = 3;
 /** Le poids de la seconde moitié d’un temps : moindre que celui de tout temps. */
 const OFFBEAT = 0.25;
+/** En temps : une note étrangère au ton ne s’ajoute que si l’air la chante aussi près. */
+const NEAR = 4;
 
 /** Les moments où la basse tient une note déjà posée, d’affilée. */
 function waitsOf(
@@ -91,8 +94,14 @@ export function ornamented(tune: Tune, performance: Performance): Performance {
   const second = pacesOf(tune)[0] / 60;
   const shifts = shiftsOf(tune);
   const metre = placesOf(tune);
-  for (const { slots, beat } of waitsOf(lines, steps, second, metre))
-    if (slots.length) lines = linkOver(lines, { slots, tonic: shifts[beat] }) ?? lines;
+  for (const { slots, beat } of waitsOf(lines, steps, second, metre)) {
+    if (!slots.length) continue;
+    const reach = NEAR * stepAt(performance, slots[0].from).length;
+    const [from, to] = [slots[0].from - reach, slots[slots.length - 1].to + reach];
+    const near = notes.filter(({ start, length }) => start < to && start + length > from);
+    const sung = new Set(near.map(({ height }) => pitchOf(height)));
+    lines = linkOver(lines, { slots, tonic: shifts[beat], sung }) ?? lines;
+  }
   const placeAt = (at: number): Place => {
     const { beat, length, at: from } = stepAt(performance, at);
     const half = length / 2;

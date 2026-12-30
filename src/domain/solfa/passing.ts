@@ -1,8 +1,8 @@
 import { rubs } from "./chords";
 import { crosses, isFalseRelation, isParallel } from "./leading";
-import { cutAt, endsAt, isBefore, isSame, isUnder, noteAt, type Lines } from "./lines";
+import { cutAt, endsAt, isBefore, isSame, noteAt, type Lines } from "./lines";
 import type { SungNote } from "./performance";
-import { pitchOf } from "./pitch";
+import { isInScale, pitchOf } from "./pitch";
 import type { Voice } from "./score";
 
 /** Où l’on est : la durée d’un temps, celle d’une note de passage, et le « do ». */
@@ -14,8 +14,6 @@ export interface Place {
   accent?: number;
 }
 
-const SCALE = [0, 2, 4, 5, 7, 9, 11];
-const OCTAVE = 12;
 /** Une note plus courte ne porte pas d’ornement. */
 const LEAST_BEATS = 2;
 const THIRD = 4;
@@ -28,8 +26,6 @@ const TOGETHER = [3, 4, 8, 9];
 /** Juste avant un instant : ce qui sonnait encore. */
 const BEFORE = 1e-3;
 
-const isInScale = (height: number, tonic: number) => SCALE.includes(pitchOf(height - tonic));
-
 /** Les marches qui mènent d’une note à la suivante ; une note qui se répète touche sa voisine du dessous. */
 function wayOf(from: number, to: number, isBass: boolean, tonic: number): number[] {
   const size = Math.abs(to - from);
@@ -41,7 +37,7 @@ function wayOf(from: number, to: number, isBass: boolean, tonic: number): number
   return between.filter((it) => isInScale(it, tonic)).slice(size > THIRD ? -STEPS_OF_BASS : -1);
 }
 
-/** Une note de passage ne frotte ni la mélodie ni ses voisines ; loin sous elles, la basse peut le faire. */
+/** Une note de passage ne frotte ni la mélodie ni ses voisines, à quelque distance que ce soit. */
 function fits(lines: Lines, voice: Voice, height: number, at: number, tonic: number): boolean {
   const voices = [...lines.keys()];
   const own = voices.indexOf(voice);
@@ -51,9 +47,7 @@ function fits(lines: Lines, voice: Voice, height: number, at: number, tonic: num
     if (!note) return true;
     if (rank < own ? note.height <= height : note.height >= height) return false;
     if (note.added && !TOGETHER.includes(pitchOf(Math.abs(note.height - height)))) return false;
-    if (isFalseRelation(note.height, height, tonic)) return false;
-    const isFar = isUnder(other) && own === voices.length - 1 && note.height - height > OCTAVE;
-    return isFar || !rubs(note.height, height);
+    return !isFalseRelation(note.height, height, tonic) && !rubs(note.height, height);
   });
 }
 

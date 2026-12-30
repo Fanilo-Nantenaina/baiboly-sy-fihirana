@@ -28,3 +28,8 @@ export const LOWER_VOICES_DROP = -OCTAVE;
 
 /** Le rang d’une note dans l’octave. */
 export const pitchOf = (height: number) => ((height % OCTAVE) + OCTAVE) % OCTAVE;
+
+const SCALE = [0, 2, 4, 5, 7, 9, 11];
+
+/** Une note de la gamme de ce « do ». */
+export const isInScale = (height: number, tonic: number) => SCALE.includes(pitchOf(height - tonic));
