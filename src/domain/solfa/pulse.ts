@@ -2,7 +2,7 @@
 import { heightOf } from "./pitch";
 
 export type Token =
-  | { kind: "note"; name: string; octave: number; tied: boolean }
+  | { kind: "note"; name: string; octave: number; tied: boolean; joined: boolean }
   | { kind: "hold"; tied: boolean }
   | { kind: "split"; text: "." | ","; tied: boolean }
   /** L’ancien nom de la note, au passage d’une tonalité à l’autre : il se lit, il ne se chante pas. */
@@ -12,6 +12,8 @@ export type Token =
 export interface Share {
   sound: { name: string; octave: number } | "hold" | "rest";
   length: number;
+  /** La liaison la joint à la note d’avant : elle ne porte pas de syllabe. */
+  joined?: boolean;
 }
 
 /** « t,m, » : le « t » est grave lui aussi, sans quoi la voix tomberait de deux octaves. */
@@ -30,6 +32,7 @@ export function tokensOf(pulse: string): Token[] {
   const tokens: Token[] = [];
   const even = isEven(pulse.replace(ASIDES, ""));
   let tied = false;
+  let opened = false;
   let rest = pulse;
   const take = (length: number) => {
     const taken = rest.slice(0, length);
@@ -56,13 +59,16 @@ export function tokensOf(pulse: string): Token[] {
       let octave = take(HIGH.exec(rest)?.[0].length ?? 0).length;
       if (rest.startsWith("2")) octave = -take(1).length * 2;
       else if (lowers(name)) octave = -take(1).length;
-      tokens.push({ kind: "note", name, octave, tied });
+      tokens.push({ kind: "note", name, octave, tied, joined: tied && !opened });
+      opened = false;
       continue;
     }
     const sign = take(1);
-    if (sign === "<" || sign === ">") tied = sign === "<";
-    else if (sign === "-") tokens.push({ kind: "hold", tied });
-    else if (sign === "." || sign === ",") tokens.push({ kind: "split", text: sign, tied });
+    if (sign === "<" || sign === ">") opened = tied = sign === "<";
+    else if (sign === "-") {
+      tokens.push({ kind: "hold", tied });
+      opened = false;
+    } else if (sign === "." || sign === ",") tokens.push({ kind: "split", text: sign, tied });
   }
   return tokens;
 }
@@ -80,6 +86,7 @@ function sharesOf(sounds: Token[], length: number, empty: Share["sound"]): Share
   return sounds.map((token) => ({
     sound: token.kind === "note" ? { name: token.name, octave: token.octave } : "hold",
     length: length / sounds.length,
+    ...(token.kind === "note" && token.joined && { joined: true }),
   }));
 }
 
@@ -95,4 +102,14 @@ export function readPulse(pulse: string): Share[] {
       return sharesOf(quarter, length, isHeld ? "hold" : "rest");
     });
   });
+}
+
+/** La part du temps passée quand la voix y attaque une autre syllabe : la levée du vers suivant. */
+export function pickupWithin(pulse: string): number | undefined {
+  let passed = 0;
+  for (const { sound, length, joined } of readPulse(pulse)) {
+    if (passed > 0 && typeof sound === "object" && !joined) return passed;
+    passed += length;
+  }
+  return undefined;
 }

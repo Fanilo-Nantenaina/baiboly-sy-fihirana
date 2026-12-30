@@ -47,6 +47,11 @@
   line-height: 1;
 }
 
+/* Le temps porte aussi la levée du vers suivant : le signe est sur la note qui finit celui-ci. */
+.solfa-bar__above[data-early="true"] {
+  justify-content: flex-start;
+}
+
 .solfa-bar__above span {
   display: inline-flex;
   align-items: flex-end;

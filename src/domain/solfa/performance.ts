@@ -1,6 +1,7 @@
+import { sizesOf } from "./metre";
 import { pacesOf } from "./pace";
 import { heightOf, LOWER_VOICES_DROP, toneOf } from "./pitch";
-import { readPulse } from "./pulse";
+import { pickupWithin, readPulse } from "./pulse";
 import { isVoice, rowsOf, type Bar, type Group, type Trail, type Tune, type Voice } from "./score";
 
 /** Durées et places en temps, depuis le début de l’air, à l’allure de son début. */
@@ -52,8 +53,13 @@ interface Beat {
   parts: Part[];
   shift: number;
   length: number;
-  /** Ce que sa dernière note dure en plus. */
+  /** Ce qu’il dure en plus, et la part du temps où cela s’ajoute : avant la levée de la mélodie, sinon à la fin. */
   more: number;
+  held: number;
+  /** La fiche le laisse vide : la levée qui le suit se chante à sa place. */
+  spare: boolean;
+  /** Il ouvre une mesure que l’air n’écrit pas en entier. */
+  lifts: boolean;
   /** Ce que le chœur chante à partir d’ici à la place des `count` derniers temps du vers. */
   ending?: { beats: Beat[]; count: number; levels?: number[]; breath: number };
 }
@@ -99,6 +105,9 @@ function endingOf({ beats, ending }: Bar, shift: number, length: number): Beat["
       shift,
       length,
       more: 0,
+      held: 1,
+      spare: false,
+      lifts: false,
     })),
     count: beats.length - ending.from,
     levels: ending.force === undefined ? undefined : [ending.force],
@@ -109,6 +118,7 @@ function endingOf({ beats, ending }: Bar, shift: number, length: number): Beat["
 /** Les temps de l’air, dans l’ordre où ils sont écrits. */
 function beatsOf(tune: Tune): Beat[] {
   const paces = pacesOf(tune);
+  const sizes = sizesOf(tune);
   let shift = 0;
   return tune.groups.flatMap((group, index) =>
     group.bars.flatMap((bar) =>
@@ -116,11 +126,15 @@ function beatsOf(tune: Tune): Beat[] {
         const key = bar.keys?.find(([from]) => from === beat)?.[1];
         if (key) shift = shiftTo(key, tune.key);
         const length = paces[0] / paces[index];
+        const parts = partsOf(group, bar, beat);
         return {
           ending: bar.ending?.from === beat ? endingOf(bar, shift, length) : undefined,
-          parts: partsOf(group, bar, beat),
+          parts,
           shift,
           length,
+          held: pickupWithin(parts[0]?.pulse ?? "") ?? 1,
+          spare: beat >= bar.beats.length - (bar.rest ?? 0),
+          lifts: beat === 0 && bar.beats.length < sizes[index],
           more: Math.max(
             bar.signs?.some(([kind, at]) => kind === "fermata" && at === beat) ? FERMATA : 0,
             (bar.recited?.find(([at]) => at === beat)?.[1] ?? 1) - 1,
@@ -160,13 +174,15 @@ export function perform(tune: Tune, trail?: Trail, isAdorned = false): Performan
 
   const sing = (
     { line, voice, pulse }: Part,
-    { shift, length, more }: Beat,
+    { shift, length, more, held }: Beat,
     marks: Partial<SungNote> = {},
   ) => {
-    const shares = readPulse(pulse);
     let start = at;
-    shares.forEach(({ sound, length: part }, rank) => {
-      const lasting = (part + (rank === shares.length - 1 ? more : 0)) * length;
+    let passed = 0;
+    readPulse(pulse).forEach(({ sound, length: part }) => {
+      const holds = passed < held - ROUNDING && passed + part >= held - ROUNDING;
+      const lasting = (part + (holds ? more : 0)) * length;
+      passed += part;
       const last = lasts.get(line);
       if (sound === "hold") {
         if (last && Math.abs(last.start + last.length - start) < ROUNDING) last.length += lasting;
@@ -181,9 +197,15 @@ export function perform(tune: Tune, trail?: Trail, isAdorned = false): Performan
   };
 
   const perMillisecond = pacesOf(tune)[0] / 60_000;
-  for (const [from, to] of trail ?? [[0, written.length]])
+  const legs = trail ?? [[0, written.length]];
+  legs.forEach(([from, to], leg) => {
     for (let beat = from; beat < to;) {
       const own = written[beat];
+      const next = beat + 1 < to ? beat + 1 : legs[leg + 1]?.[0];
+      if (own.spare && next !== undefined && written[next]?.lifts) {
+        beat++;
+        continue;
+      }
       const ending = isAdorned && beat + (own.ending?.count ?? 0) <= to ? own.ending : undefined;
       const count = ending?.count ?? 1;
       (ending?.beats ?? [own]).forEach((it, rank) => {
@@ -195,6 +217,7 @@ export function perform(tune: Tune, trail?: Trail, isAdorned = false): Performan
       if (ending) at += ending.breath * perMillisecond;
       beat += count;
     }
+  });
   return { notes, steps, length: at };
 }
 

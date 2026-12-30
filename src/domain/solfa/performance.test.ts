@@ -85,13 +85,78 @@ describe("a tune", () => {
     ]);
     expect(perform(paused).length).toBe(3);
     expect(heard(paused, "S")).toEqual([
-      [0, 0, 0.5],
-      [2, 0.5, 1.5],
+      [0, 0, 1.5],
+      [2, 1.5, 0.5],
       [4, 2, 1],
     ]);
     expect(heard(paused, "B")).toEqual([
       [-12, 0, 2],
       [-17, 2, 1],
+    ]);
+  });
+
+  it("holds a pause at the end of its beat when the melody slurs through it", () => {
+    const slurred = tuneOf([
+      {
+        rows: "SA",
+        bars: [
+          bar(
+            [
+              ["<d.r>", "m"],
+              ["m.,f", "s"],
+            ],
+            { signs: [["fermata", 0]] },
+          ),
+        ],
+      },
+    ]);
+    expect(heard(slurred, "S")).toEqual([
+      [0, 0, 0.5],
+      [2, 0.5, 1.5],
+      [4, 2, 1],
+    ]);
+    expect(heard(slurred, "A")).toEqual([
+      [4, 0, 0.75],
+      [5, 0.75, 1.25],
+      [7, 2, 1],
+    ]);
+  });
+
+  it("lets the pickup of a repeat take the place of a beat the sheet leaves empty", () => {
+    const repeated = tuneOf([
+      {
+        rows: "SB",
+        bars: [
+          bar(
+            [
+              ["d", "-"],
+              ["d", "-"],
+            ],
+            { rest: 1 },
+          ),
+          { beats: ":", lines: [["m"], ["d"]] },
+          bar([
+            ["s", "s"],
+            ["d", "d"],
+          ]),
+        ],
+      },
+    ]);
+    expect(heard(repeated, "S")).toEqual([
+      [0, 0, 1],
+      [4, 1, 1],
+      [7, 2, 1],
+      [7, 3, 1],
+    ]);
+    expect(
+      heard(repeated, "S", [
+        [0, 2],
+        [3, 5],
+      ]),
+    ).toEqual([
+      [0, 0, 2],
+      [7, 2, 1],
+      [7, 3, 1],
     ]);
   });
 

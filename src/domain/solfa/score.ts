@@ -37,6 +37,8 @@ export interface Bar {
   double?: boolean;
   /** La mesure se finit dans le groupe suivant. */
   open?: boolean;
+  /** Ses derniers temps que la fiche laisse vides : la levée d’une reprise se chante à leur place. */
+  rest?: number;
   marks?: string[];
   /** Ce qui se lit à la fin : un renvoi, « Farany ». */
   ends?: string[];

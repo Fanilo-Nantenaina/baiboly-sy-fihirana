@@ -1,3 +1,4 @@
+import { pickupWithin } from "../../domain/solfa/pulse";
 import type { Bar, Hairpin, Sign } from "../../domain/solfa/score";
 import { HairpinMark } from "../atoms/HairpinMark";
 import { ScoreSign } from "../atoms/ScoreSign";
@@ -50,6 +51,7 @@ export function SolfaSigns({ bar, keyOf }: SolfaSignsProps) {
         <span
           key={beat}
           className="solfa-bar__above"
+          data-early={pickupWithin(bar.lines[0]?.[beat] ?? "") !== undefined}
           style={{ gridRow: SIGN_ROW, gridColumn: columnOf(beat) }}
         >
           {single
