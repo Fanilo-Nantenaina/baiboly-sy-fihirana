@@ -2,6 +2,16 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.11.0",
+    notes: [
+      "Perikopa : nahitsy ny fanondroana sivy diso, ka misokatra avokoa izao ny vakiteny rehetra",
+      "Fiverenana : ny takelaka na ny safidy misokatra no mikatona aloha, ary azo ialana foana ny pejy tsy nety niseho",
+      "Tahiry : rakitra iray ihany no ampiasaina amin’ny app sy amin’ny tranonkala, miaraka amin’ny safidinao rehetra, ary azo tehirizina aloha izay efa ao vao soloina",
+      "Fanavaozana : latsaky ny antsasaky ny teo aloha ny habeny rehefa alaina",
+      "Tranonkala : tsy misy very na misokatra amin’ny varavarankely roa aza, ary azo atao ny tsy mitahiry afa-tsy izay vakina",
+    ],
+  },
+  {
     version: "0.10.0",
     notes: [
       "Litorjia FLM : miaraka amin’ny solfa ny anjara hiraina rehetra, ka hita eo ambanin’ny naoty ny tonony",

@@ -2,6 +2,16 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.11.0",
+    notes: [
+      "Lectures : neuf références fausses sont corrigées, et toutes les lectures s’ouvrent",
+      "Retour : la feuille ou la sélection ouverte se ferme d’abord, et une page qui ne s’affiche pas se quitte toujours",
+      "Sauvegarde : un même fichier pour l’app et le site, avec tous vos choix ; ce qui est déjà là peut s’enregistrer avant d’être remplacé",
+      "Mises à jour : moins de la moitié du poids d’avant à télécharger",
+      "Site : rien ne se perd avec deux onglets ouverts, et l’on peut ne garder que ce que l’on lit",
+    ],
+  },
+  {
     version: "0.10.0",
     notes: [
       "Liturgie FLM : chaque partie chantée porte son solfa, les paroles sous les notes",

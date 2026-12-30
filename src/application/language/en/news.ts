@@ -2,6 +2,16 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.11.0",
+    notes: [
+      "Readings: nine wrong references are corrected, and every reading opens",
+      "Going back: the open sheet or selection closes first, and a page that fails to show can always be left",
+      "Backup: one file for both the app and the website, with all your choices; what is already there can be saved before it is replaced",
+      "Updates: less than half the former size to download",
+      "Website: nothing is lost with two tabs open, and you can keep only what you read",
+    ],
+  },
+  {
     version: "0.10.0",
     notes: [
       "FLM service: every sung part carries its tonic sol-fa, with the words under the notes",

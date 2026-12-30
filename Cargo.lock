@@ -109,7 +109,7 @@ dependencies = [
 
 [[package]]
 name = "baiboly-app"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "brotli",
  "brotli-decompressor",
@@ -820,21 +820,21 @@ dependencies = [
 
 [[package]]
 name = "fihirana-contract"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fihirana-core",
 ]
 
 [[package]]
 name = "fihirana-core"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "fihirana-import"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fihirana-core",
  "fihirana-library",
@@ -850,7 +850,7 @@ dependencies = [
 
 [[package]]
 name = "fihirana-library"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fihirana-core",
  "fihirana-store",
@@ -861,7 +861,7 @@ dependencies = [
 
 [[package]]
 name = "fihirana-parts"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fihirana-core",
  "ppmd-rust",
@@ -871,7 +871,7 @@ dependencies = [
 
 [[package]]
 name = "fihirana-sources"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fihirana-core",
  "regex-lite",
@@ -879,7 +879,7 @@ dependencies = [
 
 [[package]]
 name = "fihirana-store"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fihirana-contract",
  "fihirana-core",
@@ -890,7 +890,7 @@ dependencies = [
 
 [[package]]
 name = "fihirana-web"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fihirana-contract",
  "fihirana-core",
@@ -3284,7 +3284,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-device"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "base64 0.22.1",
  "rfd",

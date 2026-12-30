@@ -99,7 +99,6 @@ fn copy_rows(from: &Connection, to: &Connection, table: &str) -> rusqlite::Resul
 
 /// Une table que la sauvegarde ne connaît pas garde ses données actuelles.
 fn replace(from: &Connection, to: &Connection) -> rusqlite::Result<Vec<String>> {
-    to.pragma_update(None, "defer_foreign_keys", true)?;
     let saved = tables(from)?;
     let shared: Vec<String> = tables(to)?
         .into_iter()

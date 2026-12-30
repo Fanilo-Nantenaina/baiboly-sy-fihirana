@@ -50,7 +50,8 @@ test("never writes over what a later version kept", async ({ page }) => {
   await ask(page, "5");
   await heart(page).click();
   await expect(page.locator(".toast")).toBeVisible();
-  expect((await kept(page)).json).toBe(later);
+  /* La page cherche alors sa nouvelle version, et peut se recharger sous nos yeux. */
+  await expect(async () => expect((await kept(page)).json).toBe(later)).toPass();
 });
 
 test("opens without data that cannot be read, and says so", async ({ page }) => {
