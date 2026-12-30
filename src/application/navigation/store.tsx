@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -154,9 +155,10 @@ export function useNavigationState(): NavigationState {
 
 export const usePlace = (): Location => useContext(PlaceContext);
 
+/** Prête dès que la surcouche se voit : un « retour » aussitôt après quitterait la page. */
 export function useBackGuard(active: boolean, close: () => void) {
   const { guard } = useNavigation();
   const latest = useRef(close);
   latest.current = close;
-  useEffect(() => (active ? guard(() => latest.current()) : undefined), [active]);
+  useLayoutEffect(() => (active ? guard(() => latest.current()) : undefined), [active]);
 }
