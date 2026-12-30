@@ -2,6 +2,16 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.12.0",
+    notes: [
+      "Listening to the sol-fa: a piano and an organ now play, and the voices breathe between phrases",
+      "Ornaments: small notes fill the long held notes; they can be turned off in the listening options",
+      "FLM readings: “Alahady fahatsiarovana ny olo-masina” always keeps its day, even when November 1st is a Sunday",
+      "FFPM 117: the text follows the book exactly",
+      "Website: visits are no longer counted",
+    ],
+  },
+  {
     version: "0.11.0",
     notes: [
       "Readings: nine wrong references are corrected, and every reading opens",

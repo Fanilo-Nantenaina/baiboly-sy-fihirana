@@ -2,6 +2,16 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.12.0",
+    notes: [
+      "Écoute du solfa : un piano et un orgue jouent désormais, et les voix respirent entre les phrases",
+      "Ornements : de petites notes animent les longues tenues ; elles se coupent dans les réglages de l’écoute",
+      "Lectures FLM : l’« Alahady fahatsiarovana ny olo-masina » garde toujours son jour, même quand le 1er novembre est un dimanche",
+      "FFPM 117 : le texte suit exactement le livre",
+      "Site : les visites ne sont plus comptées",
+    ],
+  },
+  {
     version: "0.11.0",
     notes: [
       "Lectures : neuf références fausses sont corrigées, et toutes les lectures s’ouvrent",

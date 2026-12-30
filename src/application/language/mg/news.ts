@@ -2,6 +2,16 @@ import type { VersionNotes } from "../../../domain/release";
 
 export const news: VersionNotes[] = [
   {
+    version: "0.12.0",
+    notes: [
+      "Fihainoana ny solfa : piano sy orga no maneno izao, ary maka aina eo anelanelan’ny andian-teny ny feo",
+      "Haingo : azo asiana naoty kely mameno ny feo tazonina ela, na esorina, ao amin’ny safidin’ny mpihaino",
+      "Perikopa FLM : manana ny androny foana ny Alahady fahatsiarovana ny olo-masina, na Alahady aza ny 1 Novambra",
+      "FFPM 117 : nampitovina amin’ny boky ny soratra",
+      "Tranonkala : tsy misy fanisana ny fitsidihana intsony",
+    ],
+  },
+  {
     version: "0.11.0",
     notes: [
       "Perikopa : nahitsy ny fanondroana sivy diso, ka misokatra avokoa izao ny vakiteny rehetra",
