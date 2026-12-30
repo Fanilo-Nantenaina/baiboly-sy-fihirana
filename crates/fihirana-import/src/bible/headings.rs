@@ -30,7 +30,7 @@ impl Headings {
                 Some((place, title)) => {
                     headings.insert(place, title);
                 }
-                None => report.review("Baiboly : titre illisible", line, "ligne ignorée"),
+                None => report.fault("Baiboly : titre illisible", line, "ligne ignorée"),
             }
         }
         Self(headings)
@@ -49,7 +49,7 @@ impl Headings {
             }
         }
         for (book, chapter, verse) in self.0.into_keys() {
-            report.review(
+            report.fault(
                 "Baiboly : titre sans verset",
                 format!("{book} {chapter}:{verse}"),
                 "ignoré",

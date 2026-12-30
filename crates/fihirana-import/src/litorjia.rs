@@ -129,6 +129,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
             continue;
         }
         let Some(service) = services.last_mut() else {
+            report.fault("Litorjia : ligne illisible", "avant le premier culte", line);
             continue;
         };
         if let Some(title) = line.strip_prefix("==") {
@@ -151,7 +152,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
         } else if let Some(place) = line.strip_prefix('@') {
             match slot(place, section.steps.len()) {
                 Some(slot) => section.slots.push(slot),
-                None => report.review("Litorjia : place illisible", &loc, line),
+                None => report.fault("Litorjia : place illisible", &loc, line),
             }
         } else if let Some(k) = line.strip_prefix('♪')
             && !k.starts_with(':')
@@ -166,7 +167,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
             let key = if sung { key.take() } else { None };
             section.steps.push(step(v, sung, key, body));
         } else {
-            report.review("Litorjia : ligne illisible", &loc, line);
+            report.fault("Litorjia : ligne illisible", &loc, line);
         }
         let last = section.steps.last();
         if last.is_some_and(|s| s.lines.iter().any(|l| is_left_open(l))) {
@@ -212,7 +213,7 @@ mod tests {
         assert_eq!(slots(0), &[Slot::default()]);
         assert_eq!(slots(1)[0].at, 1);
         assert_eq!(slots(1)[0].readings, ["Testamenta Taloha", "Epistily"]);
-        assert_eq!(r.review_count(), 1);
+        assert_eq!(r.fault_count(), 1);
     }
 
     #[test]
@@ -230,7 +231,7 @@ mod tests {
             s[0].sections[0].slots[0].hymns,
             [hymn(242, &[4]), hymn(501, &[4, 5]), hymn(473, &[])]
         );
-        assert_eq!(r.review_count(), 1);
+        assert_eq!(r.fault_count(), 1);
     }
 
     #[test]

@@ -1,12 +1,16 @@
 use crate::citation_style::uniform;
 use crate::report::Report;
 use crate::text::clean_inline;
-use fihirana_core::calendar::{self, Date};
+use fihirana_core::calendar::{Celebration, Date};
 pub use fihirana_core::lectionary::{Reading, Series, Sunday};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Assez pour voir toutes les places possibles de Pâques et de Noël dans la semaine.
 const CHECKED_DAYS: i64 = 366 * 60;
+
+/// « hira 53-82 »
+const HYMNS: &str = "hira";
+const UNREADABLE: &str = "Perikopa : ligne illisible";
 
 fn uncertain(s: &str) -> bool {
     s.contains('?')
@@ -35,6 +39,8 @@ fn reading(col: &str, loc: &str, report: &mut Report) -> Option<Reading> {
             out.hymn_ranges.push([a, b]);
         } else if let Ok(n) = token.parse() {
             out.hymns.push(n);
+        } else if token != HYMNS {
+            report.fault("Perikopa : chant illisible", loc, token);
         }
     }
     Some(out)
@@ -73,6 +79,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
             continue;
         }
         let Some(sunday) = sundays.last_mut() else {
+            report.fault(UNREADABLE, "avant le premier dimanche", line);
             continue;
         };
         let loc = sunday.name.clone();
@@ -97,7 +104,7 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
             let loc = format!("{loc} (suite)");
             match (sunday.readings.last_mut(), reading(more, &loc, report)) {
                 (Some(series), Some(r)) => series.gospels.push(r),
-                _ => report.review("Perikopa : ligne illisible", &loc, line),
+                _ => report.fault(UNREADABLE, &loc, line),
             }
         } else if let Some((label, rest)) = line.split_once(' ')
             && let Some(series) = series_of(label)
@@ -110,21 +117,27 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
                     epistle,
                     gospels: reading(gospel, &loc, report).into_iter().collect(),
                 }),
-                None => report.review("Perikopa : ligne illisible", &loc, line),
+                None => report.fault(UNREADABLE, &loc, line),
             }
         } else {
-            report.review("Perikopa : ligne illisible", &loc, line);
+            report.fault(UNREADABLE, &loc, line);
         }
     }
     sundays
 }
 
-/// Signale les fêtes du calendrier que le périkopa ne contient pas.
-pub fn check_calendar(sundays: &[Sunday], from: Date, report: &mut Report) {
+/// Signale les fêtes d’un calendrier que le périkopa ne contient pas.
+pub fn check_calendar<'a>(
+    names: impl Iterator<Item = &'a str>,
+    celebration: fn(Date) -> Option<Celebration>,
+    from: Date,
+    report: &mut Report,
+) {
+    let names: BTreeSet<&str> = names.collect();
     let missing: BTreeMap<String, Date> = (0..CHECKED_DAYS)
         .rev()
-        .filter_map(|days| calendar::celebration(from.plus(days)))
-        .filter(|day| !sundays.iter().any(|sunday| sunday.name == day.name))
+        .filter_map(|days| celebration(from.plus(days)))
+        .filter(|day| !names.contains(day.name.as_str()))
         .map(|day| (day.name, day.date))
         .collect();
     for (name, Date { year, month, day }) in missing {
@@ -136,6 +149,17 @@ pub fn check_calendar(sundays: &[Sunday], from: Date, report: &mut Report) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use fihirana_core::calendar::celebration;
+
+    #[test]
+    fn nothing_written_is_dropped_in_silence() {
+        let mut r = Report::default();
+        parse(
+            "II. Rom. 1.1 ; 3 | Mat. 1.1\n== A\nI. Rom. 1.1 ; 3 4O | Mat. 1.1 ; 5\nIV. Rom. 1.1\n",
+            &mut r,
+        );
+        assert_eq!(r.fault_count(), 3);
+    }
 
     #[test]
     fn parses_sunday() {
@@ -168,21 +192,18 @@ mod tests {
 
     #[test]
     fn a_feast_without_readings_is_reported() {
-        let named = |name: String| Sunday {
-            name,
-            ..Default::default()
-        };
         let from = Date::new(2026, 11, 29);
-        let mut all: Vec<Sunday> = (0..CHECKED_DAYS)
-            .filter_map(|days| calendar::celebration(from.plus(days)))
-            .map(|day| named(day.name))
-            .collect();
-        let mut complete = Report::default();
-        check_calendar(&all, from, &mut complete);
-        assert_eq!(complete.review_count(), 0);
-        all.retain(|sunday| sunday.name != "Alahadin’ny Epifania");
-        let mut report = Report::default();
-        check_calendar(&all, from, &mut report);
+        let days = (0..CHECKED_DAYS).filter_map(|days| celebration(from.plus(days)));
+        let mut all: BTreeSet<String> = days.map(|day| day.name).collect();
+        let checked = |names: &BTreeSet<String>| {
+            let mut report = Report::default();
+            let names = names.iter().map(String::as_str);
+            check_calendar(names, celebration, from, &mut report);
+            report
+        };
+        assert_eq!(checked(&all).review_count(), 0);
+        all.remove("Alahadin’ny Epifania");
+        let report = checked(&all);
         assert_eq!(report.review_count(), 1);
         assert!(report.to_markdown("").contains("à partir du 03/01/2027"));
     }

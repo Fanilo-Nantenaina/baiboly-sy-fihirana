@@ -24,6 +24,11 @@ fn reorder(stanzas: &mut [Stanza], order: &[u32]) -> bool {
     true
 }
 
+pub fn reordered(hymnal: &str) -> impl Iterator<Item = u32> {
+    let orders = ORDERS.iter().filter(move |(id, ..)| *id == hymnal);
+    orders.map(|(_, number, _)| *number)
+}
+
 pub fn restore(hymnal: &str, number: u32, stanzas: &mut [Stanza]) -> Option<bool> {
     let (.., order) = ORDERS
         .iter()

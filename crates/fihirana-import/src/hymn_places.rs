@@ -181,7 +181,7 @@ pub fn assign(document: &str, services: &mut [Service], report: &mut Report) {
         for slot in section.slots.iter_mut().filter(|s| s.readings.is_empty()) {
             match places.next().filter(|(title, _)| *title == section.title) {
                 Some((_, themes)) => slot.themes = themes.iter().map(|&t| t.into()).collect(),
-                None => report.review(
+                None => report.fault(
                     "Litorjia : place chantée sans thème",
                     document,
                     &section.title,
@@ -223,7 +223,7 @@ mod tests {
         let themes = |section: usize| &services[0].sections[section].slots[0].themes;
         assert_eq!(themes(0)[0], "gathering");
         assert!(themes(1).is_empty());
-        assert_eq!(report.review_count(), 1);
+        assert_eq!(report.fault_count(), 1);
         let parting = &protestant_themes()[11];
         assert_eq!((&*parting.id, parting.hymns.len()), ("parting", 22));
     }

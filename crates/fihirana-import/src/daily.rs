@@ -65,7 +65,7 @@ pub fn parse(text: &str, books: &[Book], index: &BookIndex, report: &mut Report)
         if let Some(name) = line.strip_prefix("==").map(str::trim) {
             let season = season(name);
             if season.is_none() && name != EVERY_DAY {
-                report.review("Verset du jour : temps inconnu", name, line);
+                report.fault("Verset du jour : temps inconnu", name, line);
             }
             lists.push(Picks {
                 season,
@@ -74,7 +74,7 @@ pub fn parse(text: &str, books: &[Book], index: &BookIndex, report: &mut Report)
         } else if let Some(list) = lists.last_mut() {
             match pick(line, books, index) {
                 Some(found) => list.verses.push(found),
-                None => report.review(CATEGORY, "andininy", line),
+                None => report.fault(CATEGORY, "andininy", line),
             }
         }
     }

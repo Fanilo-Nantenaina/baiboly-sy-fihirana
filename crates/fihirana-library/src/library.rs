@@ -70,6 +70,22 @@ fn church(profiles: &[Profile], id: Option<&str>) -> RepositoryResult<Profile> {
     church.ok_or_else(|| Failure::content("aucun profil d’église"))
 }
 
+/// Une lecture reçue qui ne s’ouvre pas dans cette Baiboly est laissée de côté.
+fn opened(
+    contents: &dyn Contents,
+    published: &dyn PublishedReadings,
+    profile: Profile,
+    profiles: &[Profile],
+) -> RepositoryResult<Church> {
+    let mut days = published.days(&profile.lectionary.document)?;
+    for day in &mut days {
+        day.readings
+            .retain(|named| reference::stands(contents, &named.reading.reference));
+    }
+    days.retain(|day| !day.readings.is_empty());
+    Church::open(contents, profile, profiles, days)
+}
+
 impl Library {
     pub fn new(
         mut repository: Box<dyn Contents>,
@@ -79,9 +95,8 @@ impl Library {
         let profiles = profiles(repository.as_ref())?;
         let first = church(&profiles, id)?;
         repository.show_only(&first.sources())?;
-        let days = published.days(&first.lectionary.document)?;
         Ok(Self {
-            church: Church::open(repository.as_ref(), first, &profiles, days)?,
+            church: opened(repository.as_ref(), published.as_ref(), first, &profiles)?,
             picks: document::read(repository.as_ref(), daily::DOCUMENT)?,
             profiles,
             published,
@@ -100,8 +115,8 @@ impl Library {
     pub fn choose(&mut self, id: &str) -> RepositoryResult<&Profile> {
         let profile = church(&self.profiles, Some(id))?;
         self.repository.show_only(&profile.sources())?;
-        let days = self.published.days(&profile.lectionary.document)?;
-        self.church = Church::open(self.repository.as_ref(), profile, &self.profiles, days)?;
+        let (contents, published) = (self.repository.as_ref(), self.published.as_ref());
+        self.church = opened(contents, published, profile, &self.profiles)?;
         Ok(&self.church.profile)
     }
 

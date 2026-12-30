@@ -1,6 +1,7 @@
 //! Blocs de vers d’une page du site : numéro, gras et retours à la ligne.
 
-use super::{marks, misreadings};
+use super::marks;
+use super::misreadings::{Tally, corrected};
 use crate::text::{clean_inline, is_left_open};
 use fihirana_sources::html::entity;
 use regex::Regex;
@@ -48,7 +49,7 @@ pub struct Block {
     pub lines: Vec<String>,
 }
 
-fn plain(html: &str) -> String {
+fn plain(html: &str, tally: &mut Tally) -> String {
     let flat = html
         .replace(['\n', '\r', '\t'], " ")
         .replace("(|z ", "(Iz ");
@@ -64,7 +65,7 @@ fn plain(html: &str) -> String {
     let read = ENTITY.replace_all(&bare, |found: &regex::Captures| {
         entity(&found[1]).map_or_else(|| found[0].to_owned(), String::from)
     });
-    let own = misreadings::corrected(&OWN_NAME.replace_all(&read, "$1$2"));
+    let own = corrected(&OWN_NAME.replace_all(&read, "$1$2"), tally);
     let several = GLUED.find_iter(&own).count() > 1;
     let cut = GLUED.replace_all(&own, if several { "$1\n$2" } else { "$1 $2" });
     NUMBER_INSIDE.replace_all(&cut, "$1\n\n$2").into_owned()
@@ -89,12 +90,12 @@ fn add_line(lines: &mut Vec<String>, text: String) {
     }
 }
 
-pub fn blocks(html: &str) -> Vec<Block> {
+pub fn blocks(html: &str, tally: &mut Tally) -> Vec<Block> {
     let mut out: Vec<Block> = Vec::new();
     let mut depth = 0_usize;
     let mut open = false;
     let mut called = false;
-    for line in plain(html).split('\n') {
+    for line in plain(html, tally).split('\n') {
         let (mut inside, mut letters) = (0, 0);
         let mut text = String::new();
         for c in line.chars() {
@@ -177,7 +178,8 @@ mod tests {
     use super::*;
 
     fn lines(html: &str) -> Vec<Vec<String>> {
-        blocks(html).into_iter().map(|block| block.lines).collect()
+        let blocks = blocks(html, &mut Tally::default());
+        blocks.into_iter().map(|block| block.lines).collect()
     }
 
     #[test]

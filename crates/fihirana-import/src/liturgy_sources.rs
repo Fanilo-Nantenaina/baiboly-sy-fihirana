@@ -53,7 +53,7 @@ impl Library<'_> {
                     query,
                 }),
                 Some(false) => {
-                    report.review("Litorjia : verset introuvable", location, found.as_str());
+                    report.fault("Litorjia : verset introuvable", location, found.as_str());
                 }
                 None => {}
             }
@@ -74,7 +74,7 @@ impl Library<'_> {
                 let proposed = section.slots.iter().flat_map(|slot| &slot.hymns);
                 for hymn in proposed.filter(|hymn| !self.proposes(hymn)) {
                     let detail = format!("{} {:?}", hymn.number, hymn.stanzas);
-                    report.review("Litorjia : chant introuvable", &location, detail);
+                    report.fault("Litorjia : chant introuvable", &location, detail);
                 }
             }
         }
@@ -152,26 +152,26 @@ mod tests {
         let mut report = Report::default();
         let mut services = parse(text, &mut report);
         library.complete(&mut services, &mut report);
-        (services, report.review_count())
+        (services, report.fault_count())
     }
 
     #[test]
     fn quoted_passages_can_be_opened() {
         let text = "=== FANAO\n== TENY\nP: Hoy izy: / « Indro » (Jao. 1, 29b sy 1, 41).\n";
-        let (services, reviews) = completed(text);
+        let (services, faults) = completed(text);
         let [link] = services[0].sections[0].steps[0].links.as_slice() else {
             panic!("un seul renvoi");
         };
         assert_eq!((link.line, link.at, link.len), (1, 11, 18));
         assert_eq!(link.query, "Jao. 1:29 ; 1:41");
-        assert_eq!(reviews, 0);
+        assert_eq!(faults, 0);
     }
 
     #[test]
     fn misprinted_places_are_reported() {
-        let (services, reviews) =
+        let (services, faults) =
             completed("=== FANAO\n== TENY\n! Jao. 1:61 ; Mat. 1:1.\n@ hira: 242:4 ; 242:9 ; 999\n");
         assert!(services[0].sections[0].steps[0].links.is_empty());
-        assert_eq!(reviews, 3);
+        assert_eq!(faults, 3);
     }
 }

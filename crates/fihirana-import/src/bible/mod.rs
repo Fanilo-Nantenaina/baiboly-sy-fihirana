@@ -10,15 +10,18 @@ mod punctuation_table;
 pub mod repairs;
 
 use crate::citation_style::uniform_note;
-use crate::corrections;
+use crate::corrections::{self, Correction};
 use crate::report::Report;
-use corrections_table::CORRECTIONS;
+use corrections_table::{CORRECTIONS, Place};
 use misprints_table::MISPRINTS;
 use model::{Book, Chapter, Verse};
 use mybible::{RawBook, RawChapter};
 use punctuation_table::PUNCTUATION;
 use repairs::Tags;
 use std::borrow::Cow;
+
+const TABLES: [&[Correction<Place>]; 3] = [CORRECTIONS, PUNCTUATION, MISPRINTS];
+const MISPLACED: &str = "Baiboly : correction sans objet";
 
 /// La source recopie le dernier verset de chaque chapitre à la fin de l’avant-dernier.
 pub fn strip_duplicated_tail(chapter: &mut RawChapter) -> usize {
@@ -50,14 +53,14 @@ fn repair_source<'a>(
     report: &mut Report,
 ) -> Cow<'a, str> {
     let mut text = Cow::Borrowed(raw);
-    for table in [CORRECTIONS, PUNCTUATION, MISPRINTS] {
-        match corrections::apply(table, &(book, chapter, verse), &text) {
-            Ok(Some(corrected)) => {
-                report.fixed("Baiboly : correction ponctuelle de la source");
-                text = Cow::Owned(corrected);
-            }
-            Ok(None) => {}
-            Err(expected) => report.review("Baiboly : correction sans objet", loc, expected),
+    for table in TABLES {
+        let done = corrections::apply(table, &(book, chapter, verse), &text);
+        if let Some(corrected) = done.text {
+            report.fixed("Baiboly : verset corrigé d’après l’édition imprimée");
+            text = Cow::Owned(corrected);
+        }
+        for misplaced in done.misplaced {
+            report.fault(MISPLACED, loc, misplaced);
         }
     }
     if let Some(cleaned) = repairs::strip_stray_digits(&text) {
@@ -71,7 +74,7 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
     let mut books = Vec::new();
     for (order, mut raw) in raw_books.into_iter().enumerate() {
         let Some(meta) = books::by_mybible(raw.number) else {
-            report.review(
+            report.fault(
                 "Baiboly : livre inconnu",
                 raw.number.to_string(),
                 raw.long_name,
@@ -86,7 +89,7 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
             }
             let expected: Vec<u32> = (1..=raw_ch.len() as u32).collect();
             if raw_ch.keys().copied().collect::<Vec<_>>() != expected {
-                report.review(
+                report.fault(
                     "Baiboly : numérotation",
                     format!("{} {c}", meta.abbrev),
                     "versets manquants ou en trop",
@@ -101,7 +104,7 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
                     Tags::Clean => {}
                     Tags::Repaired => report.fixed("Baiboly : balise de note réparée"),
                     Tags::Damaged => {
-                        report.review("Baiboly : balises de note abîmées", &loc, raw_text.clone())
+                        report.fault("Baiboly : balises de note abîmées", &loc, raw_text.clone())
                     }
                 }
                 if let Some(mid) = &p.mid_heading {
@@ -150,6 +153,16 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
             aliases: meta.aliases,
             chapters,
         });
+    }
+    let known = |&(id, chapter, verse): &Place| {
+        let book = books.iter().find(|book| book.id == id);
+        book.is_some_and(|book| book.contains((chapter, Some(verse))))
+    };
+    for table in TABLES {
+        for lost in corrections::stray(table, known) {
+            let (book, chapter, verse) = lost.at;
+            report.fault(MISPLACED, format!("{book} {chapter}:{verse}"), lost.from);
+        }
     }
     books
 }

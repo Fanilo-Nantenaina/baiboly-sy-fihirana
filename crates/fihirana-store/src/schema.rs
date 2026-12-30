@@ -1,7 +1,4 @@
-pub const VERSION: u32 = 8;
-
 pub const SQL: &str = "
-CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE books (
     id TEXT PRIMARY KEY, ord INTEGER NOT NULL, testament TEXT NOT NULL, name TEXT NOT NULL,
     title TEXT NOT NULL, abbrev TEXT NOT NULL, aliases TEXT NOT NULL, chapters INTEGER NOT NULL

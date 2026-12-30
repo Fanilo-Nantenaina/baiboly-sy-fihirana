@@ -19,10 +19,31 @@ pub struct DatedDay {
     pub readings: Vec<NamedReading>,
 }
 
+impl DatedDay {
+    /// Le même jour publié de nouveau, sans perdre ce qu’il ne redit pas.
+    fn renewed(self, published: Self) -> Self {
+        let shorter = published.readings.len() < self.readings.len();
+        Self {
+            cause: published.cause.or(self.cause),
+            theme: published.theme.or(self.theme),
+            readings: if shorter {
+                self.readings
+            } else {
+                published.readings
+            },
+            ..published
+        }
+    }
+}
+
 /// Un jour publié de nouveau remplace celui que l’on avait.
 pub fn merged(known: Vec<DatedDay>, published: Vec<DatedDay>) -> Vec<DatedDay> {
     let mut days: BTreeMap<Date, DatedDay> = BTreeMap::new();
     for day in known.into_iter().chain(published) {
+        let day = match days.remove(&day.date) {
+            Some(before) => before.renewed(day),
+            None => day,
+        };
         days.insert(day.date, day);
     }
     days.into_values().collect()
@@ -79,6 +100,32 @@ impl Lectionary for DatedLectionary {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::lectionary::Reading;
+
+    #[test]
+    fn a_day_published_again_never_loses_a_reading() {
+        let day = |references: &[&str], theme: Option<&str>| DatedDay {
+            date: Date::new(2026, 12, 13),
+            name: "Alahady III amin’ny Advento".into(),
+            cause: None,
+            theme: theme.map(Into::into),
+            readings: references
+                .iter()
+                .map(|reference| NamedReading {
+                    reading: Reading {
+                        reference: (*reference).into(),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                })
+                .collect(),
+        };
+        let known = day(&["Mal. 3:19-24", "Lio. 13:22-30"], Some("Fiadanana"));
+        let partial = merged(vec![known.clone()], vec![day(&["Lio. 13:22-30"], None)]);
+        assert_eq!(partial, std::slice::from_ref(&known));
+        let corrected = day(&["Mal. 3:19-24", "Lio. 13:22-31"], Some("Fiadanana"));
+        assert_eq!(merged(vec![known], vec![corrected.clone()]), [corrected]);
+    }
 
     #[test]
     fn follows_the_published_days_then_says_when_they_end() {

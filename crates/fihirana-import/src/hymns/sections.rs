@@ -37,7 +37,7 @@ impl Sections {
                     },
                 )),
                 None if is_part => {}
-                None => report.review("Fihirana : titre de partie sans numéros", line, "ignoré"),
+                None => report.fault("Fihirana : titre de partie sans numéros", line, "ignoré"),
             }
         }
         Self(sections)
@@ -55,7 +55,7 @@ impl Sections {
         for hymn in &mut hymnal.hymns {
             hymn.section = self.of(hymn.number).cloned();
             if hymn.section.is_none() {
-                report.review(
+                report.fault(
                     "Fihirana : chant hors des parties",
                     format!("{} {}", hymnal.id, hymn.number),
                     hymn.first_line.clone(),

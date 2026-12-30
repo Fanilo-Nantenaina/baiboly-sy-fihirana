@@ -18,7 +18,13 @@ fn page(agent: &ureq::Agent, address: &str) -> RepositoryResult<String> {
 
 pub fn download(books: &[Book], today: Date) -> RepositoryResult<Vec<DatedDay>> {
     let agent = http::pages();
-    fjkm::published(&Reader::new(books), today, |address| page(&agent, address))
+    let days = fjkm::published(&Reader::new(books), today, |address| page(&agent, address))?;
+    if days.is_empty() {
+        return Err(Failure::network(
+            "aucun jour reconnu dans les pages de la FJKM",
+        ));
+    }
+    Ok(days)
 }
 
 /// Les jours lus par une version antérieure gardent leur titre abrégé, leur thème en capitales et
@@ -37,12 +43,11 @@ fn renamed(mut day: DatedDay) -> DatedDay {
 pub struct SavedReadings<U>(pub U);
 
 impl<U: UpdateRepository> PublishedReadings for SavedReadings<U> {
+    /// Un enregistrement illisible vaut un enregistrement absent : le prochain le remplacera.
     fn days(&self, document: &str) -> RepositoryResult<Vec<DatedDay>> {
-        let days: Vec<DatedDay> = match self.0.update(document)? {
-            Some(update) => document::parse(&update.json)?,
-            None => Vec::new(),
-        };
-        Ok(days.into_iter().map(renamed).collect())
+        let update = self.0.update(document)?;
+        let days = update.and_then(|update| document::parse::<Vec<DatedDay>>(&update.json).ok());
+        Ok(days.into_iter().flatten().map(renamed).collect())
     }
 
     fn checked(&self, document: &str) -> RepositoryResult<Option<Date>> {

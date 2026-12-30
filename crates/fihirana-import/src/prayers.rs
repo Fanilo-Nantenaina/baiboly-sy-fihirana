@@ -22,7 +22,7 @@ fn group(Service { title, sections }: Service, report: &mut Report) -> PrayerGro
         let heading = section.title.clone();
         match prayer(section) {
             Some(prayer) => prayers.push(prayer),
-            None => report.review("Vavaka : titre illisible", &title, heading),
+            None => report.fault("Vavaka : titre illisible", &title, heading),
         }
     }
     PrayerGroup { title, prayers }
@@ -69,6 +69,6 @@ mod tests {
         let steps = &groups[0].prayers[0].steps;
         assert_eq!(steps[0].voice, Voice::Rubric);
         assert_eq!(steps[1].lines, ["Ekenareo ve\u{202f}?", "Eny."]);
-        assert_eq!(report.review_count(), 1);
+        assert_eq!(report.fault_count(), 1);
     }
 }

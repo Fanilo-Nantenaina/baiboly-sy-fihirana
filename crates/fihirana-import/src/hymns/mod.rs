@@ -13,10 +13,10 @@ mod supplement_corrections_table;
 mod verse_corrections_table;
 mod wrap;
 
-use crate::corrections;
+use crate::corrections::{self, Correction};
 use crate::report::Report;
 use crate::text::clean_inline;
-use corrections_table::CORRECTIONS;
+use corrections_table::{CORRECTIONS, Place};
 use cuts_table::CUTS;
 use model::{Hymn, Hymnal, RawHymn, RawStanza, Stanza};
 use refrain::Outcome;
@@ -24,6 +24,7 @@ use std::collections::{BTreeMap, HashSet};
 use supplement_corrections_table::SUPPLEMENT_CORRECTIONS;
 use verse_corrections_table::VERSE_CORRECTIONS;
 
+const MISPLACED: &str = "Fihirana : correction sans objet";
 const RECALLS: &str = "Fihirana : rappels « sns » remplacés par le refrain";
 
 fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) -> RawStanza {
@@ -43,17 +44,13 @@ fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) 
             "Fihirana : vers faux rétabli d’après les autres copies",
         ),
     ] {
-        match corrections::apply(table, &(tag, number, raw.number), &stanza.text) {
-            Ok(Some(corrected)) => {
-                report.fixed(what);
-                stanza.text = corrected;
-            }
-            Ok(None) => {}
-            Err(expected) => report.review(
-                "Fihirana : correction sans objet",
-                format!("{tag} {number}"),
-                expected,
-            ),
+        let done = corrections::apply(table, &(tag, number, raw.number), &stanza.text);
+        if let Some(corrected) = done.text {
+            report.fixed(what);
+            stanza.text = corrected;
+        }
+        for misplaced in done.misplaced {
+            report.fault(MISPLACED, format!("{tag} {number}"), misplaced);
         }
     }
     for (.., cut) in CUTS
@@ -61,11 +58,7 @@ fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) 
         .filter(|(n, s, _)| tag == "ffpm" && (*n, *s) == (number, raw.number))
     {
         if !stanza.text.contains(cut) {
-            report.review(
-                "Fihirana : correction sans objet",
-                format!("{tag} {number}"),
-                *cut,
-            );
+            report.fault(MISPLACED, format!("{tag} {number}"), *cut);
         }
         stanza.text = stanza.text.replacen(cut, &cut.replace('\n', " "), 1);
     }
@@ -82,25 +75,31 @@ fn repair(raw: &RawStanza, tag: &'static str, number: u32, report: &mut Report) 
     stanza
 }
 
-/// Une correction visant une strophe que la source n’a pas serait perdue sans bruit.
-fn review_unplaced(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report) {
-    for correction in [CORRECTIONS, SUPPLEMENT_CORRECTIONS, VERSE_CORRECTIONS]
-        .into_iter()
-        .flatten()
-        .filter(|c| (c.at.0, c.at.1) == (tag, number))
-        .filter(|c| raw.stanzas.iter().all(|s| s.number != c.at.2))
-    {
-        report.review(
-            "Fihirana : correction sans objet",
-            format!("{tag} {number}"),
-            correction.from,
-        );
+/// Une correction visant un chant ou une strophe que la source n’a pas serait perdue sans bruit.
+fn check_strays(tag: &'static str, hymns: &BTreeMap<u32, RawHymn>, report: &mut Report) {
+    let known = |number: u32, stanza: u32| {
+        let hymn = hymns.get(&number);
+        hymn.is_some_and(|hymn| hymn.stanzas.iter().any(|s| s.number == stanza))
+    };
+    let exists = |&(id, number, stanza): &Place| id != tag || known(number, stanza);
+    let tables: [&[Correction<Place>]; 3] =
+        [CORRECTIONS, SUPPLEMENT_CORRECTIONS, VERSE_CORRECTIONS];
+    for table in tables {
+        for lost in corrections::stray(table, exists) {
+            report.fault(MISPLACED, format!("{tag} {}", lost.at.1), lost.from);
+        }
+    }
+    let cuts = CUTS.iter().filter(|_| tag == "ffpm");
+    for (number, _, cut) in cuts.filter(|(number, stanza, _)| !known(*number, *stanza)) {
+        report.fault(MISPLACED, format!("{tag} {number}"), *cut);
+    }
+    for number in stanza_order::reordered(tag).filter(|number| !hymns.contains_key(number)) {
+        report.fault(MISPLACED, format!("{tag} {number}"), "ordre des strophes");
     }
 }
 
 fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report) -> Option<Hymn> {
     let loc = format!("{tag} {number}");
-    review_unplaced(number, raw, tag, report);
     let mut stanzas = Vec::new();
     let mut refrain: Option<Vec<String>> = None;
     let mut seen = HashSet::new();
@@ -127,7 +126,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
                 None => refrain = Some(block.lines),
                 Some(first) => match layout::refrain_recall(&block.lines, first) {
                     Some(credit) => note = note.or(credit),
-                    None => report.review(
+                    None => report.fault(
                         "Fihirana : plusieurs refrains",
                         &loc,
                         "seul le premier est gardé",
@@ -138,7 +137,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
         }
         block.number -= shift as u32;
         if !seen.insert(block.number) {
-            report.review(
+            report.fault(
                 "Fihirana : numéro de strophe en double",
                 &loc,
                 format!("strophe {}", block.number),
@@ -163,7 +162,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
         note = note.or(Some(credit));
     }
     if stanzas.is_empty() {
-        report.review("Fihirana : chant sans strophe", &loc, "ignoré");
+        report.fault("Fihirana : chant sans strophe", &loc, "ignoré");
         return None;
     }
     if stanzas.iter().any(|s| s.heading.is_some()) {
@@ -194,14 +193,14 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
         Outcome::Expanded => {
             report.fixed("Fihirana : reprise du début de strophe écrite en entier")
         }
-        Outcome::Unresolved(why) => report.review("Fihirana : refrain à reconstituer", &loc, why),
+        Outcome::Unresolved(why) => report.fault("Fihirana : refrain à reconstituer", &loc, why),
     }
     if stanzas
         .iter()
         .flat_map(|s| &s.lines)
         .any(|l| l.to_lowercase().contains("sns"))
     {
-        report.review("Fihirana : « sns » restant", &loc, "rappel non traité");
+        report.fault("Fihirana : « sns » restant", &loc, "rappel non traité");
     }
     let joined = if tag == "antema" {
         wrap::join_anthem(&mut stanzas)
@@ -217,11 +216,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
     match stanza_order::restore(tag, number, &mut stanzas) {
         None => {}
         Some(true) => report.fixed("Fihirana : strophes remises dans l’ordre du livre"),
-        Some(false) => report.review(
-            "Fihirana : correction sans objet",
-            &loc,
-            "ordre des strophes",
-        ),
+        Some(false) => report.fault(MISPLACED, &loc, "ordre des strophes"),
     }
     for doubt in checks::doubts(&stanzas) {
         report.review("Fihirana : strophes à comparer avec le livre", &loc, doubt);
@@ -258,12 +253,12 @@ pub fn build(
     for (key, h) in raw {
         match h.number.trim().parse::<u32>() {
             Ok(n) if by_number.contains_key(&n) => {
-                report.review("Fihirana : numéro en double", format!("{id} {n}"), key)
+                report.fault("Fihirana : numéro en double", format!("{id} {n}"), key)
             }
             Ok(n) => {
                 by_number.insert(n, h);
             }
-            Err(_) => report.review("Fihirana : numéro illisible", key, h.number.clone()),
+            Err(_) => report.fault("Fihirana : numéro illisible", key, h.number.clone()),
         }
     }
     if let Some(&max) = by_number.keys().last() {
@@ -272,9 +267,10 @@ pub fn build(
             .map(|n| n.to_string())
             .collect();
         if !missing.is_empty() {
-            report.review("Fihirana : chants manquants", id, missing.join(", "));
+            report.fault("Fihirana : chants manquants", id, missing.join(", "));
         }
     }
+    check_strays(id, &by_number, report);
     let hymns = by_number
         .iter()
         .filter_map(|(&n, h)| build_hymn(n, h, id, report))

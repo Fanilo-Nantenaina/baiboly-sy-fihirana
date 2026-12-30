@@ -6,6 +6,7 @@ description = "Assainit les sources (Baiboly 1865, Fihirana FFPM) et produit le 
 
 [dependencies]
 fihirana-core = { path = "../fihirana-core" }
+fihirana-library = { path = "../fihirana-library" }
 fihirana-parts = { path = "../fihirana-parts" }
 fihirana-sources = { path = "../fihirana-sources" }
 fihirana-store = { path = "../fihirana-store" }

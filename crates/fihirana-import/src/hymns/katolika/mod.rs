@@ -10,6 +10,7 @@ use crate::text::clean_inline;
 use fihirana_core::model::{Hymnal as Naming, Section};
 use fihirana_core::text::fold;
 use markup::{Block, blocks, is_reference};
+use misreadings::Tally;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -54,8 +55,8 @@ fn recalls(block: &Block, refrain: &[String]) -> bool {
     known.starts_with(opening.trim_end())
 }
 
-fn build(raw: &RawHymn) -> Option<Hymn> {
-    let mut blocks = blocks(&raw.text);
+fn build(raw: &RawHymn, tally: &mut Tally) -> Option<Hymn> {
+    let mut blocks = blocks(&raw.text, tally);
     let mut references = Vec::new();
     for block in &mut blocks {
         while block.lines.len() == 1 && is_reference(&block.lines[0]) {
@@ -149,9 +150,10 @@ pub fn collect(raw: &[RawHymn], report: &mut Report) -> Collection {
     let mut on_page: BTreeMap<(&str, u32), u32> = BTreeMap::new();
     let mut copies = Vec::new();
     let mut themes: BTreeMap<String, Vec<(&'static str, u32)>> = BTreeMap::new();
+    let mut tally = Tally::default();
     for source in raw {
-        let Some(hymn) = build(source) else {
-            report.review(
+        let Some(hymn) = build(source, &mut tally) else {
+            report.fault(
                 "Hira katolika : sans texte",
                 source.id.to_string(),
                 &source.title,
@@ -191,6 +193,9 @@ pub fn collect(raw: &[RawHymn], report: &mut Report) -> Collection {
         }
         copies.push(keys);
     }
+    for surprise in tally.surprises() {
+        report.fault("Hira katolika : correction sans objet", "", surprise);
+    }
     let hymnals = BOOKS
         .into_iter()
         .filter_map(|(id, name)| {
@@ -226,9 +231,13 @@ mod tests {
         }
     }
 
+    fn built(raw: &RawHymn) -> Option<Hymn> {
+        build(raw, &mut Tally::default())
+    }
+
     #[test]
     fn the_bold_refrain_opens_the_hymn() {
-        let hymn = build(&raw(
+        let hymn = built(&raw(
             1,
             &[],
             "<strong>Hoy ny Tompo;<br> izaho</strong><br> <em>(Sal. 79)</em><br>&nbsp;<br> 1 Ry Mpiandry,<br> 'Zay mitondra;<br><br> 2- Eo aloha<br><strong>Hoy ny Tompo...</strong>",
@@ -244,7 +253,7 @@ mod tests {
 
     #[test]
     fn the_word_fiverenana_announces_the_refrain() {
-        let hymn = build(&raw(
+        let hymn = built(&raw(
             1,
             &[],
             "1. Raha noana<br><br>Fiv :<br>Fitiavana<br>tsara",
@@ -256,7 +265,7 @@ mod tests {
 
     #[test]
     fn a_hymn_all_in_bold_has_no_refrain() {
-        let hymn = build(&raw(
+        let hymn = built(&raw(
             1,
             &[],
             "<p><b>Aleloia</b></p><p>&nbsp;</p><p><b>Dera</b></p>",
@@ -268,7 +277,7 @@ mod tests {
 
     #[test]
     fn a_verse_cut_after_a_linking_word_is_joined() {
-        let hymn = build(&raw(
+        let hymn = built(&raw(
             1,
             &[],
             "miaraka amin'ny<br>soron'i Jesoa<br>ho 'zany dia<br>kanefa tsy",

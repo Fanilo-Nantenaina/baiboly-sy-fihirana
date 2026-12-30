@@ -835,6 +835,7 @@ name = "fihirana-import"
 version = "0.10.0"
 dependencies = [
  "fihirana-core",
+ "fihirana-library",
  "fihirana-parts",
  "fihirana-sources",
  "fihirana-store",
@@ -850,6 +851,8 @@ name = "fihirana-library"
 version = "0.10.0"
 dependencies = [
  "fihirana-core",
+ "fihirana-store",
+ "rusqlite",
  "serde",
  "serde_json",
 ]

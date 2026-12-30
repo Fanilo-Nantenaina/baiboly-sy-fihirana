@@ -14,16 +14,13 @@ pub fn write(path: &Path, contents: &Contents) -> Result<(), Box<dyn std::error:
         documents,
         echoes,
     } = contents;
-    if path.exists() {
-        fs::remove_file(path)?;
+    let fresh = path.with_extension("neuf");
+    if fresh.exists() {
+        fs::remove_file(&fresh)?;
     }
-    let mut db = Connection::open(path)?;
+    let mut db = Connection::open(&fresh)?;
     db.execute_batch(schema::SQL)?;
     let tx = db.transaction()?;
-    tx.execute(
-        "INSERT INTO meta VALUES ('schema', ?1)",
-        [schema::VERSION.to_string()],
-    )?;
     {
         let mut book = tx.prepare("INSERT INTO books VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")?;
         let mut verse = tx.prepare("INSERT INTO verses VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")?;
@@ -132,5 +129,7 @@ pub fn write(path: &Path, contents: &Contents) -> Result<(), Box<dyn std::error:
     }
     tx.commit()?;
     db.execute_batch("INSERT INTO search(search) VALUES ('optimize'); VACUUM;")?;
+    db.close().map_err(|(_, e)| e)?;
+    fs::rename(fresh, path)?;
     Ok(())
 }
