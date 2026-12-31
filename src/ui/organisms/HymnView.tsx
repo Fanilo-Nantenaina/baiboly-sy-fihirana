@@ -1,6 +1,7 @@
 import { CONTENT_LANGUAGE } from "../../domain/language";
 import { useWords } from "../../application/language/store";
 import { useSettings } from "../../application/settings/store";
+import { hymnNote, stanzaNote } from "../../domain/hymnNote";
 import type { Hymn } from "../../domain/types";
 import { StanzaBlock } from "../molecules/StanzaBlock";
 import { TitleBadge } from "../molecules/TitleBadge";
@@ -11,11 +12,16 @@ interface HymnViewProps {
   only?: number[];
 }
 
+function StanzaNote({ text }: { text: string | null }) {
+  return text && <p className="hymn__note hymn__note--stanza">{text}</p>;
+}
+
 export function HymnView({ hymn, only }: HymnViewProps) {
   const words = useWords();
   const { refrainEveryStanza } = useSettings().settings.reading;
-  const { hymnal_name, mark, first_line, section, title, subtitle, note } = hymn;
+  const { hymnal_name, mark, first_line, section, title, subtitle } = hymn;
   const stanzas = only ? hymn.stanzas.filter(({ n }) => only.includes(n)) : hymn.stanzas;
+  const note = hymnNote(hymn);
   const firstRefrain = hymn.refrain_first
     ? undefined
     : stanzas.findIndex((stanza) => stanza.refrain_after);
@@ -41,6 +47,7 @@ export function HymnView({ hymn, only }: HymnViewProps) {
         <div key={index}>
           {stanza.heading && <h3 className="summary">{stanza.heading}</h3>}
           <StanzaBlock label={stanza.n > 0 ? String(stanza.n) : undefined} lines={stanza.lines} />
+          <StanzaNote text={stanzaNote(hymn, stanza)} />
           {stanza.refrain_after && (refrainEveryStanza || index === firstRefrain) && refrain}
         </div>
       ))}
