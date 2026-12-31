@@ -241,6 +241,27 @@ describe("a line end sung as the choir adorns it", () => {
     expect(plain.notes.some(({ added, settled }) => added || settled)).toBe(false);
     expect(perform(tuneWith(), [[0, 1]], true).length).toBe(1);
   });
+
+  it("makes the note it holds from before its own, so that nothing is added over it", () => {
+    const ending = { from: 1, lines: { S: ["-", "-"], T: ["-", "r"] } };
+    const held = tuneOf([
+      {
+        rows: "ST",
+        bars: [
+          bar(
+            [
+              ["d", "m"],
+              ["d", "d"],
+            ],
+            { ending },
+          ),
+        ],
+      },
+    ]);
+    const first = (isAdorned: boolean) => perform(held, undefined, isAdorned).notes[0];
+    expect([first(true).length, first(true).settled]).toEqual([3, true]);
+    expect(first(false).settled).toBeUndefined();
+  });
 });
 
 describe("the path of a stanza", () => {

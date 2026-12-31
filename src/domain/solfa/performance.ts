@@ -185,7 +185,10 @@ export function perform(tune: Tune, trail?: Trail, isAdorned = false): Performan
       passed += part;
       const last = lasts.get(line);
       if (sound === "hold") {
-        if (last && Math.abs(last.start + last.length - start) < ROUNDING) last.length += lasting;
+        if (last && Math.abs(last.start + last.length - start) < ROUNDING) {
+          last.length += lasting;
+          last.settled ||= marks.settled;
+        }
       } else if (sound !== "rest") {
         const height = heightOf(sound.name, sound.octave) + shift + DROPS[voice];
         const note = { voice, height, start, length: lasting, ...marks };
