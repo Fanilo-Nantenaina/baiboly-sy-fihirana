@@ -54,3 +54,13 @@ jobs:
         run: scripts/android-build.ps1 -Dev -Target x86_64
       - name: Find both manifests in the package
         run: test "$(unzip -l src-tauri/gen/android/app/build/outputs/apk/*/debug/*.apk | grep -c 'assets/manifests/.*\.xml')" = 2
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Try packages an update must refuse
+        working-directory: src-tauri/gen/android
+        run: |
+          ./gradlew :tauri-plugin-device:phoneDebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+          grep -rhoE '<testsuite [^>]*tests="[1-9][^>]*' ../../../crates/tauri-plugin-device/android/build/outputs/androidTest-results
