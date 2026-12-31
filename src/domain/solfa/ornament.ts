@@ -18,18 +18,21 @@ const OFFBEAT = 0.25;
 /** En temps : une note étrangère au ton ne s’ajoute que si l’air la chante aussi près. */
 const NEAR = 4;
 
+/** Une attente : ses moments libres, le temps où elle commence, et si ce qui la suit tombe sur un temps faible. */
+interface Found {
+  slots: Slot[];
+  beat: number;
+  endsWeak: boolean;
+}
+
 /** Les moments où la basse tient une note déjà posée, d’affilée. */
-function waitsOf(
-  lines: Lines,
-  steps: Step[],
-  second: number,
-  metre: Beat[],
-): { slots: Slot[]; beat: number }[] {
+function waitsOf(lines: Lines, steps: Step[], second: number, metre: Beat[]): Found[] {
   const [bass] = [...lines.values()].slice(-1);
-  const waits: { slots: Slot[]; beat: number }[] = [];
+  const waits: Found[] = [];
   let run: Step[] = [];
-  const close = () => {
-    if (run.length) waits.push({ slots: slotsOf(run, second, metre), beat: run[0].beat });
+  const close = ({ beat }: Step) => {
+    const endsWeak = !isAccented(metre[beat]);
+    if (run.length) waits.push({ slots: slotsOf(run, second, metre), beat: run[0].beat, endsWeak });
     run = [];
   };
   for (const step of steps) {
@@ -38,7 +41,7 @@ function waitsOf(
     const isHeld =
       !!note && !note.settled && isBefore(note.start, step.at) && !isBefore(endsAt(note), end);
     const isStill = [...lines.values()].every((line) => !entersWithin(line, step.at, end));
-    if (!isHeld || !isStill) close();
+    if (!isHeld || !isStill) close(step);
     if (isHeld && isStill) run.push(step);
     else if (isHeld) run = [];
   }
@@ -94,13 +97,13 @@ export function ornamented(tune: Tune, performance: Performance): Performance {
   const second = pacesOf(tune)[0] / 60;
   const shifts = shiftsOf(tune);
   const metre = placesOf(tune);
-  for (const { slots, beat } of waitsOf(lines, steps, second, metre)) {
+  for (const { slots, beat, endsWeak } of waitsOf(lines, steps, second, metre)) {
     if (!slots.length) continue;
     const reach = NEAR * stepAt(performance, slots[0].from).length;
     const [from, to] = [slots[0].from - reach, slots[slots.length - 1].to + reach];
     const near = notes.filter(({ start, length }) => start < to && start + length > from);
     const sung = new Set(near.map(({ height }) => pitchOf(height)));
-    lines = linkOver(lines, { slots, tonic: shifts[beat], sung }) ?? lines;
+    lines = linkOver(lines, { slots, tonic: shifts[beat], sung, endsWeak }) ?? lines;
   }
   const placeAt = (at: number): Place => {
     const { beat, length, at: from } = stepAt(performance, at);

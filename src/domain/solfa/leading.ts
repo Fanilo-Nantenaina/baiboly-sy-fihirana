@@ -1,7 +1,10 @@
 /** La conduite des voix d’un accord au suivant : ce qu’aucune note ajoutée n’enfreint. */
+import type { Chord } from "./chords";
 import { pitchOf } from "./pitch";
 
 const FIFTH = 7;
+/** Un ton : le pas d’une voix qui marche. */
+const STEP = 2;
 /** Chaque note altérée, et le degré de la gamme qu’elle déplace : « fe » et « fa », « ta » et « ti ». */
 const NATURALS: Partial<Record<number, number>> = { 1: 0, 3: 4, 6: 5, 8: 7, 10: 11 };
 
@@ -45,6 +48,19 @@ export function leadsWell(
       return !crosses(pairs[0], pairs[1], tonic) && !isParallel(pairs[0], pairs[1]);
     }),
   );
+}
+
+/** Un accord parfait ne tient pas sur sa quinte : la basse n’y vient qu’en passant, par degrés et sans rebrousser chemin. */
+export function restsOnFifth(
+  chord: Chord | undefined,
+  before: number,
+  bass: number,
+  after: number,
+) {
+  if (chord?.tones.length !== 3 || pitchOf(bass - chord.root) !== chord.tones[2]) return false;
+  const [into, out] = [bass - before, after - bass];
+  const passes = Math.abs(into) <= STEP && Math.abs(out) <= STEP && into * out > 0;
+  return into !== 0 && !passes;
 }
 
 /** La septième d’un accord descend d’un degré. */

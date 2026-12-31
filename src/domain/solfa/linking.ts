@@ -1,5 +1,5 @@
 import { chordOf, DOMINANT_SEVENTH, isIn, MAJOR, MINOR_SEVENTH, rubs, type Chord } from "./chords";
-import { leadsWell, resolves } from "./leading";
+import { leadsWell, resolves, restsOnFifth } from "./leading";
 import {
   cutAt,
   endsAt,
@@ -35,6 +35,8 @@ export interface Wait {
   tonic: number;
   /** Les notes que l’air chante lui-même tout près, à l’octave près. */
   sung: ReadonlySet<number>;
+  /** Ce qui suit tombe sur un temps faible : une levée, où rien n’arrive. */
+  endsWeak?: boolean;
 }
 
 /** Un moment de l’attente : ce que la partition y écrit, et les voix qu’elle laisse libres. */
@@ -248,6 +250,7 @@ function pathOf(passage: Passage, choices: Choice[]): Path | undefined {
         if (worth >= NEVER || isHeldOver || (role === "beyond" && choice.role !== "dominant"))
           continue;
         const from = path.heights[slot - 1]?.closed ?? before;
+        const base = (path.heights[slot - 2]?.closed ?? before)[bass];
         const sung = slot ? earlier.written : before;
         const options = written.map((height, rank) => {
           const isInner = rank > 0 && rank < bass;
@@ -265,7 +268,11 @@ function pathOf(passage: Passage, choices: Choice[]): Path | undefined {
           const closed = opened.map((height, rank) =>
             isLast && rank === bass ? leaning(height, after[rank], choice) : height,
           );
-          if (clashes(opened, written) || clashes(closed, written)) return;
+          /* Ce qui sonne compte, non l’accord visé : une septième sans sa septième est un accord parfait. */
+          const leans =
+            (slot > 0 && restsOnFifth(chordOf(from), base, from[bass], opened[bass])) ||
+            (isLast && restsOnFifth(chordOf(closed), from[bass], closed[bass], after[bass]));
+          if (leans || clashes(opened, written) || clashes(closed, written)) return;
           if (!follows({ from, to: opened, sung: [sung, written], left, tonic })) return;
           const lands = () =>
             follows({ from: closed, to: after, sung: [written, after], left: choice, tonic });
@@ -306,7 +313,9 @@ export function linkOver(lines: Lines, wait: Wait): Lines | undefined {
     heights.every((it) => it !== undefined);
   if (voices.length < LEAST_VOICES || !isWhole(before) || !isWhole(after)) return undefined;
   const [here, target] = [chordOf(before), chordOf(after)];
-  if (!target || (slots.length === 1 && here?.root === target.root)) return undefined;
+  /* Le même accord repris aussitôt, ou sur une levée : rien n’y mène. */
+  const isReturning = here?.root === target?.root && (slots.length === 1 || wait.endsWeak);
+  if (!target || isReturning) return undefined;
   const isOpen = ({ from, to }: Slot) =>
     own.some((line) => {
       const note = noteAt(line, from);

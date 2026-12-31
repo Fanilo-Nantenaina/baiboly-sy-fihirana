@@ -97,6 +97,32 @@ describe("les ornements des longues tenues", () => {
     expect(dress(busy).notes.some(({ added }) => added)).toBe(false);
   });
 
+  it("laissent tenir l’accord qu’une levée reprend tel quel", () => {
+    const lifted = tuneOf("SATB", [
+      "s - - m s - - -",
+      "m - - d m - - -",
+      "d' - - s d' - - -",
+      "d - - d d - - -",
+    ]);
+    expect(line(dress(lifted), "B")).toEqual(line(perform(lifted), "B"));
+  });
+
+  it("ne posent pas la basse sur la quinte d’un accord parfait", () => {
+    const lines = ["m m - - m - - -", "d d - - d - - -", "m s - - s - - -", "s, d - - d - - -"];
+    const played = dress(tuneOf("SATB", lines, "P=84"));
+    const bass = played.notes.filter(({ voice, added }) => voice === "B" && added);
+    expect(bass.length).toBeGreaterThan(0);
+    for (const { start, height } of bass) {
+      const others = played.notes.filter(
+        (note) => note.voice !== "B" && note.start <= start && note.start + note.length > start,
+      );
+      const isFifthBelow = others.every((note) =>
+        [0, 5, 9].includes((note.height - height + 120) % 12),
+      );
+      expect(isFifthBelow).toBe(false);
+    }
+  });
+
   it("laissent une voix tenir jusqu’au bout quand la basse repart seule", () => {
     const tune = tuneOf("SATB", [
       "s, - - - - - d l,",
