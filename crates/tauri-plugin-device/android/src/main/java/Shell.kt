@@ -10,7 +10,10 @@ private const val DECLARED = PackageManager.GET_SIGNATURES or PackageManager.GET
     PackageManager.GET_ACTIVITIES or PackageManager.GET_RECEIVERS or
     PackageManager.GET_SERVICES or PackageManager.GET_PROVIDERS
 
-/** Change à chaque version sans rien changer au code Android ni à ses ressources. */
+/**
+ * Change à chaque version sans rien changer au code Android ni à ses ressources. Le manifeste porte la
+ * version : scripts/android-build.ps1 en joint une copie, comparée comme les autres fichiers.
+ */
 private val VOLATILE = Regex(
     "AndroidManifest\\.xml|assets/tauri\\.conf\\.json|assets/dexopt/.*|META-INF/.*|kotlin-tooling-metadata\\.json|lib/.*",
 )

@@ -52,3 +52,5 @@ jobs:
         run: scripts/android-setup.ps1
       - shell: pwsh
         run: scripts/android-build.ps1 -Dev -Target x86_64
+      - name: Find both manifests in the package
+        run: test "$(unzip -l src-tauri/gen/android/app/build/outputs/apk/*/debug/*.apk | grep -c 'assets/manifests/.*\.xml')" = 2

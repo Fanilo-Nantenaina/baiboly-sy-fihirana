@@ -17,6 +17,18 @@ $previous = $env:GRADLE_OPTS
 $env:GRADLE_OPTS = "$previous `"-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8`"".Trim()
 Push-Location $root
 try {
+    # Le manifeste d’un paquet porte sa version : une mise à jour compare plutôt ces copies (Shell.kt).
+    $app = 'src-tauri/gen/android/app/src/main'
+    $manifests = @{
+        app    = "$app/AndroidManifest.xml"
+        device = 'crates/tauri-plugin-device/android/src/main/AndroidManifest.xml'
+    }
+    New-Item "$app/assets/manifests" -ItemType Directory -Force | Out-Null
+    foreach ($name in $manifests.Keys) {
+        $text = (Get-Content $manifests[$name] -Raw).Replace("`r`n", "`n")
+        Set-Content "$app/assets/manifests/$name.xml" $text -NoNewline
+    }
+
     $mode = @(if ($Dev) { '--debug' })
     pnpm tauri android build --apk --split-per-abi @mode --target @Target @TauriArgs
     if ($LASTEXITCODE -ne 0) { throw 'Construction Android en échec.' }
