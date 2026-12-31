@@ -65,6 +65,24 @@ describe("une lecture comme à l’église", () => {
     expect(openings("P=40", { again: [[4, 16]], transition: [[5, 16]] })).toEqual([4, 15]);
   });
 
+  it("prend à sa dernière phrase ce qui se joue sans paroles, quand son allure le ferait traîner", () => {
+    const frame = { again: [[4, 16]], transition: [[8, 16]], starts: [12] } satisfies Tune["frame"];
+    const played = (mood: string) =>
+      beatsOf(courseOf({ ...tune, mood, frame }, [undefined, undefined])).filter(
+        ([from]) => from > 0,
+      );
+    expect(played("P=84")).toEqual([
+      [4, 15],
+      [8, 15],
+      [8, 15],
+    ]);
+    expect(played("P=28")).toEqual([
+      [12, 15],
+      [12, 15],
+      [12, 15],
+    ]);
+  });
+
   it("chante la fin d’un vers comme le chœur l’orne, si on le demande", () => {
     const [verse, refrain] = tune.groups;
     const ending = { from: 2, lines: { S: ["-.m", "s.m"] } };

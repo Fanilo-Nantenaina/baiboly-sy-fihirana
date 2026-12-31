@@ -76,6 +76,8 @@ export interface Frame {
   closing?: Trail;
   /** Les temps de l’« Amena » final, qui ne se dit qu’une fois tout chanté. */
   amen?: number;
+  /** Les temps où une phrase commence dans la transition : un passage trop long s’y prend plus tard. */
+  starts?: number[];
 }
 
 export interface Tune {

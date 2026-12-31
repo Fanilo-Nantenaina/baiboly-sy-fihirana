@@ -26,8 +26,10 @@ const EASED_BEATS = 8;
 const LAST_PHRASE = 16;
 /** En secondes : plus courte, la transition ne laisse pas le temps de se préparer à la dernière strophe. */
 const LEAST_TRANSITION = 8;
-/** En secondes : plus longue, la reprise d’avance fait attendre le chant, que la fin de l’air suffit à annoncer. */
-const MOST_OPENING = 16;
+/** En secondes : plus long, ce qui se joue sans paroles fait attendre le chant. */
+const MOST_PLAYED = 16;
+/** En secondes : ce que dure une dernière phrase qui annonce le chant sans le retarder. */
+const FITTING = 11;
 /** En secondes : pour moins, la fin de l’air ne vaut pas de perdre le début de la reprise. */
 const LEAST_GAIN = 2;
 
@@ -67,17 +69,39 @@ function longestWait(tune: Tune) {
 const secondsOf = (tune: Tune, trail: Trail) =>
   (perform(tune, trail).length * 60) / pacesOf(tune)[0];
 
-/** La transition de l’air, prise plus tôt quand elle passerait trop vite à son allure. */
-function transitionOf(tune: Tune, { transition, fuller }: Frame): Trail | undefined {
-  if (!transition || !fuller) return transition;
-  return secondsOf(tune, transition) < LEAST_TRANSITION ? fuller : transition;
+/** Le trajet pris à l’un de ses temps. */
+function since(trail: Trail, start: number): Trail {
+  const rank = trail.findIndex(([from, to]) => from <= start && start < to);
+  if (rank < 0 || (rank === 0 && trail[0][0] === start)) return trail;
+  return [[start, trail[rank][1]], ...trail.slice(rank + 1)];
+}
+
+/** Trop long à son allure, un passage joué se prend à la phrase qui le ramène au plus près de la durée qui convient. */
+function briefer(tune: Tune, trail: Trail, starts: number[] = []): Trail {
+  if (secondsOf(tune, trail) <= MOST_PLAYED) return trail;
+  const tails = starts
+    .map((start) => since(trail, start))
+    .filter((tail) => tail !== trail)
+    .map((tail) => ({ tail, seconds: secondsOf(tune, tail) }))
+    .filter(({ seconds }) => seconds >= LEAST_TRANSITION)
+    .sort((one, other) => Math.abs(one.seconds - FITTING) - Math.abs(other.seconds - FITTING));
+  return tails[0]?.tail ?? trail;
+}
+
+/** La transition de l’air, prise plus tôt quand elle passerait trop vite à son allure, plus tard quand elle traînerait. */
+function transitionOf(tune: Tune, { transition, fuller, starts }: Frame): Trail | undefined {
+  if (!transition) return transition;
+  const isShort = fuller && secondsOf(tune, transition) < LEAST_TRANSITION;
+  return briefer(tune, isShort ? fuller : transition, starts);
 }
 
 /** La reprise d’avance ; trop longue à son allure, elle laisse la place à la transition, si celle-ci est nettement plus brève. */
-function openingOf(tune: Tune, { again }: Frame, transition?: Trail): Trail | undefined {
-  if (!again || !transition) return again;
-  const [whole, brief] = [again, transition].map((trail) => secondsOf(tune, trail));
-  return whole > MOST_OPENING && brief <= whole - LEAST_GAIN ? transition : again;
+function openingOf(tune: Tune, { again, starts }: Frame, transition?: Trail): Trail | undefined {
+  if (!again) return again;
+  const whole = secondsOf(tune, again);
+  const isLate =
+    transition && whole > MOST_PLAYED && secondsOf(tune, transition) <= whole - LEAST_GAIN;
+  return isLate ? transition : briefer(tune, again, starts);
 }
 
 /** Un passage avant qu’il se lie au suivant. */
@@ -129,7 +153,9 @@ function framed(
   isAdorned: boolean,
   frame: Frame,
 ): Leg[] {
-  const { again, closing = frame.transition ?? again, amen = 0 } = frame;
+  const { again, amen = 0 } = frame;
+  const whole = frame.closing ?? frame.transition ?? again;
+  const closing = whole && briefer(tune, whole, frame.starts);
   const adorn = adornerOf(tune, isAdorned);
   const read = (trail: Trail) => perform(tune, trail, isAdorned);
   const transition = transitionOf(tune, frame);
