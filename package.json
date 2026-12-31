@@ -20,10 +20,10 @@
   },
   "packageManager": "pnpm@12.26.0",
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
-    "@fontsource/allison": "^6.0.0",
-    "@fontsource/atkinson-hyperlegible": "^5.3.1",
-    "@fontsource/baskervville": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+    "@fontsource/allison": "^6.0.1",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "@fontsource/baskervville": "^6.0.1",
     "@tauri-apps/api": "^2.13.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -34,14 +34,14 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "binaryen": "^134.0.0",
     "lzma": "^2.3.2",
     "preact": "^11.3.0",
     "prettier": "^3.10.3",
     "subset-font": "^2.10.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
