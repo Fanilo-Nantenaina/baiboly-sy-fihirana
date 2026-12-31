@@ -26,6 +26,10 @@ const EASED_BEATS = 8;
 const LAST_PHRASE = 16;
 /** En secondes : plus courte, la transition ne laisse pas le temps de se préparer à la dernière strophe. */
 const LEAST_TRANSITION = 8;
+/** En secondes : plus longue, la reprise d’avance fait attendre le chant, que la fin de l’air suffit à annoncer. */
+const MOST_OPENING = 16;
+/** En secondes : pour moins, la fin de l’air ne vaut pas de perdre le début de la reprise. */
+const LEAST_GAIN = 2;
 
 const lengthOf = (trail: Trail) => trail.reduce((sum, [from, to]) => sum + to - from, 0);
 
@@ -60,11 +64,20 @@ function longestWait(tune: Tune) {
   return size < 3 ? size * 2 : size;
 }
 
+const secondsOf = (tune: Tune, trail: Trail) =>
+  (perform(tune, trail).length * 60) / pacesOf(tune)[0];
+
 /** La transition de l’air, prise plus tôt quand elle passerait trop vite à son allure. */
 function transitionOf(tune: Tune, { transition, fuller }: Frame): Trail | undefined {
   if (!transition || !fuller) return transition;
-  const seconds = (perform(tune, transition).length * 60) / pacesOf(tune)[0];
-  return seconds < LEAST_TRANSITION ? fuller : transition;
+  return secondsOf(tune, transition) < LEAST_TRANSITION ? fuller : transition;
+}
+
+/** La reprise d’avance ; trop longue à son allure, elle laisse la place à la transition, si celle-ci est nettement plus brève. */
+function openingOf(tune: Tune, { again }: Frame, transition?: Trail): Trail | undefined {
+  if (!again || !transition) return again;
+  const [whole, brief] = [again, transition].map((trail) => secondsOf(tune, trail));
+  return whole > MOST_OPENING && brief <= whole - LEAST_GAIN ? transition : again;
 }
 
 /** Un passage avant qu’il se lie au suivant. */
@@ -113,11 +126,14 @@ function framed(
   tune: Tune,
   trails: Trail[],
   verses: number[][],
-  adorn: Adorn,
+  isAdorned: boolean,
   frame: Frame,
 ): Leg[] {
   const { again, closing = frame.transition ?? again, amen = 0 } = frame;
+  const adorn = adornerOf(tune, isAdorned);
+  const read = (trail: Trail) => perform(tune, trail, isAdorned);
   const transition = transitionOf(tune, frame);
+  const lead = openingOf(tune, frame, transition);
   const last = trails.length - 1;
   const turns = trails.flatMap((trail, turn) =>
     (last === 0 && transition ? splitTurn(trail, transition) : [trail]).map((own) => ({
@@ -125,18 +141,18 @@ function framed(
       trail: own,
     })),
   );
-  const joining = transition && adorn(perform(tune, transition));
+  const joining = transition && adorn(read(transition));
   const sung = turns.flatMap(({ turn, trail }, rank): Passage[] => {
     const left = turns.length - 1 - rank;
     const joins = joining && left === 1;
     const own = joins || (closing && !left) ? without(trail, amen) : trail;
-    const plain = adorn(perform(tune, own));
+    const plain = adorn(read(own));
     const isSummit = !left && turns.length > 1;
     const verse = { played: isSummit ? swelling(plain) : plain, turn, sung: true };
     return joins ? [verse, { played: joining, turn, sung: false, slow: true }] : [verse];
   });
-  const opening = again && adorn(flowing(perform(tune, again), longestWait(tune)));
-  const farewell = closing && adorn(perform(tune, [...closing, ...lastOf(trails[last], amen)]));
+  const opening = lead && adorn(flowing(read(lead), longestWait(tune)));
+  const farewell = closing && adorn(read([...closing, ...lastOf(trails[last], amen)]));
   const passages = [
     ...(opening ? [{ played: opening, turn: 0, sung: false }] : []),
     ...sung,
@@ -193,7 +209,7 @@ export function courseOf(
   isAdorned = false,
 ): Leg[] {
   const paths = trails.map((trail) => trail ?? wholeOf(tune));
-  if (tune.frame) return framed(tune, paths, verses, adornerOf(tune, isAdorned), tune.frame);
+  if (tune.frame) return framed(tune, paths, verses, isAdorned, tune.frame);
   if (!isSolo(tune)) return answered(tune, paths, verses, isAdorned);
   /* Ce que le pasteur chante seul reste tel qu’il est écrit. */
   return paths.map((trail, turn) => ({

@@ -57,6 +57,29 @@ describe("une lecture comme à l’église", () => {
     ]);
   });
 
+  it("laisse la fin de l’air annoncer le chant quand la reprise le ferait attendre", () => {
+    const openings = (mood: string, frame = tune.frame) =>
+      beatsOf(courseOf({ ...tune, mood, frame }, [undefined]))[0];
+    expect(openings("P=84")).toEqual([8, 15]);
+    expect(openings("P=28")).toEqual([12, 15]);
+    expect(openings("P=40", { again: [[4, 16]], transition: [[5, 16]] })).toEqual([4, 15]);
+  });
+
+  it("chante la fin d’un vers comme le chœur l’orne, si on le demande", () => {
+    const [verse, refrain] = tune.groups;
+    const ending = { from: 2, lines: { S: ["-.m", "s.m"] } };
+    const called = {
+      ...tune,
+      groups: [{ ...verse, bars: [verse.bars[0], { ...verse.bars[1], ending }] }, refrain],
+    };
+    const added = (isAdorned: boolean) =>
+      courseOf(called, [undefined, undefined], [], isAdorned).map(
+        ({ notes }) => notes.filter((note) => note.added).length,
+      );
+    expect(added(false)).toEqual([0, 0, 0, 0, 0]);
+    expect(added(true)).toEqual([0, 2, 0, 2, 0]);
+  });
+
   it("joue la reprise à l’allure du chant, qui se retient d’un vingtième au plus", () => {
     const paces = legs.flatMap(({ steps }) => steps.map(({ length }) => length));
     expect(Math.min(...paces)).toBeGreaterThanOrEqual(1);
