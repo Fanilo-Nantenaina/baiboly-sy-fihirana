@@ -51,6 +51,14 @@ export const isUnder = (voice: Voice) => voice !== "S" && voice !== "D";
 export const isBefore = (one: number, other: number) => one < other - ROUNDING;
 export const isSame = (one: number, other: number) => Math.abs(one - other) < ROUNDING;
 
+/** Une voix qui se divise garde ses notes écrites : aucune note ajoutée ne passe de l’autre côté. */
+export const staysBeside = (divided: SungNote[], voice: Voice, height: number, at: number) =>
+  divided.every((note) => {
+    if (isBefore(at, note.start) || !isBefore(at, endsAt(note))) return true;
+    const isHigher = VOICES.indexOf(note.voice) < VOICES.indexOf(voice);
+    return isHigher ? note.height > height : note.height < height;
+  });
+
 /** La même note, arrêtée à `until`. */
 export const cutAt = (note: SungNote, until: number): SungNote => ({
   ...note,

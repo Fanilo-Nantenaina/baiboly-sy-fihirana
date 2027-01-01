@@ -216,6 +216,18 @@ describe("les ornements des longues tenues", () => {
     ]);
   });
 
+  it("ne croisent pas une voix qui se divise", () => {
+    const bassUnder = (melody: string, tenor: string) => {
+      const rows = [melody, "m - - - m - - -", "d' - - - d' - - -", tenor, "s, - - - d - - -"];
+      const { notes } = dress(tuneOf("SATTB", rows));
+      return notes.some(({ added, voice }) => added && voice === "B");
+    };
+    for (const melody of ["s - - - s - - -", "s f m r m - - -"]) {
+      expect(bassUnder(melody, "s - - - s - - -")).toBe(true);
+      expect(bassUnder(melody, "s, - - - s, - - -")).toBe(false);
+    }
+  });
+
   it("ne sonnent que si on les demande", () => {
     const tune = { ...waiting, frame: { again: [[0, 8]] as [number, number][] } };
     const added = (isAdorned: boolean) =>

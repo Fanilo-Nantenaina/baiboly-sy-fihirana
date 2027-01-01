@@ -1,5 +1,14 @@
 import { linkOver, type Slot } from "./linking";
-import { endsAt, entersWithin, isBefore, isUnder, linesOf, noteAt, type Lines } from "./lines";
+import {
+  endsAt,
+  entersWithin,
+  isBefore,
+  isUnder,
+  linesOf,
+  noteAt,
+  staysBeside,
+  type Lines,
+} from "./lines";
 import { isAccented, placesOf, strengthOf, type Place as Beat } from "./metronome";
 import { pacesOf } from "./pace";
 import { passThrough, type Place } from "./passing";
@@ -103,7 +112,13 @@ export function ornamented(tune: Tune, performance: Performance): Performance {
     const [from, to] = [slots[0].from - reach, slots[slots.length - 1].to + reach];
     const near = notes.filter(({ start, length }) => start < to && start + length > from);
     const sung = new Set(near.map(({ height }) => pitchOf(height)));
-    lines = linkOver(lines, { slots, tonic: shifts[beat], sung, endsWeak }) ?? lines;
+    const linked = linkOver(lines, { slots, tonic: shifts[beat], sung, endsWeak });
+    const isClear = [...(linked?.values() ?? [])]
+      .flat()
+      .every(
+        ({ added, voice, height, start }) => !added || staysBeside(kept, voice, height, start),
+      );
+    if (linked && isClear) lines = linked;
   }
   const placeAt = (at: number): Place => {
     const { beat, length, at: from } = stepAt(performance, at);
@@ -116,6 +131,6 @@ export function ornamented(tune: Tune, performance: Performance): Performance {
     };
   };
   for (const voice of [...lines.keys()].filter(isUnder).reverse())
-    lines = passThrough(lines, voice, placeAt);
+    lines = passThrough(lines, voice, placeAt, kept);
   return { ...performance, notes: [...kept, ...[...lines.values()].flat()] };
 }

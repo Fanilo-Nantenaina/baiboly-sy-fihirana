@@ -1,6 +1,6 @@
 import { rubs } from "./chords";
 import { crosses, isFalseRelation, isParallel } from "./leading";
-import { cutAt, endsAt, isBefore, isSame, noteAt, type Lines } from "./lines";
+import { cutAt, endsAt, isBefore, isSame, noteAt, staysBeside, type Lines } from "./lines";
 import type { SungNote } from "./performance";
 import { isInScale, pitchOf } from "./pitch";
 import type { Voice } from "./score";
@@ -65,8 +65,13 @@ function leadsBeside(other: SungNote[], heights: number[], instants: number[], t
   });
 }
 
-/** Les tenues d’une voix, menées par degrés à la note suivante. */
-export function passThrough(lines: Lines, voice: Voice, placeAt: (at: number) => Place): Lines {
+/** Les tenues d’une voix, menées par degrés à la note suivante ; `divided` sont les notes des voix qui se divisent. */
+export function passThrough(
+  lines: Lines,
+  voice: Voice,
+  placeAt: (at: number) => Place,
+  divided: SungNote[] = [],
+): Lines {
   const voices = [...lines.keys()];
   const isBass = voice === voices[voices.length - 1];
   const melody = lines.get("S") ?? lines.get(voices[0])!;
@@ -87,7 +92,10 @@ export function passThrough(lines: Lines, voice: Voice, placeAt: (at: number) =>
     const isAccented = (at: number) => isSame(placeAt(at).accent ?? NaN, at);
     if (way.some((_, rank) => isAccented(start + rank * unit))) return [note];
     const isClear = (height: number, at: number) =>
-      [at, at + unit / 2].every((moment) => fits(lines, voice, height, moment, tonic));
+      [at, at + unit / 2].every(
+        (moment) =>
+          fits(lines, voice, height, moment, tonic) && staysBeside(divided, voice, height, moment),
+      );
     if (!way.every((height, at) => isClear(height, start + at * unit))) return [note];
     const heights = [note.height, ...way, next.height];
     const instants = [...way, next.height].map((_, at) => start + at * unit);
