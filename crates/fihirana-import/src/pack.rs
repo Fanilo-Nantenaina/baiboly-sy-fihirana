@@ -99,7 +99,10 @@ pub fn write(path: &Path, contents: &Contents) -> Result<(), Box<dyn std::error:
         for (id, json) in *documents {
             doc.execute(params![id, json])?;
         }
-        for (church, groups) in *prayer_books {
+        // À égalité, la recherche suit cet ordre : celui des morceaux du site
+        let mut prayer_books: Vec<_> = prayer_books.iter().collect();
+        prayer_books.sort_by_key(|(church, _)| church);
+        for (church, groups) in prayer_books {
             doc.execute(params![
                 prayers::document(church),
                 serde_json::to_string(groups)?

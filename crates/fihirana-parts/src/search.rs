@@ -242,11 +242,14 @@ fn group(
 impl PartsRepository {
     fn churches(&self) -> Vec<&str> {
         let held = self.shelves.catalog.holdings();
-        held.filter_map(|(_, held)| match held {
-            Holding::Document(id) => id.strip_prefix("vavaka/"),
-            _ => None,
-        })
-        .collect()
+        let mut churches: Vec<&str> = held
+            .filter_map(|(_, held)| match held {
+                Holding::Document(id) => id.strip_prefix("vavaka/"),
+                _ => None,
+            })
+            .collect();
+        churches.sort_unstable();
+        churches
     }
 
     fn hope_for_everything(&self) -> RepositoryResult<()> {
