@@ -24,6 +24,8 @@ export const start = (page: Page) => page.getByRole("dialog");
 
 export async function ask(page: Page, query: string) {
   await dock(page).getByRole("button", { name: "Hitady" }).click();
+  // Le fondu vers l’accueil perdrait ce qui s’écrit dans la page qu’il quitte.
+  await expect(page.getByText("Fiadanana ho anao")).toBeVisible();
   const search = page.getByRole("searchbox").first();
   await search.fill(query);
   await search.press("Enter");
