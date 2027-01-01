@@ -21,6 +21,7 @@ const LAYERS: Record<string, string[]> = {
   "web/shared": ["web/shared", "domain"],
   "web/boot": ["web/boot", "web/shared", "domain"],
   "web/worker": ["web/worker", "web/shared", "domain"],
+  "web/presentation": ["web/presentation", "web/shared", "ui", "domain"],
   App: ["ui", "application", "domain"],
   main: ["App", "styles"],
 };
@@ -34,7 +35,7 @@ const LONGEST = 400;
 const OUTSIDE: [RegExp, RegExp][] = [
   [/^#platform\//, /^(infrastructure|application)\//],
   [/^@tauri-apps\//, /^infrastructure\/platform\/tauri\//],
-  [/^react(-dom)?(\/|$)/, /^(application|ui)\/|^(App|main)\./],
+  [/^react(-dom)?(\/|$)/, /^(application|ui|web\/presentation)\/|^(App|main)\./],
   [/^@fontsource/, /^main\.tsx$/],
 ];
 

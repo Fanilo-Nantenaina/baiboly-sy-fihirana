@@ -8,6 +8,8 @@ import type { PartList } from "./parts";
 
 /** Écrits par la construction du site. */
 declare const PAGE: string;
+/** Le dossier de la page de présentation, qui n’est pas l’app. */
+declare const PRESENTATION: string;
 /** Poids de chaque fichier sur le réseau. */
 declare const SHELL: Record<string, number>;
 declare const PACK: File & { paths: string[] };
@@ -120,6 +122,7 @@ scope.addEventListener("activate", (event) => {
 scope.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+  if (request.url.startsWith(root + PRESENTATION)) return;
   if (request.mode === "navigate") event.respondWith(kept(request, root + PAGE));
   else if (wanted.has(request.url)) event.respondWith(kept(request, request.url));
 });

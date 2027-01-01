@@ -1,8 +1,8 @@
 /** Interface et scripts du navigateur, réduits et compilés pour Safari 15. */
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { build } from "vite";
+import { basename, join } from "node:path";
+import { build, runnerImport } from "vite";
 import { slimFont } from "./fonts.mjs";
 
 const TARGET = "safari15";
@@ -37,6 +37,35 @@ async function withSlimFonts(files) {
     slim.set(name, Buffer.from(css));
   }
   return slim;
+}
+
+/** La page de présentation dans chaque langue, avec son script, sa feuille de style et ses polices. */
+export async function bundlePresentation(root) {
+  const folder = join(root, "src/web/presentation");
+  const { output } = await build({
+    root,
+    configFile: false,
+    logLevel: "warn",
+    base: "./",
+    build: {
+      write: false,
+      target: TARGET,
+      assetsInlineLimit: 0,
+      modulePreload: false,
+      cssCodeSplit: false,
+      rolldownOptions: { input: join(folder, "main.ts"), output: { format: "iife" } },
+    },
+  });
+  const [script] = output.filter(({ type }) => type === "chunk");
+  const assets = output.filter(({ type }) => type === "asset");
+  const { module } = await runnerImport(join(folder, "render.tsx"), { root, configFile: false });
+  return {
+    pages: module.pages(),
+    script: script.code.trim(),
+    files: await withSlimFonts(
+      new Map(assets.map(({ fileName, source }) => [basename(fileName), Buffer.from(source)])),
+    ),
+  };
 }
 
 /** Un script autonome ; `constants` y sont écrites en clair. */

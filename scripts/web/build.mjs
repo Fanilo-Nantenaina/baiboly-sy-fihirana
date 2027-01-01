@@ -6,9 +6,9 @@ import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { close } from "../seal.mjs";
-import { bundleInterface, bundleScript } from "./bundle.mjs";
+import { bundleInterface, bundlePresentation, bundleScript } from "./bundle.mjs";
 import { buildEngine } from "./engine.mjs";
-import { manifest, pageOf } from "./page.mjs";
+import { manifest, pageOf, presentationOf } from "./page.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const out = join(root, "dist-web");
@@ -28,6 +28,9 @@ const markOf = (content) => createHash("sha256").update(content).digest("hex").s
 /** Ce que le fichier pèse sur le réseau. */
 const weightOf = (path, content) =>
   COMPRESSED_BY_THE_HOST.has(extname(path)) ? gzipSync(content).length : content.length;
+
+/** L’adresse que l’on envoie à qui ne connaît pas encore l’app. */
+const PRESENTATION = "fampidinana/";
 
 const site = new Map();
 
@@ -102,12 +105,20 @@ const shell = [keptPage, ...opening, ...usual, ...sounds.map((name) => `assets/$
 const weights = Object.fromEntries(shell.map((path) => [path, weightOf(path, site.get(path))]));
 const service = await bundleScript(root, "src/web/worker/service.ts", {
   PAGE: keptPage,
+  PRESENTATION,
   SHELL: weights,
   PACK: { ...pack, paths: opening },
   TEXTS: texts,
   OPTIONAL: optional,
 });
 add("sw.js", service);
+
+const presentation = await bundlePresentation(root);
+for (const [name, content] of presentation.files) add(`assets/${name}`, content);
+const look = `assets/${[...presentation.files.keys()].find((name) => name.endsWith(".css"))}`;
+for (const shown of presentation.pages)
+  add(`${PRESENTATION}${shown.folder}index.html`, presentationOf(shown, presentation.script, look));
+
 /** GitHub Pages sert les fichiers tels quels. */
 add(".nojekyll", "");
 

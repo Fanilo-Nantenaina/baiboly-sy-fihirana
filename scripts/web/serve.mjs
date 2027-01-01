@@ -68,7 +68,7 @@ async function deliver(response, body) {
 createServer((request, response) => {
   const { pathname } = new URL(request.url, "http://local");
   if (pathname === "/bilan") return response.end(String(sent));
-  const path = normalize(pathname.replace(PATH, "") || "index.html");
+  const path = normalize(pathname.replace(PATH, "").replace(/(^|\/)$/, "$1index.html"));
   const file = join(site, path);
   if (!pathname.startsWith(PATH) || !file.startsWith(site) || !existsSync(file)) {
     response.writeHead(404);

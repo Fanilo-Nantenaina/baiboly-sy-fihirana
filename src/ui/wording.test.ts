@@ -8,9 +8,9 @@ const MISPLACED_IN_FRENCH =
 const MISPLACED_IN_ENGLISH = /[ \u00a0\u202f][:;!?%]|[«»"]|\p{L}'\p{L}|\.\.\./u;
 
 /** Les trois langues voisinent dans les mots du lancement : chacune y suit déjà ses règles. */
-const ENGLISH = /\/language\/en\//;
-const FRENCH = /\/language\/fr\//;
-const NOT_ENGLISH = /^(?!.*(?:\/language\/en\/|\/boot\/words)).*$/;
+const ENGLISH = /\/language\/en\/|\/words\/en\.ts/;
+const FRENCH = /\/language\/fr\/|\/words\/fr\.ts/;
+const NOT_ENGLISH = /^(?!.*(?:\/language\/en\/|\/words\/en\.ts|\/boot\/words)).*$/;
 
 const ORDERS_IN_MALAGASY =
   /(?<!\p{L})(?:adikao|ajanony|akaro|akatony|alaivo|ampidino|ampio|apetraho|araho|asehoy|ataovy|atombohy|avelao|avereno|esory|fafao|fidio|havaozy|jereo|misafidiana|omano|omeo|ovay|safidio|sivano|sokafy|soraty|tadiavo|tehirizo|tohizo|tsindrio|vakio|zarao)(?!\p{L})/iu;

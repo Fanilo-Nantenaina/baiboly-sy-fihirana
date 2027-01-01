@@ -1,0 +1,51 @@
+import type { Page } from "@playwright/test";
+import { dock, expect, test } from "./steps";
+
+const PAGE = "fampidinana/";
+const FILE =
+  "https://github.com/Fanilo-Nantenaina/baiboly-sy-fihirana/releases/download/v9.8.7/app.apk";
+
+const RELEASE = {
+  tag_name: "v9.8.7",
+  assets: [{ name: "app.apk", state: "uploaded", browser_download_url: FILE }],
+};
+
+const answer = (page: Page, json: object) =>
+  page.route("https://api.github.com/**", (route) =>
+    route.fulfill({ headers: { "access-control-allow-origin": "*" }, json }),
+  );
+
+test("leads each phone to its own app", async ({ page }, { project }) => {
+  await answer(page, RELEASE);
+  await page.goto(PAGE);
+  const android = project.name.startsWith("android");
+  await expect(page.locator("#android small")).toHaveText("v9.8.7");
+  await expect(page.locator("#android a").first()).toHaveAttribute("href", FILE);
+  const go = page.getByRole("link", {
+    name: android ? "Hampidina ho an’ny Android" : "Hanokatra ny app",
+  });
+  await expect(go).toHaveAttribute("href", android ? FILE : /\/baiboly-sy-fihirana\/$/);
+  await expect(page.locator(".card").first()).toHaveId(android ? "android" : "apple");
+});
+
+test("still leads to the app when GitHub names no release", async ({ page }) => {
+  await answer(page, {});
+  await page.goto(`${PAGE}fr/`);
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.locator("#android a").first()).toHaveAttribute("href", /\/releases\/latest$/);
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Download Baiboly sy Fihirana");
+});
+
+test("stays itself once the app is kept on the phone", async ({ page }) => {
+  await answer(page, RELEASE);
+  await page.goto("");
+  await expect(dock(page)).toBeVisible();
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+  await page.goto(PAGE);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Hampidina ny Baiboly sy Fihirana",
+  );
+  await page.locator("#apple a").click();
+  await expect(dock(page)).toBeVisible();
+});

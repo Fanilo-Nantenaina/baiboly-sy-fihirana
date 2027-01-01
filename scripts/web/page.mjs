@@ -44,6 +44,9 @@ const rulesFor = (scripts) =>
   ].join("; ");
 const RULES = "__RULES__";
 
+const proofOf = (script) => `'sha256-${createHash("sha256").update(script).digest("base64")}'`;
+const escaped = (script) => script.replaceAll("</script", "<\\/script");
+
 const HEAD = `
     <meta http-equiv="Content-Security-Policy" content="${RULES}" />
     <meta name="description" content="${DESCRIPTION}" />
@@ -87,13 +90,46 @@ export function pageOf(built, boot) {
     .replace(/\s*<script\b[^>]*\bsrc=[^>]*><\/script>/g, "")
     .replace(/\s*<link\b[^>]*\brel="(stylesheet|modulepreload)"[^>]*>/g, "")
     .replace("</title>", () => `</title>${HEAD}`)
-    .replace(
-      /<\/svg>\s*<\/div>/,
-      () => `</svg>${ARRIVAL}${boot.replaceAll("</script", "<\\/script")}</script>`,
-    );
+    .replace(/<\/svg>\s*<\/div>/, () => `</svg>${ARRIVAL}${escaped(boot)}</script>`);
   const tidy = page.replace(/\n\s+/g, "\n");
-  const scripts = [...tidy.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
-    ([, code]) => `'sha256-${createHash("sha256").update(code).digest("base64")}'`,
+  const scripts = [...tidy.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) =>
+    proofOf(code),
   );
   return tidy.replace(RULES, () => rulesFor(scripts));
+}
+
+/** La page de présentation : elle ne demande à GitHub que le numéro de la dernière version. */
+export function presentationOf({ language, folder, title, description, body }, script, style) {
+  const site = folder ? "../../" : "../";
+  const code = escaped(script);
+  const rules = [
+    "default-src 'none'",
+    `script-src ${proofOf(code)}`,
+    "style-src 'self'",
+    "img-src 'self'",
+    "font-src 'self'",
+    "connect-src https://api.github.com",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join("; ");
+  return `<!doctype html>
+<html lang="${language}" id="top">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="${rules}" />
+<title>${title}</title>
+<meta name="description" content="${description}" />
+<meta property="og:title" content="${title}" />
+<meta property="og:description" content="${description}" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/png" href="${site}192.png" />
+<link rel="stylesheet" href="${site}${style}" />
+<script>${code}</script>
+</head>
+<body>
+${body}
+</body>
+</html>
+`;
 }
