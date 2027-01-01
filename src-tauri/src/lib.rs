@@ -4,6 +4,7 @@ mod http;
 mod pack;
 mod published;
 mod updates;
+mod veiled;
 
 use crash::{Crash, Loss};
 use fihirana_library::Library;

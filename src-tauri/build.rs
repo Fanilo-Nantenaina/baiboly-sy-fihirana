@@ -1,5 +1,5 @@
 use brotli::enc::BrotliEncoderParams;
-use std::fs::{self, File};
+use std::fs;
 use std::path::PathBuf;
 
 const PACK: &str = "../content/fihirana.sqlite";
@@ -15,7 +15,7 @@ fn fingerprint(bytes: &[u8]) -> String {
     format!("{}-{hash:016x}", bytes.len())
 }
 
-fn compress(pack: &[u8]) {
+fn compress(pack: &[u8]) -> Vec<u8> {
     let is_release = std::env::var("PROFILE").is_ok_and(|profile| profile == "release");
     let params = BrotliEncoderParams {
         quality: if is_release { QUALITY } else { QUICK },
@@ -23,15 +23,17 @@ fn compress(pack: &[u8]) {
         size_hint: pack.len(),
         ..Default::default()
     };
-    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("dossier donné par cargo"));
-    let mut file = File::create(out.join("fihirana.sqlite.br")).expect("dossier de construction");
-    brotli::BrotliCompress(&mut &*pack, &mut file, &params).expect("textes compressés");
+    let mut packed = Vec::new();
+    brotli::BrotliCompress(&mut &*pack, &mut packed, &params).expect("textes compressés");
+    packed
 }
 
 fn main() {
     println!("cargo:rerun-if-changed={PACK}");
     let pack = fs::read(PACK).expect("contenu généré par fihirana-import");
     println!("cargo:rustc-env=PACK_FINGERPRINT={}", fingerprint(&pack));
-    compress(&pack);
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("dossier donné par cargo"));
+    let closed = fihirana_seal::close("pack", &compress(&pack));
+    fs::write(out.join("fihirana.pack"), closed).expect("dossier de construction");
     tauri_build::build()
 }

@@ -1,0 +1,14 @@
+[package]
+name = "fihirana-seal"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+description = "Ferme les textes que l’app emporte, et les rouvre au moment de les lire."
+
+[dependencies]
+chacha20 = "0.10"
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc"] }
+sha2 = { version = "0.11", default-features = false }
+
+[build-dependencies]
+sha2 = "0.11"

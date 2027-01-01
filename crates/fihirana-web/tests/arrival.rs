@@ -18,7 +18,8 @@ struct Site {
 
 fn part(parts: &Value, name: &str) -> Vec<u8> {
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/web");
-    fs::read(folder.join(parts[name]["file"].as_str().unwrap())).unwrap()
+    let text = fs::read(folder.join(parts[name]["file"].as_str().unwrap())).unwrap();
+    fihirana_seal::close(name, &text)
 }
 
 impl Site {

@@ -2,9 +2,10 @@
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, extname, join } from "node:path";
+import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { close } from "../seal.mjs";
 import { bundleInterface, bundleScript } from "./bundle.mjs";
 import { buildEngine } from "./engine.mjs";
 import { manifest, pageOf } from "./page.mjs";
@@ -52,9 +53,15 @@ function packed(paths) {
   return Uint8Array.from(lzma.compress(whole, COMPRESSION_LEVEL), (byte) => byte & 0xff);
 }
 
-const texts = JSON.parse(readFileSync(join(root, "content/web/parts.json"), "utf8"));
-for (const { file } of Object.values(texts))
-  add(`soratra/${file}`, readFileSync(join(root, "content/web", file)));
+/** Fermés ici, rouverts par le moteur : voir `crates/fihirana-seal`. */
+const plain = JSON.parse(readFileSync(join(root, "content/web/parts.json"), "utf8"));
+const texts = Object.fromEntries(
+  Object.entries(plain).map(([name, { file }]) => {
+    const closed = close(name, readFileSync(join(root, "content/web", file)));
+    const path = addMarked("soratra", name, ".bin", closed);
+    return [name, { file: basename(path), size: closed.length }];
+  }),
+);
 
 const engine = addMarked("assets", "moteur", ".wasm", buildEngine(root));
 const { page, files } = await bundleInterface(root);

@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkContent } from "./content.mjs";
+import { checkSeal } from "./seal.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const WORKFLOW = "check.yml";
@@ -59,6 +60,7 @@ export function check({ android = false } = {}) {
   provenOnGitHub(run("git", "rev-parse", "HEAD"));
   if (android) provenOnAndroid();
   sameTools();
+  checkSeal();
   checkContent();
   const packages = READS_THE_TEXTS.flatMap((name) => ["--package", name]);
   execFileSync("cargo", ["test", "--release", "--locked", ...packages, "--", "--ignored"], {

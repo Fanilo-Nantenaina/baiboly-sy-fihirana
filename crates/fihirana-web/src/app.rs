@@ -3,7 +3,7 @@ use crate::kept::Kept;
 use fihirana_core::failure::Failure;
 use fihirana_core::repository::RepositoryResult;
 use fihirana_library::{Library, NothingPublished};
-use fihirana_parts::{PartsRepository, Shelves, Wanted};
+use fihirana_parts::{BASE, PartsRepository, Shelves, Wanted};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
@@ -39,12 +39,18 @@ pub(crate) fn refusal(error: &Failure) -> String {
     written(&Refusal { error }).unwrap_or_default()
 }
 
+/// Un texte abîmé, ou d’une autre version, se télécharge de nouveau.
+fn opened(name: &str, closed: &[u8]) -> RepositoryResult<Vec<u8>> {
+    fihirana_seal::open(name, closed)
+        .ok_or_else(|| Failure::content(format!("morceau fermé : {name}")))
+}
+
 impl App {
     pub fn open(base: &[u8]) -> RepositoryResult<Self> {
         Ok(Self {
             library: None,
             kept: Kept::read("{}")?,
-            shelves: Arc::new(Shelves::open(base)?),
+            shelves: Arc::new(Shelves::open(&opened(BASE, base)?)?),
         })
     }
 
@@ -54,8 +60,8 @@ impl App {
         Ok(())
     }
 
-    pub fn load(&self, part: &str, packed: &[u8]) -> RepositoryResult<()> {
-        self.shelves.load(part, packed)
+    pub fn load(&self, part: &str, closed: &[u8]) -> RepositoryResult<()> {
+        self.shelves.load(part, &opened(part, closed)?)
     }
 
     pub fn written(&self) -> RepositoryResult<String> {

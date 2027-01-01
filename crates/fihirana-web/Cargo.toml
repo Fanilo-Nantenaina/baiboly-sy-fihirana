@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 fihirana-core = { path = "../fihirana-core" }
 fihirana-library = { path = "../fihirana-library" }
 fihirana-parts = { path = "../fihirana-parts" }
+fihirana-seal = { path = "../fihirana-seal" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

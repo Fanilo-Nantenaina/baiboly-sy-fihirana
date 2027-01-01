@@ -251,12 +251,13 @@ fn open() -> App {
     let folder = std::env::args_os().nth(1).map_or_else(usual, PathBuf::from);
     let list = fs::read_to_string(folder.join("parts.json")).expect("contenu importé");
     let list: serde_json::Map<String, Value> = serde_json::from_str(&list).expect("liste lisible");
-    let read = |part: &Value| {
-        fs::read(folder.join(part["file"].as_str().unwrap_or_default())).expect("morceau présent")
+    let read = |name: &str, part: &Value| {
+        let file = folder.join(part["file"].as_str().unwrap_or_default());
+        fihirana_seal::close(name, &fs::read(file).expect("morceau présent"))
     };
-    let app = App::open(&read(&list["base"])).expect("catalogue lisible");
+    let app = App::open(&read("base", &list["base"])).expect("catalogue lisible");
     for (name, part) in list.iter().filter(|(name, _)| *name != "base") {
-        app.load(name, &read(part)).expect("morceau lisible");
+        app.load(name, &read(name, part)).expect("morceau lisible");
     }
     app
 }
