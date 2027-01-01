@@ -1,7 +1,7 @@
 const DEGREES: Record<string, number> = { d: 0, r: 2, m: 4, f: 5, s: 7, l: 9, t: 11 };
 const TONES = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
 const NATURALS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const OCTAVE = 12;
+export const OCTAVE = 12;
 /** « do » se place entre ce do du milieu du clavier et le si au-dessus. */
 const MIDDLE_C = 60;
 const CONCERT_A = { note: 69, hertz: 440 };

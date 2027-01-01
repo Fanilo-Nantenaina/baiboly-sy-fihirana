@@ -45,8 +45,8 @@ export interface Bar {
   signs?: (Sign | Hairpin)[];
   /** Les notes qui portent plusieurs mots, et combien de temps elles durent. */
   recited?: [beat: number, length: number][];
-  /** Les nouvelles tonalités, chacune à partir de son temps. */
-  keys?: [beat: number, key: string][];
+  /** Les nouvelles tonalités, chacune à partir de son temps ; `octaves` quand leur « do » n’est pas le plus proche. */
+  keys?: [beat: number, key: string, octaves?: number][];
   ending?: Ending;
 }
 

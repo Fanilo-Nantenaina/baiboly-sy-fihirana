@@ -1,6 +1,6 @@
 import { sizesOf } from "./metre";
 import { pacesOf } from "./pace";
-import { heightOf, LOWER_VOICES_DROP, toneOf } from "./pitch";
+import { heightOf, LOWER_VOICES_DROP, OCTAVE, toneOf } from "./pitch";
 import { pickupWithin, readPulse } from "./pulse";
 import { isVoice, rowsOf, type Bar, type Group, type Trail, type Tune, type Voice } from "./score";
 
@@ -75,10 +75,11 @@ const DROPS: Record<Voice, number> = {
 const FERMATA = 1;
 const ROUNDING = 1e-6;
 
-/** Une nouvelle tonalité déplace le « do » au plus près. */
-function shiftTo(key: string, home: string): number {
+/** Une nouvelle tonalité déplace le « do » au plus près, ou à `octaves` de là. */
+function shiftTo(key: string, home: string, octaves = 0): number {
   const gap = toneOf(key) - toneOf(home);
-  return gap > 6 ? gap - 12 : gap < -6 ? gap + 12 : gap;
+  const nearest = gap > 6 ? gap - OCTAVE : gap < -6 ? gap + OCTAVE : gap;
+  return nearest + octaves * OCTAVE;
 }
 
 function partsOf(group: Group, bar: Bar, beat: number): Part[] {
@@ -123,8 +124,8 @@ function beatsOf(tune: Tune): Beat[] {
   return tune.groups.flatMap((group, index) =>
     group.bars.flatMap((bar) =>
       Array.from({ length: bar.beats.length }, (_, beat): Beat => {
-        const key = bar.keys?.find(([from]) => from === beat)?.[1];
-        if (key) shift = shiftTo(key, tune.key);
+        const change = bar.keys?.find(([from]) => from === beat);
+        if (change) shift = shiftTo(change[1], tune.key, change[2]);
         const length = paces[0] / paces[index];
         const parts = partsOf(group, bar, beat);
         return {

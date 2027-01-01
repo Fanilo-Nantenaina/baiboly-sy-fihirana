@@ -56,6 +56,14 @@ describe("a tune", () => {
     expect(heard(tune, "B").map(([height]) => height)).toEqual([-12, -29]);
   });
 
+  it("seats the new key an octave away when the score says so", () => {
+    const [group] = tune.groups;
+    const [first, last] = group.bars;
+    const lower = { ...last, keys: [[1, "C", -1]] satisfies Bar["keys"] };
+    const seated = tuneOf([{ ...group, bars: [first, lower] }]);
+    expect(heard(seated, "S").at(-1)).toEqual([-10, 3, 1]);
+  });
+
   it("keeps two lines of the same voice apart, and sings the voice above the melody", () => {
     const split = tuneOf([
       { rows: "DTT", bars: [bar([["d'"], ["d"], ["m"]]), bar([["-"], ["r"], ["-"]])] },
