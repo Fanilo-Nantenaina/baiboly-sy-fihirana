@@ -3,32 +3,25 @@ import { useState } from "react";
 import { fromInputDate } from "../../application/calendar";
 import { useHymnThemes, useLiturgy, useSunday } from "../../application/church/readings";
 import { useChurch } from "../../application/church/store";
-import { hymnsOf } from "../../application/content/texts";
 import type { Location } from "../../application/navigation/model";
 import { useNavigation } from "../../application/navigation/store";
 import { useAnchors } from "../../application/useAnchors";
 import { useSelection } from "../../application/useSelection";
 import { worshipKey } from "../../application/worship/model";
+import { useHymnPlaces } from "../../application/worship/useHymnPlaces";
 import { usePreparation } from "../../application/worship/usePreparation";
 import { asksOccasion, saidSections } from "../../domain/liturgy";
 import { readingChoices } from "../../domain/sunday";
 import type { LiturgySlot } from "../../domain/types";
-import {
-  fill,
-  hymnSlots,
-  isSung,
-  ordered,
-  plainOrder,
-  readingsOf,
-  themesAt,
-} from "../../domain/worship";
+import { hymnSlots, isSung, ordered, plainOrder, readingsOf } from "../../domain/worship";
 import { Message } from "../atoms/Message";
 import { SectionStrip } from "../molecules/SectionStrip";
-import { HymnSheet } from "../organisms/HymnSheet";
-import { HymnSlot } from "../organisms/HymnSlot";
+import { DayPrayer } from "../molecules/DayPrayer";
+import { HymnPlace } from "../organisms/HymnPlace";
 import { OccasionPicker } from "../organisms/OccasionPicker";
 import { OrderOfService } from "../organisms/OrderOfService";
 import { PeekSheet } from "../organisms/PeekSheet";
+import { PlaceSheet } from "../organisms/PlaceSheet";
 import { ReadingText } from "../organisms/ReadingText";
 import { SelectionBar } from "../organisms/SelectionBar";
 import { ServicePicker } from "../organisms/ServicePicker";
@@ -42,7 +35,7 @@ interface WorshipPageProps {
 
 /** Le culte d’un jour sur une seule page : liturgie, chants et lectures à leur place. */
 export function WorshipPage({ date, location }: WorshipPageProps) {
-  const { service: words, hymns: hymnWords, dates } = useWords();
+  const { service: words, dates } = useWords();
   const { query } = location;
   const { go, up } = useNavigation();
   const { profile } = useChurch();
@@ -50,7 +43,6 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
   const { service: chosen, occasion, hymns, texts = {} } = preparation;
   const selection = useSelection(date);
   const { current, place, reach } = useAnchors();
-  const [typing, setTyping] = useState<string | null>(null);
   const [peeked, setPeeked] = useState<string | null>(null);
   const from = fromInputDate(date)!;
   const day = useSunday({ from, direction: "forward" });
@@ -62,45 +54,25 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
   const liturgy = all[chosen] ?? all[0];
   const sections = liturgy ? ordered(liturgy.sections) : plainOrder(readings, hymns, words);
   const said = saidSections(sections, occasion);
-  const slots = hymnSlots(said);
-
-  const put = (slot: string, queries: string[]) =>
-    prepare({ hymns: fill(slots, hymns, slot, queries) });
-  const type = async (slot: string, input: string) =>
-    put(
-      slot,
-      (await hymnsOf(input)).map(({ query }) => query),
-    );
-  const clear = (slot: string) => {
-    const { [slot]: _, ...others } = hymns;
-    prepare({ hymns: others });
-  };
+  const places = useHymnPlaces(hymnSlots(said), hymns, (hymns) => prepare({ hymns }));
   const read = (query: string, focus?: number) =>
     go({ tab: "sunday", service: date, query, focus });
 
-  const renderSlot = (slot: LiturgySlot, id: string) =>
-    isSung(slot) ? (
-      <HymnSlot
-        query={hymns[id]}
-        proposed={slot.hymns}
-        themes={themesAt(slot, themes)}
-        onChoose={(query) => put(id, [query])}
-        onType={() => setTyping(id)}
-        onClear={() => clear(id)}
+  const renderSlot = (slot: LiturgySlot, id: string) => {
+    if (isSung(slot)) return <HymnPlace places={places} id={id} slot={slot} themes={themes} />;
+    if (slot.prayer) return <DayPrayer text={sunday?.prayer} />;
+    return readingChoices(readingsOf(slot, readings)).map((choices) => (
+      <ReadingText
+        key={`${choices[0].kind} ${choices[0].reference}`}
+        choices={choices}
+        chosen={texts[choices[0].kind]}
+        onChoose={(reference) => prepare({ texts: { ...texts, [choices[0].kind]: reference } })}
+        selection={selection}
+        onPeek={setPeeked}
+        onWhole={read}
       />
-    ) : (
-      readingChoices(readingsOf(slot, readings)).map((choices) => (
-        <ReadingText
-          key={`${choices[0].kind} ${choices[0].reference}`}
-          choices={choices}
-          chosen={texts[choices[0].kind]}
-          onChoose={(reference) => prepare({ texts: { ...texts, [choices[0].kind]: reference } })}
-          selection={selection}
-          onPeek={setPeeked}
-          onWhole={read}
-        />
-      ))
-    );
+    ));
+  };
 
   return (
     <>
@@ -142,12 +114,7 @@ export function WorshipPage({ date, location }: WorshipPageProps) {
             renderSlot={renderSlot}
           />
         )}
-        <HymnSheet
-          open={typing !== null}
-          action={hymnWords.place}
-          onChoose={(input) => typing && void type(typing, input)}
-          onClose={() => setTyping(null)}
-        />
+        <PlaceSheet places={places} />
         <PeekSheet query={peeked} onOpen={read} onClose={() => setPeeked(null)} />
       </Screen>
     </>

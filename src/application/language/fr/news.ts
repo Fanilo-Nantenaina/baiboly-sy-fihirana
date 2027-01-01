@@ -5,6 +5,8 @@ export const news: VersionNotes[] = [
     version: "0.13.1",
     notes: [
       "Sacrements et cérémonies FLM : baptême, confirmation, mariage, enterrement, consécrations et cultes particuliers, avec ce que dit chacun et les cantiques qui conviennent",
+      "Périkopa FLM : chaque dimanche et chaque fête donne sa couleur et la prière du jour, qui prend aussi sa place dans le culte",
+      "Cérémonies : les cantiques choisis restent à leur place, pour tout préparer d’avance",
       "Culte et cérémonies : à chaque place de chant, « Numéro » ouvre n’importe quel cantique, et plus seulement ceux qui sont proposés",
       "Liturgie FLM : dans « Ry Tompon’ny harena ô », les notes qui mènent d’un vers au suivant s’entendent autant que le chant, et une note relie « an-tsitrapo » à « Atolotray »",
     ],

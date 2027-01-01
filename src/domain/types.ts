@@ -247,9 +247,15 @@ export interface Suggestion {
   entries: Entry[];
 }
 
+/** Couleur du jour, à l’autel et sur le pasteur. */
+export type DayColour = "white" | "green" | "red" | "violet" | "black";
+
 export interface DayReadings {
   celebration: Celebration;
   theme: string | null;
+  colour?: DayColour;
+  /** Prière que le livre donne pour ce jour. */
+  prayer?: string;
   cycle: CycleYear | null;
   series: number;
   /** Sans série choisie, seulement les lectures qui n’en dépendent pas. */

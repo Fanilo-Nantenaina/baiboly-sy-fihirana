@@ -2,6 +2,7 @@ use crate::citation_style::uniform;
 use crate::report::Report;
 use crate::text::clean_inline;
 use fihirana_core::calendar::{Celebration, Date};
+use fihirana_core::lectionary::Colour;
 pub use fihirana_core::lectionary::{Reading, Series, Sunday};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -44,6 +45,17 @@ fn reading(col: &str, loc: &str, report: &mut Report) -> Option<Reading> {
         }
     }
     Some(out)
+}
+
+fn colour_of(name: &str) -> Option<Colour> {
+    match name {
+        "fotsy" => Some(Colour::White),
+        "maitso" => Some(Colour::Green),
+        "mena" => Some(Colour::Red),
+        "volomparasy" => Some(Colour::Violet),
+        "mainty" => Some(Colour::Black),
+        _ => None,
+    }
 }
 
 fn series_of(label: &str) -> Option<Vec<u8>> {
@@ -93,6 +105,13 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Sunday> {
             }
             let ot = ot.trim().trim_end_matches('?').trim();
             sunday.old_testament = (!ot.is_empty()).then(|| uniform(ot));
+        } else if let Some(name) = line.strip_prefix("Loko:") {
+            sunday.office.colour = colour_of(name.trim());
+            if sunday.office.colour.is_none() {
+                report.fault("Perikopa : couleur inconnue", &loc, name.trim());
+            }
+        } else if let Some(prayer) = line.strip_prefix("Vavaka:") {
+            sunday.office.prayer = Some(clean_inline(prayer));
         } else if let Some(other) = line.strip_prefix('=') {
             sunday.same_as = Some(other.trim().to_owned());
         } else if let Some(note) = line.strip_prefix('>') {
@@ -206,6 +225,19 @@ mod tests {
         let report = checked(&all);
         assert_eq!(report.review_count(), 1);
         assert!(report.to_markdown("").contains("à partir du 03/01/2027"));
+    }
+
+    #[test]
+    fn a_day_may_name_its_colour_and_its_prayer() {
+        let mut r = Report::default();
+        let s = parse(
+            "== A\nLoko: volomparasy\nVavaka: Andriamanitra ô : mihainoa.\n== B\nLoko: manga\n",
+            &mut r,
+        );
+        assert_eq!(s[0].office.colour, Some(Colour::Violet));
+        let prayer = s[0].office.prayer.as_deref();
+        assert_eq!(prayer, Some("Andriamanitra ô\u{a0}: mihainoa."));
+        assert_eq!((s[1].office.colour, r.fault_count()), (None, 1));
     }
 
     #[test]

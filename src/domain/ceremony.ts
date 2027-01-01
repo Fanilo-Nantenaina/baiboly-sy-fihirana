@@ -51,9 +51,10 @@ export interface ProposedHymn {
 
 export type Occasion = "communion" | "no_communion";
 
-/** Place d’un chant, ou des lectures nommées, avant l’étape de rang `at`. */
+/** Place d’un chant, de la prière du jour ou des lectures nommées, avant l’étape de rang `at`. */
 export interface LiturgySlot {
   at: number;
+  prayer?: boolean;
   readings?: string[];
   hymns?: ProposedHymn[];
   /** Thèmes où choisir un autre chant, le plus juste en premier. */

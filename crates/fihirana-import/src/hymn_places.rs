@@ -197,7 +197,7 @@ const RITES: [(&str, &[&str]); 8] = [
 
 pub fn assign_rite(group: &str, service: &mut Service, report: &mut Report) {
     let slots = service.sections.iter_mut().flat_map(|s| &mut s.slots);
-    let sung: Vec<_> = slots.filter(|slot| slot.readings.is_empty()).collect();
+    let sung: Vec<_> = slots.filter(|slot| slot.is_sung()).collect();
     if sung.is_empty() {
         return;
     }
@@ -218,7 +218,7 @@ pub fn assign(document: &str, services: &mut [Service], report: &mut Report) {
         .iter_mut()
         .flat_map(|service| &mut service.sections)
     {
-        for slot in section.slots.iter_mut().filter(|s| s.readings.is_empty()) {
+        for slot in section.slots.iter_mut().filter(|s| s.is_sung()) {
             match places.next().filter(|(title, _)| *title == section.title) {
                 Some((_, themes)) => slot.themes = themes.iter().map(|&t| t.into()).collect(),
                 None => report.fault(

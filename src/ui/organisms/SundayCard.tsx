@@ -6,7 +6,9 @@ import { hymnChip } from "../../domain/hymnEntry";
 import { dayEntries, dayPosition, hymnEntry, hymnsOf, readingChoices } from "../../domain/sunday";
 import type { Entry, Sunday } from "../../domain/types";
 import { Button } from "../atoms/Button";
+import { ColourMark } from "../atoms/ColourMark";
 import { Icon } from "../atoms/Icon";
+import { DayPrayer } from "../molecules/DayPrayer";
 import { ReadingCard } from "../molecules/ReadingCard";
 import { TitleBadge } from "../molecules/TitleBadge";
 
@@ -26,7 +28,7 @@ const distinct = (entries: Entry[]) => [
 export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardProps) {
   const { sunday: words, pages } = useWords();
   const [mainHymnal] = useChurch().profile.hymnals;
-  const { celebration, theme, cycle, readings, notes, groups, proposed } = sunday;
+  const { celebration, theme, cycle, colour, prayer, readings, notes, groups, proposed } = sunday;
   const present = [
     ...new Set(readings.flatMap(({ absent, reference }) => (absent ? [] : reference))),
   ];
@@ -47,6 +49,7 @@ export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardPr
         name={celebration.name}
         subtitle={groups.length === 1 ? words.series(groups[0]) : undefined}
       />
+      {colour && <ColourMark colour={colour} name={words.colours[colour]} />}
       {subject && <p className="summary summary--lead">{subject}</p>}
       <Button className="button--wide" onClick={onAttend}>
         <Icon name="church" /> {pages.service}
@@ -67,6 +70,7 @@ export function SundayCard({ sunday, onOpen, onCollect, onAttend }: SundayCardPr
           />
         );
       })}
+      <DayPrayer text={prayer} />
       {readings.length + notes.length === 0 && (
         <p className="summary summary--rubric">{words.unpublished}</p>
       )}

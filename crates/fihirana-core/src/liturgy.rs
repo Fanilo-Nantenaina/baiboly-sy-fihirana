@@ -63,7 +63,10 @@ pub struct ProposedHymn {
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 pub struct Slot {
     pub at: usize,
-    /// Nature des lectures faites là ; vide : on y chante.
+    /// La prière du jour est dite là.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub prayer: bool,
+    /// Nature des lectures faites là.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub readings: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -71,6 +74,12 @@ pub struct Slot {
     /// Thèmes où choisir un autre chant : voir `themes`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub themes: Vec<String>,
+}
+
+impl Slot {
+    pub fn is_sung(&self) -> bool {
+        !self.prayer && self.readings.is_empty()
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]

@@ -5,6 +5,8 @@ export const news: VersionNotes[] = [
     version: "0.13.1",
     notes: [
       "Sakramenta sy fombam-piangonana FLM : ny batisa, ny konfirmasiona, ny fanambadiana, ny fandevenana, ny fanokanana ary ny fotoam-pivavahana manokana, misy izay lazain’ny tsirairay sy ny hira mifanaraka aminy",
+      "Perikopa FLM : hita isaky ny Alahady sy fety ny lokony sy ny vavaka voatendry ho azy, ary eo amin’ny toerany ao anatin’ny fotoam-pivavahana izany vavaka izany",
+      "Sakramenta sy fombam-piangonana : mijanona eo amin’ny toerany ny hira nofidina ho an’ny tsirairay, ka azo omanina mialoha",
       "Litorjia sy fotoam-pivavahana hafa : isaky ny toerana misy hira, ny « Laharana » dia manokatra izay hira tiana, fa tsy ireo atolotra ihany",
       "Litorjia FLM : ao amin’ny « Ry Tompon’ny harena ô », mitovy hery amin’ny hira ny naoty mampitohy ny andalana, ary misy naoty mampitohy ny « an-tsitrapo » amin’ny « Atolotray »",
     ],

@@ -28,6 +28,14 @@ export const worship: Pick<typeof mg, "church" | "sunday" | "service"> = {
     readTogether: "Lire les textes ensemble",
     listHymns: "Mettre les cantiques en liste",
     hymns: (numbers) => `Cantiques ${numbers}`,
+    prayer: "Prière du jour",
+    colours: {
+      white: "Blanc",
+      green: "Vert",
+      red: "Rouge",
+      violet: "Violet",
+      black: "Noir",
+    },
   },
   service: {
     title: "Culte",

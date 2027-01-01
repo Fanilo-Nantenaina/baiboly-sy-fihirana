@@ -1,6 +1,6 @@
 //! Périkopa publié jour par jour, sans cycle.
 
-use super::{DayReadings, Direction, Lectionary, NamedReading, SeriesSetting};
+use super::{DayOffice, DayReadings, Direction, Lectionary, NamedReading, SeriesSetting};
 use crate::calendar::{Celebration, Date, liturgical_year};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -88,6 +88,7 @@ impl Lectionary for DatedLectionary {
         DayReadings {
             celebration: on(date, day.map_or(UNNAMED, |day| &day.name)),
             theme: day.and_then(|day| day.theme.clone()),
+            office: DayOffice::default(),
             cycle: None,
             series: 1,
             readings: day.map(|day| day.readings.clone()).unwrap_or_default(),

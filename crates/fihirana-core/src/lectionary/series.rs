@@ -1,6 +1,8 @@
 //! Périkopa en trois séries qui se suivent d’année en année.
 
-use super::{CycleYear, DayReadings, Direction, Lectionary, NamedReading, Reading, SeriesSetting};
+use super::{
+    CycleYear, DayOffice, DayReadings, Direction, Lectionary, NamedReading, Reading, SeriesSetting,
+};
 use crate::calendar::{self, Celebration, Date};
 use serde::{Deserialize, Serialize};
 
@@ -23,6 +25,8 @@ pub struct Sunday {
     pub readings: Vec<Series>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
+    #[serde(flatten)]
+    pub office: DayOffice,
 }
 
 fn groups(readings: &[Series]) -> Vec<Vec<u8>> {
@@ -118,6 +122,11 @@ impl SeriesLectionary {
             setting.series,
         );
         let sunday = self.find(&celebration.name);
+        let own = self.sundays.iter().find(|s| s.name == celebration.name);
+        let office = own
+            .zip(sunday)
+            .map(|(own, followed)| own.office.or(&followed.office))
+            .unwrap_or_default();
         let old_testament = sunday.and_then(|s| s.old_testament.clone()).map(|text| {
             let reading = Reading {
                 reference: text,
@@ -135,6 +144,7 @@ impl SeriesLectionary {
         DayReadings {
             series,
             theme: None,
+            office,
             cycle: None,
             readings: old_testament.into_iter().chain(chosen).collect(),
             notes: sunday.map(|s| s.notes.clone()).unwrap_or_default(),
@@ -179,6 +189,7 @@ impl Lectionary for SeriesLectionary {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::lectionary::Colour;
 
     fn reading(reference: &str) -> Reading {
         Reading {
@@ -226,6 +237,33 @@ mod tests {
         assert_eq!(readings.groups, [[1], [2], [3]]);
         assert_eq!(readings.series, 2);
         assert_eq!(readings.readings[0].reading.reference, "B");
+    }
+
+    #[test]
+    fn a_day_keeps_its_own_prayer_and_borrows_what_it_lacks() {
+        let office = |colour, prayer: &str| DayOffice {
+            colour,
+            prayer: Some(prayer.into()),
+        };
+        let lectionary = SeriesLectionary::new(vec![
+            Sunday {
+                office: office(Some(Colour::Green), "Vavaka A"),
+                ..sunday("A", ["1", "2", "3"])
+            },
+            Sunday {
+                name: "B".into(),
+                same_as: Some("A".into()),
+                office: office(None, "Vavaka B"),
+                ..Default::default()
+            },
+        ]);
+        let celebration = Celebration {
+            date: Date::new(2027, 1, 3),
+            name: "B".into(),
+            liturgical_year: 2026,
+        };
+        let day = lectionary.readings(celebration, SeriesSetting::ANY);
+        assert_eq!(day.office, office(Some(Colour::Green), "Vavaka B"));
     }
 
     fn texts(gospels: [Vec<Reading>; 3], series: u8) -> Vec<(String, String, bool)> {

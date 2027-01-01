@@ -35,13 +35,20 @@ const PAGES: Record<MenuEntry, () => ReactElement> = {
 export function MenuPage() {
   const location = usePlace();
   const { up } = useNavigation();
-  const { rites = [] } = useChurch().profile;
+  const { id: church, rites = [] } = useChurch().profile;
   const { query, page = "settings", collection } = location;
   const rite = rites.find(({ id }) => id === location.rite);
   if (rite) {
     const load = () => loadRite(rite.id);
     return (
-      <BookletPage key={rite.id} title={rite.title} location={location} load={load} onBack={up} />
+      <BookletPage
+        key={rite.id}
+        title={rite.title}
+        location={location}
+        load={load}
+        prepared={`${church}.${rite.id}`}
+        onBack={up}
+      />
     );
   }
   if (query !== undefined) return <ReaderPage location={{ ...location, query }} />;

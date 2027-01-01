@@ -2,7 +2,7 @@ use crate::Res;
 use crate::words::Words;
 use fihirana_core::calendar::{self, Celebration, Date, roman};
 use fihirana_core::daily;
-use fihirana_core::lectionary::{DatedDay, NamedReading, Reading, RomanDay};
+use fihirana_core::lectionary::{Colour, DatedDay, DayOffice, NamedReading, Reading, RomanDay};
 use fihirana_core::prayers::PrayerGroup;
 use fihirana_core::profile::{self, Profile};
 use fihirana_import::liturgy_sources::Library;
@@ -77,6 +77,10 @@ fn sundays() -> Vec<Sunday> {
             epistle: reading("", "Romana 1:1-5").reading,
             gospels: vec![reading("", "Jaona 3:14-17").reading],
         }],
+        office: DayOffice {
+            colour: Some(Colour::Green),
+            prayer: Some("Andriamanitra ô, henoy izahay. Amena.".into()),
+        },
         ..Default::default()
     };
     names(calendar::celebration)
@@ -120,6 +124,7 @@ fn service(words: &mut Words) -> String {
         text += &format!("== {}. {title}\n", rank + 1);
         match *title {
             "HIRA" => text += "@ hira: 5:1, 2 ; 7\n",
+            "FAMELAN-KELOKA" => text += "@ vavaka\n",
             "VAKITENY" => text += "@ vakiteny: Testamenta Taloha, Epistily, Filazantsara\n",
             "VAVAKA FARANY" => {
                 text += "♪ Dô dia C 4/4\nF♪: Amena.\n";

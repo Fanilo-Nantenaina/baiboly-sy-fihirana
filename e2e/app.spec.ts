@@ -36,6 +36,30 @@ test("finds a ceremony under the title of its book, and comes back to it", async
   await expect(group).toHaveAttribute("aria-pressed", "true");
 });
 
+test("keeps the hymn chosen for a ceremony at its place", async ({ page }) => {
+  await settle(page, "FLM");
+  await dock(page).getByRole("button", { name: "Rehetra" }).click();
+  await menu(page, "Sakramenta sy fombam-piangonana").click();
+  await page.getByRole("button", { name: "Fanambadiana", exact: true }).click();
+  await page.getByRole("button", { name: "Tsodranom-panambadiana" }).click();
+  const ceremony = page.locator(".liturgy");
+  await ceremony.getByRole("button", { name: "Laharana" }).first().click();
+  const pad = page.getByRole("dialog");
+  await pad.getByRole("button", { name: "5", exact: true }).click();
+  await pad.getByRole("button", { name: "Apetraka" }).click();
+  await expect(ceremony.locator(".hymn-slot")).toHaveCount(1);
+  await page.reload();
+  await expect(ceremony.locator(".hymn-slot")).toHaveCount(1);
+});
+
+test("gives the colour and the prayer of the day", async ({ page }) => {
+  await settle(page, "FLM");
+  await dock(page).getByRole("button", { name: "Alahady" }).click();
+  const day = page.locator(".sunday");
+  await expect(day.locator(".colour-mark")).toBeVisible();
+  await expect(day.getByText("Vavaka voatendry")).toBeVisible();
+});
+
 test("lets a passer-by look without choosing", async ({ page }) => {
   await start(page).getByRole("button", { name: "Hijery fotsiny aloha" }).click();
   await start(page).getByRole("button", { name: "Pejy 1 amin’ny 2" }).click();

@@ -1,5 +1,5 @@
 use fihirana_core::calendar::{Celebration, Date};
-use fihirana_core::lectionary::{DayReadings, NamedReading, Reading};
+use fihirana_core::lectionary::{DayOffice, DayReadings, NamedReading, Reading};
 use fihirana_core::moments::{Moment, MomentHymns};
 use fihirana_core::profile::Profile;
 use fihirana_core::themes::{HymnTheme, SEASON, ThemeEntries, WORD, proposed};
@@ -53,6 +53,7 @@ fn day(month: u32, day: u32, hymns: Vec<u32>) -> DayReadings {
             liturgical_year: 2026,
         },
         theme: None,
+        office: DayOffice::default(),
         cycle: None,
         series: 1,
         readings: vec![NamedReading {

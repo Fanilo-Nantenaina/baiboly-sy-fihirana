@@ -226,3 +226,46 @@ article:first-of-type > .title-badge .title-badge__mark,
 .step[data-shared="true"] .step__voice {
   color: var(--accent);
 }
+
+.day-prayer {
+  margin-top: 6px;
+  font-family: var(--font);
+}
+
+.colour-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 0.92rem;
+}
+
+.colour-mark::before {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--day-colour);
+  box-shadow: 0 0 0 2px var(--surface-2);
+  content: "";
+}
+
+.colour-mark[data-colour="white"] {
+  --day-colour: #ffffff;
+}
+
+.colour-mark[data-colour="green"] {
+  --day-colour: #2f7d4a;
+}
+
+.colour-mark[data-colour="red"] {
+  --day-colour: #b3242c;
+}
+
+.colour-mark[data-colour="violet"] {
+  --day-colour: #6c3f93;
+}
+
+.colour-mark[data-colour="black"] {
+  --day-colour: #16130f;
+}

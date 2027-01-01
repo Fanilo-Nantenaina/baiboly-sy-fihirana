@@ -68,7 +68,7 @@ fn proposed(text: &str) -> Option<ProposedHymn> {
     })
 }
 
-/// « @ hira », « @ hira: 242:4 ; 530:3 », « @ vakiteny: Testamenta Taloha, Epistily »
+/// « @ hira », « @ hira: 242:4 ; 530:3 », « @ vakiteny: Testamenta Taloha, Epistily », « @ vavaka »
 fn slot(line: &str, at: usize) -> Option<Slot> {
     let (place, content) = line.split_once(':').unwrap_or((line, ""));
     let parts = |separator: char| {
@@ -87,6 +87,7 @@ fn slot(line: &str, at: usize) -> Option<Slot> {
                 return None;
             }
         }
+        "vavaka" => slot.prayer = true,
         _ => return None,
     }
     Some(slot)
@@ -224,13 +225,15 @@ mod tests {
     fn tells_where_the_hymns_and_readings_of_the_day_go() {
         let mut r = Report::default();
         let s = parse(
-            "=== FANAO\n== 2. HIRA\n@ hira\n== 6. LEKSIONA\nP: Toy izao\n@ vakiteny: Testamenta Taloha, Epistily\n! Rehefa vakina\n@ inona\n",
+            "=== FANAO\n== 2. HIRA\n@ hira\n== 6. LEKSIONA\nP: Toy izao\n@ vakiteny: Testamenta Taloha, Epistily\n! Rehefa vakina\n@ vavaka\n@ inona\n",
             &mut r,
         );
         let slots = |section: usize| &s[0].sections[section].slots;
         assert_eq!(slots(0), &[Slot::default()]);
         assert_eq!(slots(1)[0].at, 1);
         assert_eq!(slots(1)[0].readings, ["Testamenta Taloha", "Epistily"]);
+        assert_eq!((slots(1)[1].at, slots(1)[1].prayer), (2, true));
+        assert!(slots(0)[0].is_sung() && !slots(1).iter().any(Slot::is_sung));
         assert_eq!(r.fault_count(), 1);
     }
 

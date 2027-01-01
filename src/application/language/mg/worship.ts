@@ -25,6 +25,14 @@ export const worship = {
     readTogether: "Vakiana miaraka ireo andinin-teny",
     listHymns: "Atao lisitra ireo hira",
     hymns: (numbers: string) => `Hira ${numbers}`,
+    prayer: "Vavaka voatendry",
+    colours: {
+      white: "Fotsy",
+      green: "Maitso",
+      red: "Mena",
+      violet: "Volomparasy",
+      black: "Mainty",
+    },
   },
   service: {
     title: "Fotoam-pivavahana",

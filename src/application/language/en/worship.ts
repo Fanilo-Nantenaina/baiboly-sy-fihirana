@@ -27,6 +27,14 @@ export const worship: Pick<typeof mg, "church" | "sunday" | "service"> = {
     readTogether: "Read the texts together",
     listHymns: "Make a list of the hymns",
     hymns: (numbers) => `Hymns ${numbers}`,
+    prayer: "Prayer of the day",
+    colours: {
+      white: "White",
+      green: "Green",
+      red: "Red",
+      violet: "Violet",
+      black: "Black",
+    },
   },
   service: {
     title: "Service",

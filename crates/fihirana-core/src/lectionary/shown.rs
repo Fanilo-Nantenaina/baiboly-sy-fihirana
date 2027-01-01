@@ -1,6 +1,6 @@
 //! Un jour tel que l’interface le montre.
 
-use super::{CycleYear, DayReadings, NamedReading, Reading};
+use super::{CycleYear, DayOffice, DayReadings, NamedReading, Reading};
 use crate::calendar::Celebration;
 use serde::Serialize;
 
@@ -35,6 +35,8 @@ fn shown<'a>(readings: impl Iterator<Item = &'a NamedReading>) -> Vec<ShownReadi
 pub struct ShownDay {
     pub celebration: Celebration,
     pub theme: Option<String>,
+    #[serde(flatten)]
+    pub office: DayOffice,
     pub cycle: Option<CycleYear>,
     pub series: u8,
     pub notes: Vec<String>,
@@ -50,6 +52,7 @@ impl ShownDay {
             readings: shown(day.known(series_known)),
             celebration: day.celebration,
             theme: day.theme,
+            office: day.office,
             cycle: day.cycle,
             series: day.series,
             notes: day.notes,
@@ -85,6 +88,7 @@ mod tests {
                 liturgical_year: 2026,
             },
             theme: None,
+            office: DayOffice::default(),
             cycle: None,
             series: 1,
             readings,

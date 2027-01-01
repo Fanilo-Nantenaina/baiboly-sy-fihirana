@@ -12,7 +12,7 @@ export const ordered = (sections: LiturgySection[]): OrderedSection[] =>
 
 export const slotId = (section: number, slot: number) => `${section}.${slot}`;
 
-export const isSung = ({ readings }: LiturgySlot) => !readings;
+export const isSung = ({ readings, prayer }: LiturgySlot) => !readings && !prayer;
 
 /** Ordre d’un culte dont l’app n’a pas la liturgie : les chants, puis les lectures. */
 export function plainOrder(

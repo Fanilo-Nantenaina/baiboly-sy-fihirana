@@ -57,10 +57,42 @@ pub enum CycleYear {
     Letter(char),
 }
 
+/// Couleur du jour, portée à l’autel et par le pasteur.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Colour {
+    White,
+    Green,
+    Red,
+    Violet,
+    Black,
+}
+
+/// Ce que le livre attache au jour lui-même, quelle que soit la série.
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
+pub struct DayOffice {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub colour: Option<Colour>,
+    /// Prière dite avant les lectures.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prayer: Option<String>,
+}
+
+impl DayOffice {
+    /// Ce qu’un jour ne dit pas, il le prend à celui dont il suit les lectures.
+    fn or(&self, followed: &Self) -> Self {
+        Self {
+            colour: self.colour.or(followed.colour),
+            prayer: self.prayer.clone().or_else(|| followed.prayer.clone()),
+        }
+    }
+}
+
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct DayReadings {
     pub celebration: Celebration,
     pub theme: Option<String>,
+    pub office: DayOffice,
     /// Dite quand elle seule distingue les lectures d’une année à l’autre.
     pub cycle: Option<CycleYear>,
     pub series: u8,

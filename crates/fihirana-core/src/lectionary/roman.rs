@@ -1,6 +1,8 @@
 //! Lectures de la messe, en trois années A, B et C.
 
-use super::{CycleYear, DayReadings, Direction, Lectionary, NamedReading, SeriesSetting};
+use super::{
+    CycleYear, DayOffice, DayReadings, Direction, Lectionary, NamedReading, SeriesSetting,
+};
 use crate::calendar::{Date, roman};
 use serde::{Deserialize, Serialize};
 
@@ -39,6 +41,7 @@ impl Lectionary for RomanLectionary {
         let day = self.days.iter().find(|day| day.name == celebration.name);
         DayReadings {
             theme: None,
+            office: DayOffice::default(),
             cycle: letter(year),
             series: 1,
             readings: day.map(|day| day.years[year].clone()).unwrap_or_default(),
