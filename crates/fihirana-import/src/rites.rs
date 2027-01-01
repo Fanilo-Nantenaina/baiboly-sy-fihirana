@@ -39,7 +39,7 @@ fn rite(church: &str, group: &str, service: &mut Service) -> Option<Rite> {
         document: format!("{id}/{church}"),
         id,
         title,
-        group: Some(group.to_owned()),
+        group: group.to_owned(),
     })
 }
 
@@ -70,13 +70,13 @@ mod tests {
         let rites = parse("flm", text, &mut report);
         let found: Vec<_> = rites
             .iter()
-            .map(|(rite, service)| (rite.group.as_deref(), &*rite.document, &*service.title))
+            .map(|(rite, service)| (&*rite.group, &*rite.document, &*service.title))
             .collect();
         assert_eq!(
             found,
             [
-                (Some("Batisa"), "zaza/flm", "Batisan-jaza"),
-                (Some("Fanambadiana"), "mariazy/flm", "Tsodrano"),
+                ("Batisa", "zaza/flm", "Batisan-jaza"),
+                ("Fanambadiana", "mariazy/flm", "Tsodrano"),
             ]
         );
         let sung = &rites[0].1.sections;

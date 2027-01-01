@@ -124,13 +124,6 @@ const FJKM: Places = &[
     ("12. Famaranana", &["praise", "parting"]),
 ];
 
-const FANDEVENANA: Places = &[
-    ("Hira", &["heaven", "death", "comfort"]),
-    ("Hira", &["comfort", "heaven", "hope"]),
-    ("Hira", &["resurrection", "heaven", "hope"]),
-    ("Hira", &["resurrection", "death", "heaven"]),
-];
-
 const LAMESA: Places = &[
     ("1. FANOMBOHANA", &["entrance", SEASON]),
     ("9. EOKARISTIA", &["offertory"]),
@@ -142,10 +135,9 @@ const LAMESA: Places = &[
     ("25. FAMARANANA", &["sending", "mary", SEASON]),
 ];
 
-const PLACES: [(&str, Places); 4] = [
+const PLACES: [(&str, Places); 3] = [
     ("litorjia/flm", FLM),
     ("litorjia/fjkm", FJKM),
-    ("fandevenana/fjkm", FANDEVENANA),
     ("litorjia/katolika", LAMESA),
 ];
 

@@ -15,8 +15,8 @@ test.beforeEach(async ({ page }) => {
 test("asks a newcomer for a church, only once", async ({ page }) => {
   await settle(page, "FJKM");
   await dock(page).getByRole("button", { name: "Rehetra" }).click();
-  await expect(menu(page, "Fandevenana")).toBeVisible();
   await expect(menu(page, "Fikirana")).toContainText("FJKM");
+  await expect(menu(page, "Sakramenta sy fombam-piangonana")).toHaveCount(0);
   await page.reload();
   await expect(page.locator(".splash")).toHaveCount(0);
   await expect(dock(page)).toBeVisible();

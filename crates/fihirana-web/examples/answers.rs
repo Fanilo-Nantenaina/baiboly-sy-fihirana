@@ -213,13 +213,13 @@ fn questions() -> Vec<Case> {
         ),
         ("crash", "last_crash", json!({}), "string | null"),
         ("unknown", "hafa", json!({}), "PlainFailure"),
-        ("fjkm", "choose_profile", json!({ "id": "fjkm" }), "Profile"),
         (
             "rite",
             "rite",
-            json!({ "id": "fandevenana" }),
+            json!({ "id": "batisa-zaza" }),
             "T.Service[]",
         ),
+        ("fjkm", "choose_profile", json!({ "id": "fjkm" }), "Profile"),
         ("dated_sunday", "sunday", sunday.clone(), "T.Sunday"),
         (
             "katolika",

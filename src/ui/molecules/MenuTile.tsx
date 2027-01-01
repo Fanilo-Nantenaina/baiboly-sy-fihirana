@@ -8,7 +8,6 @@ const ICONS: Record<MenuItem["id"], IconName> = {
   service: "church",
   lectionary: "calendar",
   prayers: "prayer",
-  rite: "candle",
   rites: "candle",
   plan: "plan",
   history: "history",

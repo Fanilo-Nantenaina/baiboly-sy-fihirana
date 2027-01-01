@@ -1,4 +1,3 @@
-import { loneRitesOf } from "../../domain/rites";
 import { useAnnotations } from "../annotations/store";
 import { toInputDate } from "../calendar";
 import { useChurch } from "../church/store";
@@ -12,7 +11,7 @@ import { APP_VERSION, HAS_UPDATES } from "../../infrastructure/updates";
 import type { Location, MenuEntry } from "./model";
 
 export interface MenuItem {
-  id: MenuEntry | "service" | "rite";
+  id: MenuEntry | "service";
   title: string;
   detail?: string;
   /** Combien l’on y a rangé. */
@@ -45,14 +44,6 @@ export function useMenu(): MenuItem[] {
         },
       ]
     : [];
-  const known = profile.rites ?? [];
-  const alone = loneRitesOf(known);
-  const rites = alone.map(({ id, title }): MenuItem => ({
-    id: "rite",
-    title,
-    detail: pages.order(profile.short),
-    to: { tab: "menu", rite: id },
-  }));
   const ceremonies: MenuItem = {
     id: "rites",
     title: pages.rites,
@@ -80,8 +71,7 @@ export function useMenu(): MenuItem[] {
     ...service,
     lectionary,
     prayers,
-    ...rites,
-    ...(alone.length < known.length ? [ceremonies] : []),
+    ...(profile.rites ? [ceremonies] : []),
     {
       id: "plan",
       title: pages.plan,

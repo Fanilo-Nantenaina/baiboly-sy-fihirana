@@ -195,8 +195,8 @@ export interface Profile {
 export interface Rite {
   id: string;
   title: string;
-  /** Le titre sous lequel le livre la range ; absent quand l’Église n’en propose qu’une. */
-  group?: string;
+  /** Le titre sous lequel le livre la range. */
+  group: string;
 }
 
 /** État d’un perikopa publié au fil du temps. */

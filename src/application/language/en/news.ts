@@ -5,6 +5,7 @@ export const news: VersionNotes[] = [
     version: "0.13.1",
     notes: [
       "FLM sacraments and ceremonies: baptism, confirmation, wedding, funeral, consecrations and special services, with what each person says and the hymns that suit them",
+      "Fandevenana from the Fihirana FFPM: it is now with FLM, among the sacraments and ceremonies, and no longer with FJKM",
       "FLM lectionary: every Sunday and feast gives its colour and the prayer of the day, which also takes its place in the service",
       "Ceremonies: the hymns chosen stay where they belong, so that everything can be prepared ahead",
       "Services: wherever a hymn is sung, “Number” opens any hymn, no longer only the suggested ones",

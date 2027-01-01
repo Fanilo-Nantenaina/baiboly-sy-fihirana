@@ -4,7 +4,7 @@ use crate::hymn_places::{catholic_themes, protestant_themes};
 use fihirana_core::echoes::HymnId;
 use fihirana_core::lectionary::SeriesSetting;
 use fihirana_core::moments::{Moment, MomentHymns};
-use fihirana_core::profile::{Cycle, LectionarySource, LiturgySource, Profile, Rite};
+use fihirana_core::profile::{Cycle, LectionarySource, LiturgySource, Profile};
 use std::collections::BTreeMap;
 
 const MOMENTS: [(Moment, &str, [u32; 2]); 10] = [
@@ -125,12 +125,7 @@ pub fn profiles(catholic_hymnals: &[&str], themes: &Themes) -> Vec<Profile> {
                 all: "Rehetra".into(),
                 leader: "Mpitarika".into(),
             }),
-            rites: vec![Rite {
-                id: "fandevenana".into(),
-                title: "Fandevenana".into(),
-                document: "fandevenana/fjkm".into(),
-                group: None,
-            }],
+            rites: Vec::new(),
             moments: protestant_moments(),
             themes: protestant_themes(),
         },

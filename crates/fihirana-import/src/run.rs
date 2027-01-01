@@ -13,7 +13,7 @@ use crate::{
     solfa,
 };
 use fihirana_core::prayers::{self as prayer_books, PrayerGroup};
-use fihirana_core::profile::{self, Profile};
+use fihirana_core::profile::{self, LiturgySource, Profile};
 use fihirana_core::reference::BookIndex;
 use fihirana_store::SqliteRepository;
 use serde_json::json;
@@ -111,18 +111,15 @@ fn hymnal(source: Source, sources: &Sources, out: &Output, report: &mut Report) 
     Ok(hymnal)
 }
 
-/// Liturgie et autres cérémonies d’une Église : « litorjia/flm » est saisie dans `litorjia-flm.txt`, ses
-/// partitions dans `litorjia-flm-solfa.json`.
-fn ceremonies(
+/// « litorjia/flm » est saisie dans `litorjia-flm.txt`, ses partitions dans `litorjia-flm-solfa.json`.
+fn liturgy(
     sources: &Sources,
     out: &mut Output,
     profile: &Profile,
     library: &Library,
     report: &mut Report,
 ) -> Res<()> {
-    let liturgy = profile.liturgy.iter().map(|source| &source.document);
-    let rites = profile.rites.iter().map(|rite| &rite.document);
-    for document in liturgy.chain(rites) {
+    if let Some(LiturgySource { document, .. }) = &profile.liturgy {
         let name = document.replace('/', "-");
         let mut services = litorjia::parse(&sources.typed(&format!("{name}.txt"))?, report);
         library.complete(&mut services, report);
@@ -215,7 +212,7 @@ pub fn run(sources: &Path, out: &Path) -> Res<Outcome> {
             index: &index,
             hymnal: known.find(|h| h.id == profile.main_hymnal()),
         };
-        ceremonies(sources, out, profile, &library, &mut report)?;
+        liturgy(sources, out, profile, &library, &mut report)?;
         rite_book(sources, out, profile, &library, &mut report)?;
         let book = prayer_book(sources, out, &profile.id, &library, &mut report)?;
         prayers.push((profile.id.clone(), book));

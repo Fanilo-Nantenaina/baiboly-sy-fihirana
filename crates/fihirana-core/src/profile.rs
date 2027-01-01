@@ -57,9 +57,8 @@ pub struct Rite {
     pub id: String,
     pub title: String,
     pub document: String,
-    /// Le titre sous lequel le livre la range ; absent quand l’Église n’en propose qu’une.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub group: Option<String>,
+    /// Le titre sous lequel le livre la range.
+    pub group: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
