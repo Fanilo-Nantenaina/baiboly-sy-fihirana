@@ -15,6 +15,16 @@ const answer = (page: Page, json: object) =>
     route.fulfill({ headers: { "access-control-allow-origin": "*" }, json }),
   );
 
+/** Safari ne laisse pas remplacer une réponse une fois le site gardé sur le téléphone : la page la reçoit d’elle-même. */
+const answerInPage = (page: Page, json: object) =>
+  page.addInitScript((text) => {
+    const ask = window.fetch.bind(window);
+    window.fetch = (input, init) =>
+      String(input).startsWith("https://api.github.com/")
+        ? Promise.resolve(new Response(text))
+        : ask(input, init);
+  }, JSON.stringify(json));
+
 test("leads each phone to its own app", async ({ page }, { project }) => {
   await answer(page, RELEASE);
   await page.goto(PAGE);
@@ -38,7 +48,7 @@ test("still leads to the app when GitHub names no release", async ({ page }) => 
 });
 
 test("stays itself once the app is kept on the phone", async ({ page }) => {
-  await answer(page, RELEASE);
+  await answerInPage(page, RELEASE);
   await page.goto("");
   await expect(dock(page)).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
@@ -46,6 +56,7 @@ test("stays itself once the app is kept on the phone", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Hampidina ny Baiboly sy Fihirana",
   );
+  await expect(page.locator("#android small")).toHaveText("v9.8.7");
   await page.locator("#apple a").click();
   await expect(dock(page)).toBeVisible();
 });
