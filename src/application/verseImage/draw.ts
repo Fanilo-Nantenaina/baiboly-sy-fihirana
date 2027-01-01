@@ -13,8 +13,11 @@ const LABEL_FONT = '"Atkinson Hyperlegible", system-ui, sans-serif';
 const italic = (size: number) => `italic 400 ${size}px ${TEXT_FONT}`;
 const label = (size: number, weight = 700) => `${weight} ${size}px ${LABEL_FONT}`;
 
+/** Une police hors d’atteinte laisse la place à celles du système. */
 export const loadFonts = () =>
-  Promise.all([italic(40), label(40), label(40, 400)].map((font) => document.fonts.load(font)));
+  Promise.allSettled(
+    [italic(40), label(40), label(40, 400)].map((font) => document.fonts.load(font)),
+  );
 
 function cross(context: CanvasRenderingContext2D, x: number, y: number) {
   context.fillRect(x - 5, y - 44, 10, 104);

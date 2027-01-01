@@ -24,14 +24,20 @@ export async function bundleInterface(root) {
 /** Le WOFF 1 ne sert à aucun navigateur capable d’ouvrir l’app. */
 async function withSlimFonts(files) {
   const slim = new Map();
+  const blank = [];
   for (const [name, content] of files) {
     if (name.endsWith(".woff")) continue;
-    slim.set(name, name.endsWith(".woff2") ? await slimFont(content) : content);
+    const kept = name.endsWith(".woff2") ? await slimFont(content) : content;
+    if (kept) slim.set(name, kept);
+    else blank.push(name);
   }
   for (const [name, content] of slim) {
     if (!name.endsWith(".css")) continue;
     const css = content
       .toString("utf8")
+      .replace(/@font-face\s*\{[^}]*\}/g, (face) =>
+        blank.some((font) => face.includes(font)) ? "" : face,
+      )
       .replace(/,\s*url\([^)]*\.woff\)\s*format\([^)]*\)/g, "")
       .replaceAll("woff2-variations", "woff2");
     slim.set(name, Buffer.from(css));
