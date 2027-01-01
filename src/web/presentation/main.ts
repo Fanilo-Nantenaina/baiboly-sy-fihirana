@@ -8,7 +8,8 @@ const shade = () => (document.documentElement.dataset.mode = night.matches ? "da
 shade();
 night.addEventListener("change", shade);
 
-const device = () => (/Android/.test(navigator.userAgent) ? "android" : isApple() ? "apple" : "");
+const device = () =>
+  /Android/.test(navigator.userAgent) ? "android" : isApple() ? "apple" : "computer";
 
 /** L’appareil du visiteur passe en tête, et le grand bouton y mène d’un seul geste. */
 function suggest() {
@@ -18,6 +19,7 @@ function suggest() {
   if (!card || !link || !main) return;
   main.href = link.href;
   main.querySelector("span")!.textContent = card.dataset.go ?? "";
+  main.querySelector("svg")!.replaceWith(link.querySelector("svg")!.cloneNode(true));
   card.parentElement?.prepend(card);
 }
 

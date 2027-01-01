@@ -38,6 +38,23 @@ test("leads each phone to its own app", async ({ page }, { project }) => {
   await expect(page.locator(".card").first()).toHaveId(android ? "android" : "apple");
 });
 
+test.describe("on a computer", () => {
+  test.use({
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0 Safari/537.36",
+    viewport: { width: 1280, height: 800 },
+    isMobile: false,
+    hasTouch: false,
+  });
+
+  test("opens the app at once", async ({ page }) => {
+    await answer(page, RELEASE);
+    await page.goto(PAGE);
+    await expect(page.locator(".card").first()).toHaveId("computer");
+    await expect(page.locator(".hero__go")).toHaveAttribute("href", /\/baiboly-sy-fihirana\/$/);
+    await expect(page.locator(".hero__go")).toHaveText("Hanokatra ny app");
+  });
+});
+
 test("still leads to the app when GitHub names no release", async ({ page }) => {
   await answer(page, {});
   await page.goto(`${PAGE}fr/`);

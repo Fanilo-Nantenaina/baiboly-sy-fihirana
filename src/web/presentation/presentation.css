@@ -2,6 +2,7 @@
 @import "@fontsource/baskervville/latin-400-italic.css";
 @import "../../styles/tokens.css";
 @import "../../styles/art.css";
+@import "./devices.css";
 
 html {
   scroll-behavior: smooth;
@@ -17,7 +18,7 @@ html {
 body {
   max-width: 1180px;
   margin: auto;
-  padding: 0 max(20px, 4vw);
+  padding: 0 clamp(20px, 4vw, 25px);
 }
 
 a {
@@ -49,6 +50,12 @@ p {
   stroke-width: 1.8;
 }
 
+.glyph--solid {
+  fill: currentColor;
+  fill-rule: evenodd;
+  stroke: none;
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -64,11 +71,20 @@ p {
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .brand .emblem {
   width: 40px;
   height: 40px;
+}
+
+.bar__help {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  font-weight: 550;
+  transition: color 0.2s ease;
 }
 
 .languages {
@@ -82,6 +98,11 @@ p {
   border-radius: 999px;
   color: var(--muted);
   transition: background-color 0.2s ease;
+}
+
+.languages abbr {
+  display: none;
+  text-transform: uppercase;
 }
 
 .languages a:hover {
@@ -158,78 +179,6 @@ p {
   scale: 0.97;
 }
 
-.devices {
-  flex: 0 1 49%;
-  min-width: 0;
-  height: auto;
-  overflow: visible;
-}
-
-.devices__orbits {
-  fill: none;
-  stroke: #f0b878;
-  opacity: 0.26;
-}
-
-.devices__sun {
-  fill: #e8964a;
-}
-
-.devices__case {
-  fill: #fdf3e6;
-  stroke: #2b070c;
-  stroke-width: 3.5;
-}
-
-.devices__base {
-  fill: #e6cdb9;
-  stroke: #2b070c;
-  stroke-linejoin: round;
-  stroke-width: 3.5;
-}
-
-.devices__screen {
-  fill: var(--bg);
-}
-
-.devices__reference {
-  fill: var(--accent);
-  font: 650 11px var(--ui);
-}
-
-.devices__verse {
-  fill: var(--text);
-  font: 13px var(--font);
-}
-
-.devices__number {
-  fill: var(--accent);
-  font: italic 32px var(--display);
-}
-
-.devices__lines {
-  fill: none;
-  stroke: var(--text);
-  stroke-linecap: round;
-  stroke-width: 4;
-  opacity: 0.72;
-}
-
-.devices__lines--soft {
-  opacity: 0.26;
-}
-
-.devices__dock {
-  fill: var(--tint-warm);
-}
-
-.devices__sparks {
-  fill: none;
-  stroke: #fdf3e6;
-  stroke-linecap: round;
-  stroke-width: 3;
-}
-
 h2 {
   margin: 48px 0 20px;
   font-size: 1.6rem;
@@ -261,7 +210,7 @@ h2 {
 .card header .glyph {
   width: 28px;
   height: 28px;
-  color: var(--warm);
+  color: var(--accent);
 }
 
 .card h3 {
@@ -304,6 +253,7 @@ h2 {
 .card a:hover,
 summary:hover,
 .brand:hover,
+.bar__help:hover,
 footer a:hover {
   color: var(--accent);
 }
@@ -356,6 +306,14 @@ footer {
 }
 
 @media (max-width: 900px) {
+  .languages span {
+    display: none;
+  }
+
+  .languages abbr {
+    display: inline;
+  }
+
   .cards {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -364,10 +322,31 @@ footer {
 
 @media (max-width: 720px) {
   .bar {
-    flex-wrap: wrap;
-    row-gap: 4px;
+    gap: 8px;
     min-height: 0;
     padding: 14px 0;
+  }
+
+  .bar__help {
+    display: none;
+  }
+
+  .languages {
+    gap: 2px;
+  }
+
+  .languages a {
+    padding: 8px clamp(6px, 2.6vw, 10px);
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: clamp(0.85rem, 4.6vw, 1.25rem);
+  }
+
+  .brand .emblem {
+    width: clamp(30px, 9.5vw, 36px);
+    height: clamp(30px, 9.5vw, 36px);
   }
 
   .hero {

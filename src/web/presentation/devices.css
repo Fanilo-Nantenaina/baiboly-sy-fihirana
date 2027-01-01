@@ -1,0 +1,71 @@
+.devices {
+  flex: 0 1 49%;
+  min-width: 0;
+  height: auto;
+  overflow: visible;
+}
+
+.devices__orbits {
+  fill: none;
+  stroke: #f0b878;
+  opacity: 0.26;
+}
+
+.devices__sun {
+  fill: #e8964a;
+}
+
+.devices__case {
+  fill: #fdf3e6;
+  stroke: #2b070c;
+  stroke-width: 3.5;
+}
+
+.devices__base {
+  fill: #e6cdb9;
+  stroke: #2b070c;
+  stroke-linejoin: round;
+  stroke-width: 3.5;
+}
+
+.devices__screen {
+  fill: var(--bg);
+}
+
+.devices__reference {
+  fill: var(--accent);
+  font: 650 11px var(--ui);
+}
+
+.devices__verse {
+  fill: var(--text);
+  font: 13px var(--font);
+}
+
+.devices__number {
+  fill: var(--accent);
+  font: italic 32px var(--display);
+}
+
+.devices__lines {
+  fill: none;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-width: 4;
+  opacity: 0.72;
+}
+
+.devices__lines--soft {
+  opacity: 0.26;
+}
+
+.devices__dock {
+  fill: var(--tint-warm);
+}
+
+.devices__sparks {
+  fill: none;
+  stroke: #fdf3e6;
+  stroke-linecap: round;
+  stroke-width: 3;
+}

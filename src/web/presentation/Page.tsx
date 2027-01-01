@@ -1,22 +1,11 @@
 import { LANGUAGES, type Language } from "../../domain/language";
 import { Emblem } from "../../ui/art/Emblem";
 import { Devices } from "./Devices";
+import { ANDROID, APPLE, COMPUTER, DOWNLOAD, Glyph, OPEN } from "./Glyph";
 import { CODE, LATEST } from "./release";
 import { WORDS } from "./words/index";
 
 const NAME = "Baiboly sy Fihirana";
-
-const DOWNLOAD = "M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14";
-const OPEN = "M7 17 17 7M9 7h8v8";
-const PHONE = "M7 3h10v18H7ZM10.5 18h3";
-const TABLET = "M5 3.5h14v17H5ZM10.5 17.5h3";
-const COMPUTER = "M4.5 5h15v10.5h-15ZM2.5 19h19";
-
-const Glyph = ({ line }: { line: string }) => (
-  <svg className="glyph" viewBox="0 0 24 24" aria-hidden>
-    <path d={line} />
-  </svg>
-);
 
 interface CardProps {
   id: string;
@@ -30,15 +19,15 @@ interface CardProps {
 const Card = ({ id, name, icon, go, links }: CardProps) => (
   <article className="card" id={id} data-go={go}>
     <header>
-      <Glyph line={icon} />
+      <Glyph path={icon} solid />
       <h3>{name}</h3>
       <small />
     </header>
-    {links.map(({ label, format, href, icon: line }) => (
+    {links.map(({ label, format, href, icon: path }) => (
       <a key={label} href={href}>
         {label}
         {format && <span>{format}</span>}
-        <Glyph line={line} />
+        <Glyph path={path} />
       </a>
     ))}
   </article>
@@ -63,6 +52,9 @@ export function Page({ language, app, addresses }: PageProps) {
           <Emblem />
           {NAME}
         </a>
+        <a className="bar__help" href="#help">
+          {words.help} ↘
+        </a>
         <div className="languages" role="group" aria-label={words.languages}>
           {LANGUAGES.map(({ id, name }) => (
             <a
@@ -70,8 +62,10 @@ export function Page({ language, app, addresses }: PageProps) {
               href={addresses[id]}
               lang={id}
               aria-current={id === language ? "page" : undefined}
+              aria-label={name}
             >
-              {name}
+              <span>{name}</span>
+              <abbr>{id}</abbr>
             </a>
           ))}
         </div>
@@ -84,7 +78,7 @@ export function Page({ language, app, addresses }: PageProps) {
             </h1>
             <p>{words.description}</p>
             <a className="hero__go" href="#devices">
-              <Glyph line={DOWNLOAD} />
+              <Glyph path={DOWNLOAD} />
               <span>{words.choose}</span>
             </a>
           </div>
@@ -95,11 +89,11 @@ export function Page({ language, app, addresses }: PageProps) {
           <Card
             id="android"
             name="Android"
-            icon={PHONE}
+            icon={ANDROID}
             go={words.getAndroid}
             links={[android, web]}
           />
-          <Card id="apple" name={words.apple} icon={TABLET} go={words.openApp} links={[web]} />
+          <Card id="apple" name={words.apple} icon={APPLE} go={words.openApp} links={[web]} />
           <Card
             id="computer"
             name={words.computer}
