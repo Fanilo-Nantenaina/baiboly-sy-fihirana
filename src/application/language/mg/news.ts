@@ -6,6 +6,7 @@ export const news: VersionNotes[] = [
     notes: [
       "Sakramenta sy fombam-piangonana FLM : ny batisa, ny konfirmasiona, ny fanambadiana, ny fandevenana, ny fanokanana ary ny fotoam-pivavahana manokana, misy izay lazain’ny tsirairay sy ny hira mifanaraka aminy",
       "Fandevenana ao amin’ny Fihirana FFPM : ao amin’ny FLM izao no ahitana azy, anisan’ny Sakramenta sy fombam-piangonana, fa tsy ao amin’ny FJKM intsony",
+      "Mofon’aina FJKM : hita eo amin’ny fandraisana ny an’ny androany, ary vakina manontolo ao amin’ny fjkm.mg ; ao amin’ny app Android, dia misokatra avy hatrany koa ny salamo, ny andinin-teny sy ny hira voalahatra ao",
       "Perikopa FLM : hita isaky ny Alahady sy fety ny lokony sy ny vavaka voatendry ho azy, ary eo amin’ny toerany ao anatin’ny fotoam-pivavahana izany vavaka izany",
       "Sakramenta sy fombam-piangonana : mijanona eo amin’ny toerany ny hira nofidina ho an’ny tsirairay, ka azo omanina mialoha",
       "Litorjia sy fotoam-pivavahana hafa : isaky ny toerana misy hira, ny « Laharana » dia manokatra izay hira tiana, fa tsy ireo atolotra ihany",

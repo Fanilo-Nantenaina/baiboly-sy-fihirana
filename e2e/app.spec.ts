@@ -24,6 +24,27 @@ test("asks a newcomer for a church, only once", async ({ page }) => {
   await expect(start(page)).toHaveCount(0);
 });
 
+test("shows the devotion of the day to the church that publishes one, and keeps it", async ({
+  page,
+  context,
+}) => {
+  await settle(page, "FJKM");
+  const card = page.getByRole("region", { name: "Mofon’aina" });
+  await expect(card).toContainText("Mofon’aina anio");
+  await expect(card).toContainText("Sambatra izay mpianatr’i Jesoa\u202f!");
+  const link = card.getByRole("link", { name: "Vakina ao amin’ny fjkm.mg" });
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://www.fjkm.mg/fampianarana/mofonaina/sambatra/",
+  );
+  await context.unroute("https://www.fjkm.mg/**");
+  await context.route("https://www.fjkm.mg/**", () => {
+    throw new Error("asked again on the same day");
+  });
+  await page.reload();
+  await expect(card).toContainText("Mofon’aina anio");
+});
+
 test("finds a ceremony under the title of its book, and comes back to it", async ({ page }) => {
   await settle(page, "FLM");
   await dock(page).getByRole("button", { name: "Rehetra" }).click();

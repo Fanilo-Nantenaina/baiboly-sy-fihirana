@@ -128,6 +128,7 @@ dependencies = [
  "fihirana-seal",
  "fihirana-sources",
  "fihirana-store",
+ "jni",
  "rusqlite",
  "semver",
  "serde",

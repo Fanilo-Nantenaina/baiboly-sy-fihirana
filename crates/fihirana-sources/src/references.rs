@@ -167,6 +167,15 @@ impl<'a> Reader<'a> {
         })
     }
 
+    /// Un chapitre entier : « Sal 100 ».
+    pub fn chapter(&self, input: &str) -> Option<String> {
+        let (name, number) = split_name(input)?;
+        let chapter = number.trim().parse().ok()?;
+        let book = self.book(&name)?;
+        let exists = (1..=book.chapters).contains(&chapter);
+        exists.then(|| format!("{}. {chapter}", book.abbrev))
+    }
+
     pub fn testament(&self, reference: &str) -> Option<&str> {
         let ranges = fihirana_core::reference::parse(reference, &self.index)?;
         let book = self.books.iter().find(|b| b.id == ranges[0].book)?;

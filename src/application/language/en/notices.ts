@@ -65,7 +65,7 @@ const app: Record<NoticeId, Notice> = {
       },
       {
         title: "What comes from the internet",
-        text: "New versions come from github.com, and readings from fjkm.mg if FJKM is the chosen church. Like any website, they see your IP address; nothing else is sent.",
+        text: "New versions come from github.com, and the readings and Mofon’aina from fjkm.mg if FJKM is the chosen church. Like any website, they see your IP address; nothing else is sent.",
       },
       {
         title: "What you share",
@@ -118,7 +118,7 @@ const browser: Partial<Record<NoticeId, Notice>> = {
       },
       {
         title: "What comes from the internet",
-        text: "The app and the texts come from github.io. Like any website, it sees your IP address and the files requested. Once all the texts have arrived, only new versions are downloaded.",
+        text: "The app and the texts come from github.io. Like any website, it sees your IP address and the files requested. Once all the texts have arrived, only new versions are downloaded and, if FJKM is the chosen church, the Mofon’aina from fjkm.mg.",
       },
       app.privacy.parts[2],
       {

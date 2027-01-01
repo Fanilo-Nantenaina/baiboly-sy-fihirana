@@ -1,6 +1,8 @@
 import { Failure, failureOf } from "../../../domain/failure";
 import type { Notice, Request } from "../../../web/shared/protocol";
+import type { CalendarDate } from "../../../domain/types";
 import { chooseBackup, restoreBackup, saveBackup } from "./backup";
+import { latestDevotion } from "./devotion";
 import { dead, worker } from "./worker";
 
 type Arguments = Record<string, unknown>;
@@ -42,11 +44,12 @@ function send(request: (id: number) => Request): Promise<unknown> {
 const kept = (replacement: string | null) =>
   send((id) => ({ id, kept: replacement })) as Promise<string>;
 
-/** Ces commandes ouvrent une fenêtre du navigateur : le travailleur n’en a pas. */
+/** Ce que le travailleur ne peut pas faire : ouvrir une fenêtre du navigateur, lire le HTML d’un titre. */
 const HERE: Record<string, (args: Arguments) => Promise<unknown>> = {
   save_backup: ({ info }) => saveBackup(info, () => kept(null)),
   choose_backup: chooseBackup,
   restore_backup: () => restoreBackup(kept),
+  latest_devotion: ({ today }) => latestDevotion(today as CalendarDate),
 };
 
 export const invoke = <T>(command: string, args: Arguments = {}): Promise<T> =>

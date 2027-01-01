@@ -6,6 +6,7 @@ export const shelf: Pick<typeof mg, "home" | "favorites" | "history" | "collecti
     blocks: {
       sunday: "Dimanche prochain",
       verse: "Verset du jour",
+      devotion: "Mofon’aina",
       moments: "Cantiques de saison",
       plan: "Plan de lecture",
       favorites: "Favoris",
@@ -14,6 +15,8 @@ export const shelf: Pick<typeof mg, "home" | "favorites" | "history" | "collecti
       history: "Lus récemment",
     },
     greeting: "La paix soit avec vous",
+    devotionToday: "Mofon’aina du jour",
+    devotionPage: "Lire sur fjkm.mg",
     help: "Écrire ici le numéro d’un cantique (452) ou tous ceux du tableau (452 37 210), un ou plusieurs passages (Jao 3:16 ; Sal 23), ou un mot à chercher.",
   },
   favorites: {

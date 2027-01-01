@@ -86,6 +86,7 @@ const DRAWN = {
   },
   heartFilled: { line: HEART, solid: true },
   share: { line: "M12 14.5V3.5M8 7.5l4-4 4 4M7 11.5H5.5v9h13v-9H17" },
+  outside: { line: "M10 5.5H5.5v13h13V14M13.5 4.5h6v6M19.5 4.5l-9 9" },
   copy: { line: "M9 8.5h10.5v12H9ZM15 5.5v-2H4.5v12H6" },
   more: {
     line: "M12 4.7a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6ZM12 11.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6ZM12 17.7a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6Z",

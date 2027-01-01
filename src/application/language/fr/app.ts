@@ -73,7 +73,10 @@ export const app: Pick<
       { title: "Bible malgache de 1865", detail: "MG-Bible-65, comparée à l’édition de 1889" },
       { title: "Recueils FFPM, Fanampiny et Antema", detail: "Fihirana-FFPM, fihirana.org" },
       { title: "Cantiques et messes catholiques", detail: "katolika.org" },
-      { title: "Lectures", detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org" },
+      {
+        title: "Lectures et mofon’aina",
+        detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org",
+      },
       { title: "Liturgies et prières", detail: "Les livres de chaque Église" },
       {
         title: "Piano",

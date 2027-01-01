@@ -5,6 +5,7 @@ pub mod board;
 pub mod calendar;
 pub mod citations;
 pub mod daily;
+pub mod devotion;
 pub mod echoes;
 pub mod excerpt;
 pub mod failure;

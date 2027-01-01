@@ -4,6 +4,7 @@ import type { HomeBlock } from "../../settings/home";
 const blocks: Record<HomeBlock, string> = {
   sunday: "Alahady ho avy",
   verse: "Andinin-teny androany",
+  devotion: "Mofon’aina",
   moments: "Hira mety amin’izao",
   plan: "Drafitra famakiana",
   favorites: "Ankafiziko",
@@ -30,6 +31,8 @@ export const shelf = {
   home: {
     blocks,
     greeting: "Fiadanana ho anao",
+    devotionToday: "Mofon’aina anio",
+    devotionPage: "Vakina ao amin’ny fjkm.mg",
     help: "Soratana eto ny laharan’ny hira (452) na ny hira rehetra eo amin’ny solaitrabe (452 37 210), andinin-teny iray na maromaro (Jao 3:16 ; Sal 23), na teny hotadiavina.",
   },
   favorites: {

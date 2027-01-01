@@ -44,9 +44,9 @@ L’objectif est la simplicité et la rapidité :
 
 L’Église se choisit dans les réglages ; les recueils, les lectures et la liturgie suivent :
 
-- **FLM** : Fihirana FFPM, Fanampiny, Antema, Perikopa et Litorjia FLM.
-- **FJKM** : Fihirana FFPM, Fanampiny, Antema, Perikopa et Litorjia FJKM, Fandevenana (enterrement). Le Perikopa
-  est le seul contenu mis à jour en ligne, car la FJKM le publie au fil des mois.
+- **FLM** : Fihirana FFPM, Fanampiny, Antema, Perikopa et Litorjia FLM, sacrements et cérémonies.
+- **FJKM** : Fihirana FFPM, Fanampiny, Antema, Perikopa et Litorjia FJKM, mofon’aina du jour. Le Perikopa et le
+  mofon’aina sont les seuls contenus reçus en ligne, car la FJKM les publie au fil du temps.
 - **Katolika** : lectures des dimanches et des fêtes (années A, B, C), la messe, et les chants repérés par leur
   page dans les livres.
 

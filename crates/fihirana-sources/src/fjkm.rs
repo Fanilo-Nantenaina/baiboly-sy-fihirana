@@ -1,5 +1,7 @@
 //! Périkopa que la FJKM publie au fil des mois sur ses sites.
 
+mod date;
+pub mod devotion;
 mod feasts;
 mod misprints;
 pub mod theme;
@@ -7,10 +9,10 @@ pub mod title;
 
 use crate::html::{between, text};
 use crate::references::{Numbering, Reader};
+use date::date;
 use fihirana_core::calendar::Date;
 use fihirana_core::lectionary::{DatedDay, NamedReading, Reading};
 use fihirana_core::punctuation::french;
-use fihirana_core::text::fold;
 use title::Title;
 
 /// La paroisse de Brest publie le mois entier d’avance ; le site de l’Église, lu ensuite, prévaut.
@@ -24,32 +26,6 @@ const PAGES_READ: u32 = 12;
 
 /// Au-delà, l’année est une faute de frappe.
 const FARTHEST: i64 = 400;
-
-const MONTHS: [&str; 12] = [
-    "janoary",
-    "febroary",
-    "martsa",
-    "aprily",
-    "mey",
-    "jona",
-    "jolay",
-    "aogositra",
-    "septambra",
-    "oktobra",
-    "novambra",
-    "desambra",
-];
-
-/// « Alahady, faha 29 Novambra 2026 »
-fn date(written: &str) -> Option<Date> {
-    let folded = fold(written);
-    let mut words = folded.split(' ').rev();
-    let year = words.next()?.parse().ok()?;
-    let month = words.next()?;
-    let month = MONTHS.iter().position(|name| *name == month)? as u32 + 1;
-    let day = words.next()?.parse().ok()?;
-    Some(Date::new(year, month, day))
-}
 
 fn theme(article: &str) -> Option<String> {
     let block = between(article, "perikopa-themes", "</div>")?;

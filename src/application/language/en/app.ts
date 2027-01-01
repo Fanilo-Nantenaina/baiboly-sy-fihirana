@@ -73,7 +73,10 @@ export const app: Pick<
       { title: "Malagasy Bible of 1865", detail: "MG-Bible-65, compared with the 1889 edition" },
       { title: "FFPM, Fanampiny and Antema hymnals", detail: "Fihirana-FFPM, fihirana.org" },
       { title: "Catholic hymns and masses", detail: "katolika.org" },
-      { title: "Readings", detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org" },
+      {
+        title: "Readings and Mofon’aina",
+        detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org",
+      },
       { title: "Liturgies and prayers", detail: "The books of each church" },
       {
         title: "Piano",

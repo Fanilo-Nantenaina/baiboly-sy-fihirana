@@ -48,9 +48,9 @@ Ny tanjona dia ny ho tsotra sy haingana :
 
 Safidiana ao amin’ny Fikirana ny fiangonana, dia manaraka izany ny fihirana, ny vakiteny ary ny litorjia :
 
-- **FLM** : Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FLM.
-- **FJKM** : Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FJKM, Fandevenana. Ny Perikopa ihany no
-  havaozina avy amin’ny aterineto, satria tsikelikely no amoahan’ny FJKM azy.
+- **FLM** : Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FLM, sakramenta sy fombam-piangonana.
+- **FJKM** : Fihirana FFPM, Fihirana Fanampiny, Antema, Perikopa sy Litorjia FJKM, mofon’aina isan’andro. Ny Perikopa
+  sy ny mofon’aina ihany no alaina avy amin’ny aterineto, satria tsikelikely no amoahan’ny FJKM azy.
 - **Katolika** : vakitenin’ny Alahady sy ny fety (taona A, B, C), ny Lamesa, ary ny hira araka ny pejin’ny boky.
 
 Tsy ao anatin’ity tahiry ity ny lahatsoratra, fa ny kaody ihany.

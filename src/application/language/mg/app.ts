@@ -73,7 +73,10 @@ export const app = {
       },
       { title: "Fihirana FFPM, Fanampiny ary Antema", detail: "Fihirana-FFPM, fihirana.org" },
       { title: "Hira sy lamesa katolika", detail: "katolika.org" },
-      { title: "Perikopa", detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org" },
+      {
+        title: "Perikopa sy mofon’aina",
+        detail: "Perikopa FLM, fjkm.mg, fjkmbrest.fr, katolika.org",
+      },
       { title: "Litorjia sy vavaka", detail: "Ny bokin’ny fiangonana avy" },
       {
         title: "Piano",

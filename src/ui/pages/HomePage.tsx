@@ -12,6 +12,7 @@ import { Message } from "../atoms/Message";
 import { PlanCard } from "../molecules/PlanCard";
 import { SearchBar } from "../molecules/SearchBar";
 import { DailyVerse } from "../organisms/DailyVerse";
+import { DevotionCard } from "../organisms/DevotionCard";
 import { EntryList } from "../organisms/EntryList";
 import { FavoriteList } from "../organisms/FavoriteList";
 import { HomeHero } from "../organisms/HomeHero";
@@ -65,6 +66,7 @@ function LastRead() {
 const BLOCKS: Record<HomeBlock, () => ReactElement> = {
   sunday: () => <NextSundayCard />,
   verse: () => <DailyVerse />,
+  devotion: () => <DevotionCard />,
   moments: () => <MomentHymns />,
   plan: () => <PlannedReading />,
   favorites: () => <Favorites />,

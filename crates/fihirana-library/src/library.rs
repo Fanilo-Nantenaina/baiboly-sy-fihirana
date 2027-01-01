@@ -5,6 +5,7 @@ use fihirana_core::agenda::{self, AgendaDay, AgendaVerse};
 use fihirana_core::annotations::{self, AnnotatedVerse, Annotation};
 use fihirana_core::calendar::{Celebration, Date};
 use fihirana_core::daily::{self, Picks};
+use fihirana_core::devotion::Devotion;
 use fihirana_core::echoes::EchoRepository;
 use fihirana_core::failure::Failure;
 use fihirana_core::lectionary::{
@@ -213,6 +214,18 @@ impl Library {
         let main_hymnal = self.church.profile.main_hymnal();
         let openings = &self.church.openings;
         openings.renewed(self.repository.as_ref(), main_hymnal, shelf)
+    }
+
+    /// Sans ce que l’app ne saurait ouvrir : le site l’a mal écrit, ou l’app ne l’a pas.
+    pub fn openable(&self, mut devotion: Devotion) -> RepositoryResult<Devotion> {
+        let mut links = Vec::new();
+        for link in devotion.links {
+            if let Some(Entry { detail, .. }) = self.ask(&link.query, Scope::All)?.entry {
+                links.push(Entry { detail, ..link });
+            }
+        }
+        devotion.links = links;
+        Ok(devotion)
     }
 
     pub fn books(&self) -> Vec<Book> {

@@ -2,10 +2,29 @@ import { expect, test as base, type Page } from "@playwright/test";
 
 export { expect };
 
+/** La méditation du jour, telle que son site la donne à un navigateur. */
+const DEVOTION = {
+  title: { rendered: "Sambatra izay mpianatr&rsquo;i Jesoa!" },
+  link: "https://www.fjkm.mg/fampianarana/mofonaina/sambatra/",
+};
+
+const posts = () => {
+  const now = new Date();
+  const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()];
+  const date = day.map((part) => String(part).padStart(2, "0")).join("-");
+  return [
+    { ...DEVOTION, title: { rendered: "Ampitso" }, date: "2999-01-01T07:00:00" },
+    { ...DEVOTION, date: `${date}T07:07:42` },
+  ];
+};
+
 /** Chaque parcours échoue aussi sur une erreur que la page n’a pas montrée, règles de sécurité comprises. */
 export const test = base.extend<{ quiet: void }>({
   quiet: [
-    async ({ page }, use) => {
+    async ({ page, context }, use) => {
+      await context.route("https://www.fjkm.mg/**", (route) =>
+        route.fulfill({ json: posts(), headers: { "Access-Control-Allow-Origin": "*" } }),
+      );
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(String(error)));
       page.on("console", (message) => {

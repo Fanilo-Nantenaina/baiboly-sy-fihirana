@@ -49,7 +49,7 @@ function onWeb(): Commands {
 }
 
 /** Dans un navigateur, la page y répond, ou il n’y a rien à faire. */
-const BY_THE_PAGE = ["save_backup", "choose_backup", "restore_backup"];
+const BY_THE_PAGE = ["save_backup", "choose_backup", "restore_backup", "latest_devotion"];
 const NOTHING_TO_DO = ["readings_freshness", "update_readings", "publish_agenda"];
 
 describe("commands", () => {

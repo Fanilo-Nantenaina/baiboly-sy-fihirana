@@ -2,12 +2,13 @@
 
 use crate::http;
 use fihirana_core::calendar::Date;
+use fihirana_core::devotion::Devotion;
 use fihirana_core::failure::Failure;
 use fihirana_core::lectionary::{DatedDay, NamedReading, merged};
 use fihirana_core::model::Book;
 use fihirana_core::repository::{RepositoryResult, Update, UpdateRepository};
 use fihirana_library::{PublishedReadings, document};
-use fihirana_sources::fjkm::{self, theme, title};
+use fihirana_sources::fjkm::{self, devotion, theme, title};
 use fihirana_sources::references::{Reader, respelled};
 
 fn page(agent: &ureq::Agent, address: &str) -> RepositoryResult<String> {
@@ -25,6 +26,12 @@ pub fn download(books: &[Book], today: Date) -> RepositoryResult<Vec<DatedDay>> 
         ));
     }
     Ok(days)
+}
+
+pub fn latest_devotion(books: &[Book], today: Date) -> RepositoryResult<Devotion> {
+    let agent = http::pages();
+    let latest = devotion::latest(&Reader::new(books), today, |address| page(&agent, address))?;
+    latest.ok_or_else(|| Failure::network("aucune méditation reconnue dans la page de la FJKM"))
 }
 
 /// Les jours lus par une version antérieure gardent leur titre abrégé, leur thème en capitales et

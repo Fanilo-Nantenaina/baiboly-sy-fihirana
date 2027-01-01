@@ -73,6 +73,9 @@ pub struct Profile {
     pub liturgy: Option<LiturgySource>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rites: Vec<Rite>,
+    /// Elle publie une méditation chaque jour.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub devotion: bool,
     #[serde(default)]
     pub moments: Vec<MomentHymns>,
     /// Thèmes où choisir le chant de chaque place du culte.

@@ -9,6 +9,7 @@ import type {
   Collection,
   DayOutline,
   DayReadings,
+  Devotion,
   Direction,
   Entry,
   Freshness,
@@ -56,6 +57,7 @@ export const api = {
   readingsFreshness: (today: CalendarDate) =>
     invoke<Freshness | null>("readings_freshness", { today }),
   updateReadings: (today: CalendarDate) => invoke<Freshness | null>("update_readings", { today }),
+  latestDevotion: (today: CalendarDate) => invoke<Devotion>("latest_devotion", { today }),
   ask: (input: string, scope: Scope = "all") => invoke<Reply>("ask", { input, scope }),
   related: (input: string) => invoke<Related[]>("related", { input }),
   celebrations: (input: string, from: CalendarDate, setting: SeriesSetting | null) =>

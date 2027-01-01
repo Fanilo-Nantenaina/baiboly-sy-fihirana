@@ -43,7 +43,7 @@
   background: none;
 }
 
-.home__block:not(:first-child, :empty) > :is(.daily-verse, .sunday-card, .plan-card) {
+.home__block:not(:first-child, :empty) > :is(.daily-verse, .devotion, .sunday-card, .plan-card) {
   margin-top: 12px;
 }
 
@@ -100,6 +100,62 @@
   flex: 1;
   align-items: center;
   gap: 8px;
+}
+
+.devotion {
+  padding: 18px 18px 6px;
+  border-radius: 28px;
+  background: var(--tint-script);
+}
+
+.devotion > span {
+  display: block;
+}
+
+.devotion__caption {
+  color: var(--script);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.devotion strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.16rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.devotion__date {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.devotion__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.devotion .button--chip {
+  background: var(--raised);
+}
+
+.devotion__page {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  color: var(--script);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.devotion__page .icon {
+  width: 18px;
+  height: 18px;
 }
 
 .unbroken {

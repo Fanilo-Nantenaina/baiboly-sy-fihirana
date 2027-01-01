@@ -20,7 +20,7 @@ export function HomeSettings() {
   const { settings, update } = useSettings();
   const { profile } = useChurch();
   const { home, start } = settings;
-  const blocks = orderedBlocks(home);
+  const blocks = orderedBlocks(home).filter((block) => block !== "devotion" || profile.devotion);
   return (
     <section className="settings-group">
       <Heading level={3}>{words.title}</Heading>
@@ -50,7 +50,9 @@ export function HomeSettings() {
               label={names[block]}
               first={index === 0}
               last={index === blocks.length - 1}
-              onShift={(step) => glide(() => update({ home: moveBlock(home, block, step) }))}
+              onShift={(step) =>
+                glide(() => update({ home: moveBlock(home, block, step, blocks) }))
+              }
             >
               <Switch
                 label={names[block]}

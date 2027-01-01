@@ -9,7 +9,7 @@ const app: Record<NoticeId, Notice> = {
     parts: [
       {
         title: "Internet",
-        text: "Pour chercher une nouvelle version et recevoir les lectures récentes de la FJKM. La Bible, les cantiques, la liturgie et les prières sont déjà dans l’app et se lisent même sans réseau.",
+        text: "Pour chercher une nouvelle version et recevoir les lectures récentes et le mofon’aina de la FJKM. La Bible, les cantiques, la liturgie et les prières sont déjà dans l’app et se lisent même sans réseau.",
       },
       {
         title: "Notifications",
@@ -65,7 +65,7 @@ const app: Record<NoticeId, Notice> = {
       },
       {
         title: "Ce qui vient d’Internet",
-        text: "Les nouvelles versions viennent de github.com, et les lectures de fjkm.mg si l’Église choisie est la FJKM. Comme tout site, ils voient votre adresse IP ; rien d’autre n’est envoyé.",
+        text: "Les nouvelles versions viennent de github.com, et les lectures et le mofon’aina de fjkm.mg si l’Église choisie est la FJKM. Comme tout site, ils voient votre adresse IP ; rien d’autre n’est envoyé.",
       },
       {
         title: "Ce que vous partagez",
@@ -118,7 +118,7 @@ const browser: Partial<Record<NoticeId, Notice>> = {
       },
       {
         title: "Ce qui vient d’Internet",
-        text: "L’app et les textes viennent de github.io. Comme tout site, il voit votre adresse IP et les fichiers demandés. Une fois tous les textes arrivés, seules les nouvelles versions sont encore téléchargées.",
+        text: "L’app et les textes viennent de github.io. Comme tout site, il voit votre adresse IP et les fichiers demandés. Une fois tous les textes arrivés, seules les nouvelles versions sont encore téléchargées et, si l’Église choisie est la FJKM, le mofon’aina de fjkm.mg.",
       },
       app.privacy.parts[2],
       {

@@ -1,6 +1,7 @@
 mod commands;
 mod crash;
 mod http;
+mod outside;
 mod pack;
 mod published;
 mod updates;
@@ -39,7 +40,16 @@ fn open_services(app: &tauri::App) -> Result<Services, Box<dyn std::error::Error
 fn open_windows(app: &tauri::App) -> tauri::Result<()> {
     let waiting = app.config().app.windows.iter().filter(|it| !it.create);
     for window in waiting {
-        WebviewWindowBuilder::from_config(app, window)?.build()?;
+        let handle = app.handle().clone();
+        WebviewWindowBuilder::from_config(app, window)?
+            .on_navigation(move |address| {
+                let is_outside = outside::is_outside(address);
+                if is_outside {
+                    outside::open(&handle, address);
+                }
+                !is_outside
+            })
+            .build()?;
     }
     Ok(())
 }
@@ -67,6 +77,7 @@ pub fn run() {
             commands::church::choose_profile,
             commands::church::readings_freshness,
             commands::church::update_readings,
+            commands::church::latest_devotion,
             commands::content::ask,
             commands::content::related,
             commands::content::celebrations,

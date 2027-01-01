@@ -1,6 +1,7 @@
 use super::{CommandResult, with};
 use crate::published;
 use fihirana_core::calendar::Date;
+use fihirana_core::devotion::Devotion;
 use fihirana_core::profile::Profile;
 use fihirana_library::{Freshness, Library};
 use std::sync::Mutex;
@@ -35,4 +36,12 @@ pub fn update_readings(state: Shared<'_>, today: Date) -> CommandResult<Option<F
         l.keep_published(days, today)?;
         l.freshness(today)
     })
+}
+
+/// La méditation la plus récente, demandée à son site.
+#[tauri::command(async)]
+pub fn latest_devotion(state: Shared<'_>, today: Date) -> CommandResult<Devotion> {
+    let books = with(&state, |l| Ok(l.books()))?;
+    let devotion = published::latest_devotion(&books, today)?;
+    with(&state, |l| l.openable(devotion))
 }

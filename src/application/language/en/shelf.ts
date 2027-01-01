@@ -6,6 +6,7 @@ export const shelf: Pick<typeof mg, "home" | "favorites" | "history" | "collecti
     blocks: {
       sunday: "Next Sunday",
       verse: "Verse of the day",
+      devotion: "Mofon’aina",
       moments: "Hymns for the season",
       plan: "Reading plan",
       favorites: "Favourites",
@@ -14,6 +15,8 @@ export const shelf: Pick<typeof mg, "home" | "favorites" | "history" | "collecti
       history: "Recently read",
     },
     greeting: "Peace be with you",
+    devotionToday: "Mofon’aina for today",
+    devotionPage: "Read on fjkm.mg",
     help: "Type a hymn number (452) or all the hymns on the board (452 37 210), one or more passages (Jao 3:16; Sal 23), or a word to look for.",
   },
   favorites: {

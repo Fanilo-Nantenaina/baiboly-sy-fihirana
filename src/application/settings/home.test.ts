@@ -15,9 +15,17 @@ describe("home blocks", () => {
     expect(shownBlocks(showBlock(hidden, "verse", true))).toEqual(HOME_BLOCKS);
   });
 
-  it("adds at the end what an older version did not know", () => {
-    const old = { order: ["history" as const, "sunday" as const], hidden: [] };
-    expect(orderedBlocks(old)).toHaveLength(HOME_BLOCKS.length);
-    expect(orderedBlocks(old).slice(0, 2)).toEqual(["history", "sunday"]);
+  it("passes over a block that the church does not have", () => {
+    const listed = HOME_BLOCKS.filter((block) => block !== "devotion");
+    const order = orderedBlocks(moveBlock(home, "moments", -1, listed));
+    expect(order.slice(0, 4)).toEqual(["sunday", "moments", "devotion", "verse"]);
+  });
+
+  it("gives its usual place to what an older version did not know", () => {
+    const known = HOME_BLOCKS.filter((block) => block !== "devotion");
+    expect(orderedBlocks({ order: known, hidden: [] })).toEqual(HOME_BLOCKS);
+    const moved = { order: ["history" as const, "sunday" as const], hidden: [] };
+    expect(orderedBlocks(moved)).toHaveLength(HOME_BLOCKS.length);
+    expect(orderedBlocks(moved).slice(0, 3)).toEqual(["history", "sunday", "verse"]);
   });
 });

@@ -190,6 +190,16 @@ export interface Profile {
   liturgy?: { pastor: string; assembly: string; all: string; leader: string };
   /** Cérémonies célébrées à part des cultes. */
   rites?: Rite[];
+  /** Elle publie une méditation chaque jour. */
+  devotion?: boolean;
+}
+
+/** Méditation du jour : ce qu’elle fait lire et chanter, et la page où la lire. */
+export interface Devotion {
+  date: CalendarDate;
+  title: string;
+  page: string;
+  links: Entry[];
 }
 
 export interface Rite {

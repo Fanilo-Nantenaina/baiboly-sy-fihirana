@@ -6,6 +6,7 @@ export const news: VersionNotes[] = [
     notes: [
       "Sacrements et cérémonies FLM : baptême, confirmation, mariage, enterrement, consécrations et cultes particuliers, avec ce que dit chacun et les cantiques qui conviennent",
       "Fandevenana du Fihirana FFPM : il se trouve désormais chez la FLM, parmi les sacrements et cérémonies, et non plus chez la FJKM",
+      "Mofon’aina FJKM : celui du jour s’affiche à l’accueil et se lit en entier sur fjkm.mg ; dans l’app Android, son psaume, son passage et ses cantiques s’ouvrent d’un appui",
       "Périkopa FLM : chaque dimanche et chaque fête donne sa couleur et la prière du jour, qui prend aussi sa place dans le culte",
       "Cérémonies : les cantiques choisis restent à leur place, pour tout préparer d’avance",
       "Culte et cérémonies : à chaque place de chant, « Numéro » ouvre n’importe quel cantique, et plus seulement ceux qui sont proposés",

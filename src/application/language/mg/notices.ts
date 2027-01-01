@@ -9,7 +9,7 @@ const app: Record<NoticeId, Notice> = {
     parts: [
       {
         title: "Aterineto",
-        text: "Hijerena raha misy kinova vaovao, sy hakana ny perikopa FJKM vaovao. Ny Baiboly, ny hira, ny litorjia ary ny vavaka dia efa ao anatin’ny app, ka vakina na tsy misy aterineto aza.",
+        text: "Hijerena raha misy kinova vaovao, sy hakana ny perikopa sy ny mofon’aina FJKM vaovao. Ny Baiboly, ny hira, ny litorjia ary ny vavaka dia efa ao anatin’ny app, ka vakina na tsy misy aterineto aza.",
       },
       {
         title: "Fampandrenesana",
@@ -65,7 +65,7 @@ const app: Record<NoticeId, Notice> = {
       },
       {
         title: "Izay alaina amin’ny aterineto",
-        text: "Ny kinova vaovao avy amin’ny github.com, ary ny perikopa avy amin’ny fjkm.mg raha FJKM no fiangonana voafidy. Toy ny amin’ny tranonkala rehetra, dia hitan’ireo ny adiresy IP ampiasainao, fa tsy misy zavatra hafa alefa.",
+        text: "Ny kinova vaovao avy amin’ny github.com, ary ny perikopa sy ny mofon’aina avy amin’ny fjkm.mg raha FJKM no fiangonana voafidy. Toy ny amin’ny tranonkala rehetra, dia hitan’ireo ny adiresy IP ampiasainao, fa tsy misy zavatra hafa alefa.",
       },
       {
         title: "Izay zarainao",
@@ -118,7 +118,7 @@ const browser: Partial<Record<NoticeId, Notice>> = {
       },
       {
         title: "Izay alaina amin’ny aterineto",
-        text: "Avy amin’ny github.io ny app sy ny soratra. Toy ny amin’ny tranonkala rehetra, dia hitany ny adiresy IP ampiasainao sy ny rakitra alaina. Rehefa tonga avokoa ny soratra, dia tsy misy alaina intsony afa-tsy ny kinova vaovao.",
+        text: "Avy amin’ny github.io ny app sy ny soratra. Toy ny amin’ny tranonkala rehetra, dia hitany ny adiresy IP ampiasainao sy ny rakitra alaina. Rehefa tonga avokoa ny soratra, dia tsy misy alaina intsony afa-tsy ny kinova vaovao ary, raha FJKM no fiangonana voafidy, ny mofon’aina avy amin’ny fjkm.mg.",
       },
       app.privacy.parts[2],
       {
