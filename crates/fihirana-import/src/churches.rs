@@ -129,6 +129,7 @@ pub fn profiles(catholic_hymnals: &[&str], themes: &Themes) -> Vec<Profile> {
                 id: "fandevenana".into(),
                 title: "Fandevenana".into(),
                 document: "fandevenana/fjkm".into(),
+                group: None,
             }],
             moments: protestant_moments(),
             themes: protestant_themes(),

@@ -21,8 +21,22 @@ fn voice(code: &str) -> Option<Voice> {
     }
 }
 
+/// « F(Konfirmanda) » : l’assemblée se tait, celui que le livre nomme répond.
+fn named(code: &str) -> (&str, Option<String>) {
+    let named = code.strip_suffix(')').and_then(|code| code.split_once('('));
+    named.map_or((code, None), |(code, name)| {
+        (code, Some(clean_inline(name)))
+    })
+}
+
 /// Une ligne entre crochets est un geste, montré à sa place dans la parole.
-fn step(voice: Voice, sung: bool, key: Option<String>, body: &str) -> Step {
+fn step(
+    voice: Voice,
+    speaker: Option<String>,
+    sung: bool,
+    key: Option<String>,
+    body: &str,
+) -> Step {
     let mut lines = Vec::new();
     let mut gestures = Vec::new();
     for line in body.split(" / ").map(str::trim).filter(|l| !l.is_empty()) {
@@ -34,6 +48,7 @@ fn step(voice: Voice, sung: bool, key: Option<String>, body: &str) -> Step {
     }
     Step {
         voice,
+        speaker,
         sung,
         key,
         lines,
@@ -159,13 +174,16 @@ pub fn parse(text: &str, report: &mut Report) -> Vec<Service> {
         {
             key = Some(k.trim().to_owned());
         } else if let Some(r) = line.strip_prefix('!') {
-            section.steps.push(step(Voice::Rubric, false, None, r));
+            section
+                .steps
+                .push(step(Voice::Rubric, None, false, None, r));
         } else if let Some((code, body)) = line.split_once(':')
+            && let (code, speaker) = named(code)
             && let sung = code.ends_with('♪')
             && let Some(v) = voice(code.trim_end_matches('♪'))
         {
             let key = if sung { key.take() } else { None };
-            section.steps.push(step(v, sung, key, body));
+            section.steps.push(step(v, speaker, sung, key, body));
         } else {
             report.fault("Litorjia : ligne illisible", &loc, line);
         }
@@ -252,6 +270,20 @@ mod tests {
             ]
         );
         assert_eq!(r.review_count(), 0);
+    }
+
+    #[test]
+    fn the_book_names_who_answers() {
+        let mut r = Report::default();
+        let s = parse(
+            "=== FANAO\n== TENY\nP: Mino va ianao?\nF(Konfirmanda): Eny.\nX(Iza): Eny.\n",
+            &mut r,
+        );
+        let steps = &s[0].sections[0].steps;
+        assert_eq!(steps[0].speaker, None);
+        assert_eq!(steps[1].voice, Voice::Assembly);
+        assert_eq!(steps[1].speaker.as_deref(), Some("Konfirmanda"));
+        assert_eq!(r.fault_count(), 1);
     }
 
     #[test]

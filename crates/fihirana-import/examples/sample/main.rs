@@ -4,7 +4,7 @@
 mod churches;
 mod words;
 
-use churches::{Documents, documents, prayer_book};
+use churches::{Documents, add_rites, documents, prayer_book};
 use fihirana_core::reference::BookIndex;
 use fihirana_import::bible::books::BOOKS;
 use fihirana_import::bible::model::{Book, Chapter, Verse};
@@ -138,7 +138,8 @@ fn write(out: &Path) -> Res<()> {
     let hymnals = hymnals(&mut words);
     let catholic = catholic(&mut words, &mut report)?;
     let ids: Vec<&str> = catholic.hymnals.iter().map(|hymnal| hymnal.id).collect();
-    let profiles = catalog::profiles(&ids, &catholic.themes);
+    let mut profiles = catalog::profiles(&ids, &catholic.themes);
+    add_rites(&mut profiles, &mut report);
     let index = BookIndex::new(&echoes::names(&books));
     let library = Library {
         books: &books,

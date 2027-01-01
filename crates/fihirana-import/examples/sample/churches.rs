@@ -9,7 +9,7 @@ use fihirana_import::liturgy_sources::Library;
 use fihirana_import::perikopa::{Series, Sunday};
 use fihirana_import::report::Report;
 use fihirana_import::solfa::{self, Scores, Tune};
-use fihirana_import::{churches, daily as picks, litorjia, prayers};
+use fihirana_import::{churches, daily as picks, litorjia, prayers, rites};
 
 pub type Documents = Vec<(String, String)>;
 
@@ -26,6 +26,8 @@ const AMEN: &str = r#"{"key":"C","time":"4/4","mood":"","verses":{},"groups":[{"
     {"beats":" :|:","lines":[["f","-","-","-"],["d","-","-","-"],["l,","-","-","-"],["f,","-","-","-"],["A-","","",""]]},
     {"beats":" :|:","double":true,"marks":["mafy"],
      "lines":[["m","-","-","-"],["d","-","-","-"],["s,","-","-","-"],["d,","-","-","-"],["mena.","","",""]]}]}]}"#;
+const RITES: &str = "==== Batisa\n=== batisa-zaza | Batisan-jaza\n=== batisa-lehibe | Batisan’olon-dehibe\n\
+                     ==== Fanambadiana\n=== mariazy | Tsodranom-panambadiana\n";
 const SECTIONS: [&str; 11] = [
     "FANOMBOHANA",
     "HIRA",
@@ -134,6 +136,16 @@ fn service(words: &mut Words) -> String {
         }
     }
     text
+}
+
+/// Une Église dont les cérémonies sont rangées sous plusieurs titres.
+pub fn add_rites(profiles: &mut [Profile], report: &mut Report) {
+    for profile in profiles.iter_mut().filter(|p| p.id == churches::FLM) {
+        let rites = rites::parse(&profile.id, RITES, report);
+        profile
+            .rites
+            .extend(rites.into_iter().map(|(rite, _)| rite));
+    }
 }
 
 /// La seule parole chantée de ce culte, au bout de sa dernière partie.

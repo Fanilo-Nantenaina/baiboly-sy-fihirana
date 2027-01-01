@@ -9,7 +9,7 @@ use fihirana_core::themes::{HymnTheme, SEASON, WORD};
 type Ranges = &'static [[u32; 2]];
 
 /// Sections du FFPM, sous le titre que le livre leur donne.
-const FFPM_THEMES: [(&str, &str, Ranges); 25] = [
+const FFPM_THEMES: [(&str, &str, Ranges); 32] = [
     ("praise", "Fiderana sy fisaorana", &[[1, 20], [164, 173]]),
     ("grace", "Fahasoavana sy fanavotana", &[[27, 36]]),
     ("passion", "Fijaliana sy fahafatesan’i Kristy", &[[88, 122]]),
@@ -18,9 +18,13 @@ const FFPM_THEMES: [(&str, &str, Ranges); 25] = [
     ("trinity", "Ny Telo Izay Iray", &[[138, 139], [190, 204]]),
     ("scripture", "Ny Soratra Masina", &[[205, 216]]),
     ("gathering", "Fanombohana sy fiantsoana", &[[217, 244]]),
+    ("baptism", "Ny Batisa", &[[245, 252]]),
     ("supper", "Ny Fanasan’ny Tompo", &[[253, 266]]),
     ("fellowship", "Firaisan’ny mino", &[[267, 272]]),
     ("offering", "Fanateram-bokatra", &[[273, 279]]),
+    ("ordination", "Fanokanana mpiasam-piangonana", &[[280, 288]]),
+    ("confirmation", "Fandraisana ho mpandray", &[[289, 298]]),
+    ("church", "Fitokanana trano fiangonana", &[[320, 325]]),
     ("parting", "Firavana", &[[328, 349]]),
     ("gospel", "Antson’ny Filazantsara", &[[350, 399]]),
     ("repentance", "Fibebahana", &[[400, 421]]),
@@ -43,6 +47,9 @@ const FFPM_THEMES: [(&str, &str, Ranges); 25] = [
         "Ny lanitra sy ny fiainana mandrakizay",
         &[[666, 702]],
     ),
+    ("wedding", "Fampakaram-bady", &[[703, 710]]),
+    ("home", "Fanokanana trano", &[[711, 712]]),
+    ("homeland", "Ho an’ny tanindrazana", &[[734, 741]]),
 ];
 
 /// Thèmes du site des chants catholiques qui nomment une place de la messe.
@@ -170,6 +177,39 @@ pub fn catholic_themes(themes: &Themes) -> Vec<HymnTheme> {
         .collect()
 }
 
+/// Ce que l’on chante dans une cérémonie, sous le titre où le livre la range.
+const RITES: [(&str, &[&str]); 8] = [
+    ("Batisa", &["baptism", "grace", "praise"]),
+    ("Konfirmasiona", &["confirmation", "surrender", "spirit"]),
+    ("Fandraisana olona", &["fellowship", "repentance", "grace"]),
+    ("Fanambadiana", &["wedding", "blessing", "praise"]),
+    ("Fanokanana mpiasa", &["ordination", "surrender", "spirit"]),
+    ("Fahoriana sy fandevenana", &["death", "comfort", "heaven"]),
+    (
+        "Fanokanana trano sy fananana",
+        &["church", "home", "blessing", "praise"],
+    ),
+    (
+        "Fotoam-pivavahana hafa",
+        &["gathering", SEASON, "praise", "repentance", "homeland"],
+    ),
+];
+
+pub fn assign_rite(group: &str, service: &mut Service, report: &mut Report) {
+    let slots = service.sections.iter_mut().flat_map(|s| &mut s.slots);
+    let sung: Vec<_> = slots.filter(|slot| slot.readings.is_empty()).collect();
+    if sung.is_empty() {
+        return;
+    }
+    let Some((_, themes)) = RITES.iter().find(|(title, _)| *title == group) else {
+        report.fault("Ritoaly : groupe sans thème", group, &service.title);
+        return;
+    };
+    for slot in sung {
+        slot.themes = themes.iter().map(|&theme| theme.into()).collect();
+    }
+}
+
 /// Donne ses thèmes à chaque place chantée d’une cérémonie.
 pub fn assign(document: &str, services: &mut [Service], report: &mut Report) {
     let known = PLACES.iter().find(|(id, _)| *id == document);
@@ -204,12 +244,9 @@ mod tests {
                 || ids.iter().any(|id| id == theme)
                 || CATHOLIC_THEMES.iter().any(|(id, _)| *id == theme)
         };
-        let named = PLACES.iter().flat_map(|(_, places)| places.iter());
-        assert!(
-            named
-                .flat_map(|(_, themes)| themes.iter())
-                .all(|t| known(t))
-        );
+        let places = PLACES.iter().flat_map(|(_, places)| places.iter());
+        let named = places.chain(&RITES).flat_map(|(_, themes)| themes.iter());
+        assert!(named.into_iter().all(|theme| known(theme)));
     }
 
     #[test]
@@ -224,7 +261,8 @@ mod tests {
         assert_eq!(themes(0)[0], "gathering");
         assert!(themes(1).is_empty());
         assert_eq!(report.fault_count(), 1);
-        let parting = &protestant_themes()[11];
-        assert_eq!((&*parting.id, parting.hymns.len()), ("parting", 22));
+        let themes = protestant_themes();
+        let parting = themes.iter().find(|theme| theme.id == "parting");
+        assert_eq!(parting.unwrap().hymns.len(), 22);
     }
 }

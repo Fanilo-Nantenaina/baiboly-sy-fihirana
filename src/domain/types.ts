@@ -1,4 +1,5 @@
-import type { Tune } from "./solfa/score";
+export type * from "./ceremony";
+import type { ReadPrayer } from "./ceremony";
 
 export interface Book {
   id: string;
@@ -194,6 +195,8 @@ export interface Profile {
 export interface Rite {
   id: string;
   title: string;
+  /** Le titre sous lequel le livre la range ; absent quand l’Église n’en propose qu’une. */
+  group?: string;
 }
 
 /** État d’un perikopa publié au fil du temps. */
@@ -287,75 +290,6 @@ export interface LectionaryYear {
 export interface SeriesSetting {
   liturgical_year: number;
   series: number;
-}
-
-export type Voice = "rubric" | "pastor" | "assembly" | "all" | "leader" | "hymn" | "prayer";
-
-/** Passage cité dans la ligne de rang `line`. */
-export interface QuotedPassage extends PassageLink {
-  line: number;
-}
-
-export interface LiturgyStep {
-  voice: Voice;
-  sung: boolean;
-  key?: string;
-  lines: string[];
-  /** Rang des lignes qui décrivent un geste fait au milieu d’une parole. */
-  gestures?: number[];
-  links?: QuotedPassage[];
-  /** La partition, quand le livre la donne. */
-  tune?: Tune;
-}
-
-/** Prière, confession de foi ou engagement. */
-export interface Prayer {
-  id: string;
-  title: string;
-  /** « Apostolika », « Mat. 6:9-13 ». */
-  subtitle?: string;
-  steps: LiturgyStep[];
-}
-
-export interface PrayerGroup {
-  title: string;
-  prayers: Prayer[];
-}
-
-/** Prière ouverte, dans le livre de son Église. */
-export interface ReadPrayer extends Prayer {
-  church: string;
-  group: string;
-}
-
-/** Chant que le livre propose, et les strophes à chanter s’il en nomme. */
-export interface ProposedHymn {
-  number: number;
-  stanzas?: number[];
-}
-
-export type Occasion = "communion" | "no_communion";
-
-/** Place d’un chant, ou des lectures nommées, avant l’étape de rang `at`. */
-export interface LiturgySlot {
-  at: number;
-  readings?: string[];
-  hymns?: ProposedHymn[];
-  /** Thèmes où choisir un autre chant, le plus juste en premier. */
-  themes?: string[];
-}
-
-export interface LiturgySection {
-  title: string;
-  /** Absent : la partie est dite à chaque culte. */
-  occasion?: Occasion;
-  steps: LiturgyStep[];
-  slots?: LiturgySlot[];
-}
-
-export interface Service {
-  title: string;
-  sections: LiturgySection[];
 }
 
 export interface Hymnal {

@@ -87,6 +87,8 @@ export const general: Pick<
     marks: "Surlignages",
     plan: "Plan de lecture",
     prayers: "Prières et confessions de foi",
+    rites: "Sacrements et cérémonies",
+    ritesDetail: "Baptême, mariage, enterrement et le reste",
     service: "Suivre le culte",
     settings: "Réglages",
     update: "Mise à jour",

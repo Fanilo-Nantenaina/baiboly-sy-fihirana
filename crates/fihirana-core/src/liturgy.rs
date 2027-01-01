@@ -26,6 +26,9 @@ pub struct Quoted {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Step {
     pub voice: Voice,
+    /// Celui qui répond, quand le livre le nomme : « Konfirmanda ».
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker: Option<String>,
     pub sung: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,

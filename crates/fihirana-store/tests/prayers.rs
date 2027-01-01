@@ -23,6 +23,7 @@ fn prayer(id: &str, line: &str) -> Prayer {
             gestures: vec![],
             links: vec![],
             tune: None,
+            speaker: None,
         }],
         ..Prayer::default()
     }

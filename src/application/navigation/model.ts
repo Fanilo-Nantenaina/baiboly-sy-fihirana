@@ -10,6 +10,7 @@ export type Tab = (typeof TABS)[number];
 export const MENU_ENTRIES = [
   "lectionary",
   "prayers",
+  "rites",
   "plan",
   "history",
   "favorites",
@@ -120,17 +121,21 @@ export function isRoot(location: Location): boolean {
 export const isReading = ({ query, service, rite }: Location) =>
   [query, service, rite].some((place) => place !== undefined);
 
-/** Un chapitre est dans son livre, une liste parmi les listes, un avis dans « Momba ny app ». */
+/** Un chapitre est dans son livre, une liste parmi les listes, une cérémonie parmi celles de l’Église, un avis dans « Momba ny app ». */
 export function parentOf(location: Location): Location {
   const { tab, query, focus, sequence, visit, chapter, collection, notice, ...place } = location;
   if (query !== undefined) return { tab, ...place, chapter, collection };
   if ((chapter ?? collection ?? notice) !== undefined) return { tab, ...place };
+  const { rite, ...list } = place;
+  if (rite !== undefined && list.page !== undefined) return { tab, ...list };
   return tab === "menu" ? HOME : { tab };
 }
 
 /** Page ouverte d’un peu partout : en sortir ramène d’où l’on vient. */
 export function isDetour(location: Location): boolean {
-  const fromMenu = location.tab === "menu" && location.query === undefined;
+  const { tab, page, query, rite } = location;
+  const isListed = page !== undefined && rite !== undefined;
+  const fromMenu = tab === "menu" && query === undefined && !isListed;
   return fromMenu || isRoot(location) || location.date !== undefined;
 }
 

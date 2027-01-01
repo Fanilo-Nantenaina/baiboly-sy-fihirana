@@ -9,7 +9,8 @@ use crate::output::Output;
 use crate::report::Report;
 use crate::sources::{Res, Sources};
 use crate::{
-    churches, hymn_places, landmarks, lectionaries, litorjia, pack, parts, prayers, proof, solfa,
+    churches, hymn_places, landmarks, lectionaries, litorjia, pack, parts, prayers, proof, rites,
+    solfa,
 };
 use fihirana_core::prayers::{self as prayer_books, PrayerGroup};
 use fihirana_core::profile::{self, Profile};
@@ -135,6 +136,29 @@ fn ceremonies(
     Ok(())
 }
 
+/// Les autres cérémonies, quand le livre de l’Église est saisi : chacune a son document, et toutes se
+/// relisent dans un seul fichier.
+fn rite_book(
+    sources: &Sources,
+    out: &mut Output,
+    profile: &mut Profile,
+    library: &Library,
+    report: &mut Report,
+) -> Res<()> {
+    let Some(book) = rites::book_of(&profile.id) else {
+        return Ok(());
+    };
+    let written = rites::parse(&profile.id, &sources.typed(&book)?, report);
+    let (rites, mut services): (Vec<_>, Vec<_>) = written.into_iter().unzip();
+    library.complete(&mut services, report);
+    for (rite, service) in rites.iter().zip(&services) {
+        let document = serde_json::to_string(&[service])?;
+        out.documents.push((rite.document.clone(), document));
+    }
+    profile.rites.extend(rites);
+    out.json(&format!("ritoaly/{}", profile.id), &services)
+}
+
 /// Le livre de prières d’une Église ; toutes en ont un.
 fn prayer_book(
     sources: &Sources,
@@ -181,10 +205,10 @@ pub fn run(sources: &Path, out: &Path) -> Res<Outcome> {
     let sundays = lectionaries::collect(sources, &books, out, &mut report)?;
 
     let ids: Vec<&str> = catholic.hymnals.iter().map(|h| h.id).collect();
-    let profiles = churches::profiles(&ids, &catholic.themes);
+    let mut profiles = churches::profiles(&ids, &catholic.themes);
     let index = BookIndex::new(&echoes::names(&books));
     let mut prayers = Vec::new();
-    for profile in &profiles {
+    for profile in &mut profiles {
         let mut known = hymnals.iter().chain(&catholic.hymnals);
         let library = Library {
             books: &books,
@@ -192,6 +216,7 @@ pub fn run(sources: &Path, out: &Path) -> Res<Outcome> {
             hymnal: known.find(|h| h.id == profile.main_hymnal()),
         };
         ceremonies(sources, out, profile, &library, &mut report)?;
+        rite_book(sources, out, profile, &library, &mut report)?;
         let book = prayer_book(sources, out, &profile.id, &library, &mut report)?;
         prayers.push((profile.id.clone(), book));
     }

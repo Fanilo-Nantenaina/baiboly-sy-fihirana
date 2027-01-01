@@ -15,7 +15,7 @@ interface LiturgyStepBlockProps {
 const SPOKEN_BY_ALL: Voice[] = ["assembly", "all"];
 
 export function LiturgyStepBlock({ step, voices, onPeek, children }: LiturgyStepBlockProps) {
-  const { voice, sung, key, lines, links = [] } = step;
+  const { voice, speaker, sung, key, lines, links = [] } = step;
   if (voice === "rubric") {
     return (
       <p className="summary summary--rubric">
@@ -35,7 +35,7 @@ export function LiturgyStepBlock({ step, voices, onPeek, children }: LiturgyStep
   return (
     <section className="step" data-shared={SPOKEN_BY_ALL.includes(voice)}>
       <span className="step__voice">
-        {voiceNames(voices)[voice]}
+        {speaker ?? voiceNames(voices)[voice]}
         {sung && " ♪"}
         {key && !children && <small> {key}</small>}
       </span>

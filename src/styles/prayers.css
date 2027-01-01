@@ -9,7 +9,8 @@
   text-indent: -1.1em;
 }
 
-.prayers {
+.prayers,
+.rites {
   animation: page-in 0.24s ease-out;
 }
 

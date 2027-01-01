@@ -83,6 +83,8 @@ export const general = {
     marks: "Marika",
     plan: "Drafitra famakiana",
     prayers: "Vavaka sy fanekem-pinoana",
+    rites: "Sakramenta sy fombam-piangonana",
+    ritesDetail: "Batisa, fanambadiana, fandevenana ary ny hafa",
     service: "Hanaraka ny fotoam-pivavahana",
     settings: "Fikirana",
     update: "Fanavaozana",

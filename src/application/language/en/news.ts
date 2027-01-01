@@ -4,6 +4,7 @@ export const news: VersionNotes[] = [
   {
     version: "0.13.1",
     notes: [
+      "FLM sacraments and ceremonies: baptism, confirmation, wedding, funeral, consecrations and special services, with what each person says and the hymns that suit them",
       "Services: wherever a hymn is sung, “Number” opens any hymn, no longer only the suggested ones",
       "FLM service: in “Ry Tompon’ny harena ô”, the notes leading from one line to the next are as strong as the song, and one note links “an-tsitrapo” to “Atolotray”",
     ],

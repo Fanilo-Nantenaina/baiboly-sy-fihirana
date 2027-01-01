@@ -44,12 +44,20 @@ export function useMenu(): MenuItem[] {
         },
       ]
     : [];
-  const rites = (profile.rites ?? []).map(({ id, title }): MenuItem => ({
+  const known = profile.rites ?? [];
+  const alone = known.filter(({ group }) => group === undefined);
+  const rites = alone.map(({ id, title }): MenuItem => ({
     id: "rite",
     title,
     detail: pages.order(profile.short),
     to: { tab: "menu", rite: id },
   }));
+  const ceremonies: MenuItem = {
+    id: "rites",
+    title: pages.rites,
+    detail: pages.ritesDetail,
+    to: page("rites"),
+  };
   const lectionary: MenuItem = {
     id: "lectionary",
     title: pages.wholeYear(profile.lectionary.title),
@@ -72,6 +80,7 @@ export function useMenu(): MenuItem[] {
     lectionary,
     prayers,
     ...rites,
+    ...(alone.length < known.length ? [ceremonies] : []),
     {
       id: "plan",
       title: pages.plan,

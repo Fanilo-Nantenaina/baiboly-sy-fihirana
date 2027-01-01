@@ -86,6 +86,8 @@ export const general: Pick<
     marks: "Highlights",
     plan: "Reading plan",
     prayers: "Prayers and creeds",
+    rites: "Sacraments and ceremonies",
+    ritesDetail: "Baptism, wedding, funeral and the rest",
     service: "Follow the service",
     settings: "Settings",
     update: "Update",

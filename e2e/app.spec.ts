@@ -24,6 +24,18 @@ test("asks a newcomer for a church, only once", async ({ page }) => {
   await expect(start(page)).toHaveCount(0);
 });
 
+test("finds a ceremony under the title of its book, and comes back to it", async ({ page }) => {
+  await settle(page, "FLM");
+  await dock(page).getByRole("button", { name: "Rehetra" }).click();
+  await menu(page, "Sakramenta sy fombam-piangonana").click();
+  const group = page.getByRole("button", { name: "Fanambadiana", exact: true });
+  await group.click();
+  await page.getByRole("button", { name: "Tsodranom-panambadiana" }).click();
+  await expect(page.locator(".liturgy")).toBeVisible();
+  await page.goBack();
+  await expect(group).toHaveAttribute("aria-pressed", "true");
+});
+
 test("lets a passer-by look without choosing", async ({ page }) => {
   await start(page).getByRole("button", { name: "Hijery fotsiny aloha" }).click();
   await start(page).getByRole("button", { name: "Pejy 1 amin’ny 2" }).click();

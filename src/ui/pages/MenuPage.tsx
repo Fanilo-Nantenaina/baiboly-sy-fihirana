@@ -14,12 +14,14 @@ import { LectionaryPage } from "./LectionaryPage";
 import { PlanPage } from "./PlanPage";
 import { PrayersPage } from "./PrayersPage";
 import { ReaderPage } from "./ReaderPage";
+import { RitesPage } from "./RitesPage";
 import { SettingsPage } from "./SettingsPage";
 import { UpdatePage } from "./UpdatePage";
 
 const PAGES: Record<MenuEntry, () => ReactElement> = {
   lectionary: () => <LectionaryPage />,
   prayers: () => <PrayersPage />,
+  rites: () => <RitesPage />,
   plan: () => <PlanPage />,
   history: () => <HistoryPage />,
   favorites: () => <FavoritesPage />,

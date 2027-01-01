@@ -19,6 +19,7 @@ pub mod perikopa_roman;
 pub mod prayers;
 pub mod proof;
 pub mod report;
+pub mod rites;
 pub mod run;
 pub mod solfa;
 pub mod sources;

@@ -40,6 +40,14 @@ describe("navigation", () => {
     expect(parentOf(list)).toEqual({ tab: "menu", page: "collections" });
   });
 
+  it("climbs from a ceremony back to those of its church", () => {
+    const baptism: Location = { tab: "menu", page: "rites", rite: "batisa-zaza" };
+    expect(parentOf({ ...baptism, query: "Marka 10" })).toEqual(baptism);
+    expect(parentOf(baptism)).toEqual({ tab: "menu", page: "rites" });
+    expect(isDetour(baptism)).toBe(false);
+    expect(parentOf({ tab: "menu", rite: "fandevenana" })).toEqual(HOME);
+  });
+
   it("leaves a page of the menu for the page it was opened from", () => {
     expect(isDetour({ tab: "menu", page: "settings" })).toBe(true);
     expect(isDetour({ tab: "menu", rite: "fandevenana" })).toBe(true);
