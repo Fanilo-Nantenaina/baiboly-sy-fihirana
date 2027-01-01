@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@fontsource-variable/bricolage-grotesque':
-        specifier: ^6.0.1
-        version: 6.0.1
+        specifier: ^6.0.2
+        version: 6.0.2
       '@fontsource/allison':
         specifier: ^6.0.1
         version: 6.0.1
@@ -252,8 +252,8 @@ importers:
 
 packages:
 
-  '@fontsource-variable/bricolage-grotesque@6.0.1':
-    resolution: {integrity: sha512-329Nr6FZzTYvsL07LhjmZIGAgT+ep3sDwHl1OAIyYPZ8HN7SAWDSIJili++NNrrNRYxFGKhnTHHq5lbvlOvYRA==}
+  '@fontsource-variable/bricolage-grotesque@6.0.2':
+    resolution: {integrity: sha512-anH/jB2zlIkEzkBE07wU9T3EwfdQudh3GYjXM2DByU2auQXc/zYytE9rl4rl8hiA/tp060EgmiDY1SodbKJQDg==}
 
   '@fontsource/allison@6.0.1':
     resolution: {integrity: sha512-tD/0dqlqTVsK2DG3o5TWUfRFfa7uXY7Pr7Z++agZvLyovA84CyvPYM4Z8zueCfpOg4fsu9GdwGQ7ivsN5bH5iQ==}
@@ -979,7 +979,7 @@ packages:
 
 snapshots:
 
-  '@fontsource-variable/bricolage-grotesque@6.0.1': {}
+  '@fontsource-variable/bricolage-grotesque@6.0.2': {}
 
   '@fontsource/allison@6.0.1': {}
 
