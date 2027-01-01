@@ -64,6 +64,8 @@ test("lets a passer-by look without choosing", async ({ page }) => {
   await start(page).getByRole("button", { name: "Hijery fotsiny aloha" }).click();
   await start(page).getByRole("button", { name: "Pejy 1 amin’ny 2" }).click();
   await expect(start(page)).toContainText("Iza amin’ireo ny fiangonanao");
+  for (const content of await start(page).locator(".church__content").allTextContents())
+    expect(content.length).toBeLessThan(200);
   await start(page).getByRole("button", { name: "Akatona" }).click();
   await expect(start(page)).toHaveCount(0);
 });

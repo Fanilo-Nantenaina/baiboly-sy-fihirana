@@ -1,3 +1,4 @@
+import { loneRitesOf } from "../../domain/rites";
 import { useAnnotations } from "../annotations/store";
 import { toInputDate } from "../calendar";
 import { useChurch } from "../church/store";
@@ -45,7 +46,7 @@ export function useMenu(): MenuItem[] {
       ]
     : [];
   const known = profile.rites ?? [];
-  const alone = known.filter(({ group }) => group === undefined);
+  const alone = loneRitesOf(known);
   const rites = alone.map(({ id, title }): MenuItem => ({
     id: "rite",
     title,

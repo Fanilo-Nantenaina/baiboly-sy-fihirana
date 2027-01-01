@@ -2,6 +2,7 @@ import type { Words } from "../../application/language/catalogs";
 import { useWords } from "../../application/language/store";
 import { useChurch } from "../../application/church/store";
 import { useSettings } from "../../application/settings/store";
+import { loneRitesOf } from "../../domain/rites";
 import type { Profile } from "../../domain/types";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -13,13 +14,16 @@ interface ChurchChoiceProps {
   onDone: () => void;
 }
 
-const contentOf = ({ hymnals, lectionary, liturgy, rites = [] }: Profile, words: Words) =>
-  [
+function contentOf({ hymnals, lectionary, liturgy, rites = [] }: Profile, words: Words) {
+  const alone = loneRitesOf(rites);
+  return [
     words.church.hymnals(hymnals.length),
     lectionary.title,
     ...(liturgy ? [words.tabs.liturgy] : []),
-    ...rites.map(({ title }) => title),
+    ...alone.map(({ title }) => title),
+    ...(alone.length < rites.length ? [words.pages.rites] : []),
   ].join(" · ");
+}
 
 /** Première question de l’app : un appui y répond et mène à la suite. */
 export function ChurchChoice({ undecided, onDone }: ChurchChoiceProps) {
