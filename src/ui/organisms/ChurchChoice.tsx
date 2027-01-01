@@ -13,12 +13,13 @@ interface ChurchChoiceProps {
   onDone: () => void;
 }
 
-const contentOf = ({ hymnals, lectionary, liturgy, rites }: Profile, words: Words) =>
+const contentOf = ({ hymnals, lectionary, liturgy, rites, devotion }: Profile, words: Words) =>
   [
     words.church.hymnals(hymnals.length),
     lectionary.title,
     ...(liturgy ? [words.tabs.liturgy] : []),
     ...(rites ? [words.pages.rites] : []),
+    ...(devotion ? [words.home.blocks.devotion] : []),
   ].join(" · ");
 
 /** Première question de l’app : un appui y répond et mène à la suite. */
