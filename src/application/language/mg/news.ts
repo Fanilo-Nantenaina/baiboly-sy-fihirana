@@ -9,6 +9,7 @@ export const news: VersionNotes[] = [
       "Sakramenta sy fombam-piangonana : mijanona eo amin’ny toerany ny hira nofidina ho an’ny tsirairay, ka azo omanina mialoha",
       "Litorjia sy fotoam-pivavahana hafa : isaky ny toerana misy hira, ny « Laharana » dia manokatra izay hira tiana, fa tsy ireo atolotra ihany",
       "Litorjia FLM : ao amin’ny « Ry Tompon’ny harena ô », mitovy hery amin’ny hira ny naoty mampitohy ny andalana, ary misy naoty mampitohy ny « an-tsitrapo » amin’ny « Atolotray »",
+      "Baiboly : nampitahaina teny tsirairay tamin’ny boky voapirinty tamin’ny 1889 ny soratra rehetra, ka nahitsy ny diso : teny diso vaky, teny latsaka na niverina, mari-piatoana ary tsipika mampitohy",
     ],
   },
   {

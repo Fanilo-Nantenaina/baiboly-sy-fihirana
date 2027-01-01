@@ -6,6 +6,7 @@ mod misprints_table;
 pub mod model;
 pub mod mybible;
 pub mod page_layout;
+mod printed;
 mod punctuation_table;
 pub mod repairs;
 
@@ -22,6 +23,10 @@ use std::borrow::Cow;
 
 const TABLES: [&[Correction<Place>]; 3] = [CORRECTIONS, PUNCTUATION, MISPRINTS];
 const MISPLACED: &str = "Baiboly : correction sans objet";
+
+fn tables() -> impl Iterator<Item = &'static [Correction<Place>]> {
+    TABLES.into_iter().chain(printed::TABLES)
+}
 
 /// La source recopie le dernier verset de chaque chapitre à la fin de l’avant-dernier.
 pub fn strip_duplicated_tail(chapter: &mut RawChapter) -> usize {
@@ -53,7 +58,7 @@ fn repair_source<'a>(
     report: &mut Report,
 ) -> Cow<'a, str> {
     let mut text = Cow::Borrowed(raw);
-    for table in TABLES {
+    for table in tables() {
         let done = corrections::apply(table, &(book, chapter, verse), &text);
         if let Some(corrected) = done.text {
             report.fixed("Baiboly : verset corrigé d’après l’édition imprimée");
@@ -66,6 +71,10 @@ fn repair_source<'a>(
     if let Some(cleaned) = repairs::strip_stray_digits(&text) {
         report.fixed("Baiboly : chiffre parasite retiré");
         text = Cow::Owned(cleaned);
+    }
+    if let Some(named) = repairs::uniform_names(&text) {
+        report.fixed("Baiboly : nom propre écrit comme ailleurs");
+        text = Cow::Owned(named);
     }
     text
 }
@@ -158,7 +167,7 @@ pub fn build(raw_books: Vec<RawBook>, report: &mut Report) -> Vec<Book> {
         let book = books.iter().find(|book| book.id == id);
         book.is_some_and(|book| book.contains((chapter, Some(verse))))
     };
-    for table in TABLES {
+    for table in tables() {
         for lost in corrections::stray(table, known) {
             let (book, chapter, verse) = lost.at;
             report.fault(MISPLACED, format!("{book} {chapter}:{verse}"), lost.from);

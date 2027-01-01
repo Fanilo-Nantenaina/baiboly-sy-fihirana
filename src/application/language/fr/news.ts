@@ -9,6 +9,7 @@ export const news: VersionNotes[] = [
       "Cérémonies : les cantiques choisis restent à leur place, pour tout préparer d’avance",
       "Culte et cérémonies : à chaque place de chant, « Numéro » ouvre n’importe quel cantique, et plus seulement ceux qui sont proposés",
       "Liturgie FLM : dans « Ry Tompon’ny harena ô », les notes qui mènent d’un vers au suivant s’entendent autant que le chant, et une note relie « an-tsitrapo » à « Atolotray »",
+      "Baiboly : tout le texte a été comparé mot à mot à l’édition imprimée de 1889 et ses fautes corrigées : mots mal lus, mots sautés ou répétés, ponctuation et traits d’union",
     ],
   },
   {

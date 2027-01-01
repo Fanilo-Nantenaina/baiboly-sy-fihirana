@@ -195,4 +195,10 @@ pub const SUPPLEMENT_CORRECTIONS: &[Correction<Place>] = &[
         "Na ho lava",
         "Ny asa izay nataon'i Jesoa\nDia tsapako ao am-po\nFa tsy dia toy inona sy bitika tokoa\nNefa na izany aza dia inoako koa\nFa 'zay kely vitako : hitera-bokatsoa.\n\n3 - Na ho lava",
     ),
+    // Le texte chanté de la partition ; la suite du psaume n’y est pas mise en musique.
+    other(
+        ("fanampiny", 89, 2),
+        "ny alim-panandriany,\nKa homan-kanina amin'ny fahasahiranana;\nFa omena Jehovah ny tiany na dia matory aza izy.\nIndro",
+        "ny alim-pandry,\nKa homana ny hanina azo amin'ny fahasahiranana.\nIzany anefa dia omeny izay ho an'ny malalany,\nNa dia matory aza izy.\n\n3 - Indro",
+    ),
 ];

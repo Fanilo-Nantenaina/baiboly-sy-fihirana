@@ -1,0 +1,215 @@
+//! Mots sautés ou recopiés deux fois dans la source, rétablis d’après l’édition imprimée de 1889.
+
+use crate::bible::corrections_table::{Place, fix};
+use crate::corrections::Correction;
+
+pub const MISSING_WORDS_1: &[Correction<Place>] = &[
+    fix(("GEN", 2, 5), "ary nisy olona", "ary tsy nisy olona"),
+    fix(("GEN", 2, 20), "sy ny ny voro", "sy ny voro"),
+    fix(("GEN", 3, 5), "hahalala ny ny tsara", "hahalala ny tsara"),
+    fix(("GEN", 9, 18), "izay izay", "izay"),
+    fix(
+        ("EXO", 18, 20),
+        "sy ny lalàna izay mety halehany",
+        "sy ny lalàna ianao, sy hampahalala azy ny lalana izay mety halehany",
+    ),
+    fix(
+        ("EXO", 28, 25),
+        "dia ataovy eo amin'ny soroky",
+        "dia ataovy eo amin'ny randram-bolamena roa, dia ataovy eo amin'ny soroky",
+    ),
+    fix(
+        ("LEV", 16, 27),
+        "ivelan'ny amin'ny afo ny hodiny sy ny henany ary ny toby; ary hodorana tain-drorohany",
+        "ivelan'ny toby; ary hodorana amin'ny afo ny hodiny sy ny henany ary ny tain-drorohany",
+    ),
+    fix(("NUM", 4, 19), "Arona ny ny zanany", "Arona sy ny zanany"),
+    fix(("NUM", 7, 35), "iray ireo", "iray taona; ireo"),
+    fix(
+        ("NUM", 7, 86),
+        "dia sekely masina",
+        "dia sekely folo isan-dovia kely, araka ny sekely masina",
+    ),
+    fix(
+        ("NUM", 8, 22),
+        "hanao ny fihaonana",
+        "hanao ny fanompoany ao amin'ny trano-lay fihaonana",
+    ),
+    fix(
+        ("NUM", 18, 9),
+        "ny fanatiny rehetra sy",
+        "ny fanatiny rehetra, dia ny fanatiny hohanina rehetra sy",
+    ),
+    fix(
+        ("NUM", 18, 15),
+        "ny voalohan-teraky ny biby maloto",
+        "ny voalohan-teraky ny olona, ary ny voalohan-teraky ny biby maloto",
+    ),
+    fix(("NUM", 29, 16), "noho ny ny ota", "noho ny ota"),
+    fix(
+        ("DEU", 2, 29),
+        "monina any Moabita",
+        "monina any Seira, sy ny Moabita",
+    ),
+    fix(
+        ("DEU", 9, 10),
+        "tao amin'ny andro",
+        "tao amin'ny afo tamin'ny andro",
+    ),
+    fix(
+        ("DEU", 17, 1),
+        "na omby na ondry na, fa",
+        "na omby na ondry na osy, fa",
+    ),
+    fix(
+        ("DEU", 22, 6),
+        "na amin'ny efa foy, na mbola",
+        "na amin'ny hazo, na amin'ny tany, na misy efa foy, na mbola",
+    ),
+    fix(("DEU", 28, 36), "any any no", "ary any no"),
+    fix(("JOS", 8, 2), "sy sy mpanjakany", "sy ny mpanjakany"),
+    fix(
+        ("JOS", 13, 6),
+        "Izaho no handroaka kanefa",
+        "Izaho no handroaka ireny hiala eo anoloan'ny Zanak'Isiraely; kanefa",
+    ),
+    fix(("JOS", 21, 25), "tany tany manodidina", "tany manodidina"),
+    fix(("JOS", 24, 7), "tany efitra", "tany an-efitra"),
+    fix(
+        ("JDG", 11, 27),
+        "fa miady amiko;",
+        "fa miady amiko; aoka Jehovah Mpitsara no hitsara ny Zanak'Isiraely sy ny taranak'i Amona anio.",
+    ),
+    fix(
+        ("JDG", 20, 48),
+        "ary izay hitany",
+        "ary izay rehetra hita; ary ny tanàna rehetra izay hitany",
+    ),
+    fix(
+        ("1SA", 25, 21),
+        "tokoa ny an-efitra",
+        "tokoa ny niarovako izay rehetra nananan'ilehiny tany an-efitra",
+    ),
+    fix(("2SA", 15, 13), "Absaloma fon'ny", "Absaloma ny fon'ny"),
+    fix(("2SA", 17, 22), "dia tsy tafita", "dia tsy nisy tsy tafita"),
+    fix(("2SA", 17, 23), "fa narahina", "fa tsy narahina"),
+    fix(
+        ("2SA", 17, 27),
+        "zanak'i Amona",
+        "zanak'i Nahasy, avy any Raban'ny taranak'i Amona",
+    ),
+    fix(
+        ("2SA", 17, 28),
+        "sy vary hordea",
+        "sy vary tritika sy vary hordea",
+    ),
+    fix(
+        ("2SA", 19, 27),
+        "ny mpanompoko aho:",
+        "ny mpanompoko aho; fa hoy izaho mpanomponao:",
+    ),
+    fix(("1KI", 3, 20), "maty napetrany", "maty no napetrany"),
+    fix(("1KI", 5, 21), "hendry ho Davida", "hendry ho an'i Davida"),
+    fix(("1KI", 11, 36), "Fa firenena", "Fa ny firenena"),
+    fix(("1CH", 26, 32), "antsasaky firenen", "antsasaky ny firenen"),
+    fix(
+        ("1CH", 29, 30),
+        "tamin'ny ary tamin'ny Isiraely",
+        "tamin'ny androny ary tamin'ny Isiraely",
+    ),
+    fix(
+        ("2CH", 1, 2),
+        "nandidy Isiraely rehetra, dia mpifehy arivo sy mpifehy zato sy mpitsara ary loham",
+        "nandidy ny Isiraely rehetra, dia ny mpifehy arivo sy ny mpifehy zato sy ny mpitsara ary ny loham",
+    ),
+    fix(
+        ("2CH", 1, 2),
+        "dia lohan'ny fianakaviana",
+        "dia ny lohan'ny fianakaviana",
+    ),
+    fix(
+        ("2CH", 1, 3),
+        "sy fiangonana rehetra; fa tao trano-lay",
+        "sy ny fiangonana rehetra; fa tao ny trano-lay",
+    ),
+    fix(("2CH", 1, 5), "Ary alitara", "Ary ny alitara"),
+    fix(("2CH", 1, 9), "tanteraka teninao", "tanteraka ny teninao"),
+    fix(
+        ("2CH", 1, 11),
+        "na ain'ny fahavalonao",
+        "na ny ain'ny fahavalonao",
+    ),
+    fix(
+        ("2CH", 1, 11),
+        "tsy nangataka ho ela",
+        "tsy nangataka ny ho ela",
+    ),
+    fix(("2CH", 1, 12), "sy fahalalana", "sy ny fahalalana"),
+    fix(("2CH", 1, 15), "nataony toy", "nataony ho toy"),
+    fix(("2CH", 2, 3), "efa efa", "efa"),
+    fix(
+        ("2CH", 7, 8),
+        "Solomona ny Isiraely",
+        "Solomona sy ny Isiraely",
+    ),
+    fix(("2CH", 10, 14), "kosa hamaizako", "kosa no hamaizako"),
+    fix(
+        ("2CH", 12, 1),
+        "nampandry ny ny fanjakany",
+        "nampandry ny fanjakany",
+    ),
+    fix(
+        ("NEH", 13, 29),
+        "nandotoany fisoronana",
+        "nandotoany ny fisoronana",
+    ),
+    fix(("EST", 2, 3), "eran'ny ny fanjakany", "eran'ny fanjakany"),
+    fix(
+        ("EST", 8, 8),
+        "ny mpanjaka izay sitrakareo",
+        "ny mpanjaka araka izay sitrakareo",
+    ),
+    fix(("JOB", 12, 2), "tokoa olombelona", "tokoa no olombelona"),
+    fix(("PSA", 32, 6), "ny tsara tsara fanahy", "ny tsara fanahy"),
+    fix(("PSA", 35, 13), "tamin'ny ny fifadian", "tamin'ny fifadian"),
+    fix(
+        ("PSA", 45, 4),
+        "ny teny marina ny fahalemem",
+        "ny teny marina sy ny fahalemem",
+    ),
+    fix(
+        ("PSA", 119, 120),
+        "ny nofoko ny fahatahorana",
+        "ny nofoko noho ny fahatahorana",
+    ),
+    fix(("ISA", 6, 6), "tamin'ny ny tandra", "tamin'ny tandra"),
+    fix(
+        ("ISA", 15, 7),
+        "nohariny ny entany",
+        "nohariny sy ny entany",
+    ),
+    fix(("ISA", 31, 9), "Ary mpanapaka", "Ary ny mpanapaka"),
+    fix(
+        ("ISA", 36, 12),
+        "ny tompoko hilaza",
+        "ny tompoko ahy hilaza",
+    ),
+    fix(
+        ("ISA", 39, 3),
+        "Hezekia mpanjaka mpaminany",
+        "Hezekia mpanjaka Isaia mpaminany",
+    ),
+    fix(("ISA", 39, 3), "taiza nihaviany", "taiza no nihaviany"),
+    fix(
+        ("ISA", 39, 4),
+        "rehetra an-tranoko",
+        "rehetra ato an-tranoko",
+    ),
+    fix(
+        ("ISA", 39, 6),
+        "hijanona inona na inona",
+        "hijanona na inona na inona",
+    ),
+    fix(("ISA", 39, 7), "na dia terakao", "na dia ny terakao"),
+    fix(("ISA", 39, 8), "androko handry", "androko ka handry"),
+];

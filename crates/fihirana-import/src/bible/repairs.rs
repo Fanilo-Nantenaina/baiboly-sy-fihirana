@@ -14,6 +14,8 @@ static DIGIT_FOR_I: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"'1 (\p{Lu})").expect("regex valide"));
 static DIGITS_IN_GENITIVE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"'\d+ (ny )").expect("regex valide"));
+static LOWERED_NAME: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"'i(siraely|saka)\b").expect("regex valide"));
 static DIGITS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\d+").expect("regex valide"));
 
 #[derive(Debug, PartialEq)]
@@ -119,6 +121,12 @@ pub fn strip_stray_digits(tagged: &str) -> Option<String> {
     (out != tagged).then_some(out)
 }
 
+/// La source écrit souvent « an'isaka », « Zanak'isiraely », et tantôt « Seïra », tantôt « Seira ».
+pub fn uniform_names(text: &str) -> Option<String> {
+    let named = LOWERED_NAME.replace_all(text, "'I$1").replace('ï', "i");
+    (named != text).then_some(named)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -173,5 +181,16 @@ mod tests {
         assert_eq!(fixed("Hidina2 tahaka,4 ary"), "Hidina tahaka, ary");
         let kept = "izy (Sal. 95. 11).<n>[Na: Mat. 9, 3]</n>";
         assert_eq!(strip_stray_digits(kept), None);
+    }
+
+    #[test]
+    fn names_are_written_one_way() {
+        let uniform = |text| uniform_names(text).unwrap();
+        assert_eq!(
+            uniform("ny Zanak'isiraely sy an'isaka"),
+            "ny Zanak'Isiraely sy an'Isaka"
+        );
+        assert_eq!(uniform("tany Seïra"), "tany Seira");
+        assert_eq!(uniform_names("ny Zanak'Isiraely isan'andro"), None);
     }
 }

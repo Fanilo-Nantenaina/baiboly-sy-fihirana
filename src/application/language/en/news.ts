@@ -9,6 +9,7 @@ export const news: VersionNotes[] = [
       "Ceremonies: the hymns chosen stay where they belong, so that everything can be prepared ahead",
       "Services: wherever a hymn is sung, “Number” opens any hymn, no longer only the suggested ones",
       "FLM service: in “Ry Tompon’ny harena ô”, the notes leading from one line to the next are as strong as the song, and one note links “an-tsitrapo” to “Atolotray”",
+      "Baiboly: the whole text was compared word by word with the printed edition of 1889 and its mistakes corrected: misread words, missing or repeated words, punctuation and hyphens",
     ],
   },
   {
