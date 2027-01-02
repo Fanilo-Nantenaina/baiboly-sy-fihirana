@@ -46,6 +46,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
   const direction = useRef<"none" | "previous" | "next">("none");
 
   const { sequence } = location;
+  const page = `${location.query} ${location.visit ?? ""}`;
   const { answer, entry } = reply.data ?? {};
   const isText = answer && ["hymn", "passages", "prayer"].includes(answer.type);
   const severalPassages = answer?.type === "passages" && answer.value.length > 1;
@@ -91,7 +92,7 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
       repeated={!headline && isText}
       onBack={up}
       reading
-      scrollKey={`${location.query} ${location.visit ?? ""}`}
+      scrollKey={page}
       error={reply.error}
       actions={
         answer &&
@@ -122,6 +123,8 @@ export function ReaderPage({ location, headline }: ReaderPageProps) {
         <div className="reader" {...(entry ? swipe : {})}>
           <div key={entry?.query} className="reader__page" data-from={direction.current}>
             <AnswerView
+              query={location.query}
+              page={page}
               answer={answer}
               selection={selection}
               focus={location.focus}

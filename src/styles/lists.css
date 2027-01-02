@@ -15,6 +15,11 @@
   contain-intrinsic-size: auto 60px;
 }
 
+/* La place retrouvée au retour dépend de la vraie hauteur des lignes au-dessus. */
+.results .list > li {
+  content-visibility: visible;
+}
+
 .list-item {
   display: flex;
   align-items: center;

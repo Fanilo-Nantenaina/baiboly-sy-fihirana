@@ -1,6 +1,6 @@
 use fihirana_core::failure::Failure;
 use fihirana_core::model::{
-    Book, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults, Stanza, Verse,
+    Book, HitGroup, Hymn, HymnSummary, Hymnal, Kind, Page, Passage, PassageVerse, Stanza, Verse,
 };
 use fihirana_core::naming::Name;
 use fihirana_core::plan::ChapterSize;
@@ -291,8 +291,8 @@ impl ContentRepository for SqliteRepository {
         self.has_verses(range).unwrap_or(false)
     }
 
-    fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults> {
-        self.load_search(query, limit).map_err(failure)
+    fn hits(&self, query: &str, kind: Kind, page: Page) -> RepositoryResult<HitGroup> {
+        self.load_hits(query, kind, page).map_err(failure)
     }
 
     fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>> {

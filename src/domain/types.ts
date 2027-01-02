@@ -85,6 +85,8 @@ export interface Hit {
   target: string;
   label: string;
   snippet: string;
+  /** Chant où les mots sont dans le titre ou le premier vers : il passe avant les autres. */
+  opening?: boolean;
 }
 
 export interface HitGroup {

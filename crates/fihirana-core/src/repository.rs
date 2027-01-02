@@ -1,6 +1,6 @@
 use crate::calendar::Date;
 use crate::failure::Failure;
-use crate::model::{Book, Hymn, HymnSummary, Hymnal, Passage, SearchResults};
+use crate::model::{Book, HitGroup, Hymn, HymnSummary, Hymnal, Kind, Page, Passage};
 use crate::naming::Name;
 use crate::plan::ChapterSize;
 use crate::prayers::PrayerGroup;
@@ -23,7 +23,8 @@ pub trait ContentRepository {
     fn holds(&self, range: &Range) -> bool {
         matches!(self.passage(range), Ok(Some(_)))
     }
-    fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults>;
+    /// Ce que l’écran montre de ces mots, dans l’ordre des livres.
+    fn hits(&self, query: &str, kind: Kind, page: Page) -> RepositoryResult<HitGroup>;
     /// Vide si l’Église n’a pas de livre de prières.
     fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>>;
     fn document(&self, id: &str) -> RepositoryResult<Option<String>>;

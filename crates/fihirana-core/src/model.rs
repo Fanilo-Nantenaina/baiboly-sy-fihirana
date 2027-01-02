@@ -222,12 +222,31 @@ pub struct Hit {
     pub target: String,
     pub label: String,
     pub snippet: String,
+    /// Chant où les mots sont dans le titre ou le premier vers : il passe avant les autres.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub opening: bool,
 }
 
 #[derive(Serialize, Clone, Default, Debug, PartialEq)]
 pub struct HitGroup {
     pub total: u32,
     pub hits: Vec<Hit>,
+}
+
+/// Ce que l’on cherche, chacun dans sa liste.
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Hymns,
+    Prayers,
+    Verses,
+}
+
+/// Une partie d’une liste de résultats.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Page {
+    pub from: u32,
+    pub limit: u32,
 }
 
 #[derive(Serialize, Clone, Default, Debug, PartialEq)]

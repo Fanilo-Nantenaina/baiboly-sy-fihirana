@@ -18,6 +18,9 @@ pub fn fold(s: &str) -> String {
     mapped.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Entre deux lignes, là où la recherche les montre à la suite.
+pub const LINES: &str = " / ";
+
 /// Lignes d’un chant ou d’une prière, telles que la recherche les montre.
 pub fn searchable<'a>(lines: impl IntoIterator<Item = &'a String>) -> String {
     let lines: Vec<&str> = lines
@@ -25,7 +28,7 @@ pub fn searchable<'a>(lines: impl IntoIterator<Item = &'a String>) -> String {
         .map(String::as_str)
         .filter(|line| !line.is_empty())
         .collect();
-    lines.join(" / ")
+    lines.join(LINES)
 }
 
 #[cfg(test)]

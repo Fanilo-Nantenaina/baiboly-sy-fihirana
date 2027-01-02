@@ -2,7 +2,7 @@ use super::{CommandResult, with};
 use fihirana_core::calendar::{Celebration, Date};
 use fihirana_core::lectionary::{Direction, LectionaryYear, SeriesSetting, ShownDay};
 use fihirana_core::liturgy::Service;
-use fihirana_core::model::{Book, HymnSummary, Hymnal};
+use fihirana_core::model::{Book, HitGroup, HymnSummary, Hymnal, Kind};
 use fihirana_core::moments::Suggestion;
 use fihirana_core::month::DayOutline;
 use fihirana_core::prayers::PrayerGroup;
@@ -20,6 +20,17 @@ type Shared<'a> = State<'a, Mutex<Library>>;
 #[tauri::command(async)]
 pub fn ask(state: Shared<'_>, input: String, scope: Option<Scope>) -> CommandResult<Reply> {
     with(&state, |l| l.ask(&input, scope.unwrap_or_default()))
+}
+
+#[tauri::command(async)]
+pub fn more_hits(
+    state: Shared<'_>,
+    input: String,
+    kind: Kind,
+    from: u32,
+    to: u32,
+) -> CommandResult<HitGroup> {
+    with(&state, |l| l.more_hits(&input, kind, from, to))
 }
 
 #[tauri::command(async)]

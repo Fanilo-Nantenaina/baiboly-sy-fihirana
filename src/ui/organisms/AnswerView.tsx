@@ -8,6 +8,9 @@ import { PrayerView } from "./PrayerView";
 import { SearchResults } from "./SearchResults";
 
 interface AnswerViewProps {
+  query: string;
+  /** La même page retrouvée plus tard, et non une autre ouverture de ces mots. */
+  page: string;
   answer: Answer;
   selection: Selection;
   focus?: number;
@@ -16,7 +19,16 @@ interface AnswerViewProps {
   onWhole: (query: string, verse: number) => void;
 }
 
-export function AnswerView({ answer, selection, focus, onOpen, onPeek, onWhole }: AnswerViewProps) {
+export function AnswerView({
+  query,
+  page,
+  answer,
+  selection,
+  focus,
+  onOpen,
+  onPeek,
+  onWhole,
+}: AnswerViewProps) {
   switch (answer.type) {
     case "hymn":
       return <HymnView hymn={answer.value} />;
@@ -36,7 +48,7 @@ export function AnswerView({ answer, selection, focus, onOpen, onPeek, onWhole }
     case "board":
       return <BoardView board={answer.value} onOpen={onOpen} />;
     case "search":
-      return <SearchResults results={answer.value} onOpen={onOpen} />;
+      return <SearchResults query={query} page={page} results={answer.value} onOpen={onOpen} />;
     case "nothing":
       return null;
   }

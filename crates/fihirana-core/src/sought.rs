@@ -1,7 +1,7 @@
 //! Une recherche ne trouve que ce que l’écran montre, avec le nom que dit l’Église choisie.
 
 use crate::naming::Name;
-use crate::text::fold;
+use crate::text::{LINES, fold};
 
 /// Chaque mot cherché, sous les formes que les livres lui donnent ; sans forme, il ne se lit nulle part.
 pub type Words = Vec<Vec<String>>;
@@ -26,6 +26,19 @@ impl Sought {
     pub fn is_empty(&self) -> bool {
         self.printed.is_empty()
     }
+}
+
+/// Les mots sont tous dans ce texte, chacun sous une de ses formes.
+fn are_in(words: &Words, text: &str) -> bool {
+    let text = fold(text);
+    let read = |form: &String| text.split(' ').any(|word| word.starts_with(form.as_str()));
+    words.iter().all(|forms| forms.iter().any(read))
+}
+
+/// Un chant s’ouvre sur ces mots : ils sont dans son premier vers, ou dans le titre qui précède ses paroles.
+pub fn open_hymn(words: &Words, first_line: &str, body: &str) -> bool {
+    let title = body.split(LINES).next().unwrap_or_default();
+    are_in(words, &format!("{title} {first_line}"))
 }
 
 #[cfg(test)]
@@ -62,5 +75,21 @@ mod tests {
             assert_eq!(sought.printed, [["ry"], ["jesosy"]]);
         }
         assert!(Sought::new(" ", Name::Jesoa).is_empty());
+    }
+
+    #[test]
+    fn a_hymn_opens_with_its_title_or_its_first_line() {
+        let opens = |query: &str| {
+            let words = Sought::new(query, Name::Jesosy).said;
+            open_hymn(
+                &words,
+                "Avia, ry Jesoa",
+                "Hira fiderana / Avia, ry Jesoa / Mba tahio",
+            )
+        };
+        for query in ["fiderana", "avia jesosy", "hira avia", "fider"] {
+            assert!(opens(query), "{query}");
+        }
+        assert!(!opens("tahio") && !opens("avia tahio"));
     }
 }

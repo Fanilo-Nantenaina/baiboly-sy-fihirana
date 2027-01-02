@@ -2,7 +2,7 @@ use crate::document;
 use crate::library::Contents;
 use fihirana_core::echoes::{Echo, EchoRepository, HymnId};
 use fihirana_core::liturgy::Service;
-use fihirana_core::model::{Book, Hymn, HymnSummary, Hymnal, Passage, SearchResults};
+use fihirana_core::model::{Book, HitGroup, Hymn, HymnSummary, Hymnal, Kind, Page, Passage};
 use fihirana_core::naming::{Name, SayName};
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::PrayerGroup;
@@ -89,8 +89,12 @@ impl ContentRepository for Spoken {
         self.contents.holds(range)
     }
 
-    fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults> {
-        self.said(self.contents.search(query, limit))
+    fn hits(&self, query: &str, kind: Kind, page: Page) -> RepositoryResult<HitGroup> {
+        let read = self.contents.hits(query, kind, page);
+        if kind == Kind::Verses && !self.name.is_read_in_the_bible() {
+            return read;
+        }
+        self.said(read)
     }
 
     fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>> {

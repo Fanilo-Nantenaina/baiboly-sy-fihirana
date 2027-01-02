@@ -146,6 +146,31 @@ test("says the name of Jesus as the chosen church does, and the FFPM as printed"
   await expect(rows.first()).toContainText("Jesosy");
 });
 
+test("lists verses in the order of the Bible, further down, and comes back to the same one", async ({
+  page,
+}) => {
+  await settle(page, "FLM");
+  await ask(page, "andriamanitra");
+  const results = page.locator(".results");
+  await results.getByRole("group").getByRole("button", { name: "Baiboly" }).click();
+  await expect(results.locator("h4").first()).toHaveText("Genesisy");
+  const rows = results.locator(".list-row");
+  await expect(rows).toHaveCount(100);
+  // Le premier geste : la page cesse alors de chercher sa place.
+  await results.locator("h4").first().click();
+  await rows.last().scrollIntoViewIfNeeded();
+  await expect(rows.nth(150)).toBeAttached();
+  const verse = rows.nth(150);
+  const title = (await verse.locator(".list-row__title").textContent()) ?? "";
+  await verse.scrollIntoViewIfNeeded();
+  await expect(verse).toBeInViewport();
+  await verse.click();
+  await expect(results).toHaveCount(0);
+  await page.goBack();
+  const same = rows.filter({ has: page.getByText(title, { exact: true }) });
+  await expect(same).toBeInViewport();
+});
+
 test("keeps a favourite after the page is closed", async ({ page }) => {
   await settle(page, "FLM");
   await ask(page, "5");

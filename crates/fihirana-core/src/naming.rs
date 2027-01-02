@@ -2,8 +2,7 @@
 
 use crate::liturgy::{self, Quoted, Service, Step};
 use crate::model::{
-    Hit, HitGroup, Hymn, HymnSummary, Link, Passage, PassageVerse, SearchResults, Section, Stanza,
-    Verse,
+    Hit, HitGroup, Hymn, HymnSummary, Link, Passage, PassageVerse, Section, Stanza, Verse,
 };
 use crate::prayers::{Prayer, PrayerGroup};
 
@@ -203,16 +202,6 @@ impl SayName for Hit {
 impl SayName for HitGroup {
     fn say(&mut self, name: Name) {
         self.hits.say(name);
-    }
-}
-
-impl SayName for SearchResults {
-    fn say(&mut self, name: Name) {
-        self.hymns.say(name);
-        self.prayers.say(name);
-        if name.is_read_in_the_bible() {
-            self.verses.say(name);
-        }
     }
 }
 

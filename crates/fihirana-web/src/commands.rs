@@ -57,6 +57,11 @@ pub fn answer(app: &mut App, command: &str, mut args: Arguments) -> RepositoryRe
             let input: String = args.take("input")?;
             json(library.ask(&input, scope.unwrap_or_default())?)
         }
+        "more_hits" => {
+            let input: String = args.take("input")?;
+            let (from, to) = (args.take("from")?, args.take("to")?);
+            json(library.more_hits(&input, args.take("kind")?, from, to)?)
+        }
         "celebrations" => {
             let input: String = args.take("input")?;
             json(library.celebrations(&input, args.take("from")?, args.take("setting")?))

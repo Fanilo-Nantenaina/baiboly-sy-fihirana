@@ -14,6 +14,9 @@ export const reading: Pick<
     groups: { hymns: "Hymns", prayers: "Prayers", verses: "Bible" },
     all: "All",
     shown: (count, total) => `${count} of ${total}`,
+    total: (total) => `${total} ${total > 1 ? "results" : "result"}`,
+    opening: "In the title or the first line",
+    within: "In the words",
     nothing: "No results.",
     partial: (share) =>
       `Only ${share} of the texts have arrived: more results may appear with the rest.`,

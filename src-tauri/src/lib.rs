@@ -79,6 +79,7 @@ pub fn run() {
             commands::church::update_readings,
             commands::church::latest_devotion,
             commands::content::ask,
+            commands::content::more_hits,
             commands::content::related,
             commands::content::celebrations,
             commands::content::suggestions,

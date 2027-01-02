@@ -52,6 +52,12 @@ fn questions() -> Vec<Case> {
         ("search", "ask", ask("fitiavana"), "T.Reply"),
         ("nothing", "ask", ask(""), "T.Reply"),
         (
+            "more_hits",
+            "more_hits",
+            json!({ "input": "fitiavana", "kind": "verses", "from": 1, "to": 2 }),
+            "T.HitGroup",
+        ),
+        (
             "related_verse",
             "related",
             json!({ "input": "Jaona 3:16" }),

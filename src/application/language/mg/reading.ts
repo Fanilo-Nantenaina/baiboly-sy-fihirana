@@ -44,6 +44,10 @@ export const reading = {
     groups: { hymns: "Fihirana", prayers: "Vavaka", verses: "Baiboly" },
     all: "Rehetra",
     shown: (count: number, total: number) => `${count} amin’ny ${total}`,
+    total: (total: number) => `Valiny ${total}`,
+    /** Au-dessus des chants où les mots se trouvent là. */
+    opening: "Ao amin’ny lohateny na ny andalana voalohany",
+    within: "Ao anatin’ny tonony",
     nothing: "Tsy nahitana na inona na inona.",
     partial: (share: string) =>
       `Ny ${share} amin’ny soratra no efa tonga : mety hisy valiny hafa koa rehefa tonga ny ambiny.`,

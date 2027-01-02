@@ -13,7 +13,7 @@ use fihirana_core::lectionary::{
     self, DatedDay, DayReadings, Direction, LectionaryYear, SeriesSetting, ShownDay,
 };
 use fihirana_core::liturgy::Service;
-use fihirana_core::model::{Book, HymnSummary, Hymnal};
+use fihirana_core::model::{Book, HitGroup, HymnSummary, Hymnal, Kind};
 use fihirana_core::moments::{self, Suggestion};
 use fihirana_core::month::{self, DayOutline};
 use fihirana_core::plan::{self, PlanDraft, PlanSpec};
@@ -147,6 +147,16 @@ impl Library {
             input,
             scope,
         )
+    }
+
+    pub fn more_hits(
+        &self,
+        input: &str,
+        kind: Kind,
+        from: u32,
+        to: u32,
+    ) -> RepositoryResult<HitGroup> {
+        query::more(&self.repository, input.trim(), kind, from, to)
     }
 
     pub fn related(&self, input: &str) -> RepositoryResult<Vec<Related>> {

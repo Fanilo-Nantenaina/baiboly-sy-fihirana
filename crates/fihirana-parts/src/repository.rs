@@ -3,7 +3,9 @@ use crate::hymns::{HymnText, Words, opening};
 use crate::links::HymnRef;
 use crate::shelves::{Loaded, Shelves};
 use fihirana_core::failure::Failure;
-use fihirana_core::model::{Book, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults};
+use fihirana_core::model::{
+    Book, HitGroup, Hymn, HymnSummary, Hymnal, Kind, Page, Passage, PassageVerse,
+};
 use fihirana_core::naming::Name;
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::{self, PrayerGroup};
@@ -259,8 +261,8 @@ impl ContentRepository for PartsRepository {
             .any(|(first, last)| first.max(*bounds.start()) <= last.min(*bounds.end()))
     }
 
-    fn search(&self, query: &str, limit: u32) -> RepositoryResult<SearchResults> {
-        self.find(query, limit as usize)
+    fn hits(&self, query: &str, kind: Kind, page: Page) -> RepositoryResult<HitGroup> {
+        self.find(query, kind, page)
     }
 
     fn prayers(&self, church: &str) -> RepositoryResult<Vec<PrayerGroup>> {

@@ -1,6 +1,8 @@
 use crate::board;
 use crate::citations::{self, Place};
-use crate::model::{Answer, HitGroup, Hymn, HymnSummary, Hymnal, Passage};
+use crate::model::{
+    Answer, HitGroup, Hymn, HymnSummary, Hymnal, Kind, Page, Passage, SearchResults,
+};
 use crate::prayers;
 use crate::quote::join_labels;
 use crate::reference::{self, Range};
@@ -9,7 +11,8 @@ use crate::shelf::Entry;
 use crate::text::fold;
 use serde::{Deserialize, Serialize};
 
-const HITS_PER_GROUP: u32 = 100;
+/// Assez pour remplir plusieurs écrans ; la suite se demande en descendant.
+const HITS_PER_PAGE: u32 = 100;
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Reply {
@@ -175,16 +178,31 @@ pub enum Scope {
 }
 
 fn search(store: &dyn ContentRepository, input: &str, scope: Scope) -> RepositoryResult<Reply> {
-    let mut results = store.search(input, HITS_PER_GROUP)?;
-    match scope {
-        Scope::All => {}
-        Scope::Bible => results.hymns = HitGroup::default(),
-        Scope::Hymns => results.verses = HitGroup::default(),
-    }
-    if scope != Scope::All {
-        results.prayers = HitGroup::default();
-    }
-    Ok(Reply::alone(Answer::Search(results)))
+    let first = |kind: Kind, searched: &[Scope]| {
+        if searched.contains(&scope) {
+            more(store, input, kind, 0, 0)
+        } else {
+            Ok(HitGroup::default())
+        }
+    };
+    Ok(Reply::alone(Answer::Search(SearchResults {
+        hymns: first(Kind::Hymns, &[Scope::All, Scope::Hymns])?,
+        prayers: first(Kind::Prayers, &[Scope::All])?,
+        verses: first(Kind::Verses, &[Scope::All, Scope::Bible])?,
+    })))
+}
+
+/// La suite d’une liste de résultats, par pages entières, au moins jusqu’à `to`.
+pub fn more(
+    store: &dyn ContentRepository,
+    input: &str,
+    kind: Kind,
+    from: u32,
+    to: u32,
+) -> RepositoryResult<HitGroup> {
+    let pages = to.saturating_sub(from).div_ceil(HITS_PER_PAGE).max(1);
+    let limit = pages.saturating_mul(HITS_PER_PAGE);
+    store.hits(input, kind, Page { from, limit })
 }
 
 pub fn reply(

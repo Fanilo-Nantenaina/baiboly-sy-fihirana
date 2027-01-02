@@ -2,7 +2,7 @@
 //! `cargo test --release -p fihirana-import --test parity -- --ignored`
 
 use fihirana_core::echoes::{self, EchoRepository};
-use fihirana_core::model::SearchResults;
+use fihirana_core::model::{Kind, Page};
 use fihirana_core::naming::Name;
 use fihirana_core::reference::Range;
 use fihirana_core::repository::{ContentRepository, SourceChoice};
@@ -160,14 +160,12 @@ fn every_search_is_the_same() {
         android.show_only(&church, name).unwrap();
         web.show_only(&church, name).unwrap();
         for query in SEARCHES {
-            let a = android.search(query, 100).unwrap();
-            let w = web.search(query, 100).unwrap();
-            let groups = |r: SearchResults| [r.hymns, r.prayers, r.verses];
-            for (a, w) in groups(a).into_iter().zip(groups(w)) {
-                assert_eq!(a.total, w.total, "{query}");
-                assert_eq!(a.hits.len(), w.hits.len(), "{query}");
-                for (a, w) in a.hits.iter().zip(&w.hits) {
-                    assert_eq!(a, w, "{query}");
+            for kind in [Kind::Hymns, Kind::Prayers, Kind::Verses] {
+                for (from, limit) in [(0, 100), (100, 100), (30, 7), (99_999, 100)] {
+                    let page = Page { from, limit };
+                    let a = android.hits(query, kind, page).unwrap();
+                    let w = web.hits(query, kind, page).unwrap();
+                    assert_eq!(a, w, "{query}, {kind:?}, {page:?}");
                 }
             }
         }
