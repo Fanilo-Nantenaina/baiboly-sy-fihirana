@@ -4,6 +4,7 @@ import { envelopeOf } from "./instrument/envelope";
 import { hallOf } from "./instrument/hall";
 import { organOf, type Stop } from "./instrument/organ";
 import { struck } from "./instrument/piano";
+import { steadied } from "./instrument/steady";
 
 export interface Tone {
   frequency: number;
@@ -184,12 +185,13 @@ function createSynth(): Synth {
       },
     };
   };
+  const steady = steadied();
   const heard = () => {
     const { contextTime = 0, performanceTime = 0 } = context.getOutputTimestamp();
     const now = context.currentTime;
-    if (!performanceTime) return now;
-    const played = contextTime + (performance.now() - performanceTime) / 1000;
-    return Math.min(now, Math.max(now - LATEST, played));
+    const at = performance.now() / 1000;
+    const played = performanceTime ? contextTime + at - performanceTime / 1000 : now;
+    return steady(Math.min(now, Math.max(now - LATEST, played)), at);
   };
   return { now: () => context.currentTime, heard, wake, open };
 }
