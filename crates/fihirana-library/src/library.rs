@@ -330,7 +330,7 @@ impl Library {
     pub fn rite(&self, id: &str) -> RepositoryResult<Vec<Service>> {
         let mut rites = self.church.profile.rites.iter();
         match rites.find(|rite| rite.id == id) {
-            Some(rite) => document::read(&self.repository, &rite.document),
+            Some(rite) => self.repository.rite(&rite.document),
             None => Ok(Vec::new()),
         }
     }

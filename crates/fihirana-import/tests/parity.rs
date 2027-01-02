@@ -11,11 +11,12 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-const SEARCHES: [&str; 22] = [
+const SEARCHES: [&str; 23] = [
     "fitiavana",
     "Jesosy",
     "Jesoa",
     "ry Jesoanay",
+    "Jesosinay",
     "ny",
     "andriamanitra",
     "Zanahary",

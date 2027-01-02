@@ -1,7 +1,9 @@
+use crate::document;
 use crate::library::Contents;
 use fihirana_core::echoes::{Echo, EchoRepository, HymnId};
+use fihirana_core::liturgy::Service;
 use fihirana_core::model::{Book, Hymn, HymnSummary, Hymnal, Passage, SearchResults};
-use fihirana_core::naming::{self, SayJesoa};
+use fihirana_core::naming::{Name, SayName};
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::PrayerGroup;
 use fihirana_core::profile::Profile;
@@ -11,36 +13,43 @@ use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResu
 /// Les textes communs, tels que l’Église choisie les dit.
 pub struct Spoken {
     contents: Box<dyn Contents>,
-    jesoa: bool,
+    name: Name,
 }
 
 impl Spoken {
     pub fn new(contents: Box<dyn Contents>) -> Self {
         Self {
             contents,
-            jesoa: false,
+            name: Name::default(),
         }
     }
 
     pub fn suit(&mut self, church: &Profile) -> RepositoryResult<()> {
         self.contents.show_only(&church.sources())?;
-        self.jesoa = church.jesoa;
+        self.name = if church.jesoa {
+            Name::Jesoa
+        } else {
+            Name::Jesosy
+        };
         Ok(())
     }
 
-    fn said<T: SayJesoa>(&self, read: RepositoryResult<T>) -> RepositoryResult<T> {
+    /// Le livre du FFPM a ses propres cérémonies, et une Église peut les reprendre.
+    pub fn rite(&self, id: &str) -> RepositoryResult<Vec<Service>> {
+        self.said(document::read(self, id))
+    }
+
+    fn said<T: SayName>(&self, read: RepositoryResult<T>) -> RepositoryResult<T> {
         let mut text = read?;
-        if self.jesoa {
-            text.say_jesoa();
-        }
+        text.say(self.name);
         Ok(text)
     }
 
-    fn listed<T: SayJesoa>(&self, hymnal: &str, read: RepositoryResult<T>) -> RepositoryResult<T> {
-        if naming::is_as_printed(hymnal) {
-            return read;
+    fn listed<T: SayName>(&self, hymnal: &str, read: RepositoryResult<T>) -> RepositoryResult<T> {
+        if self.name.is_sung_in(hymnal) {
+            return self.said(read);
         }
-        self.said(read)
+        read
     }
 }
 

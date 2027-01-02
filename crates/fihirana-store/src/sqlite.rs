@@ -3,6 +3,7 @@ use fihirana_core::model::{
     Book, Hit, HitGroup, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults, Stanza,
     Verse,
 };
+use fihirana_core::naming::{bible_spellings, spellings};
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
@@ -118,6 +119,16 @@ fn passage_verse(r: &Row<'_>) -> rusqlite::Result<PassageVerse> {
         },
         links: Vec::new(),
     })
+}
+
+/// Tous les mots, chacun sous une de ses formes, dans la langue de FTS5.
+fn matching(words: Vec<Vec<String>>) -> String {
+    let either = |starts: Vec<String>| {
+        let starts: Vec<String> = starts.iter().map(|t| format!("\"{t}\"*")).collect();
+        format!("({})", starts.join(" OR "))
+    };
+    let words: Vec<String> = words.into_iter().map(either).collect();
+    words.join(" AND ")
 }
 
 pub(crate) fn failure(e: rusqlite::Error) -> Failure {
@@ -257,15 +268,11 @@ impl SqliteRepository {
     }
 
     fn load_search(&self, query: &str, limit: u32) -> rusqlite::Result<SearchResults> {
-        let either = |starts: Vec<String>| {
-            let starts: Vec<String> = starts.iter().map(|t| format!("\"{t}\"*")).collect();
-            format!("({})", starts.join(" OR "))
-        };
-        let words: Vec<String> = asked(query).into_iter().map(either).collect();
-        if words.is_empty() {
+        let terms = matching(asked(query, spellings));
+        if terms.is_empty() {
             return Ok(SearchResults::default());
         }
-        let terms = words.join(" AND ");
+        let in_bible = matching(asked(query, bible_spellings));
         let mut prayers = self.load_hits(&terms, "prayer", SHOWN, limit)?;
         if prayers.total == 0 {
             prayers = self.load_hits(&terms, "prayer", ANYWHERE, limit)?;
@@ -273,7 +280,7 @@ impl SqliteRepository {
         Ok(SearchResults {
             hymns: self.load_hits(&terms, "hymn", SHOWN, limit)?,
             prayers,
-            verses: self.load_hits(&terms, "verse", SHOWN, limit)?,
+            verses: self.load_hits(&in_bible, "verse", SHOWN, limit)?,
         })
     }
 

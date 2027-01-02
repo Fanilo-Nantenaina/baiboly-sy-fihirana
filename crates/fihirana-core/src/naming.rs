@@ -1,87 +1,116 @@
-//! « Jesosy » dans les textes communs ; la FJKM et l’Eglizy Katolika disent « Jesoa », sauf en chantant le FFPM.
+//! Les livres écrivent « Jesosy » ou « Jesoa » ; chaque Église les lit avec le nom qu’elle dit.
 
-use crate::liturgy::{Quoted, Step};
+use crate::liturgy::{self, Quoted, Service, Step};
 use crate::model::{
     Hit, HitGroup, Hymn, HymnSummary, Link, Passage, PassageVerse, SearchResults, Section, Stanza,
     Verse,
 };
 use crate::prayers::{Prayer, PrayerGroup};
 
-const SAID: [(&str, &str); 3] = [
-    ("Jesosy", "Jesoa"),
-    ("JESOSY", "JESOA"),
-    ("jesosy", "jesoa"),
-];
+/// Recueil commun aux Églises : celles qui disent « Jesoa » le chantent tel qu’il est imprimé.
+const COMMON: &str = "ffpm";
 
-/// Ce recueil se chante partout tel qu’il est imprimé.
-const AS_PRINTED: &str = "ffpm";
-
-pub fn is_as_printed(hymnal: &str) -> bool {
-    hymnal == AS_PRINTED
+/// Le nom que dit l’Église choisie.
+#[derive(Clone, Copy, Default, Debug, PartialEq)]
+pub enum Name {
+    Jesoa,
+    #[default]
+    Jesosy,
 }
 
-fn said(text: &str) -> String {
-    let start = text.to_owned();
-    SAID.iter()
-        .fold(start, |text, (from, to)| text.replace(from, to))
+impl Name {
+    fn instead_of(self) -> [(&'static str, &'static str); 3] {
+        match self {
+            Self::Jesoa => [
+                ("Jesosy", "Jesoa"),
+                ("JESOSY", "JESOA"),
+                ("jesosy", "jesoa"),
+            ],
+            Self::Jesosy => [
+                ("Jesoa", "Jesosy"),
+                ("JESOA", "JESOSY"),
+                ("jesoa", "jesosy"),
+            ],
+        }
+    }
+
+    pub fn is_sung_in(self, hymnal: &str) -> bool {
+        self == Self::Jesosy || hymnal != COMMON
+    }
+
+    /// La Bible a d’autres Jesoa, comme le fils de Jozadaka : eux ne changent pas de nom.
+    fn is_read_in_the_bible(self) -> bool {
+        self == Self::Jesoa
+    }
+
+    fn within(self, text: &str) -> String {
+        let start = text.to_owned();
+        self.instead_of()
+            .iter()
+            .fold(start, |text, (from, to)| text.replace(from, to))
+    }
+
+    /// Là où tombe le caractère `at` de `text` une fois le nom changé avant lui.
+    fn moved(self, text: &str, at: usize) -> usize {
+        let before: String = text.chars().take(at).collect();
+        self.within(&before).chars().count()
+    }
+
+    fn stretch(self, text: &str, at: usize, len: usize) -> (usize, usize) {
+        let start = self.moved(text, at);
+        (start, self.moved(text, at + len) - start)
+    }
 }
 
-/// Là où tombe le caractère `at` de `text` une fois le nom changé avant lui.
-fn moved(text: &str, at: usize) -> usize {
-    let before: String = text.chars().take(at).collect();
-    said(&before).chars().count()
+/// Texte lu avec le nom que dit l’Église choisie.
+pub trait SayName {
+    fn say(&mut self, name: Name);
 }
 
-fn stretch(text: &str, at: usize, len: usize) -> (usize, usize) {
-    let start = moved(text, at);
-    (start, moved(text, at + len) - start)
-}
-
-/// Texte où le nom se dit « Jesoa ».
-pub trait SayJesoa {
-    fn say_jesoa(&mut self);
-}
-
-impl SayJesoa for String {
-    fn say_jesoa(&mut self) {
-        if SAID.iter().any(|(from, _)| self.contains(from)) {
-            *self = said(self);
+impl SayName for String {
+    fn say(&mut self, name: Name) {
+        if name
+            .instead_of()
+            .iter()
+            .any(|(from, _)| self.contains(from))
+        {
+            *self = name.within(self);
         }
     }
 }
 
-impl<T: SayJesoa> SayJesoa for Option<T> {
-    fn say_jesoa(&mut self) {
-        self.iter_mut().for_each(SayJesoa::say_jesoa);
+impl<T: SayName> SayName for Option<T> {
+    fn say(&mut self, name: Name) {
+        self.iter_mut().for_each(|part| part.say(name));
     }
 }
 
-impl<T: SayJesoa> SayJesoa for Vec<T> {
-    fn say_jesoa(&mut self) {
-        self.iter_mut().for_each(SayJesoa::say_jesoa);
+impl<T: SayName> SayName for Vec<T> {
+    fn say(&mut self, name: Name) {
+        self.iter_mut().for_each(|part| part.say(name));
     }
 }
 
-impl<A: SayJesoa, B: SayJesoa> SayJesoa for (A, B) {
-    fn say_jesoa(&mut self) {
-        self.0.say_jesoa();
-        self.1.say_jesoa();
+impl<A: SayName, B: SayName> SayName for (A, B) {
+    fn say(&mut self, name: Name) {
+        self.0.say(name);
+        self.1.say(name);
     }
 }
 
-impl SayJesoa for Verse {
-    fn say_jesoa(&mut self) {
+impl SayName for Verse {
+    fn say(&mut self, name: Name) {
         for line in &mut self.breaks {
-            line.at = moved(&self.text, line.at as usize) as u32;
+            line.at = name.moved(&self.text, line.at as usize) as u32;
         }
-        self.text.say_jesoa();
-        self.heading.say_jesoa();
-        self.notes.say_jesoa();
+        self.text.say(name);
+        self.heading.say(name);
+        self.notes.say(name);
     }
 }
 
-impl SayJesoa for PassageVerse {
-    fn say_jesoa(&mut self) {
+impl SayName for PassageVerse {
+    fn say(&mut self, name: Name) {
         let Self { verse, links, .. } = self;
         for Link { note, at, len, .. } in links {
             let text = match note {
@@ -89,113 +118,146 @@ impl SayJesoa for PassageVerse {
                 None => Some(&verse.text),
             };
             if let Some(text) = text {
-                let (start, length) = stretch(text, *at as usize, *len as usize);
+                let (start, length) = name.stretch(text, *at as usize, *len as usize);
                 (*at, *len) = (start as u32, length as u32);
             }
         }
-        verse.say_jesoa();
+        verse.say(name);
     }
 }
 
-impl SayJesoa for Passage {
-    fn say_jesoa(&mut self) {
-        self.verses.say_jesoa();
+impl SayName for Passage {
+    fn say(&mut self, name: Name) {
+        if name.is_read_in_the_bible() {
+            self.verses.say(name);
+        }
     }
 }
 
-impl SayJesoa for Section {
-    fn say_jesoa(&mut self) {
-        self.part.say_jesoa();
-        self.title.say_jesoa();
+impl SayName for Section {
+    fn say(&mut self, name: Name) {
+        self.part.say(name);
+        self.title.say(name);
     }
 }
 
-impl SayJesoa for Stanza {
-    fn say_jesoa(&mut self) {
-        self.heading.say_jesoa();
-        self.lines.say_jesoa();
+impl SayName for Stanza {
+    fn say(&mut self, name: Name) {
+        self.heading.say(name);
+        self.lines.say(name);
     }
 }
 
-impl SayJesoa for Hymn {
-    fn say_jesoa(&mut self) {
-        if is_as_printed(&self.hymnal) {
+impl SayName for Hymn {
+    fn say(&mut self, name: Name) {
+        if !name.is_sung_in(&self.hymnal) {
             return;
         }
-        self.section.say_jesoa();
-        self.title.say_jesoa();
-        self.subtitle.say_jesoa();
-        self.note.say_jesoa();
-        self.first_line.say_jesoa();
-        self.stanzas.say_jesoa();
-        self.refrain.say_jesoa();
+        self.section.say(name);
+        self.title.say(name);
+        self.subtitle.say(name);
+        self.note.say(name);
+        self.first_line.say(name);
+        self.stanzas.say(name);
+        self.refrain.say(name);
     }
 }
 
-impl SayJesoa for HymnSummary {
-    fn say_jesoa(&mut self) {
-        self.first_line.say_jesoa();
-        self.section.say_jesoa();
+impl SayName for HymnSummary {
+    fn say(&mut self, name: Name) {
+        self.first_line.say(name);
+        self.section.say(name);
     }
 }
 
-impl SayJesoa for Hit {
-    fn say_jesoa(&mut self) {
-        if self.target.split(' ').next().is_some_and(is_as_printed) {
+impl SayName for Hit {
+    fn say(&mut self, name: Name) {
+        let source = self.target.split(' ').next();
+        if source.is_some_and(|hymnal| !name.is_sung_in(hymnal)) {
             return;
         }
-        self.label.say_jesoa();
-        self.snippet.say_jesoa();
+        self.label.say(name);
+        self.snippet.say(name);
     }
 }
 
-impl SayJesoa for HitGroup {
-    fn say_jesoa(&mut self) {
-        self.hits.say_jesoa();
+impl SayName for HitGroup {
+    fn say(&mut self, name: Name) {
+        self.hits.say(name);
     }
 }
 
-impl SayJesoa for SearchResults {
-    fn say_jesoa(&mut self) {
-        self.hymns.say_jesoa();
-        self.prayers.say_jesoa();
-        self.verses.say_jesoa();
+impl SayName for SearchResults {
+    fn say(&mut self, name: Name) {
+        self.hymns.say(name);
+        self.prayers.say(name);
+        if name.is_read_in_the_bible() {
+            self.verses.say(name);
+        }
     }
 }
 
-impl SayJesoa for Step {
-    fn say_jesoa(&mut self) {
+impl SayName for Step {
+    fn say(&mut self, name: Name) {
         for Quoted { line, at, len, .. } in &mut self.links {
             if let Some(text) = self.lines.get(*line) {
-                (*at, *len) = stretch(text, *at, *len);
+                (*at, *len) = name.stretch(text, *at, *len);
             }
         }
-        self.lines.say_jesoa();
+        self.lines.say(name);
     }
 }
 
-impl SayJesoa for Prayer {
-    fn say_jesoa(&mut self) {
-        self.title.say_jesoa();
-        self.subtitle.say_jesoa();
-        self.steps.say_jesoa();
+impl SayName for liturgy::Section {
+    fn say(&mut self, name: Name) {
+        self.title.say(name);
+        self.steps.say(name);
     }
 }
 
-impl SayJesoa for PrayerGroup {
-    fn say_jesoa(&mut self) {
-        self.title.say_jesoa();
-        self.prayers.say_jesoa();
+impl SayName for Service {
+    fn say(&mut self, name: Name) {
+        self.title.say(name);
+        self.sections.say(name);
     }
 }
 
-/// Débuts de mots qui répondent à un mot cherché : « jesoa » trouve aussi « Jesosy », « jesoanay » « Jesosinay ».
+impl SayName for Prayer {
+    fn say(&mut self, name: Name) {
+        self.title.say(name);
+        self.subtitle.say(name);
+        self.steps.say(name);
+    }
+}
+
+impl SayName for PrayerGroup {
+    fn say(&mut self, name: Name) {
+        self.title.say(name);
+        self.prayers.say(name);
+    }
+}
+
+/// Débuts de mots qui répondent à un mot cherché : « Jesoa » et « Jesosy » sont un même nom, « Jesoanay » et « Jesosinay » aussi.
 pub fn spellings(term: &str) -> Vec<String> {
-    let common = term.strip_prefix("jesoa").map(|rest| match rest {
-        "" => "jesos".to_owned(),
-        owner => format!("jesosi{owner}"),
-    });
-    [term.to_owned()].into_iter().chain(common).collect()
+    let owner = match term.strip_prefix("jesos") {
+        Some("" | "y") => Some(""),
+        Some(rest) => rest.strip_prefix('i'),
+        None => term.strip_prefix("jesoa"),
+    };
+    match owner {
+        Some("") => vec!["jesoa".to_owned(), "jesos".to_owned()],
+        Some(owner) => vec![format!("jesoa{owner}"), format!("jesosi{owner}")],
+        None => vec![term.to_owned()],
+    }
+}
+
+/// Qui cherche « Jesosy » dans la Bible n’y cherche pas les autres Jesoa.
+pub fn bible_spellings(term: &str) -> Vec<String> {
+    if term.starts_with("jesos") {
+        vec![term.to_owned()]
+    } else {
+        spellings(term)
+    }
 }
 
 #[cfg(test)]
@@ -203,8 +265,8 @@ mod tests {
     use super::*;
     use crate::model::{BreakKind, LineBreak};
 
-    fn renamed<T: SayJesoa>(mut text: T) -> T {
-        text.say_jesoa();
+    fn renamed<T: SayName>(mut text: T) -> T {
+        text.say(Name::Jesoa);
         text
     }
 
@@ -216,6 +278,19 @@ mod tests {
         assert_eq!(said("Barjesosy"), "Barjesoa");
         for kept in ["Jeso Sakaizanay", "ry Jesoa", "Jesorona", "fitiavana"] {
             assert_eq!(said(kept), kept);
+        }
+    }
+
+    #[test]
+    fn the_other_way_round() {
+        for (printed, said) in [
+            ("Ry Jesoa Tompo ô", "Ry Jesosy Tompo ô"),
+            ("JESOA KRISTY", "JESOSY KRISTY"),
+            ("Jeso ao an-danitra", "Jeso ao an-danitra"),
+        ] {
+            let mut text = printed.to_owned();
+            text.say(Name::Jesosy);
+            assert_eq!(text, said);
         }
     }
 
@@ -270,9 +345,21 @@ mod tests {
     }
 
     #[test]
-    fn jesoa_finds_both_names() {
-        assert_eq!(spellings("jesoa"), ["jesoa", "jesos"]);
-        assert_eq!(spellings("jesoanay"), ["jesoanay", "jesosinay"]);
-        assert_eq!(spellings("jesosy"), ["jesosy"]);
+    fn both_names_are_sought_together() {
+        for name in ["jesoa", "jesos", "jesosy"] {
+            assert_eq!(spellings(name), ["jesoa", "jesos"]);
+        }
+        for ours in ["jesoanay", "jesosinay"] {
+            assert_eq!(spellings(ours), ["jesoanay", "jesosinay"]);
+        }
+        for other in ["jeso", "jesorona", "jesosa", "tompo"] {
+            assert_eq!(spellings(other), [other]);
+        }
+    }
+
+    #[test]
+    fn jesosy_leaves_out_the_other_jesoa_of_the_bible() {
+        assert_eq!(bible_spellings("jesosy"), ["jesosy"]);
+        assert_eq!(bible_spellings("jesoa"), ["jesoa", "jesos"]);
     }
 }

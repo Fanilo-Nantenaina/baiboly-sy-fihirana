@@ -6,6 +6,7 @@ use crate::repository::{PartsRepository, first_line, words};
 use crate::shelves::Loaded;
 use crate::snippet::snippet;
 use fihirana_core::model::{Book, Hit, HitGroup, Hymnal, SearchResults};
+use fihirana_core::naming::{bible_spellings, spellings};
 use fihirana_core::prayers::{self, Prayer, PrayerGroup};
 use fihirana_core::repository::RepositoryResult;
 use fihirana_core::text::{asked, fold, searchable};
@@ -190,6 +191,19 @@ impl Scale {
     }
 }
 
+/// Les mots cherchés et leur rareté.
+struct Asking {
+    words: Vec<Vec<String>>,
+    scale: Scale,
+}
+
+impl Asking {
+    fn new(fields: &Fields, words: Vec<Vec<String>>) -> Self {
+        let scale = Scale::new(fields, &words.concat());
+        Self { words, scale }
+    }
+}
+
 /// Lignes où le mot se trouve, et combien de fois sous chacune de ses formes.
 fn rows_with(field: &Field, forms: &[String]) -> BTreeMap<usize, Vec<u32>> {
     let mut rows: BTreeMap<usize, Vec<u32>> = BTreeMap::new();
@@ -220,8 +234,7 @@ fn rows_with_all(field: &Field, words: &[Vec<String>]) -> BTreeMap<usize, Vec<u3
 fn group(
     loaded: &Loaded,
     sources: &[Source],
-    words: &[Vec<String>],
-    scale: &Scale,
+    Asking { words, scale }: &Asking,
     limit: usize,
 ) -> HitGroup {
     let terms = words.concat();
@@ -272,7 +285,7 @@ impl PartsRepository {
     }
 
     pub(crate) fn find(&self, query: &str, limit: usize) -> RepositoryResult<SearchResults> {
-        let words = asked(query);
+        let words = asked(query, spellings);
         if words.is_empty() {
             return Ok(SearchResults::default());
         }
@@ -285,8 +298,9 @@ impl PartsRepository {
         for source in books.iter().chain(&hymnals).chain(&churches) {
             loaded.prepare(source);
         }
-        let scale = Scale::new(&loaded.fields, &words.concat());
-        let find = |sources: &[Source]| group(&loaded, sources, &words, &scale, limit);
+        let in_bible = Asking::new(&loaded.fields, asked(query, bible_spellings));
+        let sung = Asking::new(&loaded.fields, words);
+        let find = |sources: &[Source]| group(&loaded, sources, &sung, limit);
         let shown = |source: &Source| self.shown.iter().any(|id| id == source.id());
         let shown_hymnals: Vec<Source> = hymnals.into_iter().filter(shown).collect();
         let own = self.churches().into_iter().map(Source::Church);
@@ -298,7 +312,7 @@ impl PartsRepository {
         Ok(SearchResults {
             hymns: find(&shown_hymnals),
             prayers,
-            verses: find(&books),
+            verses: group(&loaded, &books, &in_bible, limit),
         })
     }
 }

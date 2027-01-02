@@ -76,7 +76,7 @@ pub struct Profile {
     /// Elle publie une méditation chaque jour.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub devotion: bool,
-    /// Elle dit « Jesoa » où les textes communs écrivent « Jesosy ».
+    /// Elle dit « Jesoa » ; les autres disent « Jesosy ».
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub jesoa: bool,
     #[serde(default)]

@@ -1,5 +1,3 @@
-use crate::naming::spellings;
-
 pub fn fold(s: &str) -> String {
     let mapped: String = s
         .to_lowercase()
@@ -21,7 +19,7 @@ pub fn fold(s: &str) -> String {
 }
 
 /// Mots cherchés, sans accents, chacun avec les débuts de mots qui y répondent.
-pub fn asked(query: &str) -> Vec<Vec<String>> {
+pub fn asked(query: &str, spellings: fn(&str) -> Vec<String>) -> Vec<Vec<String>> {
     fold(query).split_whitespace().map(spellings).collect()
 }
 

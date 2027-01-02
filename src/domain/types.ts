@@ -194,7 +194,7 @@ export interface Profile {
   rites?: Rite[];
   /** Elle publie une méditation chaque jour. */
   devotion?: boolean;
-  /** Elle dit « Jesoa » où les textes communs écrivent « Jesosy ». */
+  /** Elle dit « Jesoa » ; les autres disent « Jesosy ». */
   jesoa?: boolean;
 }
 
