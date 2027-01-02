@@ -61,7 +61,7 @@ interface Beat {
   /** Il ouvre une mesure que l’air n’écrit pas en entier. */
   lifts: boolean;
   /** Ce que le chœur chante à partir d’ici à la place des `count` derniers temps du vers. */
-  ending?: { beats: Beat[]; count: number; levels?: number[]; breath: number };
+  ending?: { beats: Beat[]; count: number; levels?: number[]; breath: number; before?: number };
 }
 
 const DROPS: Record<Voice, number> = {
@@ -113,6 +113,7 @@ function endingOf({ beats, ending }: Bar, shift: number, length: number): Beat["
     count: beats.length - ending.from,
     levels: ending.force === undefined ? undefined : [ending.force],
     breath: ending.breath ?? 0,
+    before: ending.before,
   };
 }
 
@@ -203,14 +204,17 @@ export function perform(tune: Tune, trail?: Trail, isAdorned = false): Performan
   const perMillisecond = pacesOf(tune)[0] / 60_000;
   const legs = trail ?? [[0, written.length]];
   legs.forEach(([from, to], leg) => {
+    const after = (beat: number) => (beat + 1 < to ? beat + 1 : legs[leg + 1]?.[0]);
+    const isDue = ({ count, before }: NonNullable<Beat["ending"]>, beat: number) =>
+      beat + count <= to && (before === undefined || before === after(beat + count - 1));
     for (let beat = from; beat < to;) {
       const own = written[beat];
-      const next = beat + 1 < to ? beat + 1 : legs[leg + 1]?.[0];
+      const next = after(beat);
       if (own.spare && next !== undefined && written[next]?.lifts) {
         beat++;
         continue;
       }
-      const ending = isAdorned && beat + (own.ending?.count ?? 0) <= to ? own.ending : undefined;
+      const ending = isAdorned && own.ending && isDue(own.ending, beat) ? own.ending : undefined;
       const count = ending?.count ?? 1;
       (ending?.beats ?? [own]).forEach((it, rank) => {
         const added = rank ? { added: true, levels: ending?.levels } : {};

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pacesOf, paceOf } from "./pace";
 import { barStarts, momentOf, perform, stepAt, trailOf } from "./performance";
-import { openingOf, type Bar, type Group, type Tune, type Voice } from "./score";
+import { openingOf, type Bar, type Ending, type Group, type Tune, type Voice } from "./score";
 
 const bar = (lines: string[][], more: Partial<Bar> = {}): Bar => ({
   beats: " :".padEnd(lines[0].length, ":").slice(0, lines[0].length),
@@ -184,7 +184,7 @@ describe("a tune", () => {
 
 describe("a line end sung as the choir adorns it", () => {
   const ending = { from: 1, lines: { S: ["m", "-", "-"], T: ["d", "-.r", "d.r"] } };
-  const tuneWith = (own: { force?: number; breath?: number } = {}) =>
+  const tuneWith = (own: Partial<Ending> = {}) =>
     tuneOf([
       {
         rows: "ST",
@@ -269,6 +269,21 @@ describe("a line end sung as the choir adorns it", () => {
     const first = (isAdorned: boolean) => perform(held, undefined, isAdorned).notes[0];
     expect([first(true).length, first(true).settled]).toEqual([3, true]);
     expect(first(false).settled).toBeUndefined();
+  });
+
+  it("comes only before the line it leads to", () => {
+    const tune = tuneWith({ before: 0 });
+    const twice = perform(
+      tune,
+      [
+        [0, 2],
+        [0, 4],
+      ],
+      true,
+    );
+    const added = twice.notes.filter((note) => note.added).map(({ start }) => start);
+    expect(added).toEqual([2.5, 3, 3.5]);
+    expect(twice.length).toBe(8);
   });
 });
 

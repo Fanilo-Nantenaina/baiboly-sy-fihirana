@@ -26,6 +26,8 @@ export interface Ending {
   force?: number;
   /** Le silence où le chœur respire avant le vers suivant, en millisecondes. */
   breath?: number;
+  /** Le temps écrit où elle mène : ailleurs, le vers se tient comme il est écrit. */
+  before?: number;
 }
 
 export interface Bar {
