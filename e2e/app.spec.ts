@@ -14,6 +14,8 @@ test.beforeEach(async ({ page }) => {
 
 test("asks a newcomer for a church, only once", async ({ page }) => {
   await settle(page, "FJKM");
+  // Une page rechargée couperait la demande en cours, ce que Safari dit comme une panne.
+  await expect(page.getByRole("region", { name: "Mofon’aina" })).toContainText("Mofon’aina anio");
   await dock(page).getByRole("button", { name: "Rehetra" }).click();
   await expect(menu(page, "Fikirana")).toContainText("FJKM");
   await expect(menu(page, "Sakramenta sy fombam-piangonana")).toHaveCount(0);
