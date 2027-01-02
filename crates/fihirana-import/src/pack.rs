@@ -55,8 +55,9 @@ pub fn write(path: &Path, contents: &Contents) -> Result<(), Box<dyn std::error:
             }
         }
         let mut hymnal = tx.prepare("INSERT INTO hymnals VALUES (?1, ?2, ?3, ?4, ?5)")?;
-        let mut hymn =
-            tx.prepare("INSERT INTO hymns VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)")?;
+        let mut hymn = tx.prepare(
+            "INSERT INTO hymns VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+        )?;
         for (i, h) in families.iter().flat_map(|family| family.0).enumerate() {
             hymnal.execute(params![h.id, i, h.name, h.abbrev, h.paged])?;
             let naming = h.naming();
@@ -70,6 +71,7 @@ pub fn write(path: &Path, contents: &Contents) -> Result<(), Box<dyn std::error:
                     x.title,
                     x.subtitle,
                     x.note,
+                    x.author,
                     x.first_line,
                     refrain,
                     serde_json::to_string(&x.stanzas)?,

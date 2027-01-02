@@ -57,6 +57,7 @@ export const reading: Pick<
     noRecent: "No hymn yet",
     index: "Full index",
     filter: "Filter the hymns",
+    filterHint: "Number, word or author",
     liked: "My favourite hymns",
     hymnal: "Hymnal",
     hymn: "Hymn",

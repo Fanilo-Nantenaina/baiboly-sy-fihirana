@@ -130,6 +130,7 @@ mod tests {
                 title: None,
                 subtitle: None,
                 note: None,
+                author: None,
                 first_line: String::new(),
                 stanzas: (1..=5).map(stanza).collect(),
                 refrain: None,

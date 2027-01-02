@@ -25,6 +25,7 @@ pub struct HymnText {
     pub title: Option<String>,
     pub subtitle: Option<String>,
     pub note: Option<String>,
+    pub author: Option<String>,
     /// Absent : le premier vers de ses paroles.
     pub first_line: Option<String>,
     pub refrain_first: bool,
@@ -160,6 +161,7 @@ fn write_hymn(hymn: &HymnText, previous: Option<&HymnText>) -> String {
         text(&hymn.title),
         text(&hymn.subtitle),
         text(&hymn.note),
+        text(&hymn.author),
         text(&hymn.first_line),
         match hymn.refrain_first {
             true => SAME.into(),
@@ -182,7 +184,8 @@ fn read_hymn(text: &str, previous: Option<&HymnText>) -> Option<HymnText> {
     };
     let section = read_section(field()?, previous.and_then(|p| p.section.as_ref()));
     let mut text = || Some(field()?.to_owned()).map(|t| Some(t).filter(|t| !t.is_empty()));
-    let (title, subtitle, note, first_line) = (text()?, text()?, text()?, text()?);
+    let (title, subtitle) = (text()?, text()?);
+    let (note, author, first_line) = (text()?, text()?, text()?);
     let refrain_first = !field()?.is_empty();
     let copy_of = read_original(field()?);
     let also = split(field()?, PIECE);
@@ -194,6 +197,7 @@ fn read_hymn(text: &str, previous: Option<&HymnText>) -> Option<HymnText> {
         title,
         subtitle,
         note,
+        author,
         first_line,
         refrain_first,
         copy_of,

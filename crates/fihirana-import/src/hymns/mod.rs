@@ -1,3 +1,4 @@
+pub mod authors;
 mod checks;
 mod corrections_table;
 mod credit;
@@ -233,6 +234,7 @@ fn build_hymn(number: u32, raw: &RawHymn, tag: &'static str, report: &mut Report
         title,
         subtitle,
         note,
+        author: None,
         first_line,
         stanzas,
         refrain,

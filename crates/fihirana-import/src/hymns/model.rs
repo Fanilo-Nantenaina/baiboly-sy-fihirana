@@ -45,6 +45,8 @@ pub struct Hymn {
     pub subtitle: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author: Option<String>,
     pub first_line: String,
     pub stanzas: Vec<Stanza>,
     #[serde(skip_serializing_if = "Option::is_none")]

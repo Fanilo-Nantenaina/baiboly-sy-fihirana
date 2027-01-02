@@ -79,6 +79,7 @@ export const reading = {
     noRecent: "Mbola tsy nisy nohirainao",
     index: "Lisitra feno",
     filter: "Sivanina ny hira",
+    filterHint: "Laharana, teny na mpanoratra",
     liked: "Hira tiako",
     hymnal: "Fihirana",
     hymn: "Hira",

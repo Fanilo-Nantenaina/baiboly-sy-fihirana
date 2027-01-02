@@ -11,6 +11,9 @@ interface HymnIndexProps {
   onSelect: (mark: string) => void;
 }
 
+/** Une initiale ne reste pas seule au bout d’une ligne. */
+const unbroken = (name: string) => name.replaceAll(". ", ".\u00a0");
+
 export function HymnIndex({ hymns, sectioned, onSelect }: HymnIndexProps) {
   const groups = useMemo(
     () => (sectioned ? groupBySection(hymns) : [{ section: null, opensPart: false, hymns }]),
@@ -26,6 +29,7 @@ export function HymnIndex({ hymns, sectioned, onSelect }: HymnIndexProps) {
             key={hymn.number}
             lead={hymn.mark}
             title={hymn.first_line}
+            aside={hymn.author && unbroken(hymn.author)}
             onSelect={() => onSelect(hymn.mark)}
           />
         ))}

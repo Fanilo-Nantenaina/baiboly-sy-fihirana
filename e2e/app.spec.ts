@@ -199,6 +199,21 @@ for (const church of ["FLM", "FJKM"])
     await expect(page.getByRole("heading", { level: 1, name: "357" })).toBeVisible();
   });
 
+test("names the author of each hymn in the whole list, and finds his hymns", async ({ page }) => {
+  await settle(page, "FLM");
+  await dock(page).getByRole("button", { name: "Fihirana" }).click();
+  await page.getByRole("button", { name: "Lisitra feno" }).first().click();
+  const rows = page.locator(".hymn-index .list-row");
+  await expect(rows.filter({ has: page.getByText("68", { exact: true }) })).toContainText(
+    "W.E. Cousins",
+  );
+  const whole = await rows.count();
+  await page.getByRole("searchbox").fill("cousins");
+  await expect(rows.first()).toContainText("Cousins");
+  expect(await rows.count()).toBeLessThan(whole);
+  await expect(rows.filter({ hasNotText: "Cousins" })).toHaveCount(0);
+});
+
 test("shows the service of the church one chose, even when its texts come late", async ({
   page,
   context,

@@ -67,6 +67,16 @@
   font-weight: 600;
 }
 
+.list-row__aside {
+  flex: none;
+  max-width: 45%;
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: end;
+  text-wrap: balance;
+}
+
 .list-row__detail {
   display: -webkit-box;
   overflow: hidden;

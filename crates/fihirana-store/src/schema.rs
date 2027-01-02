@@ -11,7 +11,7 @@ CREATE TABLE verses (
 CREATE TABLE hymnals (id TEXT PRIMARY KEY, ord INTEGER NOT NULL, name TEXT NOT NULL, abbrev TEXT NOT NULL, paged INTEGER NOT NULL);
 CREATE TABLE hymns (
     hymnal TEXT NOT NULL, number INTEGER NOT NULL, section TEXT, title TEXT,
-    subtitle TEXT, note TEXT,
+    subtitle TEXT, note TEXT, author TEXT,
     first_line TEXT NOT NULL, refrain TEXT, stanzas TEXT NOT NULL,
     refrain_first INTEGER NOT NULL, twin INTEGER NOT NULL,
     PRIMARY KEY (hymnal, number)

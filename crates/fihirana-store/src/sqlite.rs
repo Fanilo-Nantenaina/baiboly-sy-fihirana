@@ -90,13 +90,19 @@ fn hymnal_at(r: &Row<'_>, from: usize) -> rusqlite::Result<Hymnal> {
     })
 }
 
+/// Ce que lit `summary`, d’un recueil donné.
+const SUMMARIES: &str =
+    "SELECT h.number, h.first_line, h.author, h.section, l.id, l.name, l.abbrev, l.paged
+     FROM hymns h JOIN hymnals l ON l.id = h.hymnal WHERE h.hymnal = ?1";
+
 fn summary(r: &Row<'_>) -> rusqlite::Result<HymnSummary> {
     let number = r.get(0)?;
     Ok(HymnSummary {
         number,
-        mark: hymnal_at(r, 3)?.mark(number),
+        mark: hymnal_at(r, 4)?.mark(number),
         first_line: r.get(1)?,
-        section: json(r.get(2)?)?,
+        author: r.get(2)?,
+        section: json(r.get(3)?)?,
     })
 }
 
@@ -131,11 +137,7 @@ impl SqliteRepository {
 
     fn load_hymn_index(&self, hymnal: &str) -> rusqlite::Result<Vec<HymnSummary>> {
         self.db
-            .prepare(
-                "SELECT h.number, h.first_line, h.section, l.id, l.name, l.abbrev, l.paged
-                 FROM hymns h JOIN hymnals l ON l.id = h.hymnal
-                 WHERE h.hymnal = ?1 ORDER BY h.number",
-            )?
+            .prepare(&format!("{SUMMARIES} ORDER BY h.number"))?
             .query_map([hymnal], summary)?
             .collect()
     }
@@ -210,11 +212,7 @@ impl SqliteRepository {
         let find = |condition: &str| {
             self.db
                 .query_row(
-                    &format!(
-                        "SELECT h.number, h.first_line, h.section, l.id, l.name, l.abbrev, l.paged
-                         FROM hymns h JOIN hymnals l ON l.id = h.hymnal
-                         WHERE h.hymnal = ?1 AND h.number {condition} LIMIT 1"
-                    ),
+                    &format!("{SUMMARIES} AND h.number {condition} LIMIT 1"),
                     params![hymnal, number],
                     summary,
                 )

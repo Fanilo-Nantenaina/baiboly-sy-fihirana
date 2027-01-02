@@ -96,6 +96,7 @@ impl PartsRepository {
             number: hymn.number,
             mark: hymnal.mark(hymn.number),
             first_line: first_line(loaded, hymn).unwrap_or_default().to_owned(),
+            author: hymn.author.clone(),
             section: hymn.section.clone(),
         }
     }

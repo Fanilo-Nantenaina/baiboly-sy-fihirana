@@ -161,6 +161,8 @@ pub struct HymnSummary {
     pub number: u32,
     pub mark: String,
     pub first_line: String,
+    /// À défaut d’auteur, ce que le livre en dit : « Hira anglikana ».
+    pub author: Option<String>,
     pub section: Option<Section>,
 }
 

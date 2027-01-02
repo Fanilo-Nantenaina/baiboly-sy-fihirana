@@ -5,6 +5,7 @@ const index = ["1", "2", "10", "24", "240", "240b"].map((mark, number) => ({
   number,
   mark,
   first_line: "",
+  author: null,
   section: null,
 }));
 

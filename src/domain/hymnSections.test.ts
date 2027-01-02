@@ -6,6 +6,7 @@ const hymn = (number: number, part?: string, title: string | null = null): HymnS
   number,
   mark: String(number),
   first_line: "",
+  author: null,
   section: part ? { part, title } : null,
 });
 

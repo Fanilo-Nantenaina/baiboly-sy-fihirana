@@ -3,7 +3,7 @@
 use crate::bible::{self, headings::Headings, model::Book, page_layout::PageLayout};
 use crate::echoes::{self, Family};
 use crate::hymns::model::{Hymnal, RawHymn};
-use crate::hymns::{self, katolika, sections::Sections};
+use crate::hymns::{self, authors::Authors, katolika, sections::Sections};
 use crate::liturgy_sources::Library;
 use crate::output::Output;
 use crate::report::Report;
@@ -107,6 +107,8 @@ fn hymnal(source: Source, sources: &Sources, out: &Output, report: &mut Report) 
         let sections = sources.typed(&format!("fizarana-{id}.txt"))?;
         Sections::parse(&sections, report).apply(&mut hymnal, report);
     }
+    let authors = sources.typed(&format!("mpanoratra-{id}.txt"))?;
+    Authors::parse(&authors, report).apply(&mut hymnal, report);
     out.json(&format!("fihirana/{id}"), &hymnal)?;
     Ok(hymnal)
 }

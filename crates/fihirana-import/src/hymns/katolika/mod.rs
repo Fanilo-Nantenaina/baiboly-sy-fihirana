@@ -111,6 +111,7 @@ fn build(raw: &RawHymn, tally: &mut Tally) -> Option<Hymn> {
         title: None,
         subtitle: None,
         note: (!references.is_empty()).then(|| format!("({})", references.join(" · "))),
+        author: None,
         first_line: clean_inline(&raw.title),
         stanzas,
         refrain,

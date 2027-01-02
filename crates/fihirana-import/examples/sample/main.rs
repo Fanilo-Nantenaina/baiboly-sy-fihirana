@@ -29,6 +29,7 @@ const HYMNALS: [(&str, &str, &str, u32); 3] = [
     ("fanampiny", "Fihirana Fanampiny", "ff", 54),
     ("antema", "Antema", "ant", 12),
 ];
+const AUTHOR: &str = "W.E. Cousins";
 const CATHOLIC_THEMES: [&str; 13] = [
     "Fiaviana",
     "Noely",
@@ -92,6 +93,7 @@ fn hymn(number: u32, words: &mut Words) -> Hymn {
         title: None,
         subtitle: None,
         note: None,
+        author: number.is_multiple_of(4).then(|| AUTHOR.into()),
         first_line: stanzas[0].lines[0].clone(),
         stanzas,
         refrain: number.is_multiple_of(2).then(|| vec![words.sentence(4)]),

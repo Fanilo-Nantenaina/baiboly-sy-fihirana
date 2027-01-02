@@ -1,3 +1,4 @@
+import { plain } from "./text";
 import type { Book } from "./types";
 
 export type Testament = "OT" | "NT";
@@ -29,8 +30,6 @@ export function groupBooks(books: Book[], testament: Testament): BookGroup[] {
     return owner === testament && members.length > 0 ? [{ id, books: members }] : [];
   });
 }
-
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** « jao » retrouve Jaona et les épîtres de Jaona ; « 1 jao » vaut « I jao ». */
 export function booksNamed(books: Book[], input: string): Book[] {

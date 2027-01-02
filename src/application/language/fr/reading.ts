@@ -57,6 +57,7 @@ export const reading: Pick<
     noRecent: "Aucun cantique pour l’instant",
     index: "Index complet",
     filter: "Filtrer les cantiques",
+    filterHint: "Numéro, mot ou auteur",
     liked: "Mes cantiques favoris",
     hymnal: "Recueil",
     hymn: "Cantique",

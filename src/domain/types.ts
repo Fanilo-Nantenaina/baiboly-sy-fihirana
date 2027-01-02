@@ -76,6 +76,8 @@ export interface HymnSummary {
   number: number;
   mark: string;
   first_line: string;
+  /** À défaut d’auteur, ce que le livre en dit : « Hira anglikana ». */
+  author: string | null;
   section: HymnSection | null;
 }
 

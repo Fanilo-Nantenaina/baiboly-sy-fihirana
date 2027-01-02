@@ -67,6 +67,7 @@ fn hymn(hymn: &Hymn, original: Option<&(HymnKey, &Hymn)>) -> HymnText {
         title: hymn.title.clone(),
         subtitle: hymn.subtitle.clone(),
         note: hymn.note.clone(),
+        author: hymn.author.clone(),
         first_line: (opening != Some(&hymn.first_line)).then(|| hymn.first_line.clone()),
         refrain_first: hymn.refrain_first,
         copy_of: original.map(|(key, _)| hymn_ref(*key)),

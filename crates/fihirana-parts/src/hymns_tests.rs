@@ -16,6 +16,7 @@ fn hymn(number: u32, stanzas: Vec<Stanza>, refrain: Option<Vec<String>>) -> Hymn
         title: None,
         subtitle: None,
         note: None,
+        author: None,
         first_line: None,
         refrain_first: false,
         copy_of: None,
@@ -49,6 +50,7 @@ fn hymns_come_back_whole() {
         HymnText {
             section: section(None),
             note: Some("Sal. 23".into()),
+            author: Some("J. Andrianaivoravelona".into()),
             first_line: Some("Hafa".into()),
             also: vec!["VH 12".into(), "FD 7".into()],
             ..hymn(10, vec![stanza(1, false)], None)
