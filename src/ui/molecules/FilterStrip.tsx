@@ -39,7 +39,9 @@ export function FilterStrip<T extends string>({
           aria-pressed={option.value === value}
           onClick={(event) => {
             onChange(option.value);
-            event.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
+            const { offsetLeft, offsetWidth } = event.currentTarget;
+            const box = strip.current!;
+            box.scrollTo({ left: offsetLeft - (box.clientWidth - offsetWidth) / 2 });
           }}
         >
           {option.content}

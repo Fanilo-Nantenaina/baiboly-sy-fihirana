@@ -145,6 +145,25 @@ test("highlights a verse from the bar at the bottom", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Andininy 16, marika manga" })).toBeVisible();
 });
 
+test("keeps the page under the clock of the phone when its bars shrink", async ({ page }) => {
+  await settle(page, "FLM");
+  await ask(page, "Salamo 119");
+  await expect(page.locator(".reader")).toContainText("Sambatra izay");
+  await page
+    .locator(".app__page:not([hidden]) .screen:not([hidden]) .screen__content")
+    .evaluate((content) => {
+      document.documentElement.style.setProperty("--safe-bottom", "48px");
+      content.scrollTo(0, content.scrollHeight / 2);
+    });
+  await expect(page.locator(":root")).toHaveAttribute("data-chrome", "small");
+  const slid = await page.evaluate(() => {
+    const root = document.documentElement;
+    root.scrollTop = root.scrollHeight;
+    return root.scrollTop;
+  });
+  expect(slid).toBe(0);
+});
+
 test("marks the section being read, down to the last one", async ({ page }) => {
   await settle(page, "FLM");
   await openService(page);

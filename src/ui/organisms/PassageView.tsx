@@ -2,6 +2,7 @@ import { CONTENT_LANGUAGE } from "../../domain/language";
 import { useWords } from "../../application/language/store";
 import { useEffect, useRef } from "react";
 import { useAnnotations } from "../../application/annotations/store";
+import { bring } from "../../application/scrolling";
 import { useSettings } from "../../application/settings/store";
 import type { Selection } from "../../application/useSelection";
 import { blocksOf, sectionsOf, type Block } from "../../domain/pageLayout";
@@ -37,7 +38,8 @@ export function PassageView({ passage, selection, focus, onPeek, onWhole }: Pass
   const blocks = reading.bookLayout ? blocksOf(verses) : verseByVerse(verses);
   useEffect(() => {
     if (focus === undefined) return;
-    page.current?.querySelector("[data-focused=true]")?.scrollIntoView({ block: "center" });
+    const verse = page.current?.querySelector<HTMLElement>("[data-focused=true]");
+    if (verse) bring(verse, "center");
   }, [focus, label]);
   return (
     <article

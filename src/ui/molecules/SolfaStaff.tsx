@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { bring } from "../../application/scrolling";
 import type { Voice } from "../../domain/solfa/score";
 import type { StaffGroup } from "../../domain/solfa/underlay";
 import { SolfaBar } from "./SolfaBar";
@@ -91,7 +92,7 @@ export function SolfaStaff(props: SolfaStaffProps) {
     }
     if (bar.offsetTop === line.current) return;
     line.current = bar.offsetTop;
-    bar.scrollIntoView({ block: "center" });
+    bring(bar, "center");
   }, [current]);
 
   return (

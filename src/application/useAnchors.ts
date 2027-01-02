@@ -1,18 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sectionRead } from "../domain/anchors";
+import { bring, placeOf, scrollerOf } from "./scrolling";
 
 /** Un doigt qui tremble ne quitte pas la partie choisie. */
 const STEADY = 24;
-
-function scrollerOf(element: HTMLElement): HTMLElement | null {
-  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
-    if (parent.scrollHeight > parent.clientHeight) {
-      const { overflowY } = getComputedStyle(parent);
-      if (overflowY === "auto" || overflowY === "scroll") return parent;
-    }
-  }
-  return null;
-}
 
 /** Parties d’une longue page : celle que l’on lit, et le moyen d’en rejoindre une autre. */
 export function useAnchors() {
@@ -72,12 +63,10 @@ export function useAnchors() {
     const box = scroller.current;
     if (!element) return;
     if (box) {
-      const start =
-        box.scrollTop + element.getBoundingClientRect().top - box.getBoundingClientRect().top;
-      const at = Math.min(start, box.scrollHeight - box.clientHeight);
+      const at = placeOf(element, box, "start");
       chosen.current = { at, away: Math.abs(box.scrollTop - at) };
     }
-    element.scrollIntoView({ block: "start" });
+    bring(element, "start");
     setCurrent(id);
   }, []);
 
