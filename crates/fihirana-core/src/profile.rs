@@ -76,6 +76,9 @@ pub struct Profile {
     /// Elle publie une méditation chaque jour.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub devotion: bool,
+    /// Elle dit « Jesoa » où les textes communs écrivent « Jesosy ».
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub jesoa: bool,
     #[serde(default)]
     pub moments: Vec<MomentHymns>,
     /// Thèmes où choisir le chant de chaque place du culte.

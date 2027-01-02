@@ -14,6 +14,7 @@ pub mod liturgy;
 pub mod model;
 pub mod moments;
 pub mod month;
+pub mod naming;
 pub mod plan;
 pub mod prayers;
 pub mod profile;

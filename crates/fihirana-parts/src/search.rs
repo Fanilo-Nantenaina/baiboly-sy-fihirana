@@ -8,8 +8,8 @@ use crate::snippet::snippet;
 use fihirana_core::model::{Book, Hit, HitGroup, Hymnal, SearchResults};
 use fihirana_core::prayers::{self, Prayer, PrayerGroup};
 use fihirana_core::repository::RepositoryResult;
-use fihirana_core::text::{fold, searchable};
-use std::collections::HashMap;
+use fihirana_core::text::{asked, fold, searchable};
+use std::collections::{BTreeMap, HashMap};
 
 const SATURATION: f64 = 1.2;
 const LENGTH_WEIGHT: f64 = 0.75;
@@ -190,40 +190,47 @@ impl Scale {
     }
 }
 
-/// Lignes où tous les mots se trouvent, avec leurs nombres.
-fn rows_with_all(field: &Field, terms: &[String]) -> Vec<(usize, Vec<u32>)> {
-    let mut rows: Option<Vec<(usize, Vec<u32>)>> = None;
-    for term in terms {
-        let found = field.matches(term);
-        rows = Some(match rows {
-            None => found.into_iter().map(|(row, n)| (row, vec![n])).collect(),
-            Some(rows) => {
-                let counts: HashMap<usize, u32> = found.into_iter().collect();
-                rows.into_iter()
-                    .filter_map(|(row, mut before)| {
-                        before.push(*counts.get(&row)?);
-                        Some((row, before))
-                    })
-                    .collect()
-            }
-        });
+/// Lignes où le mot se trouve, et combien de fois sous chacune de ses formes.
+fn rows_with(field: &Field, forms: &[String]) -> BTreeMap<usize, Vec<u32>> {
+    let mut rows: BTreeMap<usize, Vec<u32>> = BTreeMap::new();
+    for (rank, form) in forms.iter().enumerate() {
+        for (row, count) in field.matches(form) {
+            rows.entry(row).or_insert_with(|| vec![0; forms.len()])[rank] = count;
+        }
     }
-    rows.unwrap_or_default()
+    rows
+}
+
+/// Lignes où tous les mots se trouvent, avec leurs nombres.
+fn rows_with_all(field: &Field, words: &[Vec<String>]) -> BTreeMap<usize, Vec<u32>> {
+    let mut words = words.iter().map(|forms| rows_with(field, forms));
+    let first = words.next().unwrap_or_default();
+    words.fold(first, |mut rows, found| {
+        rows.retain(|row, counts| match found.get(row) {
+            Some(more) => {
+                counts.extend(more);
+                true
+            }
+            None => false,
+        });
+        rows
+    })
 }
 
 fn group(
     loaded: &Loaded,
     sources: &[Source],
-    terms: &[String],
+    words: &[Vec<String>],
     scale: &Scale,
     limit: usize,
 ) -> HitGroup {
+    let terms = words.concat();
     let mut found = Vec::new();
     for source in sources {
         let Some(field) = loaded.fields.get(source.id()) else {
             continue;
         };
-        for (row, counts) in rows_with_all(field, terms) {
+        for (row, counts) in rows_with_all(field, words) {
             let score = scale.score(&counts, field.words[row]);
             found.push((score, source, field.keys[row]));
         }
@@ -234,7 +241,7 @@ fn group(
     HitGroup {
         total,
         hits: best
-            .filter_map(|(_, source, key)| source.hit(loaded, key, terms))
+            .filter_map(|(_, source, key)| source.hit(loaded, key, &terms))
             .collect(),
     }
 }
@@ -265,9 +272,8 @@ impl PartsRepository {
     }
 
     pub(crate) fn find(&self, query: &str, limit: usize) -> RepositoryResult<SearchResults> {
-        let folded = fold(query);
-        let terms: Vec<String> = folded.split_whitespace().map(str::to_owned).collect();
-        if terms.is_empty() {
+        let words = asked(query);
+        if words.is_empty() {
             return Ok(SearchResults::default());
         }
         self.hope_for_everything()?;
@@ -279,8 +285,8 @@ impl PartsRepository {
         for source in books.iter().chain(&hymnals).chain(&churches) {
             loaded.prepare(source);
         }
-        let scale = Scale::new(&loaded.fields, &terms);
-        let find = |sources: &[Source]| group(&loaded, sources, &terms, &scale, limit);
+        let scale = Scale::new(&loaded.fields, &words.concat());
+        let find = |sources: &[Source]| group(&loaded, sources, &words, &scale, limit);
         let shown = |source: &Source| self.shown.iter().any(|id| id == source.id());
         let shown_hymnals: Vec<Source> = hymnals.into_iter().filter(shown).collect();
         let own = self.churches().into_iter().map(Source::Church);

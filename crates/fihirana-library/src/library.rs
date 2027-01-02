@@ -1,6 +1,7 @@
 use crate::church::Church;
 use crate::document;
 use crate::published::{Freshness, PublishedReadings};
+use crate::spoken::Spoken;
 use fihirana_core::agenda::{self, AgendaDay, AgendaVerse};
 use fihirana_core::annotations::{self, AnnotatedVerse, Annotation};
 use fihirana_core::calendar::{Celebration, Date};
@@ -53,7 +54,7 @@ pub struct Agenda {
 }
 
 pub struct Library {
-    repository: Box<dyn Contents>,
+    repository: Spoken,
     published: Published,
     profiles: Vec<Profile>,
     church: Church,
@@ -73,7 +74,7 @@ fn church(profiles: &[Profile], id: Option<&str>) -> RepositoryResult<Profile> {
 
 /// Une lecture reçue qui ne s’ouvre pas dans cette Baiboly est laissée de côté.
 fn opened(
-    contents: &dyn Contents,
+    contents: &dyn ContentRepository,
     published: &dyn PublishedReadings,
     profile: Profile,
     profiles: &[Profile],
@@ -89,16 +90,17 @@ fn opened(
 
 impl Library {
     pub fn new(
-        mut repository: Box<dyn Contents>,
+        contents: Box<dyn Contents>,
         published: Published,
         id: Option<&str>,
     ) -> RepositoryResult<Self> {
-        let profiles = profiles(repository.as_ref())?;
+        let profiles = profiles(contents.as_ref())?;
         let first = church(&profiles, id)?;
-        repository.show_only(&first.sources())?;
+        let mut repository = Spoken::new(contents);
+        repository.suit(&first)?;
         Ok(Self {
-            church: opened(repository.as_ref(), published.as_ref(), first, &profiles)?,
-            picks: document::read(repository.as_ref(), daily::DOCUMENT)?,
+            church: opened(&repository, published.as_ref(), first, &profiles)?,
+            picks: document::read(&repository, daily::DOCUMENT)?,
             profiles,
             published,
             repository,
@@ -115,8 +117,8 @@ impl Library {
 
     pub fn choose(&mut self, id: &str) -> RepositoryResult<&Profile> {
         let profile = church(&self.profiles, Some(id))?;
-        self.repository.show_only(&profile.sources())?;
-        let (contents, published) = (self.repository.as_ref(), self.published.as_ref());
+        self.repository.suit(&profile)?;
+        let (contents, published) = (&self.repository, self.published.as_ref());
         self.church = opened(contents, published, profile, &self.profiles)?;
         Ok(&self.church.profile)
     }
@@ -140,7 +142,7 @@ impl Library {
 
     pub fn ask(&self, input: &str, scope: Scope) -> RepositoryResult<Reply> {
         query::reply(
-            self.repository.as_ref(),
+            &self.repository,
             self.church.profile.main_hymnal(),
             input,
             scope,
@@ -148,7 +150,7 @@ impl Library {
     }
 
     pub fn related(&self, input: &str) -> RepositoryResult<Vec<Related>> {
-        let contents = self.repository.as_ref();
+        let contents = &self.repository;
         related::around(
             contents,
             contents,
@@ -177,11 +179,11 @@ impl Library {
 
     pub fn suggestions(&self, date: Date, hour: u32) -> RepositoryResult<Vec<Suggestion>> {
         let moments = &self.church.profile.moments;
-        moments::suggestions(self.repository.as_ref(), moments, date, hour)
+        moments::suggestions(&self.repository, moments, date, hour)
     }
 
     pub fn quote_verses(&self, selection: &[VerseId]) -> RepositoryResult<Quote> {
-        quote::verses(self.repository.as_ref(), selection)
+        quote::verses(&self.repository, selection)
     }
 
     pub fn quote_hymn(&self, hymnal: &str, number: u32) -> RepositoryResult<String> {
@@ -207,13 +209,13 @@ impl Library {
     }
 
     pub fn annotated(&self, annotations: Vec<Annotation>) -> RepositoryResult<Vec<AnnotatedVerse>> {
-        annotations::in_book_order(self.repository.as_ref(), annotations)
+        annotations::in_book_order(&self.repository, annotations)
     }
 
     pub fn renewed(&self, shelf: Shelf) -> RepositoryResult<Shelf> {
         let main_hymnal = self.church.profile.main_hymnal();
         let openings = &self.church.openings;
-        openings.renewed(self.repository.as_ref(), main_hymnal, shelf)
+        openings.renewed(&self.repository, main_hymnal, shelf)
     }
 
     /// Sans ce que l’app ne saurait ouvrir : le site l’a mal écrit, ou l’app ne l’a pas.
@@ -250,7 +252,7 @@ impl Library {
         let series = setting.unwrap_or(SeriesSetting::ANY);
         let mut day = self.church.lectionary.nearest(from, direction, series);
         day.readings = day.known(setting.is_some()).cloned().collect();
-        let contents = self.repository.as_ref();
+        let contents = &self.repository;
         let proposed = proposals::for_day(
             contents,
             contents,
@@ -280,7 +282,7 @@ impl Library {
     ) -> RepositoryResult<Vec<ThemeEntries>> {
         let (day, proposed) = self.day(from, Direction::Forward, setting)?;
         let profile = &self.church.profile;
-        let contents = self.repository.as_ref();
+        let contents = &self.repository;
         themes::proposed(contents, profile, &day, &proposed)
     }
 
@@ -301,11 +303,11 @@ impl Library {
     }
 
     pub fn daily_verse(&self, date: Date) -> RepositoryResult<Option<Quote>> {
-        daily::verse(self.repository.as_ref(), &self.picks, date)
+        daily::verse(&self.repository, &self.picks, date)
     }
 
     pub fn draft_plan(&self, spec: &PlanSpec) -> RepositoryResult<PlanDraft> {
-        plan::draft(self.repository.as_ref(), spec)
+        plan::draft(&self.repository, spec)
     }
 
     pub fn agenda(&self, from: Date, setting: Option<SeriesSetting>) -> RepositoryResult<Agenda> {
@@ -328,7 +330,7 @@ impl Library {
     pub fn rite(&self, id: &str) -> RepositoryResult<Vec<Service>> {
         let mut rites = self.church.profile.rites.iter();
         match rites.find(|rite| rite.id == id) {
-            Some(rite) => document::read(self.repository.as_ref(), &rite.document),
+            Some(rite) => document::read(&self.repository, &rite.document),
             None => Ok(Vec::new()),
         }
     }

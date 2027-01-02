@@ -7,7 +7,7 @@ use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
 use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResult, SourceChoice};
-use fihirana_core::text::fold;
+use fihirana_core::text::asked;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, ToSql, named_params, params};
 use std::path::Path;
 
@@ -257,15 +257,15 @@ impl SqliteRepository {
     }
 
     fn load_search(&self, query: &str, limit: u32) -> rusqlite::Result<SearchResults> {
-        let terms: Vec<String> = fold(query)
-            .split(' ')
-            .filter(|t| !t.is_empty())
-            .map(|t| format!("\"{t}\"*"))
-            .collect();
-        if terms.is_empty() {
+        let either = |starts: Vec<String>| {
+            let starts: Vec<String> = starts.iter().map(|t| format!("\"{t}\"*")).collect();
+            format!("({})", starts.join(" OR "))
+        };
+        let words: Vec<String> = asked(query).into_iter().map(either).collect();
+        if words.is_empty() {
             return Ok(SearchResults::default());
         }
-        let terms = terms.join(" ");
+        let terms = words.join(" AND ");
         let mut prayers = self.load_hits(&terms, "prayer", SHOWN, limit)?;
         if prayers.total == 0 {
             prayers = self.load_hits(&terms, "prayer", ANYWHERE, limit)?;
