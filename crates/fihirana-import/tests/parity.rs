@@ -3,6 +3,7 @@
 
 use fihirana_core::echoes::{self, EchoRepository};
 use fihirana_core::model::SearchResults;
+use fihirana_core::naming::Name;
 use fihirana_core::reference::Range;
 use fihirana_core::repository::{ContentRepository, SourceChoice};
 use fihirana_parts::{PartsRepository, Shelves};
@@ -11,12 +12,13 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-const SEARCHES: [&str; 23] = [
+const SEARCHES: [&str; 24] = [
     "fitiavana",
     "Jesosy",
     "Jesoa",
     "ry Jesoanay",
     "Jesosinay",
+    "jesos",
     "ny",
     "andriamanitra",
     "Zanahary",
@@ -130,8 +132,8 @@ fn every_link_is_the_same() {
         }
     }
     let church = ["ffpm", "fanampiny", "antema", "flm"].map(str::to_owned);
-    android.show_only(&church).unwrap();
-    web.show_only(&church).unwrap();
+    android.show_only(&church, Name::Jesosy).unwrap();
+    web.show_only(&church, Name::Jesosy).unwrap();
     for book in android.books().to_vec() {
         for chapter in 1..=book.chapters {
             let range = Range::chapter(&book.id, chapter);
@@ -149,13 +151,14 @@ fn every_link_is_the_same() {
 fn every_search_is_the_same() {
     let (mut android, mut web) = both();
     let churches = [
-        ["ffpm", "fanampiny", "antema", "flm"],
-        ["vh", "fh", "hh", "katolika"],
+        (["ffpm", "fanampiny", "antema", "flm"], Name::Jesosy),
+        (["ffpm", "fanampiny", "antema", "fjkm"], Name::Jesoa),
+        (["vh", "fh", "hh", "katolika"], Name::Jesoa),
     ];
-    for church in churches {
+    for (church, name) in churches {
         let church = church.map(str::to_owned);
-        android.show_only(&church).unwrap();
-        web.show_only(&church).unwrap();
+        android.show_only(&church, name).unwrap();
+        web.show_only(&church, name).unwrap();
         for query in SEARCHES {
             let a = android.search(query, 100).unwrap();
             let w = web.search(query, 100).unwrap();

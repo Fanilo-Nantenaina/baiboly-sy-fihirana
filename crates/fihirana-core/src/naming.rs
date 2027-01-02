@@ -8,7 +8,10 @@ use crate::model::{
 use crate::prayers::{Prayer, PrayerGroup};
 
 /// Recueil commun aux Églises : celles qui disent « Jesoa » le chantent tel qu’il est imprimé.
-const COMMON: &str = "ffpm";
+pub const COMMON: &str = "ffpm";
+
+/// « Jesoa » et « Jesosy » se séparent à la cinquième lettre.
+const DISTINCT: usize = 5;
 
 /// Le nom que dit l’Église choisie.
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
@@ -39,8 +42,24 @@ impl Name {
     }
 
     /// La Bible a d’autres Jesoa, comme le fils de Jozadaka : eux ne changent pas de nom.
-    fn is_read_in_the_bible(self) -> bool {
+    pub fn is_read_in_the_bible(self) -> bool {
         self == Self::Jesoa
+    }
+
+    /// Formes, dans les livres, des mots qui se lisent ainsi à l’écran ; un mot peut n’être que commencé.
+    pub(crate) fn written(self, word: &str) -> Vec<String> {
+        let [.., (printed, said)] = self.instead_of();
+        let (gone, begun) = (&printed[..DISTINCT], &said[..DISTINCT]);
+        if word.contains(printed) || word.ends_with(gone) {
+            return Vec::new();
+        }
+        let other = match word.strip_suffix(begun) {
+            Some(start) => format!("{start}{printed}"),
+            None => word.replace(said, printed),
+        };
+        let mut forms = vec![word.to_owned(), other];
+        forms.dedup();
+        forms
     }
 
     fn within(self, text: &str) -> String {
@@ -237,29 +256,6 @@ impl SayName for PrayerGroup {
     }
 }
 
-/// Débuts de mots qui répondent à un mot cherché : « Jesoa » et « Jesosy » sont un même nom, « Jesoanay » et « Jesosinay » aussi.
-pub fn spellings(term: &str) -> Vec<String> {
-    let owner = match term.strip_prefix("jesos") {
-        Some("" | "y") => Some(""),
-        Some(rest) => rest.strip_prefix('i'),
-        None => term.strip_prefix("jesoa"),
-    };
-    match owner {
-        Some("") => vec!["jesoa".to_owned(), "jesos".to_owned()],
-        Some(owner) => vec![format!("jesoa{owner}"), format!("jesosi{owner}")],
-        None => vec![term.to_owned()],
-    }
-}
-
-/// Qui cherche « Jesosy » dans la Bible n’y cherche pas les autres Jesoa.
-pub fn bible_spellings(term: &str) -> Vec<String> {
-    if term.starts_with("jesos") {
-        vec![term.to_owned()]
-    } else {
-        spellings(term)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -342,24 +338,5 @@ mod tests {
         assert!(from(&text, verse.links[0].at).starts_with("Jao. 1:1)"));
         assert_eq!(from(&notes[0], verse.links[1].at), "Jao. 2:1");
         assert_eq!(verse.links[1].len, 8);
-    }
-
-    #[test]
-    fn both_names_are_sought_together() {
-        for name in ["jesoa", "jesos", "jesosy"] {
-            assert_eq!(spellings(name), ["jesoa", "jesos"]);
-        }
-        for ours in ["jesoanay", "jesosinay"] {
-            assert_eq!(spellings(ours), ["jesoanay", "jesosinay"]);
-        }
-        for other in ["jeso", "jesorona", "jesosa", "tompo"] {
-            assert_eq!(spellings(other), [other]);
-        }
-    }
-
-    #[test]
-    fn jesosy_leaves_out_the_other_jesoa_of_the_bible() {
-        assert_eq!(bible_spellings("jesosy"), ["jesosy"]);
-        assert_eq!(bible_spellings("jesoa"), ["jesoa", "jesos"]);
     }
 }

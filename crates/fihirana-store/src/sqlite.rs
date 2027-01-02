@@ -1,14 +1,12 @@
 use fihirana_core::failure::Failure;
 use fihirana_core::model::{
-    Book, Hit, HitGroup, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults, Stanza,
-    Verse,
+    Book, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults, Stanza, Verse,
 };
-use fihirana_core::naming::{bible_spellings, spellings};
+use fihirana_core::naming::Name;
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
 use fihirana_core::repository::{ContentRepository, HymnNeighbors, RepositoryResult, SourceChoice};
-use fihirana_core::text::asked;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, ToSql, named_params, params};
 use std::path::Path;
 
@@ -23,6 +21,7 @@ pub struct SqliteRepository {
     pub(crate) db: Connection,
     books: Vec<Book>,
     index: BookIndex,
+    pub(crate) name: Name,
 }
 
 fn json<T: serde::de::DeserializeOwned>(s: Option<String>) -> rusqlite::Result<Option<T>> {
@@ -61,14 +60,14 @@ impl SqliteRepository {
             .collect::<Result<Vec<_>, _>>()?;
         let index = BookIndex::new(&books);
         db.execute_batch(EVERY_HYMNAL)?;
-        Ok(Self { db, books, index })
+        Ok(Self {
+            db,
+            books,
+            index,
+            name: Name::default(),
+        })
     }
 }
-
-/// Un résultat vient de la Baiboly, d’un recueil ou d’une Église proposés, dont le nom ouvre sa cible.
-const SHOWN: &str =
-    "(kind = 'verse' OR substr(target, 1, instr(target, ' ') - 1) IN (SELECT id FROM shown))";
-const ANYWHERE: &str = "TRUE";
 
 /// Versets d’une plage ; les chapitres sont dits à part pour que l’index y mène.
 pub(crate) const IN_RANGE: &str = "book = :book AND chapter BETWEEN :from AND :to
@@ -119,16 +118,6 @@ fn passage_verse(r: &Row<'_>) -> rusqlite::Result<PassageVerse> {
         },
         links: Vec::new(),
     })
-}
-
-/// Tous les mots, chacun sous une de ses formes, dans la langue de FTS5.
-fn matching(words: Vec<Vec<String>>) -> String {
-    let either = |starts: Vec<String>| {
-        let starts: Vec<String> = starts.iter().map(|t| format!("\"{t}\"*")).collect();
-        format!("({})", starts.join(" OR "))
-    };
-    let words: Vec<String> = words.into_iter().map(either).collect();
-    words.join(" AND ")
 }
 
 pub(crate) fn failure(e: rusqlite::Error) -> Failure {
@@ -235,55 +224,6 @@ impl SqliteRepository {
         ))
     }
 
-    fn load_hits(
-        &self,
-        terms: &str,
-        kind: &str,
-        within: &str,
-        limit: u32,
-    ) -> rusqlite::Result<HitGroup> {
-        let total = self.db.query_row(
-            &format!(
-                "SELECT COUNT(*) FROM search WHERE search MATCH ?1 AND kind = ?2 AND {within}"
-            ),
-            params![terms, kind],
-            |r| r.get(0),
-        )?;
-        let hits = self
-            .db
-            .prepare(&format!(
-                "SELECT target, label, snippet(search, 3, char(2), char(3), '…', 14)
-                     FROM search WHERE search MATCH ?1 AND kind = ?2 AND {within}
-                     ORDER BY rank LIMIT ?3"
-            ))?
-            .query_map(params![terms, kind, limit], |r| {
-                Ok(Hit {
-                    target: r.get(0)?,
-                    label: r.get(1)?,
-                    snippet: r.get(2)?,
-                })
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
-        Ok(HitGroup { total, hits })
-    }
-
-    fn load_search(&self, query: &str, limit: u32) -> rusqlite::Result<SearchResults> {
-        let terms = matching(asked(query, spellings));
-        if terms.is_empty() {
-            return Ok(SearchResults::default());
-        }
-        let in_bible = matching(asked(query, bible_spellings));
-        let mut prayers = self.load_hits(&terms, "prayer", SHOWN, limit)?;
-        if prayers.total == 0 {
-            prayers = self.load_hits(&terms, "prayer", ANYWHERE, limit)?;
-        }
-        Ok(SearchResults {
-            hymns: self.load_hits(&terms, "hymn", SHOWN, limit)?,
-            prayers,
-            verses: self.load_hits(&in_bible, "verse", SHOWN, limit)?,
-        })
-    }
-
     fn restrict(&self, sources: &[String]) -> rusqlite::Result<()> {
         self.db.execute("DELETE FROM shown", [])?;
         let mut show = self.db.prepare("INSERT OR IGNORE INTO shown VALUES (?1)")?;
@@ -308,7 +248,8 @@ impl SqliteRepository {
 }
 
 impl SourceChoice for SqliteRepository {
-    fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()> {
+    fn show_only(&mut self, sources: &[String], name: Name) -> RepositoryResult<()> {
+        self.name = name;
         self.restrict(sources).map_err(failure)
     }
 }

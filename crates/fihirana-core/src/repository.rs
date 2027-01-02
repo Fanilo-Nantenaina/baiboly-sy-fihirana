@@ -1,6 +1,7 @@
 use crate::calendar::Date;
 use crate::failure::Failure;
 use crate::model::{Book, Hymn, HymnSummary, Hymnal, Passage, SearchResults};
+use crate::naming::Name;
 use crate::plan::ChapterSize;
 use crate::prayers::PrayerGroup;
 use crate::reference::{BookIndex, Range};
@@ -29,8 +30,8 @@ pub trait ContentRepository {
 }
 
 pub trait SourceChoice {
-    /// Recueils et Église à proposer ; les autres restent lisibles.
-    fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()>;
+    /// Recueils et Église à proposer, et le nom qu’elle dit ; les autres restent lisibles.
+    fn show_only(&mut self, sources: &[String], name: Name) -> RepositoryResult<()>;
 }
 
 /// Document lu en ligne, et le jour où il l’a été.

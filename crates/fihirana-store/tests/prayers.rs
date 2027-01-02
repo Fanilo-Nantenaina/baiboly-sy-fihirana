@@ -1,5 +1,6 @@
 use fihirana_core::liturgy::{Step, Voice};
 use fihirana_core::model::Answer;
+use fihirana_core::naming::Name;
 use fihirana_core::prayers::{Prayer, PrayerGroup, document};
 use fihirana_core::query::{Reply, Scope, reply};
 use fihirana_core::repository::SourceChoice;
@@ -86,7 +87,9 @@ fn found(store: &SqliteRepository, words: &str) -> Vec<String> {
 #[test]
 fn a_search_finds_the_prayers_of_the_chosen_church() {
     let mut store = repository();
-    store.show_only(&["ffpm".into(), "flm".into()]).unwrap();
+    store
+        .show_only(&["ffpm".into(), "flm".into()], Name::Jesosy)
+        .unwrap();
     assert_eq!(found(&store, "mino"), ["flm apostolika"]);
     let Answer::Search(verses) = ask(&store, "mino", Scope::Bible).answer else {
         panic!("recherche attendue");
@@ -97,7 +100,7 @@ fn a_search_finds_the_prayers_of_the_chosen_church() {
 #[test]
 fn a_prayer_the_church_lacks_is_found_in_the_others() {
     let mut store = repository();
-    store.show_only(&["katolika".into()]).unwrap();
+    store.show_only(&["katolika".into()], Name::Jesoa).unwrap();
     let mut targets = found(&store, "mino");
     targets.sort();
     assert_eq!(targets, ["fjkm apostolika", "flm apostolika"]);

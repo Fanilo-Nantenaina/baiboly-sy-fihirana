@@ -4,6 +4,7 @@ use crate::links::HymnRef;
 use crate::shelves::{Loaded, Shelves};
 use fihirana_core::failure::Failure;
 use fihirana_core::model::{Book, Hymn, HymnSummary, Hymnal, Passage, PassageVerse, SearchResults};
+use fihirana_core::naming::Name;
 use fihirana_core::plan::ChapterSize;
 use fihirana_core::prayers::{self, PrayerGroup};
 use fihirana_core::reference::{BookIndex, Range};
@@ -15,6 +16,7 @@ pub struct PartsRepository {
     pub(crate) shelves: Arc<Shelves>,
     index: BookIndex,
     pub(crate) shown: Vec<String>,
+    pub(crate) name: Name,
 }
 
 /// Paroles d’un chant, au besoin chez son original ; rien si l’original n’est pas encore là.
@@ -38,6 +40,7 @@ impl PartsRepository {
         Self {
             index: BookIndex::new(&catalog.books),
             shown: catalog.hymnals.iter().map(|h| h.id.clone()).collect(),
+            name: Name::default(),
             shelves,
         }
     }
@@ -126,8 +129,9 @@ impl PartsRepository {
 }
 
 impl SourceChoice for PartsRepository {
-    fn show_only(&mut self, sources: &[String]) -> RepositoryResult<()> {
+    fn show_only(&mut self, sources: &[String], name: Name) -> RepositoryResult<()> {
         self.shown = sources.to_vec();
+        self.name = name;
         Ok(())
     }
 }

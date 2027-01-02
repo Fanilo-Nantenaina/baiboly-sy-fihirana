@@ -25,13 +25,12 @@ impl Spoken {
     }
 
     pub fn suit(&mut self, church: &Profile) -> RepositoryResult<()> {
-        self.contents.show_only(&church.sources())?;
         self.name = if church.jesoa {
             Name::Jesoa
         } else {
             Name::Jesosy
         };
-        Ok(())
+        self.contents.show_only(&church.sources(), self.name)
     }
 
     /// Le livre du FFPM a ses propres cérémonies, et une Église peut les reprendre.

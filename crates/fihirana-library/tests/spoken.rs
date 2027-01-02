@@ -22,7 +22,8 @@ const CONTENT: &str = r#"
          '[{"n":1,"lines":["Jesoa, apetraka","Jeso ao"],"refrain_after":false}]');
     INSERT INTO search VALUES ('hymn', 'ffpm 54', 'FFPM 54 — Jesosy Mpamonjy', 'Jesosy Mpamonjy niteny'),
         ('hymn', 'fanampiny 5', 'Fanampiny 5 — Jesosy Tompo ô', 'Jesosy Tompo ô niteny'),
-        ('hymn', 'ffpm 753', 'FFPM 753 — Ry Jesoa', 'Ry Jesoa niteny');
+        ('hymn', 'ffpm 753', 'FFPM 753 — Ry Jesoa', 'Ry Jesoa niteny'),
+        ('hymn', 'fanampiny 14', 'Fanampiny 14 — Jesoa, apetraka', 'Jesoa, apetraka niteny');
     INSERT INTO documents VALUES ('perikopa', '[]'), ('fasana-ffpm', '[{"title":"Eny amin’ny fasana",
         "sections":[{"title":"","steps":[{"voice":"pastor","sung":false,"lines":["Rain’i Jesoa (Jao. 1:1)"],
         "links":[{"line":0,"at":14,"len":8,"query":"Jao 1:1"}]}]}]}]'),
@@ -102,40 +103,53 @@ fn no_jesoa_is_left_for_a_church_that_says_jesosy() {
     assert!(shown(&library, "ffpm", 753).contains("1. Ry Jesoa"));
 }
 
-#[test]
-fn a_search_for_jesoa_finds_both_names() {
+/// Ce qu’une recherche montre, et le nom cherché ne s’y lit que tel qu’il a été tapé.
+fn found(church: &str, query: &str) -> String {
     let mut library = library();
-    library.choose("fjkm").unwrap();
-    let found = library.ask("jesoa niteny", Scope::All).unwrap();
-    let found = serde_json::to_string(&found).unwrap();
-    for shown in [
-        "FFPM 54 — Jesosy",
-        "Fanampiny 5 — Jesoa",
-        "FFPM 753",
-        "Ary \\u0002Jesoa\\u0003",
-        "Ezera 3:2",
+    library.choose(church).unwrap();
+    serde_json::to_string(&library.ask(query, Scope::All).unwrap()).unwrap()
+}
+
+const HYMNS: [&str; 4] = ["FFPM 54", "FFPM 753", "Fanampiny 5 ", "Fanampiny 14"];
+const VERSES: [&str; 2] = ["Jaona 1:1", "Ezera 3:2"];
+
+#[test]
+fn a_search_finds_only_what_the_screen_shows() {
+    for (church, query, shown) in [
+        (
+            "flm",
+            "jesosy niteny",
+            [true, true, true, true, true, false],
+        ),
+        (
+            "flm",
+            "jesoa niteny",
+            [false, false, false, false, false, true],
+        ),
+        (
+            "fjkm",
+            "jesosy niteny",
+            [true, false, false, false, false, false],
+        ),
+        (
+            "fjkm",
+            "jesoa niteny",
+            [false, true, true, true, true, true],
+        ),
     ] {
-        assert!(found.contains(shown), "{shown} : {found}");
+        let results = found(church, query);
+        for (place, shown) in HYMNS.iter().chain(&VERSES).zip(shown) {
+            assert_eq!(
+                results.contains(place),
+                shown,
+                "{church}, {query}, {place} : {results}"
+            );
+        }
+        let other = if query.starts_with("jesoa") {
+            "Jesosy"
+        } else {
+            "Jesoa"
+        };
+        assert!(!results.contains(other), "{church}, {query} : {results}");
     }
-}
-
-#[test]
-fn a_search_for_jesosy_leaves_out_the_other_jesoa_of_the_bible() {
-    let found = library().ask("jesosy niteny", Scope::All).unwrap();
-    let found = serde_json::to_string(&found).unwrap();
-    for shown in ["FFPM 54", "FFPM 753", "Jaona 1:1"] {
-        assert!(found.contains(shown), "{shown} : {found}");
-    }
-    assert!(!found.contains("Ezera 3:2"), "{found}");
-    assert!(!found.contains("Jesoa"), "{found}");
-}
-
-#[test]
-fn the_son_of_jozadaka_keeps_his_name() {
-    let found = library().ask("jesoa jozadaka", Scope::All).unwrap();
-    let found = serde_json::to_string(&found).unwrap();
-    assert!(
-        found.contains("Jesoa") && !found.contains("Jesosy"),
-        "{found}"
-    );
 }

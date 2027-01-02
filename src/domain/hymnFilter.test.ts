@@ -27,8 +27,9 @@ describe("hymn filter", () => {
     expect(found(" tompo o")).toEqual([448]);
   });
 
-  it("takes either name of Jesus for the other", () => {
-    for (const asked of ["Jesoa", "jesos", "Jesosy tompo"]) expect(found(asked)).toEqual([703]);
+  it("finds the name of Jesus only as the list writes it", () => {
+    expect(found("jesosy")).toEqual([703]);
+    expect(found("jesoa")).toEqual([]);
   });
 
   it("keeps the whole book as long as nothing is asked", () => {

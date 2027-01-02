@@ -141,7 +141,7 @@ test("says the name of Jesus as the chosen church does, and the FFPM as printed"
 
   await dock(page).getByRole("button", { name: "Fihirana" }).click();
   await page.getByRole("button", { name: "Lisitra feno" }).first().click();
-  await page.getByRole("searchbox").fill("jesoa");
+  await page.getByRole("searchbox").fill("jesosy");
   const rows = page.locator(".hymn-index .list-row");
   await expect(rows.first()).toContainText("Jesosy");
 });
