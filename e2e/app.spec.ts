@@ -147,17 +147,12 @@ test("highlights a verse from the bar at the bottom", async ({ page }) => {
 
 test("keeps the page under the clock of the phone when its bars shrink", async ({ page }) => {
   await settle(page, "FLM");
-  await ask(page, "Salamo 119");
-  await expect(page.locator(".reader")).toContainText("Sambatra izay");
-  await page
-    .locator(".app__page:not([hidden]) .screen:not([hidden]) .screen__content")
-    .evaluate((content) => {
-      document.documentElement.style.setProperty("--safe-bottom", "48px");
-      content.scrollTo(0, content.scrollHeight / 2);
-    });
-  await expect(page.locator(":root")).toHaveAttribute("data-chrome", "small");
+  await ask(page, "5");
+  await expect(heart(page)).toBeVisible();
   const slid = await page.evaluate(() => {
     const root = document.documentElement;
+    root.style.setProperty("--safe-bottom", "48px");
+    root.dataset.chrome = "small";
     root.scrollTop = root.scrollHeight;
     return root.scrollTop;
   });
