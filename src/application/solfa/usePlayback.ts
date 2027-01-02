@@ -40,7 +40,8 @@ export interface Playback {
   playFrom: (beat: number, turn: number) => void;
 }
 
-const START_DELAY = 0.12;
+/** De quoi placer les premières notes après le son déjà calculé. */
+const START_DELAY = 0.25;
 /** Les notes se préparent d’avance : un onglet en arrière-plan ne se réveille qu’une fois par seconde. */
 const AHEAD = 1.6;
 const PREPARE_EVERY_MS = 250;
@@ -189,7 +190,7 @@ export function usePlayback(tune: Tune, options: PlaybackOptions): Playback {
       }
     };
     const follow = () => {
-      position.current = Math.max((player.now() - origin) / secondsPerBeat, first);
+      position.current = Math.max((player.heard() - origin) / secondsPerBeat, first);
       if (position.current >= end) return rewind();
       const rank = rankAt(passes, position.current);
       const own = position.current - passes[rank].start;

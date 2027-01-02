@@ -29,7 +29,10 @@ export interface Tick {
 }
 
 export interface Synth {
+  /** Où en est le calcul du son : l’horloge des notes à venir. */
   now: () => number;
+  /** Ce qui s’entend en ce moment, un peu après son calcul. */
+  heard: () => number;
   /** À appeler depuis un geste : le navigateur refuse sinon de jouer. */
   wake: () => Promise<void>;
   open: () => Part;
@@ -75,13 +78,17 @@ const TICKS: Record<Accent, { frequency: number; force: number }> = {
 };
 const TICK_LENGTH = 0.06;
 const ALMOST_SILENT = 0.001;
+/** Secondes de son calculées d’avance : un téléphone modeste y rattrape ses retards, sans coupure. */
+const RESERVE = 0.15;
+/** Un appareil qui se dit plus en retard que cela se trompe. */
+const LATEST = 0.5;
 /** Le temps que la voûte se taise. */
 const SLEEP_AFTER_MS = 5000;
 
 function createSynth(): Synth {
   const session = (navigator as { audioSession?: { type: string } }).audioSession;
   if (session) session.type = "playback";
-  const context = new AudioContext();
+  const context = new AudioContext({ latencyHint: RESERVE });
   const pipes = organOf(context);
   const limiter = new DynamicsCompressorNode(context, LIMITER);
   const output = new GainNode(context, { gain: MAKEUP });
@@ -177,7 +184,14 @@ function createSynth(): Synth {
       },
     };
   };
-  return { now: () => context.currentTime, wake, open };
+  const heard = () => {
+    const { contextTime = 0, performanceTime = 0 } = context.getOutputTimestamp();
+    const now = context.currentTime;
+    if (!performanceTime) return now;
+    const played = contextTime + (performance.now() - performanceTime) / 1000;
+    return Math.min(now, Math.max(now - LATEST, played));
+  };
+  return { now: () => context.currentTime, heard, wake, open };
 }
 
 let shared: Synth | undefined;
