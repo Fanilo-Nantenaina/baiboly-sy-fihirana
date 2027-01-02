@@ -123,6 +123,29 @@ test("opens a passage from its reference", async ({ page }) => {
   await expect(page.locator(".reader")).toContainText("Fa toy izao no nitiavan’Andriamanitra");
 });
 
+test("says the name of Jesus as the chosen church does, and the FFPM as printed", async ({
+  page,
+}) => {
+  const saying = (name: string) => page.locator(".verse").filter({ hasText: name });
+  await settle(page, "FLM");
+  await ask(page, "Jaona 1");
+  await expect(saying("Jesosy").first()).toBeVisible();
+
+  await dock(page).getByRole("button", { name: "Rehetra" }).click();
+  await menu(page, "Fikirana").click();
+  await page.getByRole("button", { name: "FJKM" }).click();
+  await expect(page.getByRole("main").getByText("Fiangonan’i Jesoa Kristy")).toBeVisible();
+  await ask(page, "Jaona 1");
+  await expect(saying("Jesoa").first()).toBeVisible();
+  await expect(saying("Jesosy")).toHaveCount(0);
+
+  await dock(page).getByRole("button", { name: "Fihirana" }).click();
+  await page.getByRole("button", { name: "Lisitra feno" }).first().click();
+  await page.getByRole("searchbox").fill("jesoa");
+  const rows = page.locator(".hymn-index .list-row");
+  await expect(rows.first()).toContainText("Jesosy");
+});
+
 test("keeps a favourite after the page is closed", async ({ page }) => {
   await settle(page, "FLM");
   await ask(page, "5");
